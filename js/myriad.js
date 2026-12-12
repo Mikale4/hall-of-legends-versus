@@ -51,7 +51,7 @@ export const MYRIAD = {
     '5B': { name: 'Wolf’s Fang', cmd: '5B', st: 9, ac: 4, rc: 14, dmg: 36, reach: 1.8, yLo: 0.7, yHi: 1.75, stretch: { len: 0.5, max: 0.95, limb: 'R', head: 'wolf', aim: 20 }, wind: 'coatOpen', pose: 'reach', ai: ['poke'] },
     cC: { name: 'Devouring Mass', cmd: 'c.5C', st: 9, ac: 9, rc: 18, hits: 3, dmg: 20, lv: 3, reach: 1.45, yLo: 0.3, yHi: 2.6, blockstun: 20,
       onHit: { launch: [1, 5.5], state: 'lift' }, cancel: { jc: 'hit' }, stretch: { len: 0.25, max: 0.8, limb: 'LR', head: 'maw', aim: 20 }, wind: 'coatOpen', pose: 'devour', ai: ['poke'] },
-    fC: { name: 'Abyssal Jaws', cmd: 'f.5C', st: 14, ac: 5, rc: 24, dmg: 58, lv: 3, reach: 2.75, yLo: 0.65, yHi: 1.9, bigCH: true,
+    fC: { name: 'Abyssal Jaws', cmd: 'f.5C', st: 14, ac: 5, rc: 24, dmg: 58, lv: 3, reach: 2.75, yLo: 0.65, yHi: 1.9, bigCH: true, hitstun: 30,
       ext: { len: 1.5, from: 14, to: 32 }, onCH: { launch: [5, 5.5], state: 'reel' }, cancel: { chain: false, sp: true, su: true },
       stretch: { len: 1.35, max: 1.95, limb: 'R', head: 'serpent', aim: 15 }, wind: 'coatOpen', pose: 'reach', ai: ['poke'] },
     '4C': { name: 'Horned Execution', cmd: '4C', st: 18, ac: 4, rc: 26, dmg: 82, lv: 4, reach: 1.95, yLo: 0.4, yHi: 2.2, wallDmg: 18, bigCH: true,
@@ -89,7 +89,7 @@ export const MYRIAD = {
     /* --------------------------------------------------------------- air -- */
     jA: { name: 'Air Claw', cmd: 'j.A', st: 6, ac: 3, rc: 9, dmg: 22, reach: 1.2, yLo: -0.3, yHi: 1.9, rapid: 2, cancel: { jc: 'hit' }, stretch: { len: 0.15, max: 0.6, limb: 'R', head: 'claw', aim: 30 }, pose: 'claw' },
     jB: { name: 'Flying Hound', cmd: 'j.B', st: 8, ac: 4, rc: 12, dmg: 34, reach: 1.75, yLo: -0.2, yHi: 1.45, cancel: { jc: 'hit' }, stretch: { len: 0.5, max: 0.95, limb: 'R', head: 'wolf', aim: 30 }, pose: 'reach' },
-    jC: { name: 'Maw of the Abyss', cmd: 'j.C', st: 10, ac: 6, rc: 16, dmg: 55, lv: 3, reach: 1.7, yLo: -0.9, yHi: 2.0, blockstun: 18, stretch: { len: 0.3, max: 0.9, limb: 'LR', head: 'maw', aim: 40 }, wind: 'coatOpen', pose: 'devour' },
+    jC: { name: 'Maw of the Abyss', cmd: 'j.C', st: 10, ac: 6, rc: 16, dmg: 55, lv: 3, reach: 1.7, yLo: -0.9, yHi: 2.0, blockstun: 18, cancel: { jc: 'hit' }, stretch: { len: 0.3, max: 0.9, limb: 'LR', head: 'maw', aim: 40 }, wind: 'coatOpen', pose: 'devour' },
     j2C: { name: 'Descending Beast', cmd: 'j.2C', st: 10, ac: 8, rc: 4, dmg: 60, lv: 3, reach: 1.3, yLo: -1.4, yHi: 0.9, airOnce: true, diving: true, dive: [1.5, -11], landRc: 16,
       onHit: { gb: true, state: 'down' }, stretch: { len: 0.2, max: 0.8, limb: 'LR', head: 'maw', aim: 25 }, wind: 'hammerUp', pose: 'hammerDown', fd: { onBlock: null, onHit: null } },
     airDust: { name: 'Black Tempest', cmd: 'j.E', kind: 'dust', st: 12, ac: 10, rc: 18, hits: 4, dmg: 18, lv: 3, reach: 1.5, both: true, yLo: -1.2, yHi: 2.3, airOnce: true,
@@ -98,8 +98,8 @@ export const MYRIAD = {
     /* ------------------------------------------------------------ throws -- */
     throw: { name: 'Feast', cmd: ['B+C', '6B+C'], kind: 'throw', st: 2, ac: 2, rc: 25, dmg: 85, lv: 3, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [6.5, 4.5], state: 'reel' }, ai: ['mixup'] },
     backThrow: { name: 'Rejection', cmd: '4B+C', kind: 'throw', st: 2, ac: 2, rc: 25, dmg: 85, lv: 3, behind: true, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [5, 4.5], state: 'reel' } },
-    airThrow: { name: 'Sky Hunter', cmd: ['j.B+C', 'j.6B+C'], kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 80, lv: 3, airThrow: true, comboGrab: true, wind: 'leap', pose: 'hammerDown', onHit: { kd: 'hard', launch: [1.5, -9] } },
-    airBackThrow: { name: 'Sky Hunter (back)', cmd: 'j.4B+C', kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 80, lv: 3, airThrow: true, comboGrab: true, behind: true, wind: 'leap', pose: 'hammerDown', onHit: { kd: 'hard', launch: [1.5, -9] } },
+    airThrow: { name: 'Sky Hunter', cmd: ['j.B+C', 'j.6B+C'], kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 80, lv: 3, airThrow: true, comboGrab: true, comboY: [-1.2, 1.7], draw: 6, catchPose: 'skyCatch', catchLimb: { limb: 'LR', head: 'claw', max: 1.6 }, wind: 'leap', pose: 'hammerDown', onHit: { kd: 'hard', launch: [1.5, -9] } },
+    airBackThrow: { name: 'Sky Hunter (back)', cmd: 'j.4B+C', kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 80, lv: 3, airThrow: true, comboGrab: true, comboY: [-1.2, 1.7], draw: 6, catchPose: 'skyCatch', catchLimb: { limb: 'LR', head: 'claw', max: 1.6 }, behind: true, wind: 'leap', pose: 'hammerDown', onHit: { kd: 'hard', launch: [1.5, -9] } },
 
     /* ---------------------------------------------------------- specials -- */
     crow: { name: 'Black Crow', cmd: '236A', type: 'summon', beast: 'crow', res: { cost: 1 }, st: 13, ac: 2, rc: 18, cancel: SUMMON, fd: fdSummon, wind: 'coatOpen', pose: 'sendOut', ai: ['zoning'],
@@ -184,7 +184,7 @@ export const MYRIAD = {
     murder: { name: 'Murder of Crows', model: [['crow', 0, 0.35, 0.2, 0.9], ['crow', 0.25, -0.2, -0.25, 0.85], ['crow', -0.25, 0.05, 0.45, 0.95], ['crow', 0.1, -0.45, 0.05, 0.8], ['crow', -0.2, 0.5, -0.35, 0.8]],
       path: 'line', at: [0.8, 1.25], emerge: 8, speed: 5.5, stick: 0.35, gap: 6, life: 240, hp: 3, box: { w: 0.6, y0: -0.65, y1: 0.65 },
       hit: { dmg: 16, lv: 2, hits: 4, blockstun: 18 } },
-    serpent: { name: 'Crawling Serpent', model: 'serpent', path: 'crawl', at: [0.6, 0], emerge: 8, speed: 5.5, life: 240, hp: 2, box: { w: 0.45, y0: 0, y1: 0.4 },
+    serpent: { name: 'Crawling Serpent', model: 'serpent', path: 'crawl', at: [0.6, 0], emerge: 4, speed: 5.5, life: 240, hp: 2, box: { w: 0.45, y0: 0, y1: 0.4 },
       hit: { dmg: 50, lv: 2, guard: 'low', onHit: { kd: 'soft', state: 'down' } } },
     stag: { name: 'Rampaging Stag', model: 'stag', path: 'charge', at: [0.8, 0], emerge: 10, wait: 4, hold: { btn: 'B', max: 60 }, cmd: true, speed: 10, life: 220, hp: 2,
       box: { w: 0.55, y0: 0.1, y1: 1.6 }, hit: { dmg: 75, lv: 3, wallDmg: 18, onHit: { launch: [7, 4], state: 'reel' }, onCH: { launch: [9, 5], wb: true, state: 'reel' } } },

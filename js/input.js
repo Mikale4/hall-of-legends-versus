@@ -43,7 +43,8 @@ export const MOTIONS = {
   6321463214: { seq: ['63', '2', '41', '69', '32', '21', '47'], win: 48, score: 95 },   // a full circle and a half-circle back
   236236: { seq: ['21', '3', '69', '21', '3', '69'], win: 32, score: 70 },
   214214: { seq: ['23', '1', '47', '23', '1', '47'], win: 32, score: 70 },
-  22: { seq: ['123', '456789', '123'], win: 15, score: 30 },
+  // fresh: the first tap must be its own; a down held for a normal (2A, release, 2B) is not the start of a 22
+  22: { seq: ['123', '456789', '123'], win: 15, score: 30, fresh: true },
   66: { seq: ['6', '124578', '6'], win: 14, score: 20 },
   44: { seq: ['4', '235689', '4'], win: 14, score: 20 },
 };
@@ -82,8 +83,9 @@ export const numAt = (h, t, f = h.face) => numOf(dirAt(h, t), f);
 // the latest entry at or before tEnd
 function lastIdx(D, tEnd) { let i = D.length - 1; while (i > 0 && D[i].t > tEnd) i--; return i; }
 const endOf = (D, i, tEnd) => (i + 1 < D.length && D[i + 1].t <= tEnd ? D[i + 1].t : tEnd);
-// a sequence of steps, in order, within the window; the last one held within GAP of tEnd
-function seqMatch(h, sets, f, tEnd, win, gap = GAP) {
+// a sequence of steps, in order, within the window; the last one held within GAP of tEnd. With `fresh`, no button
+// was pressed while the first step was held (that step went to a normal, not to this motion)
+function seqMatch(h, sets, f, tEnd, win, gap = GAP, fresh = false) {
   const D = h.dirs, t0 = tEnd - win;
   let i = lastIdx(D, tEnd), k = sets.length - 1;
   for (; i >= 0; i--) { if (endOf(D, i, tEnd) < tEnd - gap) return false; if (sets[k].has(numOf(D[i], f))) break; }
@@ -91,6 +93,10 @@ function seqMatch(h, sets, f, tEnd, win, gap = GAP) {
   for (k--, i--; k >= 0; k--, i--) {
     for (; i >= 0; i--) { if (endOf(D, i, tEnd) < t0) return false; if (sets[k].has(numOf(D[i], f))) break; }
     if (i < 0) return false;
+  }
+  if (fresh) {
+    const a = D[i + 1].t, b = endOf(D, i + 1, tEnd);
+    if (h.ev.some(x => !x.up && x.t >= a - 1e-9 && x.t < b - 1e-9)) return false;
   }
   return true;
 }
@@ -144,7 +150,7 @@ export function parseCmd(raw) {
   else if (d[0] === '[') { o.motion = { type: 'charge', from: d[1], to: d[3], name: d }; o.score = CHARGE.score; }
   else if (d.length === 1) o.dir = +d;
   else if (SPIN[d]) { o.motion = { type: 'spin', name: d, ...SPIN[d] }; o.score = SPIN[d].score; }
-  else if (MOTIONS[d]) { o.motion = { type: 'seq', name: d, sets: MOTIONS[d].sets, win: MOTIONS[d].win }; o.score = MOTIONS[d].score; }
+  else if (MOTIONS[d]) { o.motion = { type: 'seq', name: d, sets: MOTIONS[d].sets, win: MOTIONS[d].win, fresh: !!MOTIONS[d].fresh }; o.score = MOTIONS[d].score; }
   else { o.motion = { type: 'seq', name: d, sets: d.split('').map(S), win: 8 + 5 * d.length }; o.score = 10 * d.length; }
   o.score += 5 * (o.btns.length - 1);
   return o;
@@ -153,7 +159,7 @@ export function parseCmd(raw) {
 const CHG = { 4: '147', 6: '369', 2: '123', 8: '789', 1: '1', 3: '3', 7: '7', 9: '9' };
 export function motionMatch(h, mo, f, t) {
   if (!mo) return true;
-  if (mo.type === 'seq') return seqMatch(h, mo.sets, f, t, fr(mo.win));
+  if (mo.type === 'seq') return seqMatch(h, mo.sets, f, t, fr(mo.win), GAP, !!mo.fresh);
   if (mo.type === 'charge') return chargeMatch(h, S(CHG[mo.from]), S(CHG[mo.to]), f, t, mo.need ? fr(mo.need) : undefined);
   if (mo.type === 'spin') return spinMatch(h, f, t, fr(mo.win), mo.turns);
   return false;

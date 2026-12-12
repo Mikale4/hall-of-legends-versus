@@ -37,6 +37,7 @@ export const POSE = {
   // Myriad: a hand strike, an arm out that becomes a beast, the mantle flung open, creatures sent out
   claw: P({ drop: 0.03, torso: d(6, 22), head: d(-4, -18), uArmR: d(-82, 0, -4), fArmR: d(-6), handR: d(-10), uArmL: d(-8, 0, 8), fArmL: d(-20), thighL: d(-14), shinL: d(12), thighR: d(10), shinR: d(6) }),
   reach: P({ drop: 0.07, torso: d(12, 34), head: d(-8, -28), uArmR: d(-90, 0, 0), fArmR: d(0), uArmL: d(-14, 0, 16), fArmL: d(-40), thighL: d(-36), shinL: d(26), thighR: d(22), shinR: d(8) }),
+  skyCatch: P({ drop: 0.04, torso: d(-14), head: d(-24), uArmR: d(-132, 0, -8), fArmR: d(-4), handR: d(-10), uArmL: d(-126, 0, 8), fArmL: d(-4), handL: d(-10), thighL: d(-50), shinL: d(60), thighR: d(-10), shinR: d(40) }),
   devour: P({ drop: 0.05, torso: d(-4), head: d(-12), uArmR: d(-104, 0, -22), fArmR: d(-6), uArmL: d(-104, 0, 22), fArmL: d(-6), thighL: d(-26), shinL: d(18), thighR: d(14), shinR: d(8) }),
   gore: P({ drop: 0.12, torso: d(30, 30), head: d(-20, -24), uArmR: d(-74, 0, -10), fArmR: d(-4), uArmL: d(-10, 0, 30), fArmL: d(-50), thighL: d(-56), shinL: d(40), thighR: d(30), shinR: d(10) }),
   coatOpen: P({ drop: 0.02, torso: d(-4), head: d(-6), uArmR: d(-30, 0, -55), fArmR: d(-20), uArmL: d(-30, 0, 55), fArmL: d(-20), thighL: d(-10), shinL: d(8), thighR: d(8), shinR: d(4) }),

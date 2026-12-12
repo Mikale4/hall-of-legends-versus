@@ -1765,11 +1765,12 @@ function throwTry(D, F, O, m) {
   // the reach runs to the rival's body: a wider body (theirs or the thrower's) is reached sooner
   const wide = ((O.hw || HW) - HW) + ((F.hw || HW) - HW);
   const dx = (O.x - F.x) * F.dir, reach = (grab ? (m.reach || UNI.throwRange) : (m.range || UNI.throwRange)) + wide, dy = O.y - F.y;
-  const yOk = m.grabY ? dy >= m.grabY[0] && dy <= m.grabY[1] : Math.abs(dy) < (airT ? 1.2 : 0.3);
+  const caught = m.comboGrab && (O.mode === 'tumble' || O.mode === 'stun');  // a grab that takes them out of a combo
+  const win = (caught && m.comboY) || m.grabY;                                // comboY: its reach up and down in a combo
+  const yOk = win ? dy >= win[0] && dy <= win[1] : Math.abs(dy) < (airT ? 1.2 : 0.3);
   if (!(dx >= -0.3 && dx <= reach + 0.15 && yOk && (airT ? airborne(O) : !airborne(O)))) return false;
   if (!O.u.alive || O.inv > 0 || invNow(O, 'throw') || O.tprot > 0) return false;
   if (O.mode === 'pre') return false;                                       // a jump's start-up can't be thrown
-  const caught = m.comboGrab && (O.mode === 'tumble' || O.mode === 'stun');  // a grab that takes them out of a combo
   if (['getup', 'roll', 'thrown', 'down'].includes(O.mode) || (HURT.includes(O.mode) && !caught) || (O.mode === 'guard' && O.bs > 0)) return false;
   if (m.kind === 'throw' && O.mode === 'atk' && O.mv && O.mv.throwing && !O.mv.grabbed && O.mv.phase !== 'rc') { throwTech(D, F, O); return true; }
   m.grabbed = true; m.hit = true; m.hitT = m.t; m.gt = 0; D.quiet = 0;
@@ -1777,7 +1778,16 @@ function throwTry(D, F, O, m) {
   O.mv = null; O.fd = false; setMode(O, 'thrown'); O.vx = O.vy = 0; O.thrower = F;
   O.techT = m.type === 'grab' || m.noTech ? -1 : fr(UNI.techWin);
   m.holdT = Math.max(0, O.techT) + fr(3);
-  F.vx = 0; if (m.scene) F.vy = 0; F.u.poser.set(P_(m.grabPose) || POSE.collar, 0.05, true);
+  F.vx = 0; if (m.scene) F.vy = 0;
+  // caught well above the hands' hold (move data draw: frames): the hands seize them up there (the catch
+  // pose) and pull them down into the hold over those frames; holdPass keeps them on the hands all the way
+  if (m.draw && Math.abs(dy) > 0.6 && !m.sc) {
+    const hx = clamp(F.x + F.dir * (0.72 + ((F.hw || HW) - HW) + ((O.hw || HW) - HW)), -STAGE_X, STAGE_X), t = fr(m.draw);
+    m.dr = { t, x: O.x - hx, y: dy }; m.holdT = Math.max(m.holdT, t + fr(m.catchLimb ? 5 : 2));
+    if (m.catchLimb) { m.stretch = { ...m.catchLimb, len: 0 }; m.stretchCap = 0; }   // a limb that reaches them (drawReach)
+    F.u.poser.set(P_(m.catchPose) || POSE.raise, 0.0001, true);                  // the hands are on them at once
+    later(fr(2), () => F.u.alive && F.mv === m && m.grabbed && F.u.poser.set(P_(m.grabPose) || POSE.collar, t - fr(2), true));
+  } else F.u.poser.set(P_(m.grabPose) || POSE.collar, 0.05, true);
   floater(O.u, m.type === 'grab' ? 'Grabbed!' : 'Throw', 'miss', 0.3); sfx.hit(false); if (grab) sfx.grip();
   if (D.train && grab) D.train.grab = { t: D.simT, id: m.id };
   return true;
@@ -1788,6 +1798,10 @@ function throwStep(D, F, O, m, dts) {
   if (m.sc) { m.t = Math.min(m.t, m.st + m.ac - fr(1)); sceneStep(D, F, O, m, dts); return; }
   if (O.mode !== 'thrown') { m.grabbed = false; m.t = m.st + m.ac; return; }
   O.x = clamp(F.x + F.dir * (0.72 + ((F.hw || HW) - HW) + ((O.hw || HW) - HW)), -STAGE_X, STAGE_X); O.y = F.y; O.dir = -F.dir;
+  if (m.dr) {                                                       // drawn in from where they were caught
+    const k = Math.min(1, m.gt / m.dr.t), e = 1 - k * k * (3 - 2 * k);
+    O.x = clamp(O.x + m.dr.x * e, -STAGE_X, STAGE_X); O.y = F.y + m.dr.y * e;
+  }
   m.t = Math.min(m.t, m.st + m.ac - fr(1));
   if (m.gt < m.holdT) return;
   if (m.scene && SCENE[m.scene]) { sceneStart(D, F, O, m); return; }
@@ -2394,8 +2408,37 @@ function holdPass() {
     if (S && !S.held) continue;
     const k = S ? S.K[Math.max(0, S.k)] : null;
     if (k && k.free) continue;
+    if (m.dr && m.catchLimb && !S) drawReach(F, O, m);
     holdTo(F, O, (k && k.at) || (S ? 'waist' : 'chest'), !!(k && k.one));
   }
+}
+// a throw that caught them high (move data draw, catchLimb): the limbs stretch out to where they are in the fight
+// (the catch spot, drawn in to the hold), so the hands are on them from the catch and pull them in
+function drawReach(F, O, m) {
+  const s = m.stretch, k = m.dr; if (!s) return;
+  const set = L => { m.stretchCap = L; F.u.stretch = L > 0 ? { limb: s.limb, len: L, head: s.head, open: 0.05 } : null; applyStretch(F.u); };
+  // after the pull the limbs and the aim ease back over 4 frames, onto the hold's own hands
+  const w = m.gt < k.t ? 1 : Math.max(0, 1 - (m.gt - k.t) / fr(4));
+  if (w <= 0) { set(0); m.stretch = null; m.dr = null; return; }
+  const v = O.u.vis || { x: 0, y: 0 }, g = gripOf(O.u, 'chest'); g.x -= v.x; g.y -= v.y;
+  // the shoulders turn the arms toward them (the pose's own angles, as aimStretch does), the limbs reach them
+  const ps = F.u.poser, js = ['uArmL', 'uArmR'].filter(n => ps.cur[n] && F.u.rig.parts[n]);
+  const c0 = js.map(n => ps.cur[n][0]), r0 = js.map(n => F.u.rig.parts[n].rotation.x);
+  const turn = d => js.forEach((n, i) => { ps.cur[n][0] = c0[i] + d; F.u.rig.parts[n].rotation.x = r0[i] + d; });
+  const reach = d => {
+    turn(d); set(0);
+    const sh = worldOf(F.u, 'uArmL').add(worldOf(F.u, 'uArmR')).multiplyScalar(0.5);
+    const hL = palmOf(F.u, 'L'), hR = palmOf(F.u, 'R'); if (!hL || !hR) return null;
+    const L = clamp(g.distanceTo(sh) - hL.add(hR).multiplyScalar(0.5).distanceTo(sh), 0, s.max ?? 1.5) * w; set(L);
+    const a = palmOf(F.u, 'L').add(palmOf(F.u, 'R')).multiplyScalar(0.5);
+    return a.distanceTo(g);
+  };
+  if (m.gt < k.t || k.d == null) {
+    let best = 0, be = reach(0) ?? 1e9;
+    for (let span = 0.6; span > 0.02; span /= 2) for (const d of [best - span, best + span]) { const e = reach(d); if (e != null && e < be) { be = e; best = d; } }
+    k.d = best;
+  }
+  reach(k.d * w);
 }
 // a hit-grab: the hand closes on them where it caught them, and the gauntlet goes off
 function captureAt(D, F, O, m) {
@@ -2767,7 +2810,7 @@ function wallBreak(D, F, O) {
 }
 function physics(D, F, O, dts) {
   if (F.mode === 'adash' || F.mode === 'splat' || F.mode === 'thrown' || (F.mv && F.mv.sc)) F.vy = 0;
-  else if (airborne(F)) {
+  else if (airborne(F) || (F.y > 0 && F.vy < 0)) {        // (a fall that ends a hair above the floor still lands)
     F.vy -= (F.mvk.grav || 22) * dts * (F.mode === 'tumble' ? 0.92 * F.gs : 1);
     F.y += F.vy * dts;
     if (F.y <= 0) land(D, F, O);

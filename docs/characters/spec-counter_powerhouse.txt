@@ -1,0 +1,3036 @@
+Create a fully playable counter-based powerhouse for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character represents overwhelming physical strength, absolute composure, supernatural combat awareness, and devastating counterattacks.
+
+He should feel like an extraordinarily powerful opponent who remains completely calm during battle.
+
+His gameplay revolves around reading opponents, intercepting attacks, controlling space through invisible shockwaves, punishing predictable approaches, and delivering devastating physical combinations.
+
+He possesses tremendous strength and surprisingly explosive movement.
+
+His defining feature is his extensive selection of counterattacks.
+
+He should reward players who understand defensive timing, frame advantage, matchup knowledge, spacing, conditioning, and opponent psychology.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create an imposing humanoid warrior standing approximately 6 feet 10 inches tall and weighing around 330 pounds.
+
+His physique should communicate extraordinary density, raw strength, supernatural endurance, and disciplined physical perfection.
+
+He possesses an extremely muscular upper body with powerful legs capable of explosive acceleration.
+
+PHYSICAL CHARACTERISTICS
+
+- Enormous shoulders.
+- Exceptionally developed chest.
+- Thick muscular neck.
+- Massive forearms.
+- Powerful hands.
+- Highly defined abdominal muscles.
+- Wide muscular back.
+- Relatively narrow waist.
+- Dense and powerful legs.
+- Dark bronze skin with subtle metallic undertones.
+- Short, tightly cropped silver hair.
+- An angular jaw.
+- Narrow, luminous amber eyes.
+- Heavy brow.
+- A composed facial expression.
+
+His face should rarely display visible emotion.
+
+His intimidating presence comes from his stillness, posture, and unwavering concentration.
+
+COSTUME
+
+Give him a fitted, sleeveless combat uniform.
+
+Primary clothing:
+
+- Deep charcoal martial arts bodysuit.
+- Asymmetrical ivory shoulder covering.
+- Crimson geometric markings across the torso.
+- Thick black forearm guards with copper trim.
+- Reinforced dark combat boots.
+- A wide crimson waist sash.
+- A circular metallic emblem over his chest.
+
+His clothing should emphasize his enormous physique while maintaining a disciplined martial appearance.
+
+His entrance costume includes a long ivory mantle that he removes before combat.
+
+ENERGY EFFECTS
+
+His supernatural power resembles concentrated gravitational pressure.
+
+Primary colors:
+
+- Deep crimson.
+- Burning orange.
+- Dark violet.
+- Brilliant white.
+- Black distortion effects.
+
+Ordinary attacks should produce:
+
+- Compressed air.
+- Circular shockwaves.
+- Brief spatial distortions.
+- Heavy impact flashes.
+- Fractured ground.
+- Rising debris.
+
+His stronger techniques should produce:
+
+- Crimson energy eruptions.
+- Distorted backgrounds.
+- Expanding pressure rings.
+- Pulsating energy spheres.
+- Intense directional lighting.
+
+Some attacks should create very little visible movement from his body.
+
+The opponent's reaction and the surrounding environment should communicate the magnitude of his power.
+
+==================================================
+2. PERSONALITY
+==================================================
+
+He is stoic, disciplined, intensely focused, and extraordinarily confident.
+
+He believes that strength is achieved through absolute mastery over oneself.
+
+He rarely wastes movement or speaks unnecessarily.
+
+His personality combines:
+
+- Unwavering determination.
+- Emotional restraint.
+- Extreme self-discipline.
+- Quiet confidence.
+- A powerful sense of responsibility.
+- Reluctance to rely on others.
+- Respect for genuinely powerful opponents.
+
+He approaches combat as a test of resolve.
+
+He does not celebrate ordinary victories.
+
+When an opponent demonstrates exceptional strength, his expression shifts from indifference to genuine interest.
+
+IDLE ANIMATIONS
+
+- Standing with arms folded.
+- Slowly opening one hand.
+- Closing his eyes to concentrate.
+- Lowering himself into a fighting stance.
+- Briefly levitating above the ground.
+- Releasing a subtle pressure wave.
+- Turning his head slightly toward the opponent.
+
+INTRO ANIMATION
+
+He descends slowly into the arena with his arms folded.
+
+As his feet touch the ground, a circular pressure wave spreads outward.
+
+Small stones begin floating around him.
+
+He opens his eyes, removes his mantle, and assumes his combat stance.
+
+VICTORY ANIMATIONS
+
+- Folds his arms and walks away.
+- Closes his eyes while his aura disappears.
+- Looks toward the defeated opponent and nods.
+- Returns to a seated meditation pose.
+- Releases one final pressure wave before leaving.
+
+LOW-HEALTH ANIMATION
+
+When below 25% health, his breathing becomes heavier.
+
+His expression becomes more intense.
+
+Crimson energy begins leaking from his shoulders.
+
+This visual change does not automatically grant additional combat statistics.
+
+==================================================
+3. GAMEPLAY STATISTICS
+==================================================
+
+Health: 11,500
+Reference average health: 10,000
+
+Damage: 10/10
+Defense: 10/10
+Mobility: 7/10
+Attack range: 9/10
+Pressure: 8/10
+Mix-ups: 6/10
+Projectile control: 8/10
+Counterattack potential: 10/10
+Air combat: 8/10
+Execution difficulty: 7/10
+Advanced optimization difficulty: 9/10
+
+Walk speed: Medium
+Backward walk speed: Medium
+Forward dash: Extremely fast short burst
+Backdash: Fast with limited travel
+Jump height: Medium-high
+Jump speed: Medium
+Super jump: Available
+Double jump: Available
+Forward air dash: Available
+Backward air dash: Available
+
+Maximum additional aerial movement actions: One.
+
+He may choose either a double jump or an air dash during a normal airborne state.
+
+His movement should feel explosive and deliberate.
+
+He should possess extraordinary acceleration but less sustained aerial freedom than dedicated mobility specialists.
+
+==================================================
+4. UNIVERSAL CONTROL SCHEME
+==================================================
+
+Use standard numpad notation while facing right.
+
+7 8 9
+4 5 6
+1 2 3
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+66 = Forward Dash
+44 = Backdash
+7/8/9 = Jump
+27/28/29 = Super Jump
+
+236 = Quarter-circle forward
+214 = Quarter-circle backward
+623 = Dragon-punch motion
+41236 = Half-circle forward
+63214 = Half-circle backward
+22 = Down, down
+
+j. = Airborne
+[Button] = Hold button
+jc = Jump cancel
+djc = Double-jump cancel
+
+Enhanced special attacks generally use the corresponding motion + A+C.
+
+Enhanced specials cost 25% meter.
+
+Supers cost 50%.
+Ultimate attacks cost 100%.
+Roman Cancel costs 50%.
+
+Preserve the existing universal mechanics:
+
+- Shield.
+- Shield Counter.
+- Faultless Defense.
+- Burst.
+- Reverse Beat.
+- Roman Cancel.
+- Jump Cancel.
+- Air Dash.
+- Double Jump.
+- Super Jump.
+- Wall Splat.
+- Wall Break.
+- Counter Hit.
+- Guard damage.
+- Hitstop.
+- Hitstun deterioration.
+- Damage scaling.
+- Ground recovery.
+- Air recovery.
+
+All proposed frame data assumes 60 FPS.
+
+==================================================
+5. CORE COMBAT IDENTITY
+==================================================
+
+This character should dominate through three primary gameplay pillars.
+
+PILLAR ONE — OVERWHELMING STRENGTH
+
+His ordinary punches and kicks possess exceptional impact.
+
+Heavy attacks should send opponents across the screen, create wall bounces, and generate substantial hitstop.
+
+He should require fewer successful offensive interactions than most balanced characters.
+
+PILLAR TWO — ABSOLUTE DEFENSE
+
+He possesses several dedicated counters capable of intercepting different categories of attacks.
+
+These include:
+
+- High physical attacks.
+- Mid physical attacks.
+- Low physical attacks.
+- Airborne attacks.
+- Projectiles.
+- Certain predictable advancing attacks.
+
+Successful counters generate tremendous rewards.
+
+Incorrect counter attempts expose him to significant punishment.
+
+PILLAR THREE — INVISIBLE PRESSURE
+
+He can manipulate concentrated force to attack opponents without making direct physical contact.
+
+These attacks include:
+
+- Invisible straight shockwaves.
+- Expanding pressure rings.
+- Compressed energy projectiles.
+- Ranged palm strikes.
+- Stationary energy eruptions.
+
+Every invisible attack must have readable startup animations, impact indicators, and appropriate sound cues.
+
+==================================================
+6. STANDING NORMAL ATTACKS
+==================================================
+
+5A — Restrained Jab
+
+Startup: 6 frames
+Damage: 350
+
+A short, controlled punch.
+
+Properties:
+
+- Fastest standing attack.
+- Excellent horizontal reach for a light normal.
+- Chains into itself.
+- Special cancellable.
+- Jump cancellable on hit.
+
+--------------------------------------------------
+
+5A > 5A — Crushing Straight
+
+Startup: 7 frames
+Damage: 400
+
+A second punch performed with greater force.
+
+Properties:
+
+- Moves forward slightly.
+- Excellent hit-confirming tool.
+- Chains into medium and heavy attacks.
+- Special cancellable.
+
+--------------------------------------------------
+
+5A > 5A > 5A — Dominating Uppercut
+
+Startup: 11 frames
+Damage: 750
+
+A powerful rising punch.
+
+Properties:
+
+- Launches the opponent.
+- Jump cancellable.
+- Enables aerial pursuit.
+- Punishable if the complete sequence is blocked.
+
+This is his beginner-friendly light target combination.
+
+--------------------------------------------------
+
+5B — Crushing Body Blow
+
+Startup: 9 frames
+Damage: 700
+
+A powerful horizontal punch aimed at the opponent's torso.
+
+Properties:
+
+- Excellent horizontal reach.
+- Moves forward during startup.
+- High hitstun.
+- Special cancellable.
+- Jump cancellable on hit.
+- Strong counter-hit reward.
+
+This should be his primary grounded combo starter.
+
+--------------------------------------------------
+
+5B > 5B — Turning Elbow
+
+Startup: 10 frames
+Damage: 650
+
+A rotating elbow strike.
+
+Properties:
+
+- Advances forward.
+- Strong pressure tool.
+- Special cancellable.
+- Can transition into 5C or 2C.
+
+--------------------------------------------------
+
+5C — Absolute Impact
+
+Startup: 15 frames
+Damage: 1,100
+
+A devastating straight punch.
+
+His body barely moves during the attack.
+
+A large circular shockwave appears when the punch connects.
+
+Properties:
+
+- Exceptional horizontal reach.
+- Large forward hitbox.
+- Strong horizontal knockback.
+- Causes wall bounce on counter hit.
+- Can transition into a pursuit attack.
+- Increased guard damage.
+- Significant recovery on whiff.
+
+--------------------------------------------------
+
+5[C] — Unrestricted Impact
+
+Maximum charge: 45 frames
+Damage: 1,500
+
+He slowly pulls one fist backward before delivering a concentrated punch.
+
+Properties:
+
+- One hit of strike armor during the later charging frames.
+- Increased horizontal reach.
+- Destroys ordinary single-hit projectiles during active frames.
+- Causes wall bounce on normal hit.
+- Causes extended wall splat on counter hit.
+- Deals substantial guard damage.
+- Vulnerable to throws and armor-breaking attacks.
+
+Do not grant full armor throughout the charge.
+
+--------------------------------------------------
+
+5E — Descending Judgment
+
+Startup: 23 frames
+Damage: 800
+
+A universal overhead Dust attack.
+
+He delivers a controlled downward hammering strike.
+
+Must be blocked standing.
+
+--------------------------------------------------
+
+5[E] — Ascending Judgment
+
+Charged Dust launcher.
+
+He releases an upward pressure wave that launches the opponent.
+
+Initiates the universal Dust aerial sequence.
+
+==================================================
+7. CROUCHING NORMAL ATTACKS
+==================================================
+
+2A — Crouching Palm
+
+Startup: 5 frames
+Damage: 300
+
+A short crouching palm strike.
+
+Properties:
+
+- Hits mid.
+- Fastest defensive interruption.
+- Chains into itself.
+- Special cancellable.
+
+--------------------------------------------------
+
+2B — Grounded Breaker
+
+Startup: 10 frames
+Damage: 650
+
+A long-reaching crouching kick.
+
+Properties:
+
+- Hits low.
+- Moves forward slightly.
+- Excellent range.
+- Chains into standing medium and heavy attacks.
+- Special cancellable.
+- Primary low combo starter.
+
+--------------------------------------------------
+
+2C — Vertical Judgment
+
+Startup: 12 frames
+Damage: 950
+
+A devastating rising punch.
+
+Properties:
+
+- Dedicated anti-air launcher.
+- Upper-body invulnerability during designated frames.
+- Launches grounded opponents.
+- Can transition into aerial pursuit.
+- Jump cancellable on hit.
+- Extended launch on counter hit.
+
+--------------------------------------------------
+
+2E — Seismic Sweep
+
+Startup: 15 frames
+Damage: 900
+
+A powerful sweeping kick surrounded by compressed air.
+
+Properties:
+
+- Hits low.
+- Hard knockdown.
+- Excellent horizontal reach.
+- Creates minor ground distortion.
+- Useful for establishing counterattack setups.
+- Punishable on block.
+
+==================================================
+8. COMMAND NORMALS
+==================================================
+
+6A — Rising Interception
+
+Startup: 8 frames
+Damage: 550
+
+An upward forearm strike.
+
+Properties:
+
+- Universal anti-air.
+- Upper-body invulnerability.
+- Special cancellable.
+- Can combo into designated anti-air specials.
+
+--------------------------------------------------
+
+6B — Advancing Pressure
+
+Startup: 13 frames
+Damage: 750
+
+A forward-moving knee strike.
+
+Properties:
+
+- Closes distance.
+- Avoids certain low attacks after startup.
+- High hitstun.
+- Special cancellable on hit.
+- Effective for stagger pressure.
+
+--------------------------------------------------
+
+6C — Crushing Descent
+
+Startup: 24 frames
+Damage: 1,050
+
+He raises one arm before bringing it downward with overwhelming force.
+
+Properties:
+
+- Overhead.
+- Causes ground bounce on counter hit.
+- High guard damage.
+- Moves forward slightly.
+- Cannot normally combo from light attacks.
+
+--------------------------------------------------
+
+4B — Dismissive Backhand
+
+Startup: 9 frames
+Damage: 650
+
+A controlled backward-facing hand strike.
+
+Properties:
+
+- Creates substantial separation.
+- Useful against advancing opponents.
+- Can cancel into counters or energy attacks.
+- Excellent whiff-punishing tool.
+
+--------------------------------------------------
+
+4C — Rejection
+
+Startup: 17 frames
+Damage: 1,000
+
+A wide lateral arm swing that generates a short pressure wave.
+
+Properties:
+
+- Hits slightly behind his body.
+- Excellent against cross-ups.
+- Destroys ordinary projectiles during active frames.
+- Causes stagger on counter hit.
+- Substantial recovery on miss.
+
+--------------------------------------------------
+
+3B — Low Pressure
+
+Startup: 12 frames
+Damage: 600
+
+An advancing low kick.
+
+Properties:
+
+- Hits low.
+- Greater forward movement than 2B.
+- Special cancellable.
+- Effective against retreating opponents.
+
+--------------------------------------------------
+
+3C — Rising Dominion
+
+Startup: 15 frames
+Damage: 950
+
+A powerful diagonal upward strike.
+
+Properties:
+
+- Launches grounded opponents.
+- Excellent corner combo tool.
+- Jump cancellable.
+- High counter-hit reward.
+
+--------------------------------------------------
+
+6E — Invisible Palm
+
+Startup: 16 frames
+Damage: 800
+
+He extends an open hand and releases a concentrated burst of pressure.
+
+The attack reaches beyond his physical hand.
+
+Properties:
+
+- Extended disjointed hitbox.
+- Significant pushback.
+- Destroys ordinary projectiles on contact.
+- Deals increased guard damage.
+- Special cancellable on hit.
+- Does not travel independently across the screen.
+
+--------------------------------------------------
+
+4E — Immovable Stance
+
+Startup: 8 frames
+
+He briefly assumes a stationary defensive posture.
+
+Properties:
+
+- Absorbs one eligible physical strike.
+- Receives recoverable damage.
+- Does not automatically counterattack.
+- Allows a manual follow-up after successful absorption.
+- Loses to throws, lows, multi-hit pressure, and armor-breaking attacks.
+
+Duration: 18 frames.
+Whiff recovery: 24 frames.
+
+==================================================
+9. AERIAL NORMAL ATTACKS
+==================================================
+
+j.A — Air Jab
+
+Startup: 5 frames
+Damage: 300
+
+A fast airborne punch.
+
+Properties:
+
+- Excellent air-to-air.
+- Chains into itself.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.B — Aerial Roundhouse
+
+Startup: 8 frames
+Damage: 600
+
+A powerful horizontal aerial kick.
+
+Properties:
+
+- Large horizontal hitbox.
+- Cross-up potential.
+- Excellent aerial combo tool.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.C — Falling Cataclysm
+
+Startup: 12 frames
+Damage: 950
+
+A devastating downward punch.
+
+Properties:
+
+- Sends opponents downward.
+- Causes sliding knockdown.
+- Causes ground bounce on counter hit.
+- Special cancellable into selected aerial attacks.
+
+--------------------------------------------------
+
+j.E — Aerial Expulsion
+
+Startup: 13 frames
+Damage: 900
+
+A powerful horizontal kick.
+
+Properties:
+
+- Sends the opponent toward the wall.
+- Causes wall splat near the corner.
+- Can transition into aerial pursuit.
+- Excellent wall carry.
+
+--------------------------------------------------
+
+j.2A — Descending Palm
+
+Startup: 6 frames
+Damage: 350
+
+A quick downward palm strike.
+
+Useful for attacking opponents directly beneath him.
+
+--------------------------------------------------
+
+j.2B — Diving Heel
+
+Startup: 11 frames
+Damage: 650
+
+A downward diagonal kick.
+
+Properties:
+
+- Changes airborne trajectory.
+- Accelerates descent.
+- Limited to once per jump.
+- Punishable on poorly spaced block.
+
+--------------------------------------------------
+
+j.2C — Atmospheric Breaker
+
+Startup: 12 frames
+Damage: 850
+
+A powerful upward airborne punch.
+
+Properties:
+
+- Launches the opponent farther upward.
+- Can be double-jump cancelled.
+- Can transition into aerial pursuit.
+- Limited to one full-strength launch per combo.
+
+--------------------------------------------------
+
+j.6C — Aerial Dominion
+
+Startup: 13 frames
+Damage: 900
+
+A forward-moving aerial shoulder strike.
+
+Properties:
+
+- Carries both fighters horizontally.
+- Excellent wall carry.
+- Consumes remaining additional aerial movement.
+- Special cancellable.
+
+==================================================
+10. TARGET COMBINATIONS
+==================================================
+
+LIGHT COMBINATION
+
+5A > 5A > 5A
+
+Restrained Jab > Crushing Straight > Dominating Uppercut
+
+Launches the opponent.
+
+Allows manual aerial pursuit.
+
+--------------------------------------------------
+
+MEDIUM COMBINATION
+
+5B > 5B > 5C
+
+Body Blow > Turning Elbow > Absolute Impact
+
+Creates substantial horizontal knockback.
+
+--------------------------------------------------
+
+HEAVY COMBINATION
+
+5C > 6C
+
+Absolute Impact > Crushing Descent
+
+Available as a dedicated follow-up when the first attack connects at close range.
+
+Causes ground bounce on a successful counter-hit starter.
+
+--------------------------------------------------
+
+PRESSURE COMBINATION
+
+5A > 5B > 6B
+
+Jab > Body Blow > Advancing Knee
+
+Useful for maintaining pressure.
+
+--------------------------------------------------
+
+LOW COMBINATION
+
+2A > 2B > 5B
+
+Reliable low hit-confirm sequence.
+
+--------------------------------------------------
+
+AERIAL COMBINATION
+
+j.A > j.B > j.2C > double jump > j.B > j.C
+
+Basic aerial extension.
+
+These combinations should coexist with manual Reverse Beat routes.
+
+Manual combinations should provide superior optimization potential.
+
+Do not automatically spend meter during target combinations.
+
+==================================================
+11. NORMAL THROWS
+==================================================
+
+B+C — Effortless Displacement
+
+Damage: 1,450
+
+He captures the opponent with one hand before throwing them forward.
+
+Properties:
+
+- Strong horizontal knockback.
+- Excellent wall carry.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+4B+C — Reverse Displacement
+
+Damage: 1,500
+
+He redirects the opponent behind him with minimal visible effort.
+
+Properties:
+
+- Side switch.
+- Useful for escaping the corner.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+j.B+C — Atmospheric Descent
+
+Damage: 1,450
+
+An airborne capture followed by a powerful downward throw.
+
+Properties:
+
+- Hard knockdown.
+- Maintains medium-range advantage.
+- Follows universal air-throw rules.
+
+==================================================
+12. SPECIAL MOVE — LIMITLESS BARRAGE
+==================================================
+
+Input: 236+A/B/C
+Airborne input: j.236+A/B/C
+
+He delivers a rapid series of punches surrounded by concentrated pressure.
+
+The individual punches occur at extraordinary speed.
+
+The animation should emphasize brief arm movement, overlapping impact flashes, and compressed-air explosions.
+
+--------------------------------------------------
+
+A VERSION — RESTRAINED BARRAGE
+
+Startup: 10 frames
+Damage: 850
+Hits: 4
+
+Properties:
+
+- Fastest version.
+- Short travel distance.
+- Reliable light-attack combo ender.
+- Limited recovery.
+- Leaves the opponent relatively close.
+
+--------------------------------------------------
+
+B VERSION — ADVANCING BARRAGE
+
+Startup: 15 frames
+Damage: 1,150
+Hits: 7
+
+Properties:
+
+- Moves forward.
+- Strong corner carry.
+- Excellent medium-attack combo ender.
+- Final hit launches slightly.
+- Can cancel into designated supers.
+
+--------------------------------------------------
+
+C VERSION — UNRESTRAINED BARRAGE
+
+Startup: 21 frames
+Damage: 1,450
+Hits: 10
+
+Properties:
+
+- Longest forward movement.
+- Increased guard damage.
+- Final punch causes wall bounce.
+- One hit of armor during late startup.
+- Punishable on block.
+
+--------------------------------------------------
+
+AIR VERSION
+
+j.236A:
+Short aerial punch combination.
+
+j.236B:
+Carries the opponent horizontally.
+
+j.236C:
+Ends with a downward strike causing sliding knockdown.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 236+A+C
+Airborne input: j.236+A+C
+
+Cost: 25%
+Startup: 11 frames
+Damage: 1,750
+Hits: 12
+
+Properties:
+
+- Fast forward movement.
+- Extended hitstun.
+- Final punch creates a launcher.
+- Allows jump-cancel follow-ups.
+- Causes wall bounce near the corner.
+
+The aerial enhanced version causes ground bounce.
+
+==================================================
+13. SPECIAL MOVE — CATACLYSMIC CHARGE
+==================================================
+
+Input: 41236+A/B/C
+Airborne input: j.41236+A/B/C
+
+He surrounds himself with compressed crimson energy before accelerating forward with a powerful shoulder and fist combination.
+
+This is his primary advancing special.
+
+--------------------------------------------------
+
+A VERSION
+
+Startup: 12 frames
+Damage: 900
+
+Properties:
+
+- Short travel distance.
+- Fastest recovery.
+- Useful for closing small gaps.
+- Reliable combo ender.
+
+--------------------------------------------------
+
+B VERSION
+
+Startup: 17 frames
+Damage: 1,150
+
+Properties:
+
+- Medium travel distance.
+- One hit of strike armor after startup.
+- Knocks opponents backward.
+- Useful against predictable pokes.
+
+--------------------------------------------------
+
+C VERSION
+
+Startup: 22 frames
+Damage: 1,400
+
+Properties:
+
+- Travels approximately two-thirds of the screen.
+- Destroys ordinary energy projectiles during active travel.
+- Causes wall bounce.
+- Significant recovery on block or miss.
+
+--------------------------------------------------
+
+CHARGED VERSION
+
+Input: 41236+[C]
+
+Maximum charge: 40 frames.
+
+Damage: 1,650
+
+Properties:
+
+- Greater travel distance.
+- Increased guard damage.
+- Two hits of late armor.
+- Causes extended wall splat.
+- Vulnerable to throws during grounded startup.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 41236+A+C
+
+Cost: 25%
+Startup: 13 frames
+Damage: 1,700
+
+Properties:
+
+- Improved acceleration.
+- Early strike armor after startup.
+- Enhanced projectile resistance.
+- Causes a launcher.
+- Allows aerial follow-ups.
+
+The aerial versions travel diagonally forward.
+
+==================================================
+14. SPECIAL MOVE — SILENT VERDICT
+==================================================
+
+Input: 236+E
+Airborne input: j.236+E
+
+He concentrates his supernatural pressure through his gaze.
+
+A nearly invisible shockwave erupts toward the opponent.
+
+His only visible movement is a slight narrowing of his eyes and a brief flash of crimson light.
+
+GROUND VERSION
+
+Startup: 17 frames
+Damage: 900
+
+Properties:
+
+- Full-screen horizontal reach.
+- Very fast projectile travel after startup.
+- Causes horizontal knockback.
+- Can punish predictable projectile recovery.
+- Loses to sufficiently powerful beams.
+- Cannot be reflected by ordinary physical counters.
+- Subject to standard projectile Shield rules.
+
+Provide a minimum readable startup animation and a distinct audio cue.
+
+The shockwave should have a visible distortion outline.
+
+--------------------------------------------------
+
+UPWARD VERSION
+
+Input: 236+E, then hold 8 during startup.
+
+Fires diagonally upward.
+
+Properties:
+
+- Excellent against airborne opponents.
+- Causes aerial stagger.
+- Can miss grounded targets.
+
+--------------------------------------------------
+
+AIR VERSION
+
+Input: j.236+E
+
+Fires diagonally downward.
+
+Hold 6 during startup to fire horizontally.
+
+Properties:
+
+- Briefly suspends airborne movement.
+- Useful for controlling landing space.
+- Can extend aerial combinations.
+- Limited to once per normal airborne state.
+
+--------------------------------------------------
+
+CHARGED VERSION
+
+Input: 236+[E]
+
+Maximum charge: 35 frames
+Damage: 1,250
+
+Properties:
+
+- Increased shockwave width.
+- Higher projectile durability.
+- Increased guard damage.
+- Causes wall bounce on counter hit.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 236+B+E
+
+Cost: 25%
+Damage: 1,500
+
+Releases three successive concentrated shockwaves.
+
+Properties:
+
+- Greater vertical coverage.
+- Extended hitstun.
+- Excellent projectile punishment.
+- Allows pursuit on successful hit.
+
+==================================================
+15. SPECIAL MOVE — GRAVITATIONAL CRUSH
+==================================================
+
+Input: 63214+A/B/C
+
+A close-range command grab.
+
+He extends one hand and captures the opponent within a sphere of concentrated pressure.
+
+He then releases the energy, sending the opponent violently away.
+
+This attack gives him a direct answer to opponents who become excessively defensive against his counters and armored strikes.
+
+--------------------------------------------------
+
+A VERSION
+
+Startup: 8 frames
+Damage: 1,600
+
+Properties:
+
+- Longest capture range.
+- Fastest version.
+- Creates medium-range separation.
+
+--------------------------------------------------
+
+B VERSION
+
+Startup: 10 frames
+Damage: 1,900
+
+Properties:
+
+- Medium capture range.
+- Causes hard knockdown.
+- Leaves the opponent relatively close.
+
+--------------------------------------------------
+
+C VERSION
+
+Startup: 13 frames
+Damage: 2,200
+
+Properties:
+
+- Shortest capture range.
+- Highest ordinary damage.
+- Throws the opponent toward the wall.
+- Causes wall splat near the corner.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 63214+A+C
+
+Cost: 25%
+Damage: 2,500
+
+Properties:
+
+- Improved capture range.
+- Faster startup.
+- Cinematic pressure eruption.
+- Allows a limited follow-up when used near the wall.
+
+COMMAND GRAB RULES
+
+- Cannot be throw-teched.
+- Cannot grab airborne opponents.
+- Cannot grab opponents during ordinary hitstun.
+- Cannot grab opponents during blockstun.
+- Fully punishable on whiff.
+- Does not automatically beat another command grab unless normal priority rules permit it.
+
+His command grabs should remain weaker than those of dedicated grapplers.
+
+==================================================
+16. SPECIAL MOVE — ATMOSPHERIC ERUPTION
+==================================================
+
+Input: 623+A/B/C
+
+He releases an upward explosion of concentrated pressure.
+
+This is his primary conventional anti-air special.
+
+--------------------------------------------------
+
+A VERSION
+
+Startup: 8 frames
+Damage: 900
+
+Properties:
+
+- Short vertical eruption.
+- Upper-body invulnerability.
+- Fastest anti-air version.
+- Reliable combo ender.
+
+--------------------------------------------------
+
+B VERSION
+
+Startup: 11 frames
+Damage: 1,150
+
+Properties:
+
+- Greater vertical coverage.
+- Two-hit pressure explosion.
+- Launches airborne opponents.
+- Allows limited aerial follow-ups.
+
+--------------------------------------------------
+
+C VERSION
+
+Startup: 15 frames
+Damage: 1,400
+
+Properties:
+
+- Large upward eruption.
+- Covers both sides near his body.
+- Launches opponents high into the air.
+- Can transition into aerial pursuit.
+- Highly punishable on block.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 623+A+C
+
+Cost: 25%
+Startup: 8 frames
+Damage: 1,550
+
+Properties:
+
+- Full strike invulnerability during initial startup.
+- Dedicated reversal.
+- Large circular eruption.
+- Hard knockdown.
+- Substantial recovery on block or whiff.
+
+==================================================
+17. SIGNATURE MECHANIC — ABSOLUTE COUNTER
+==================================================
+
+Input: 214+A/B/C
+Airborne input: j.214+A/B/C where specified.
+
+This is the character's defining special move.
+
+He assumes a calm defensive stance.
+
+If the opponent attacks during the correct counter window, he intercepts the attack and immediately retaliates.
+
+Each version covers different categories of attacks.
+
+Correct predictions generate significant damage and resource rewards.
+
+Incorrect predictions create substantial vulnerability.
+
+--------------------------------------------------
+
+A VERSION — UPPER INTERCEPTION
+
+Input: 214+A
+
+Startup: 3 frames
+Counter window: 16 frames
+Whiff recovery: 27 frames
+Damage: 1,500
+
+Counters:
+
+- Standing high attacks.
+- Overhead attacks.
+- Jump-in strikes.
+- Designated airborne physical specials.
+- High horizontal punches and kicks.
+
+Does not counter:
+
+- Low attacks.
+- Throws.
+- Projectiles.
+- Supers.
+- Uncounterable attacks.
+
+Successful animation:
+
+He catches or redirects the incoming attack with minimal movement before delivering a powerful upward strike.
+
+Successful counter properties:
+
+- Launches the opponent.
+- Allows aerial pursuit.
+- Generates 20 Resolve.
+
+--------------------------------------------------
+
+B VERSION — CENTRAL INTERCEPTION
+
+Input: 214+B
+
+Startup: 3 frames
+Counter window: 18 frames
+Whiff recovery: 30 frames
+Damage: 1,700
+
+Counters:
+
+- Standing mid attacks.
+- Crouching mid attacks.
+- Advancing physical specials.
+- Body-level strikes.
+- Designated armored attacks.
+
+Does not counter:
+
+- Lows.
+- Overheads.
+- Throws.
+- Projectiles.
+- Supers.
+
+Successful animation:
+
+He absorbs the incoming momentum and responds with a devastating straight punch.
+
+Successful counter properties:
+
+- Causes wall bounce.
+- Allows pursuit.
+- Generates 25 Resolve.
+
+--------------------------------------------------
+
+C VERSION — LOWER INTERCEPTION
+
+Input: 214+C
+
+Startup: 3 frames
+Counter window: 18 frames
+Whiff recovery: 30 frames
+Damage: 1,800
+
+Counters:
+
+- Low kicks.
+- Sweeps.
+- Sliding attacks.
+- Designated grounded low specials.
+
+Does not counter:
+
+- Mid attacks.
+- Overheads.
+- Throws.
+- Projectiles.
+- Supers.
+
+Successful animation:
+
+He interrupts the attack with a downward pressure strike that creates an expanding ground shockwave.
+
+Successful counter properties:
+
+- Causes ground bounce.
+- Allows a grounded follow-up.
+- Generates 25 Resolve.
+
+--------------------------------------------------
+
+ENHANCED VERSION — ABSOLUTE INTERCEPTION
+
+Input: 214+A+C
+
+Cost: 25%
+Startup: 1 frame
+Counter window: 20 frames
+Whiff recovery: 34 frames
+Damage: 2,200
+
+Counters:
+
+- Eligible high physical strikes.
+- Mid physical strikes.
+- Low physical strikes.
+- Airborne physical strikes.
+- Eligible ordinary projectiles.
+
+Does not counter:
+
+- Normal throws.
+- Command grabs.
+- Cinematic supers.
+- Ultimate attacks.
+- Uncounterable attacks.
+- Delayed environmental effects.
+
+Successful animation:
+
+Time appears to slow briefly.
+
+The opponent's attack stops.
+
+He opens his eyes and releases an explosive counter strike.
+
+Properties:
+
+- Causes extended launch.
+- Allows aerial follow-ups.
+- Generates 30 Resolve.
+- Can be super cancelled.
+- Cannot be activated during blockstun or hitstun.
+
+--------------------------------------------------
+
+AIRBORNE COUNTERS
+
+j.214+A
+
+Intercepts eligible aerial physical strikes.
+
+Successful response sends the opponent downward.
+
+Damage: 1,400
+
+j.214+B
+
+Intercepts eligible upward physical attacks.
+
+Successful response creates horizontal knockback.
+
+Damage: 1,600
+
+j.214+C
+
+Intercepts designated ordinary airborne projectiles.
+
+Successful response releases a returning pressure wave.
+
+Damage: 1,300
+
+j.214+A+C
+
+Enhanced aerial counter.
+
+Cost: 25%
+Damage: 1,950
+
+Covers eligible airborne physical attacks and ordinary projectiles.
+
+Limit aerial counter attempts to once per airborne state.
+
+==================================================
+18. SPECIAL MOVE — ENERGY REJECTION
+==================================================
+
+Input: 22+A/B/C
+
+A dedicated family of anti-projectile techniques.
+
+These moves should give him exceptional answers to zoning while requiring him to make deliberate predictions.
+
+--------------------------------------------------
+
+A VERSION — DISPERSION
+
+Input: 22+A
+
+Startup: 5 frames
+Active window: 20 frames
+
+He sweeps one hand sideways and destroys an incoming ordinary projectile.
+
+Properties:
+
+- Destroys eligible projectiles.
+- Does not return damage.
+- Fastest recovery.
+- Generates 10 Resolve on success.
+- Vulnerable to physical attacks.
+
+--------------------------------------------------
+
+B VERSION — REFLECTION
+
+Input: 22+B
+
+Startup: 6 frames
+Active window: 16 frames
+
+He releases a pressure wave that reflects eligible projectiles.
+
+Properties:
+
+- Returns eligible ordinary projectiles.
+- Reflected damage uses the original projectile's base damage with appropriate scaling.
+- Generates 15 Resolve on success.
+- Does not reflect supers or persistent beams.
+
+--------------------------------------------------
+
+C VERSION — RETALIATION
+
+Input: 22+C
+
+Startup: 7 frames
+Active window: 15 frames
+Whiff recovery: 32 frames
+
+He intercepts an incoming projectile and immediately responds with a full-screen concentrated shockwave.
+
+Damage: 1,500
+
+Properties:
+
+- Destroys eligible incoming projectiles.
+- Launches a retaliatory pressure attack.
+- Generates 20 Resolve.
+- Causes wall bounce on counter hit.
+- Can be blocked by the opponent if sufficient recovery time remains.
+
+--------------------------------------------------
+
+ENHANCED VERSION — TOTAL REJECTION
+
+Input: 22+A+C
+
+Cost: 25%
+Startup: 3 frames
+Active window: 24 frames
+
+Creates a temporary pressure barrier.
+
+Properties:
+
+- Destroys multiple ordinary projectile hits.
+- Can absorb designated standard beam attacks.
+- Releases a retaliatory shockwave.
+- Generates 25 Resolve on success.
+- Does not absorb cinematic supers or ultimate attacks.
+- Remains vulnerable to throws.
+
+==================================================
+19. SPECIAL MOVE — DOMINION FIELD
+==================================================
+
+Input: 214+E
+Airborne input: j.214+E
+
+He releases a circular burst of supernatural pressure from his body.
+
+Startup: 18 frames
+Damage: 1,000
+
+Properties:
+
+- Hits on both sides.
+- Creates substantial pushback.
+- Destroys ordinary projectiles.
+- Useful against cross-ups.
+- Can interrupt predictable pressure gaps.
+- Does not possess full strike invulnerability.
+- Punishable on block.
+
+CHARGED VERSION
+
+Input: 214+[E]
+
+Maximum charge: 35 frames
+Damage: 1,350
+
+Properties:
+
+- Increased radius.
+- Increased guard damage.
+- Causes wall bounce.
+- Greater recovery on whiff.
+
+AIR VERSION
+
+Creates a spherical aerial pressure wave.
+
+Properties:
+
+- Briefly suspends movement.
+- Pushes opponents away.
+- Alters landing timing.
+- Limited to once per jump.
+
+ENHANCED VERSION
+
+Input: 214+B+E
+
+Cost: 25%
+Damage: 1,500
+
+Properties:
+
+- Faster startup.
+- Larger radius.
+- Launches nearby opponents.
+- Allows aerial follow-ups.
+
+==================================================
+20. SPECIAL MOVEMENT — IMPERIAL STEP
+==================================================
+
+Input: 22+E
+
+He briefly compresses the space around himself and advances with incredible speed.
+
+This movement resembles an explosive burst of acceleration.
+
+It should have a visible starting animation and a short trail of distorted air.
+
+Tap E:
+
+Perform a short forward movement.
+
+Hold E:
+
+Perform a longer forward movement.
+
+Hold 4 during movement:
+
+Perform a retreating variation.
+
+Properties:
+
+- Can pass through eligible ordinary projectiles during a limited travel window.
+- Cannot pass through physical attacks.
+- Cannot freely cross through opponents.
+- Does not deal damage by itself.
+- Has vulnerable startup and recovery.
+
+FOLLOW-UPS
+
+A — Instant Palm
+
+A fast short-range strike.
+
+Damage: 550
+
+B — Crushing Shoulder
+
+An advancing mid attack.
+
+Damage: 850
+
+C — Imperial Fist
+
+A heavy advancing punch.
+
+Damage: 1,100
+
+2B — Advancing Low
+
+A sliding low kick.
+
+Damage: 600
+
+B+C — Gravitational Capture
+
+A short-range command grab.
+
+Damage: 1,700
+
+4 — Retreat
+
+Cancels the movement into a backward step.
+
+E — Sudden Stop
+
+Ends the movement early.
+
+Allow these follow-ups only during the designated Imperial Step state.
+
+This stance should provide deliberate approach options and pressure resets.
+
+==================================================
+21. SPECIAL MOVEMENT — RELENTLESS PURSUIT
+==================================================
+
+Input: 6+A+E
+Airborne input: j.6+A+E
+
+A high-speed homing attack.
+
+He surrounds himself with crimson pressure and accelerates toward the opponent.
+
+Startup: 21 frames in neutral
+Damage: 750
+
+Properties:
+
+- Travels toward the opponent's current position.
+- Can approach airborne opponents.
+- Destroys ordinary single-hit projectiles during active travel.
+- Loses to dedicated anti-air attacks.
+- Loses to sufficiently powerful beams.
+- Can be Shielded.
+- Limited tracking after movement begins.
+- Disadvantageous on block.
+
+ON HIT
+
+Allows follow-ups into:
+
+- j.A
+- j.B
+- j.C
+- j.2C
+- Aerial special attacks
+
+COMBO VERSION
+
+The following attacks allow a faster pursuit cancel:
+
+- 5A > 5A > 5A
+- 5C
+- 5[C]
+- 2C
+- 3C
+- j.E
+- j.2C
+- 623C
+- Successful Upper Interception.
+- Successful Central Interception.
+- Successful Absolute Interception.
+
+Limit Relentless Pursuit to once per ordinary combo.
+
+==================================================
+22. CHARACTER-SPECIFIC RESOURCE
+==================================================
+
+RESOLVE
+
+Create a unique resource ranging from 0 to 100.
+
+Display it beneath his health bar.
+
+Resolve represents his escalating concentration and willingness to unleash greater amounts of power.
+
+RESOURCE GENERATION
+
+Successful Upper Interception: 20
+Successful Central Interception: 25
+Successful Lower Interception: 25
+Successful Absolute Interception: 30
+Successful projectile dispersion: 10
+Successful projectile reflection: 15
+Successful projectile retaliation: 20
+Successful Shield Counter: 10
+Successful armored absorption: 5
+Heavy counter hit: 8
+Successful command grab: 8
+
+Allow ordinary combat to generate a small amount of Resolve.
+
+Do not allow passive resource generation while standing still.
+
+Do not generate additional Resolve from every individual hit of a multi-hit move.
+
+MAXIMUM RESOURCE
+
+At 100 Resolve, the character's eyes begin glowing more intensely.
+
+Small crimson particles rise from his shoulders.
+
+A distinct audio cue signals that his power state is available.
+
+==================================================
+23. CHARACTER-SPECIFIC POWER STATE
+==================================================
+
+UNBOUND CONVICTION
+
+Input: 4+A+E
+
+Requirement: 100 Resolve
+
+Duration: 12 seconds
+
+He unfolds his arms, clenches his fists, and releases a massive aura of concentrated power.
+
+The ground beneath him fractures.
+
+The background briefly darkens.
+
+His ordinary aura becomes larger and more unstable.
+
+ACTIVATION RULES
+
+- Consumes all Resolve.
+- Does not deal direct damage.
+- Cannot activate during hitstun or blockstun.
+- Has vulnerable recovery when activated carelessly.
+- Cannot regenerate Resolve during activation.
+
+BENEFITS
+
+- 12% increased damage.
+- 8% increased movement speed.
+- Increased guard damage.
+- Heavy attacks reach maximum charge faster.
+- Successful ordinary counters gain improved follow-up opportunities.
+- Cataclysmic Charge gains improved projectile resistance.
+- Invisible pressure attacks become slightly wider.
+- Relentless Pursuit may be used twice per combo.
+- Access to two exclusive special moves.
+- Access to an empowered ultimate attack.
+
+Do not grant:
+
+- Permanent armor.
+- Passive invulnerability.
+- Automatic counters.
+- Unlimited pursuit attacks.
+- Infinite resource generation.
+- Unrestricted combo resets.
+
+Maintain regular damage scaling and hitstun deterioration.
+
+==================================================
+24. POWER-STATE-EXCLUSIVE SPECIALS
+==================================================
+
+EXCLUSIVE SPECIAL 1 — WORLD COLLAPSE
+
+Input: 623+E
+
+Available only during Unbound Conviction.
+
+He raises one hand and releases a tremendous explosion of gravitational pressure.
+
+Startup: 20 frames
+Damage: 1,800
+
+Properties:
+
+- Large circular hitbox.
+- Hits on both sides.
+- Launches nearby opponents.
+- Destroys ordinary projectiles.
+- Causes substantial guard damage.
+- Can extend a combo once.
+- Consumes three seconds of remaining transformation time.
+
+Airborne version available.
+
+--------------------------------------------------
+
+EXCLUSIVE SPECIAL 2 — FINAL AUTHORITY
+
+Input: 41236+E
+
+Available only during Unbound Conviction.
+
+He moves forward with extraordinary acceleration before delivering a single overwhelming punch.
+
+Startup: 18 frames
+Damage: 2,000
+
+Properties:
+
+- Travels nearly three-quarters of the screen.
+- Two hits of late strike armor.
+- Causes extended wall splat.
+- Generates powerful horizontal knockback.
+- Punishable on block.
+- Consumes four seconds of remaining transformation time.
+
+This technique should feel exceptionally powerful without becoming an unavoidable neutral skip.
+
+==================================================
+25. SUPER ATTACK 1 — CRIMSON CATACLYSM
+==================================================
+
+Input: 236236+A
+Airborne input: j.236236+A
+
+Cost: 50%
+Damage: 3,200
+
+He extends one hand and creates an enormous sphere of compressed crimson energy.
+
+The sphere expands rapidly before being launched toward the opponent.
+
+Properties:
+
+- Full-screen projectile.
+- High projectile priority.
+- Multiple hits.
+- Substantial guard damage.
+- Excellent combo ender.
+- Causes wall break when appropriate.
+- Blockable.
+- Punishable if avoided at close range.
+
+GROUND VERSION
+
+Travels horizontally.
+
+Hold 8 during activation to launch diagonally upward.
+
+AIR VERSION
+
+Travels diagonally downward.
+
+Hold 6 during activation to fire horizontally.
+
+UNBOUND CONVICTION VARIATION
+
+Damage: 3,500
+
+The sphere becomes larger and produces a second visual pressure eruption.
+
+==================================================
+26. SUPER ATTACK 2 — INFINITE DOMINION
+==================================================
+
+Input: 236236+B
+Airborne input: j.236236+B
+
+Cost: 50%
+Damage: 3,300
+
+A cinematic barrage of extraordinary physical attacks.
+
+OPENING
+
+He performs a rapid advancing punch.
+
+If the opening connects, the cinematic begins.
+
+SEQUENCE
+
+1. A heavy body blow.
+2. An upward strike.
+3. A series of nearly invisible punches.
+4. A rapid movement behind the opponent.
+5. A descending elbow.
+6. A final concentrated shockwave.
+
+Properties:
+
+- Strike-based opening.
+- Blockable.
+- Can connect against airborne opponents.
+- Excellent corner carry.
+- Reliable combo finisher.
+- Ends in hard knockdown.
+
+If the initial strike misses, the full cinematic does not begin.
+
+==================================================
+27. SUPER ATTACK 3 — ABSOLUTE DENIAL
+==================================================
+
+Input: 214214+B
+
+Cost: 50%
+Damage: 3,600
+
+A cinematic counter super.
+
+He closes his eyes and assumes a completely relaxed posture.
+
+Counter startup: 1 frame
+Counter window: 30 frames
+Whiff recovery: 45 frames
+
+If an eligible attack connects during the counter window, the screen briefly darkens.
+
+The opponent's attack appears to stop in place.
+
+He opens his eyes.
+
+A circular wave of pressure erupts outward before he delivers a single devastating counter punch.
+
+COUNTER COVERAGE
+
+- High physical strikes.
+- Mid physical strikes.
+- Low physical strikes.
+- Airborne physical attacks.
+- Ordinary projectiles.
+- Eligible non-cinematic special attacks.
+
+Does not counter:
+
+- Throws.
+- Command grabs.
+- Cinematic supers.
+- Ultimate attacks.
+- Explicitly uncounterable attacks.
+
+The meter is consumed upon activation regardless of success.
+
+On a successful counter, create hard knockdown and strong positional advantage.
+
+Do not allow additional combo extensions after the completed cinematic.
+
+==================================================
+28. ULTIMATE ATTACK — END OF ALL RESISTANCE
+==================================================
+
+Input: 236236+C
+Airborne input: j.236236+C
+
+Cost: 100%
+Damage: 4,800
+
+His strongest cinematic offensive attack.
+
+OPENING
+
+He concentrates an immense amount of pressure into one fist before performing a sudden forward strike.
+
+If the opening connects, the cinematic begins.
+
+CINEMATIC SEQUENCE
+
+1. The camera moves close to his face.
+
+2. His eyes briefly illuminate.
+
+3. He delivers a powerful upward punch that launches the opponent far above the arena.
+
+4. He appears beside the airborne opponent and delivers several crushing attacks.
+
+5. The environment begins distorting under the accumulated energy.
+
+6. He returns to the ground and raises one hand.
+
+7. An enormous crimson energy sphere forms above his palm.
+
+8. Floating debris begins rotating around the sphere.
+
+9. He launches the sphere toward the opponent.
+
+10. The energy collapses inward before erupting into a massive explosion.
+
+11. The camera pulls back to reveal the expanding shockwave.
+
+12. He stands calmly as the surrounding energy dissipates.
+
+Properties:
+
+- Strike-based opening.
+- Blockable.
+- Can connect against grounded and airborne opponents.
+- Causes hard knockdown.
+- Causes wall break when appropriate.
+- Substantial recovery on miss.
+
+==================================================
+29. EMPOWERED ULTIMATE
+==================================================
+
+BEYOND CONVICTION
+
+Input: 236236+C during Unbound Conviction.
+
+Additional requirement: Health at or below 25%.
+
+Cost: 100% universal meter and all remaining transformation duration.
+
+Damage: 5,400
+
+This replaces the standard ultimate under the specified conditions.
+
+His composure finally breaks.
+
+He releases an enormous uncontrolled surge of crimson energy before gathering it into a single attack.
+
+The surrounding environment becomes almost completely monochromatic.
+
+Only his aura and eyes retain their color.
+
+The final attack creates several expanding rings of compressed energy before the screen is consumed by brilliant white light.
+
+After the attack:
+
+- Unbound Conviction immediately ends.
+- Resolve resets to zero.
+- His aura temporarily disappears.
+- He returns to his ordinary fighting stance.
+
+Preserve the underlying counterplay of the standard ultimate.
+
+==================================================
+30. COUNTER SYSTEM IMPLEMENTATION
+==================================================
+
+Create explicit attack classification metadata.
+
+Each attack in the combat system should identify applicable categories.
+
+Suggested categories:
+
+- HIGH_STRIKE
+- MID_STRIKE
+- LOW_STRIKE
+- OVERHEAD
+- AIR_STRIKE
+- PROJECTILE
+- BEAM
+- THROW
+- COMMAND_THROW
+- SUPER
+- ULTIMATE
+- UNCOUNTERABLE
+
+Counter eligibility should be determined through explicit attack metadata.
+
+Do not use animation names alone to determine counter behavior.
+
+COUNTER PRIORITY
+
+When a physical attack contacts an active eligible counter:
+
+1. Confirm that the defender is in an active counter state.
+
+2. Verify that the incoming attack is counterable.
+
+3. Check the attack classification against the selected counter.
+
+4. Prevent normal damage and hitstun from that specific intercepted hit.
+
+5. Trigger the appropriate response animation.
+
+6. Apply the designated counterattack damage.
+
+7. Award Resolve.
+
+8. Apply appropriate knockback and follow-up rules.
+
+9. Prevent the same intercepted attack from triggering multiple counter responses.
+
+COUNTER LIMITATIONS
+
+- Counters cannot activate during ordinary hitstun.
+- Counters cannot activate during ordinary blockstun.
+- Counters cannot be chained directly into one another.
+- Missed counters cannot be freely Roman Cancelled.
+- A successful counter may be Roman Cancelled during designated recovery frames.
+- Throws defeat physical counter stances.
+- Delayed attacks can punish early counter attempts.
+- Aerial counters are limited to one attempt per airborne state.
+
+Provide distinct visual effects for each counter category so both players can identify the selected defensive option.
+
+==================================================
+31. SPECIAL CANCEL RULES
+==================================================
+
+GROUND NORMAL CANCELS
+
+5A:
+Can cancel into fast martial arts specials.
+
+5B:
+Can cancel into all ordinary strike specials.
+
+5C:
+Can cancel into advancing specials, energy attacks, and pursuit on hit.
+
+2A:
+Can cancel into fast strike specials.
+
+2B:
+Can cancel into medium and heavy normals or specials.
+
+2C:
+Can jump cancel or pursuit cancel on successful hit.
+
+6A:
+Can cancel into Atmospheric Eruption.
+
+6B:
+Can cancel into martial arts specials.
+
+6C:
+Can special cancel on counter hit.
+
+3C:
+Can jump cancel or pursuit cancel.
+
+4B:
+Can cancel into designated counter stances or energy attacks.
+
+--------------------------------------------------
+
+AERIAL CANCELS
+
+j.A:
+Can chain into j.B, j.C, j.E, and aerial specials.
+
+j.B:
+Can chain into j.C, j.2C, j.E, and aerial specials.
+
+j.2C:
+Can double-jump cancel or pursuit cancel.
+
+j.C:
+Can cancel into selected aerial specials.
+
+j.E:
+Can cancel into Relentless Pursuit on hit.
+
+--------------------------------------------------
+
+COUNTER CANCELS
+
+Successful Upper Interception:
+Jump cancel or pursuit cancel.
+
+Successful Central Interception:
+Pursuit cancel or designated advancing special.
+
+Successful Lower Interception:
+Grounded normal follow-up.
+
+Successful Absolute Interception:
+Jump cancel, pursuit cancel, or super cancel.
+
+--------------------------------------------------
+
+REVERSE BEAT
+
+Allow heavier normals to cancel into weaker unused normals.
+
+Apply established Reverse Beat damage scaling and frame-advantage penalties.
+
+Prevent repeated use of the same normal from resetting the complete attack chain.
+
+==================================================
+32. COMBO ROUTES
+==================================================
+
+Implement and test the following intended routes.
+
+BEGINNER COMBO 1
+
+5A > 5A > 5A > Relentless Pursuit >
+j.A > j.B > j.C
+
+--------------------------------------------------
+
+BEGINNER COMBO 2
+
+2A > 2B > 5B > 236B
+
+--------------------------------------------------
+
+BEGINNER COMBO 3
+
+5B > 5B > 5C > 41236A
+
+--------------------------------------------------
+
+STANDARD GROUNDED COMBO
+
+2B > 5B > 5C > 236B
+
+--------------------------------------------------
+
+STANDARD AERIAL COMBO
+
+2B > 5B > jc > j.B > j.A >
+j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+STANDARD BREAD-AND-BUTTER COMBO
+
+2B > 5B > 2C > Relentless Pursuit >
+j.B > j.A > j.2C > djc >
+j.B > j.C > j.236C
+
+--------------------------------------------------
+
+HEAVY STARTER COMBO
+
+5C > Relentless Pursuit >
+j.B > j.A > j.2C >
+djc > j.B > j.C > j.236B
+
+--------------------------------------------------
+
+ANTI-AIR COMBO
+
+6A > 623C > Relentless Pursuit >
+j.B > j.A > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+UPPER COUNTER COMBO
+
+Successful 214A > Relentless Pursuit >
+j.B > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+CENTRAL COUNTER COMBO
+
+Successful 214B > wall bounce >
+dash > 5B > 2C > Relentless Pursuit >
+j.B > j.C
+
+--------------------------------------------------
+
+LOW COUNTER COMBO
+
+Successful 214C > ground bounce >
+5B > 5C > 236B
+
+--------------------------------------------------
+
+ENHANCED COUNTER COMBO
+
+Successful 214A+C > 5B > 2C >
+Relentless Pursuit > j.B > j.2C >
+djc > j.B > j.C > j.236C
+
+--------------------------------------------------
+
+PROJECTILE PUNISH COMBO
+
+Successful 22C > wall bounce >
+41236B > Roman Cancel >
+dash > 5B > 2C >
+Relentless Pursuit > j.B > j.C
+
+--------------------------------------------------
+
+ENHANCED BARRAGE COMBO
+
+2B > 5B > 236A+C >
+jc > j.B > j.A > j.2C >
+djc > j.B > j.C
+
+--------------------------------------------------
+
+WALL-BOUNCE COMBO
+
+5[C] > wall bounce >
+dash > 5B > 3C > jc >
+j.B > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+CORNER COMBO
+
+2B > 5B > 5C > 236A+C >
+5B > 3C > jc > j.B >
+j.2C > djc > j.B > j.C >
+j.236C
+
+--------------------------------------------------
+
+ROMAN CANCEL COMBO
+
+2B > 5B > 5C > 41236C >
+Roman Cancel > dash > 5B >
+2C > Relentless Pursuit >
+j.B > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+METERED SUPER COMBO
+
+2B > 5B > 5C > 236B > 236236A
+
+--------------------------------------------------
+
+PHYSICAL SUPER COMBO
+
+5B > 5B > 5C > 41236B > 236236B
+
+--------------------------------------------------
+
+COUNTER INTO SUPER
+
+Successful 214A+C > 236236B
+
+--------------------------------------------------
+
+ULTIMATE COMBO
+
+2B > 5B > 2C > Relentless Pursuit >
+j.B > j.C > j.236236C
+
+--------------------------------------------------
+
+UNBOUND CONVICTION COMBO
+
+5B > 5C > Relentless Pursuit >
+j.B > j.2C > djc > j.B > j.E >
+Relentless Pursuit > j.B > j.C >
+j.623E
+
+--------------------------------------------------
+
+ADVANCED TRANSFORMATION COMBO
+
+Successful 214B > wall bounce >
+dash > 5B > 236A+C >
+jc > j.B > j.2C >
+Relentless Pursuit > j.B > j.E >
+Relentless Pursuit > j.B > j.C >
+j.236236A
+
+Validate every route against the actual combat engine.
+
+Adjust cancel windows, hitstun, launch angles, gravity, and intended follow-ups where necessary.
+
+Do not silently grant unrestricted cancels simply to make a proposed combo work.
+
+==================================================
+33. OFFENSIVE PRESSURE AND MIX-UPS
+==================================================
+
+BASIC BLOCKSTRING
+
+5A > 5A > 5B > 236A
+
+--------------------------------------------------
+
+LOW MIX-UP
+
+5A > 5B > delayed 2B
+
+--------------------------------------------------
+
+OVERHEAD MIX-UP
+
+5A > 5B > delayed 6C
+
+--------------------------------------------------
+
+THROW RESET
+
+5A > 5A > short dash > B+C
+
+--------------------------------------------------
+
+COMMAND GRAB RESET
+
+5A > 5B > delayed 63214A
+
+--------------------------------------------------
+
+COUNTER TRAP
+
+5A > 5B > 4B > 214B
+
+This sequence attempts to intercept an opponent challenging the pressure gap.
+
+It must lose to hesitation, throws, and inappropriate counter coverage.
+
+--------------------------------------------------
+
+ANTI-AIR COUNTER TRAP
+
+5B > 4B > 214A
+
+Designed to catch an opponent attempting to jump forward after pressure.
+
+--------------------------------------------------
+
+LOW COUNTER TRAP
+
+5A > delayed 214C
+
+Designed to intercept predictable low defensive buttons.
+
+--------------------------------------------------
+
+ARMORED PRESSURE
+
+5A > 5B > delayed 41236B
+
+Creates an armored interruption attempt.
+
+Must remain vulnerable to throws and multi-hit attacks.
+
+--------------------------------------------------
+
+IMPERIAL STEP PRESSURE
+
+22E > A
+
+Fast approaching strike.
+
+22E > B
+
+Advancing pressure.
+
+22E > C
+
+Heavy counter-hit attempt.
+
+22E > 2B
+
+Low mix-up.
+
+22E > B+C
+
+Command-grab attempt.
+
+22E > E > 214B
+
+Sudden stop into counter.
+
+--------------------------------------------------
+
+EMPTY JUMP MIX-UP
+
+Forward jump > land > 2B
+
+Alternative:
+
+Forward jump > land > 63214A
+
+All pressure resets should contain legitimate defensive opportunities.
+
+==================================================
+34. DEFENSIVE OPTIONS
+==================================================
+
+This character should possess one of the strongest defensive toolkits in the entire roster.
+
+Available defensive options:
+
+- Universal Shield.
+- Universal Shield Counter.
+- Faultless Defense.
+- Burst.
+- Fast crouching jab.
+- Universal 6A anti-air.
+- 2C launcher.
+- Atmospheric Eruption.
+- Enhanced Atmospheric Eruption.
+- Upper Interception.
+- Central Interception.
+- Lower Interception.
+- Absolute Interception.
+- Projectile Dispersion.
+- Projectile Reflection.
+- Projectile Retaliation.
+- Total Rejection.
+- Immovable Stance.
+- Absolute Denial super.
+- Backdash.
+- Air dash.
+- Double jump.
+
+His defensive depth should come from selecting the correct response.
+
+Avoid allowing a single counter input to invalidate every offensive option.
+
+His most powerful universal defensive responses must require meter or expose him to substantial recovery.
+
+==================================================
+35. PROJECTILE INTERACTIONS
+==================================================
+
+Establish clear projectile priority levels.
+
+PRIORITY LEVEL 1
+
+Ordinary energy bolts.
+Small projectiles.
+Basic pressure waves.
+
+PRIORITY LEVEL 2
+
+Silent Verdict.
+Charged ordinary projectiles.
+Concentrated pressure attacks.
+
+PRIORITY LEVEL 3
+
+Enhanced Silent Verdict.
+Large persistent energy attacks.
+Standard beams.
+Enhanced projectiles.
+
+PRIORITY LEVEL 4
+
+Cinematic super attacks.
+Ultimate attacks.
+
+Ordinary armored movement should defeat only explicitly eligible projectiles.
+
+Projectile counters must respect their designated priority limits.
+
+Silent Verdict should remain visually distinguishable despite its compressed-air appearance.
+
+==================================================
+36. VISUAL AND AUDIO DESIGN
+==================================================
+
+LIGHT ATTACKS
+
+- Deep, compact impact sounds.
+- Minimal movement.
+- Small circular shockwaves.
+- Brief hitstop.
+
+MEDIUM ATTACKS
+
+- Heavy bass impact.
+- Compressed-air distortion.
+- Crimson flashes.
+- Moderate camera shake.
+
+HEAVY ATTACKS
+
+- Brief silence immediately before impact.
+- Large circular pressure rings.
+- Deep explosive sound.
+- Visible ground fractures.
+- Substantial hitstop.
+- Strong directional knockback.
+
+COUNTERATTACKS
+
+- Distinct metallic interception sound.
+- Brief localized time slowdown.
+- White flash around the intercepted attack.
+- Short pause before retaliation.
+- Deep impact sound during the counterattack.
+
+PRESSURE ATTACKS
+
+- Distorted air.
+- Expanding translucent rings.
+- Low-frequency energy sounds.
+- Crimson directional outlines.
+
+TRANSFORMATION
+
+- Rising environmental pressure.
+- Floating debris.
+- Distorted background.
+- Expanding crimson aura.
+- Darkened surroundings.
+- Pulsating electrical effects.
+
+SUPER ATTACKS
+
+- Dynamic camera movement.
+- Facial close-ups.
+- Environment distortion.
+- Dramatic impact lighting.
+- Large pressure rings.
+- Heavy cinematic audio.
+
+Provide accessibility options for reduced flashes, screen shake, and distortion.
+
+==================================================
+37. STRENGTHS AND WEAKNESSES
+==================================================
+
+STRENGTHS
+
+- Exceptional raw damage.
+- Extremely powerful counterattacks.
+- High health.
+- Strong defensive options.
+- Excellent anti-air control.
+- Powerful projectile punishment.
+- Excellent horizontal reach.
+- Strong armored attacks.
+- Devastating counter-hit conversions.
+- Exceptional wall carry.
+- Strong comeback potential.
+
+WEAKNESSES
+
+- Slower ordinary attacks than dedicated rushdown characters.
+- Large hurtbox.
+- Limited conventional high-low mix-ups.
+- Counterattacks require accurate predictions.
+- Substantial recovery on incorrect counter attempts.
+- Vulnerable to throws while countering.
+- Vulnerable to delayed offensive timing.
+- Limited sustained aerial mobility.
+- Command grabs are slower than those of dedicated grapplers.
+- Powerful attacks require commitment.
+- Meter dependence for his strongest defensive options.
+
+==================================================
+38. DAMAGE AND BALANCING TARGETS
+==================================================
+
+Assuming a standard opponent with 10,000 health:
+
+Light starter combo:
+2,000–2,500 damage
+
+Medium starter combo:
+2,700–3,300 damage
+
+Heavy starter combo:
+3,200–3,900 damage
+
+Successful counter combo:
+3,300–4,100 damage
+
+Optimized meterless combo:
+3,500–4,100 damage
+
+25% meter combo:
+3,800–4,500 damage
+
+50% meter combo:
+4,300–5,100 damage
+
+100% meter combo:
+5,200–6,200 damage
+
+Optimized Unbound Conviction combo:
+5,300–6,300 damage
+
+Maximum-resource low-health cinematic combo:
+Approximately 7,000 damage
+
+These values are initial balancing targets.
+
+Apply universal damage scaling, hitstun deterioration, gravity scaling, counter-hit scaling, minimum damage, and combo limitations.
+
+Successful counters should receive dedicated starter scaling to prevent excessive damage from defensive reads.
+
+Prevent infinite loops involving:
+
+- Repeated counterattack activations.
+- Wall bounces.
+- Gravitational Crush.
+- Relentless Pursuit.
+- Enhanced barrages.
+- Airborne pressure attacks.
+- Resolve generation.
+- Transformation extensions.
+
+==================================================
+39. AI BEHAVIOR
+==================================================
+
+Create AI behavior reflecting the character's disciplined personality.
+
+BEGINNER AI
+
+- Uses basic punches and kicks.
+- Performs short combinations.
+- Occasionally uses pressure attacks.
+- Rarely attempts specialized counters.
+
+INTERMEDIATE AI
+
+- Uses anti-air attacks.
+- Attempts projectile counters.
+- Performs basic aerial combinations.
+- Uses armored movement.
+- Occasionally attempts command grabs.
+
+ADVANCED AI
+
+- Recognizes repeated offensive patterns.
+- Uses appropriate counter categories.
+- Converts successful counters into practical combinations.
+- Uses Imperial Step follow-ups.
+- Manages Resolve.
+- Activates Unbound Conviction strategically.
+
+EXPERT AI
+
+- Conditions opponents through stagger pressure.
+- Varies defensive timing.
+- Punishes predictable projectile patterns.
+- Uses optimized counter conversions.
+- Performs advanced transformation combinations.
+- Maintains deliberate spacing.
+
+AI must use observable gameplay information and configurable reaction delays.
+
+Do not allow the AI to read future inputs, access buffered player commands, or select perfect counters through hidden information.
+
+==================================================
+40. COMPLETE IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Implement this character within our existing fighting-game architecture.
+
+Include:
+
+- Complete character data.
+- Grounded movement.
+- Aerial movement.
+- All standing normals.
+- All crouching normals.
+- All aerial normals.
+- All command normals.
+- Target combinations.
+- Normal throws.
+- Command grabs.
+- Physical counters.
+- Projectile counters.
+- Aerial counters.
+- Armored attacks.
+- Invisible pressure attacks.
+- Advancing specials.
+- Imperial Step.
+- Relentless Pursuit.
+- Resolve resource.
+- Unbound Conviction.
+- Transformation-exclusive specials.
+- Enhanced specials.
+- Super attacks.
+- Ultimate attacks.
+- Low-health ultimate variation.
+- Hitboxes.
+- Hurtboxes.
+- Collision detection.
+- Attack classification metadata.
+- Counter eligibility metadata.
+- Frame data.
+- Hitstop.
+- Blockstun.
+- Hitstun.
+- Knockdown.
+- Wall bounce.
+- Ground bounce.
+- Wall splat.
+- Wall break.
+- Projectile clashes.
+- Combo scaling.
+- Input buffering.
+- Cancel windows.
+- Controller compatibility.
+- Keyboard compatibility.
+- Training-mode command list.
+- Training-mode combo trials.
+- Counterattack training drills.
+- AI behavior.
+- Visual effects.
+- Audio hooks.
+- Animation state transitions.
+- Resource UI.
+- Rollback-compatible gameplay state.
+
+Preserve the existing game's architecture and previously implemented universal systems.
+
+Before completing implementation, verify that:
+
+1. Every special move has a practical and unique input.
+
+2. Character-specific commands do not accidentally override universal mechanics.
+
+3. Every ground and aerial normal functions correctly.
+
+4. Every counter correctly identifies eligible incoming attacks.
+
+5. Throws and command grabs properly defeat counter stances.
+
+6. Every listed combo is tested against the actual combat engine.
+
+7. Projectile counters correctly respect projectile priority.
+
+8. Armored attacks retain appropriate vulnerabilities.
+
+9. Resolve correctly accumulates, activates, and resets.
+
+10. Transformation-exclusive attacks consume the appropriate remaining duration.
+
+11. Enhanced specials consume the correct meter amount.
+
+12. Relentless Pursuit cannot create infinite aerial loops.
+
+13. All attacks have appropriate defensive counterplay.
+
+14. Invisible pressure attacks remain readable during competitive gameplay.
+
+15. The character functions consistently on both sides of the screen.
+
+16. The character can be selected, controlled, trained against, and played through complete matches.
+
+The finished character should feel like an overwhelming force of nature controlled by an exceptionally disciplined martial artist.
+
+His most intimidating moment should occur when he stands completely still.
+
+The opponent should have to consider whether attacking him is worth the risk.
+
+A successful defensive prediction should feel extraordinarily satisfying.
+
+A failed prediction should create an equally meaningful opportunity for the opponent.

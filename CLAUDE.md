@@ -140,8 +140,21 @@ Build in order, one at a time, each through the full checklist, contact audit an
     install (an install-only special, two pursuits a combo, two air dashes), two air actions per jump, target combos,
     a reflect, a rush cinematic super, a directional teleport super, an ultimate with a low-health version, and
     projectile priority levels. Projectile rule: his beam can follow his bolts only once they have resolved.
+14. COUNTER_POWERHOUSE (no spec ID given; spec-counter_powerhouse.txt): the counter-based powerhouse. His look is
+    original already (bronze skin, silver hair, amber eyes), but his kit and manner follow Dragon Ball Super's Jiren
+    (arms folded, stoic "strength through mastery", a shockwave fired by a glare, near-invisible rapid punches, a
+    giant crimson energy sphere super, composure breaking at low health): give him an original name, and keep the
+    crimson-on-charcoal suit and chest emblem from reading as that character's uniform. The three counters by height
+    are a genre staple (no rename needed). Needs attack-category metadata on every move of every fighter (high, mid,
+    low, overhead, air, projectile, beam, throw, command throw, super, ultimate, uncounterable; derived from existing
+    data where possible), counter stances by category (ground, air, enhanced, a counter super), projectile dispersal,
+    reflection and retaliation with priority levels, an absorb stance, held charges with late armor, a dash stance
+    with follow-ups (Imperial Step), a homing pursuit with a once-per-combo limit, a Resolve resource with a
+    12-second install that time-costs its exclusive specials, one extra air action (double jump or air dash), target
+    combos, cinematic supers, a low-health empowered ultimate. Projectile rule: Silent Verdict, the retaliation
+    shockwaves and the Crimson Cataclysm sphere are projectiles (the enhanced Verdict's three waves are one volley).
 
-The three wrestler specs and the energy martial artist's give health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control
+The three wrestler specs, the energy martial artist's and the counter powerhouse's give health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control
 adaptation).
 
 **No balance changes (owner, standing):** don't retune any fighter's numbers (damage, frames, reach, speed,

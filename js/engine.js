@@ -40,7 +40,9 @@
        walking; game.js GAIT), step (metres a walking step covers; the legs cycle with the ground covered).
      techniques: [{ name, cmd, desc }] notes for the move list (kara cancels, ...).
      wrath: a health aura (game.js wrathAura; visual only). awakeStance: the stance once awakened (a 'vigil' move).
-     move.bdK: the backdash's speed against the standard (1.1 = 110%).
+     move.bdK: the backdash's speed against the standard (1.1 = 110%). move.dashJump (share of a run's speed a jump
+     keeps), move.vxMax (a cap on carried speed), move.upCarry (share of a rise an air leap keeps).
+     oh: { max, delay, decay, combo } Overhealth; gauge: { name, max, restore, word } the Gauntlet gauge (game.js).
 
    A move (all times in frames):
      name, cmd: '236A' or a list of commands (see input.js), kind: 'normal' |
@@ -113,7 +115,16 @@
        shots that meet each lose the smaller's; the weaker is gone), boom (bursts on the floor), size, oyAt
        (launch height), multi.stick (a multi-hit shot slows to stay with them); hold.lv: [{ at, set, awake, name }]
        (charge levels: the highest reached applies set; awakeK: the awakened reach them sooner),
-       charge (frames a [4]6 command needs), neg (negative edge), flash (superflash; on for supers),
+       charge (frames a [4]6 command needs), neg (negative edge),
+       the cyber bruiser's (game.js "the cyber bruiser"): coolAt: 'commit' (the cooldown starts on its active frame or
+       its leap), ohGain (Overhealth on a hit, a share of max health, once a use), empower: id (with the gauge full the
+       move becomes that one; empUse: the gauge is spent when it commits), hold.cancel: { btn, rc, cool } (that button
+       calls off the charge), travelJc: { win: [from, to], keep } (a jump out of its travel), airCancel: { btn, keep,
+       keepY } (a leap called off in the air), wave: id (a leap's landing hit, a sub-move: sub: true, no cmd),
+       glide.stop (the glide stops on contact), type 'absorb' (absorb: { cut, perfect, perfK, gain, more, rcOk,
+       rcPerfect }; held with holdAc, holdAc.btn the held button), fneed 'absorb' (a follow-up after an absorb), perfSt
+       (its start-up out of a Perfect absorb), type 'meteor' (meteor: { up, aim, speed, lock, fall, h, yMax, zones, restore,
+       rc }), falloff: [from, to, share] (a shot weaker with distance), onHit.wst (frames of wall stagger, once a combo), flash (superflash; on for supers),
        cine (a cinematic scene), wind, pose, alt (animation), fx, arc (slash
        colour), shake, sfx, ai: ['poke', 'antiair', 'launcher', 'ender',
        'reversal', 'zoning', 'mixup', 'approach'].
@@ -284,7 +295,15 @@ export function validate(key, d) {
     if (m.streak && !(d.streak && d.resource)) errors.push(`${m.id}: a Streak needs the character's streak limits and resource`);
     if (m.cool != null && !(m.cool > 0)) errors.push(`${m.id}: cool must be a positive number of frames`);
     if (m.type === 'form') for (const f of m.formStart.off || []) if (!C.moves[f]) errors.push(`${m.id}: replaces ${f}, which doesn't exist`);
-    if (!m.cmds.length) errors.push(`${m.id} has no command`);
+    // the cyber bruiser (game.js "the cyber bruiser"): empowered moves, sub-moves (a leap's wave), absorb, the meteor
+    if (m.empower && !(C.moves[m.empower] && C.moves[m.empower].empUse)) errors.push(`${m.id}: empower ${m.empower} must exist and have empUse`);
+    if (m.wave && !(C.moves[m.wave] && C.moves[m.wave].sub)) errors.push(`${m.id}: wave ${m.wave} must exist and be a sub-move`);
+    if (m.coolAt && !m.cool) errors.push(`${m.id}: coolAt without a cooldown`);
+    if (m.type === 'absorb' && !(m.absorb && m.holdAc)) errors.push(`${m.id}: an absorb stance needs absorb {} and holdAc`);
+    if (m.type === 'meteor' && !(m.meteor && Array.isArray(m.meteor.zones) && m.meteor.zones.length)) errors.push(`${m.id}: a meteor needs meteor.zones`);
+    if (m.hold && m.hold.cancel && m.hold.cancel.btn === m.hold.btn) errors.push(`${m.id}: hold.cancel can't be the held button`);
+    if (m.sub && m.cmds.length) errors.push(`${m.id}: a sub-move is never pressed (no cmd)`);
+    if (!m.cmds.length && !m.sub) errors.push(`${m.id} has no command`);
     if (m.cost < 0 || m.cost > 100) errors.push(`${m.id}: cost ${m.cost} is outside 0-100`);
     if (m.stF < 1) errors.push(`${m.id}: startup must be at least 1 frame`);
     if ((m.type || 'hit') === 'hit' && m.kind !== 'shield' && !m.dmg) warnings.push(`${m.id} does no damage`);

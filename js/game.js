@@ -1051,7 +1051,8 @@ const MOVE_DEF = { walk: 3.3, back: 2.6, dash: 'run', runV: 7, dashV: 12, backda
 function makeF(u, ctrl, tac, x) {
   const d = u.d, mvk = { ...MOVE_DEF, ...(d.move || {}) }, sz = d.size || {};
   const lv = ctrl === 'cpu' || ctrl === 'dummy' ? CPU[settings.cpu] || CPU.normal : CPU.normal;
-  const T = TP[tac] || TP.setup, P = { ...T, guard: Math.min(0.92, T.guard * lv.def), evade: Math.min(0.6, T.evade * lv.def), punish: Math.min(0.95, T.punish * lv.punish), tech: Math.min(0.95, T.tech * lv.tech) };
+  const T = TP[tac] || TP.setup, P = { ...T, guard: Math.min(0.92, T.guard * lv.def), evade: Math.min(0.6, T.evade * lv.def), punish: Math.min(0.95, T.punish * lv.punish), tech: Math.min(0.95, T.tech * lv.tech),
+    proj: Math.min(0.95, 0.2 + 0.6 * lv.def) };     // how often it answers a projectile it sees coming (Easy 50%, Normal 80%, Hard 95%)
   const ih = makeHistory(); ih.face = ih.prevF = u.side === 'A' ? 1 : -1; ih.dirs[0].t = clock - 1;
   return {
     u, side: u.side, ctrl, pl: ctrl === 'p1' ? 1 : ctrl === 'p2' ? 2 : 0, dummy: ctrl === 'dummy', lv,
@@ -1708,7 +1709,7 @@ function doRC(D, F, O) {
   if (root && (root.noRC === true || (root.noRC && (root.grabbed || root.done)))) return false;
   let type = 'blue';
   if (F.mode === 'guard' && F.bs > 0) type = 'yellow';
-  else if (root && root.kind !== 'land') type = root.hit || root.blk ? 'red' : 'purple';
+  else if (root && root.kind !== 'land') type = root.hit || root.blk || root.viaHit ? 'red' : 'purple';
   else if (root && root.src) type = root.hit || root.blk ? 'red' : 'purple';      // landing out of a leap
   battle.tension[F.side] -= TENSION.rc;
   const col = RC_COL[type];
@@ -2248,7 +2249,7 @@ function touch(D, F, O, m) {
   if (window.__onContact) window.__onContact({ id: m.id, who: F.u.key, gap: c.gap, partA: c.partA, partB: c.partB, t: D.simT });
   let left = Math.min(c.gap, CONTACT.max) - CONTACT.touch * 0.5, g = c;
   // lean them together along the screen direction between the nearest points (twice: the nearest pair can change)
-  for (let i = 0; i < 2 && left > 0.005 && g.gap > CONTACT.touch; i++) {
+  for (let i = 0; i < 2 && left > 0.005 && g.gap > CONTACT.touch && g.n; i++) {   // no n: nothing of the body is drawn
     const w = g.n.clone().applyQuaternion(camera.quaternion); w.z = 0;
     if (w.lengthSq() < 1e-9) break;
     w.normalize();
@@ -2473,7 +2474,13 @@ function tryHit(D, F, O, m) {
 }
 // what a hit runs into: invulnerability, a parry, a Shield, a guard (high, low, air, Faultless), armour,
 // the floor, or the fighter (a counter hit if they were starting or swinging an attack)
+// every hit attempt goes through here; test scripts can watch the outcomes (window.__onResolve)
 function resolve(D, F, O, m, from = m.from || F.u) {
+  const mode = O.mode, r = resolveHit(D, F, O, m, from);
+  if (window.__onResolve && r !== 'miss') window.__onResolve(F.side, m, r, mode);
+  return r;
+}
+function resolveHit(D, F, O, m, from) {
   if (D.ending) return 'miss';
   if (!O.u.alive || O.inv > 0 || O.mode === 'getup' || O.mode === 'roll' || O.mode === 'thrown') return 'miss';
   if (O.mode === 'down') {
@@ -3192,7 +3199,7 @@ function spawnEnt(D, F, O, m) {
   const e = { id: ++entN, uid: ++useN, F, side: F.side, k: d.key, def: d, path: p, st: 'emerge', t: 0, age: 0,
     x: clamp(F.x + dir * at[0], -WALL_X, WALL_X), y: Math.max(0, F.y + at[1]), vx: 0, vy: 0, dir, mdir: dir,
     hp: d.hp ?? 1, hitN: 0, cd: 0, committed: false, go: false, frz: 0, held: false, pressT: null, struck: {},
-    cost: (m.res && m.res.cost) || 0, by: m.id, act: false, under: false, rise: 1, open: 0, lunge: 0, ripT: 0 };
+    cost: (m.res && m.res.cost) || 0, by: m.id, mv: m, act: false, under: false, rise: 1, open: 0, lunge: 0, ripT: 0 };
   // a held summon (236[B]): it waits while the very press that made it stays down
   if (d.hold && m.ev && F.hold.btn[d.hold.btn] === m.ev.t) { e.held = true; e.pressT = m.ev.t; }
   if (p === 'crawl' || p === 'charge' || p === 'hound' || p === 'burrow') e.y = Math.max(0, F.y + (at[1] || 0));
@@ -3284,6 +3291,8 @@ function beastTouch(D, e, O) {
   e.hitN++; e.cd = fr(e.def.gap || 8); e.open = 1;
   if (e.vis) beastContacts.push({ D, e, O });                            // shown touching once the frame is posed
   if (r === 'hit' || r === 'armour') e.landed = true;
+  // a creature that connects while its summoner is still in the move that sent it: that move made contact (a Red RC)
+  if (F.mode === 'atk' && F.mv === e.mv && r !== 'countered') F.mv.viaHit = true;
   if (fxLevel() > 0) { const at = V3().set(clamp(e.x, h0, h1), clamp(e.y + 0.1, O.y + 0.2, O.y + hurtTop(O)), DUEL_Z + 0.1); fx.burst(at, [0xffffff, 0xe6dcc6, 0x9a1424], 10, 3, 0.06, 0.3); }
   if (e.hitN >= m.hits && e.path !== 'pit' && e.path !== 'burrow') { e.act = false; e.st = 'recover'; e.t = 0; }
 }
@@ -4033,7 +4042,7 @@ function aiStep(D, F, O, dts) {
   const A = F.ai, fwd = Math.sign(O.x - F.x) || F.dir;
   A.t -= dts; A.walk -= dts; A.blockT -= dts; A.downT -= dts; A.fdT -= dts;
   // guarding holds away from them (whichever side that is now), low or high
-  if (A.blockT > 0) { F.hold.x = -fwd; F.hold.down = !!A.low; }
+  if (A.blockT > 0) { F.hold.x = A.bx != null ? -(Math.sign(A.bx - F.x) || fwd) : -fwd; F.hold.down = !!A.low; }
   else { if (A.walk <= 0) F.hold.x = 0; if (A.downT <= 0) F.hold.down = false; }
   if (A.fdT > 0 && A.blockT > 0) { if (!held(F, 'D')) F.hold.btn.D = clock; } else delete F.hold.btn.D;
   F.hold.up = false;
@@ -4043,10 +4052,108 @@ function aiStep(D, F, O, dts) {
   think(D, F, O);
 }
 function aiWalk(F, dx, t) { F.hold.x = dx; F.ai.walk = t; F.ai.blockT = 0; }
-function aiBlock(F, t, low) { F.ai.blockT = t; F.ai.low = !!low; F.ai.walk = 0; }
+function aiBlock(F, t, low, x = null) { F.ai.blockT = t; F.ai.low = !!low; F.ai.walk = 0; F.ai.bx = x; }   // x: guard away from there (a projectile), not from them
 function aiFD(F, t) { F.ai.fdT = t; }
 function aiJump(F, dx, sup) { F.hold.x = dx; F.ai.walk = 0.45; F.ai.blockT = 0; addPend(F, { kind: 'jump', t: clock, sup }); }
 function aiDash(F, dx) { addPend(F, { kind: 'dash', t: clock, dx }); }
+// the CPU's eye for projectiles: of everything of theirs that hits on its own (a shot, a creature, a ground
+// shockwave, a drop, or a shockwave move still winding up), the one that reaches this fighter soonest: how soon
+// (seconds), where from, and how it must be answered (guarded low or high, not guarded at all, jumped, left)
+function aiThreat(D, F, O) {
+  const hw = 0.45 + ((F.hw || HW) - HW), y0 = F.y, y1 = F.y + hurtTop(F);
+  let best = null;
+  const see = (key, t, x, m, o = {}) => {
+    if (!(t >= 0) || t > 1.1) return;
+    if (!best || t < best.t) best = { key, t, x, low: !!(m && m.low), high: !!(m && m.oh), unblock: !!(m && m.unblock), ...o };
+  };
+  const toward = (x, dir) => !!dir && Math.sign(F.x - x) === Math.sign(dir);
+  const uidOf = (m, o) => m && m.uid ? 'u' + m.uid : o;            // a volley from one move is one decision
+  for (const p of D.projs) {
+    if (p.F !== O || p.life <= 0) continue;
+    const gap = Math.max(0, Math.abs(F.x - p.x) - hw - (p.kind === 'barrier' ? 0.3 : 0));
+    if (gap > 0 && !toward(p.x, p.vx)) continue;
+    if (p.ground) { see(uidOf(p.m, p), gap / Math.max(1, Math.abs(p.vx)), p.x, p.m, { ground: true, low: true, jump: true }); continue; }
+    if (p.y < y0 - 0.6 || p.y > y1 + 0.6) continue;
+    see(uidOf(p.m, p), gap / Math.max(0.5, Math.abs(p.vx)), p.x, p.m);
+  }
+  for (const d of D.drops) if (d.F === O && Math.abs(d.x - F.x) <= (d.m.w || 1.1) * 0.5 + hw + 0.2) see(uidOf(d.m, d), d.t, d.x, d.m, { high: true, spot: true });
+  // a projectile move still winding up (a shot, a shockwave, a creature that runs or flies at them): when what it
+  // sends will get here, read from the move as a player reads the wind-up
+  const om = O.mode === 'atk' && O.mv, ahead = Math.abs(F.x - O.x) - hw;
+  if (om && om.phase === 'st' && toward(O.x, O.dir)) {
+    const left = Math.max(0, om.st - om.t);
+    if (om.quake) see(uidOf(om, om), left + Math.max(0, ahead - (om.reach || 1.2)) / (om.quake.speed || 14), O.x, { unblock: true }, { ground: true, low: true, jump: true });
+    else if (om.type === 'shot' && !om.proj) see(uidOf(om, om), left + Math.max(0, ahead - 0.55) / Math.max(1, om.speed || 15), O.x, om);
+    else if (om.type === 'summon' && om.beast && O.C.beasts && O.C.beasts[om.beast]) {
+      const d = O.C.beasts[om.beast], at = d.at || [0.6, 1.2], top = O.y + at[1] + ((d.box && d.box.y1) || 0.3), bot = O.y + at[1] + ((d.box && d.box.y0) || -0.3);
+      if (['line', 'crawl', 'charge', 'hound'].includes(d.path || 'line') && !(top < y0 - 0.2 || bot > y1 + 0.2))
+        see(uidOf(om, om), left + fr(d.emerge || 6) + (d.path === 'charge' ? fr(d.wait || 0) : 0) + Math.max(0, ahead - at[0]) / (d.speed || 8), O.x, d.m || {}, d.path === 'line' ? {} : { jump: true });
+    }
+  }
+  for (const e of D.ents) {
+    if (e.F !== O || !beastLive(e) || e.st === 'recover') continue;
+    const d = e.def, m = d.m || {};
+    if (e.hitN >= (m.hits || 1)) continue;
+    const left = n => Math.max(0, fr(n) - e.t), spd = d.speed || 8, [a, b, by0, by1] = beastBox(e);
+    const gap = Math.max(0, Math.max(a - F.x, F.x - b) - hw), at = (x, w) => Math.abs(F.x - x) <= w + hw + 0.15;
+    let t = null; const o = {};
+    switch (e.path) {
+      case 'line': case 'crawl': case 'charge': {
+        if (by1 < y0 - 0.2 || by0 > y1 + 0.2 || (gap > 0 && !toward(e.x, e.dir))) break;     // over, under or the other way
+        // a held one waits for its button: it's a threat once it's let go (or at its limit), like a player sees it
+        const wait = e.path === 'charge' ? (e.held ? left(d.hold.max) : e.st === 'wait' ? left(d.wait || 0) : fr(d.wait || 0)) : 0;
+        t = (e.st === 'emerge' ? left(d.emerge || 6) : 0) + wait + gap / spd;
+        if (e.path !== 'line') o.jump = true;
+        break;
+      }
+      case 'hound': t = (e.st === 'emerge' ? left(d.emerge || 8) : 0) + gap / Math.max(spd, Math.abs(e.vx) || 0); break;
+      case 'dive': {
+        const dist = Math.max(0, Math.hypot(F.x - e.x, F.y + 1 - e.y) - 0.7) / spd;
+        t = e.st === 'attack' ? dist : e.st === 'aim' ? left(d.aim || 5) + dist
+          : e.st === 'wait' ? (e.held ? left(d.hold.max) : left(d.hover ?? 12)) + fr(d.aim || 5) + dist
+          : (e.st === 'emerge' ? left(d.emerge || 6) : 0) + fr(d.climb || 20) + fr(d.hover ?? 12) + fr(d.aim || 5) + dist;
+        break;
+      }
+      case 'burrow': {
+        if (!at(e.tx ?? e.x, (d.box && d.box.w) || 0.4)) break;
+        const go = Math.abs((e.tx ?? e.x) - e.x) / spd;
+        t = e.st === 'attack' ? 0 : e.st === 'wait' ? left(d.delay || 60) : (e.st === 'emerge' ? left(d.emerge || 8) : 0) + go + fr(d.delay || 60);
+        o.spot = true; break;
+      }
+      case 'pit':
+        if (!at(e.x, (d.box && d.box.w) || 0.8)) break;
+        t = e.st === 'attack' ? 0 : left(d.delay || 40); o.spot = true; break;
+      default:
+        if (e.act && (gap === 0 || toward(e.x, e.vx))) t = gap / Math.max(1, Math.abs(e.vx) || spd);
+    }
+    if (t != null) see(e.mv && e.mv.uid ? 'u' + e.mv.uid : 'e' + e.uid, t, e.x, m, o);
+  }
+  return best;
+}
+// a projectile on its way (aiThreat): one decision for each, more often the right one at higher difficulties,
+// kept until it has passed, so the CPU doesn't walk, dash or attack into it. The answer: guard it at the right
+// height, jump what runs along the floor (always, if it can't be guarded), step out from over what comes up or
+// down on a spot. Returns true when it acted
+function aiAnswer(D, F, O, th, fwd, air, ten) {
+  const A = F.ai, P = F.P;
+  if (!th || th.t > 1.1) return false;
+  A.seen = A.seen || new Map();
+  let ok = A.seen.get(th.key);
+  if (ok === undefined) { if (A.seen.size > 24) A.seen.clear(); ok = rnd() < P.proj; A.seen.set(th.key, ok); }
+  if (!ok) return false;
+  if (th.t > 0.7) { if (air) return false; aiBlock(F, 0.1, th.low, th.x); return true; }   // on its way: don't dash or attack into it
+  if (air) { if (!th.unblock) aiBlock(F, th.t + 0.25, false, th.x); return !th.unblock; }
+  if (th.unblock) {
+    if (th.jump || !th.spot) { if (th.t < 0.55) aiJump(F, 0); else aiBlock(F, 0.1, false, th.x); return true; }
+    if (F.mvk.dash !== 'none') { aiDash(F, -(Math.sign(th.x - F.x) || fwd)); return true; }
+    aiWalk(F, -(Math.sign(th.x - F.x) || fwd), th.t + 0.2); return true;
+  }
+  if (th.spot && th.t > 0.2 && F.mvk.dash !== 'none' && rnd() < P.evade * 1.5) { aiDash(F, -(Math.sign(th.x - F.x) || fwd)); return true; }
+  if (th.jump && th.t > 0.12 && th.t < 0.5 && rnd() < P.evade) { aiJump(F, 0); return true; }
+  aiBlock(F, Math.min(1.2, th.t + 0.3), th.low, th.x);
+  if (ten > 50 && rnd() < 0.15) aiFD(F, th.t + 0.3);
+  return true;
+}
 function think(D, F, O) {
   const P = F.P, dist = Math.abs(O.x - F.x), fwd = Math.sign(O.x - F.x) || F.dir, K = aiKit(F.C), air = airborne(F);
   const om = O.mode === 'atk' && O.mv ? O.mv : null, ten = battle.tension[F.side], C = F.C.moves;
@@ -4063,7 +4170,8 @@ function think(D, F, O) {
   if (F.mode === 'atk') return aiCombo(D, F, O, dist, fwd, K);
   if (F.mode === 'guard' && F.bs > 0) {
     // blockstun: keep guarding; Faultless Defense to push them out, a Shield or a Yellow Roman Cancel to escape
-    aiBlock(F, 0.2, om ? !!om.low : F.ai.low);
+    const th = aiThreat(D, F, O);
+    if (th && th.t < 0.5 && !th.unblock) aiBlock(F, 0.25, th.low, th.x); else aiBlock(F, 0.2, om ? !!om.low : F.ai.low, F.ai.bx);
     if (ten >= 40 && rnd() < 0.3) aiFD(F, 0.35);
     if (ten >= TENSION.rc && rnd() < 0.025 * F.lv.def) return aiDo(F, '#rc');
     if (C.shield && ten >= TENSION.shieldBs && rnd() < 0.04 * F.lv.def) return aiDo(F, 'shield', 'guard');
@@ -4074,7 +4182,6 @@ function think(D, F, O) {
   if (F.shOk > 0 && C.shieldCounter && rnd() < P.punish) return aiDo(F, 'shieldCounter');
   // something coming: guard it, Shield it, beat it with an invincible move, or get away
   const incoming = om && om.phase !== 'rc' && om.kind !== 'shield' && dist < (om.reach || 1.2) + (om.lunge || 0) + 0.9;
-  const shotIn = D.projs.some(p => p.F === O && !p.ground && Math.sign(F.x - p.x) === Math.sign(p.vx) && Math.abs(p.x - F.x) < 3.2);
   const refl = !air && F.C.list.find(x => x.type === 'reflect' && !x.only && aiFits(D, F, O, x, 'neutral'));
   if (refl) {
     const sh = D.projs.find(p => p.F === O && !p.ground && p.kind !== 'barrier' && p.m.kind !== 'super' && Math.sign(F.x - p.x) === Math.sign(p.vx) && Math.abs(p.vx) > 0.5);
@@ -4083,10 +4190,9 @@ function think(D, F, O) {
       if (tArr > refl.st && tArr < refl.st + refl.ac * 0.9 && rnd() < 0.75 * F.lv.def) return aiDo(F, refl.id, 'neutral');
     }
   }
-  // a ground shockwave on its way: jump it
-  const quakeIn = !air && D.projs.find(p => p.F === O && p.ground && Math.sign(F.x - p.x) === Math.sign(p.vx) && Math.abs(p.x - F.x) < 2.6);
-  if (quakeIn && rnd() < P.evade + 0.3) return aiJump(F, 0);
-  if ((incoming || shotIn) && !air) {
+  // a projectile on its way: guard it, jump it or get out of its way
+  if (aiAnswer(D, F, O, aiThreat(D, F, O), fwd, air, ten)) return;
+  if (incoming && !air) {
     const r = rnd();
     if (r < P.guard) { aiBlock(F, 0.4, incoming && om.low); if (ten > 50 && rnd() < 0.2) aiFD(F, 0.4); return; }
     if (r < P.guard + P.evade) {

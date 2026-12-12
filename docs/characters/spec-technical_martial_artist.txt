@@ -1,0 +1,3108 @@
+Create a fully playable technical martial artist for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character combines traditional martial arts, supernatural perception, concentrated energy techniques, psychic abilities, airborne combinations, companion-assisted attacks, and powerful self-sacrificing super moves.
+
+He should be one of the most disciplined and technically rewarding characters on the roster.
+
+His gameplay revolves around precise attacks, excellent neutral control, unusual attack angles, creative combo extensions, and the ability to sacrifice his own health for extraordinary damage.
+
+He possesses a small supernatural companion who assists him during combat.
+
+He should reward players who understand resource management, spacing, timing, conditioning, and the calculated risk of spending health to secure victory.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create a tall, exceptionally muscular adult martial artist standing approximately 6 feet 3 inches tall.
+
+His physique should resemble a lifelong martial arts practitioner who has reached extraordinary physical conditioning through discipline and spiritual training.
+
+PHYSICAL CHARACTERISTICS
+
+- Broad shoulders.
+- Highly developed chest.
+- Exceptionally defined abdominal muscles.
+- Powerful forearms.
+- Thick but athletic legs.
+- Narrow waist.
+- Warm brown skin.
+- Angular facial features.
+- Strong jawline.
+- Sharp, focused eyes.
+- Short black hair tied into a small high knot.
+- Thin silver markings running along his temples.
+- A prominent diagonal scar across his upper torso.
+
+His expression should communicate discipline, concentration, determination, and quiet intensity.
+
+SUPERNATURAL FEATURE
+
+A floating, eye-shaped golden crystal is embedded within a small ornamental circlet above his forehead.
+
+This crystal serves as a supernatural sensory organ.
+
+It allows him to:
+
+- Detect energy.
+- Perceive rapid movement.
+- Focus psychic attacks.
+- Manipulate concentrated spiritual force.
+- Communicate with his companion.
+
+During ordinary movement, the crystal remains dim.
+
+During energy techniques, it glows bright turquoise.
+
+During powerful self-sacrificing techniques, it becomes brilliant white and emits visible cracks of golden light.
+
+CLOTHING
+
+Give him a traditional martial arts uniform with a monastic aesthetic.
+
+Primary clothing:
+
+- Sleeveless deep-blue martial arts tunic.
+- Open upper chest.
+- Loose ivory martial arts trousers.
+- A wide emerald sash.
+- Gold-trimmed black martial arts boots.
+- Dark forearm wraps.
+- Wooden prayer beads around one wrist.
+- A short asymmetric shoulder mantle.
+- A geometric emblem representing spiritual balance.
+
+His clothing should move naturally during rapid punches, aerial rotations, and energy attacks.
+
+ENERGY EFFECTS
+
+His spiritual energy resembles concentrated geometric light.
+
+Primary colors:
+
+- Turquoise.
+- Brilliant white.
+- Pale gold.
+- Emerald green.
+- Occasional violet psychic effects.
+
+Energy techniques should create:
+
+- Geometric energy patterns.
+- Concentric rings.
+- Sharp beams of light.
+- Floating fragments of spiritual energy.
+- Luminous hand symbols.
+- Distorted air.
+- Brief environmental shockwaves.
+
+His most powerful techniques should create triangular and polygonal patterns of light.
+
+The visual effects should emphasize precision, concentration, and extraordinary spiritual force.
+
+==================================================
+2. COMPANION APPEARANCE
+==================================================
+
+Create a small floating supernatural companion named MOTE.
+
+MOTE is an independent spiritual familiar connected to the martial artist through their shared training.
+
+Appearance:
+
+- Approximately two feet tall.
+- A rounded porcelain-like body.
+- Two small floating hands.
+- A dark faceplate with luminous expressive eyes.
+- A circular golden halo behind its head.
+- A small emerald ceremonial cape.
+- Turquoise spiritual energy surrounding its body.
+
+MOTE normally floats behind the main character while he is idle.
+
+During ordinary combat, MOTE remains near the edge of the foreground or disappears into a small sphere of spiritual energy.
+
+When summoned, MOTE rapidly moves toward its designated position.
+
+MOTE should possess its own personality.
+
+Personality traits:
+
+- Loyal.
+- Courageous.
+- Quiet.
+- Playful outside combat.
+- Fiercely protective of its companion.
+- Willing to expend its own spiritual form to protect him.
+
+MOTE communicates through short musical tones, expressions, gestures, and psychic flashes.
+
+MOTE must remain visually distinct from the opponent and should never obscure important combat information.
+
+==================================================
+3. PERSONALITY
+==================================================
+
+The main character is serious, disciplined, humble, self-reliant, and exceptionally determined.
+
+He has dedicated his life to mastering martial arts.
+
+He believes that true strength comes from discipline, sacrifice, perseverance, and responsibility.
+
+He trains constantly and refuses to rely entirely on natural talent.
+
+Personality traits:
+
+- Stoic.
+- Honorable.
+- Highly focused.
+- Self-critical.
+- Protective.
+- Intensely determined.
+- Respectful toward opponents.
+- Willing to endure extraordinary hardship.
+- Compassionate toward his companion.
+
+He is willing to sacrifice his own well-being to protect others.
+
+He should never appear careless about this sacrifice.
+
+His strongest attacks should communicate that he understands the physical consequences of his techniques.
+
+IDLE ANIMATIONS
+
+- Assumes a traditional martial arts stance.
+- Slowly rotates his wrists.
+- Opens and closes his hands.
+- Takes controlled breaths.
+- Briefly closes his eyes.
+- Communicates silently with MOTE.
+- Floats slightly above the ground before landing.
+- Adjusts his prayer beads.
+
+INTRO ANIMATION
+
+He stands in meditation.
+
+MOTE circles around him before settling near his shoulder.
+
+He opens his eyes.
+
+The crystal above his forehead illuminates.
+
+He raises both hands and assumes a precise martial arts stance.
+
+VICTORY ANIMATIONS
+
+- Bows respectfully.
+- Returns to meditation.
+- Gives MOTE a gentle fist bump.
+- Looks toward the horizon.
+- Falls to one knee after winning with a self-sacrificing technique.
+
+If MOTE has been permanently expended during the round, use an alternate subdued victory animation.
+
+==================================================
+4. GAMEPLAY STATISTICS
+==================================================
+
+Health: 10,000
+Reference average health: 10,000
+
+Damage: 10/10
+Defense: 6/10
+Mobility: 8/10
+Attack range: 8/10
+Pressure: 9/10
+Mix-ups: 8/10
+Projectile control: 9/10
+Air combat: 8/10
+Resource management difficulty: 10/10
+Execution difficulty: 7/10
+Advanced optimization difficulty: 9/10
+
+Walk speed: Medium-fast
+Forward dash: Fast
+Backdash: Medium-fast
+Jump height: Medium-high
+Jump speed: Fast
+Super jump: Available
+Double jump: Available
+Forward air dash: Available
+Backward air dash: Available
+
+Maximum additional aerial movement actions: Two.
+
+Allow one double jump and one air dash within the same airborne state.
+
+Do not allow consecutive ordinary air dashes.
+
+His movement should feel precise, responsive, and controlled.
+
+==================================================
+5. UNIVERSAL CONTROL SCHEME
+==================================================
+
+Use standard numpad notation while facing right.
+
+7 8 9
+4 5 6
+1 2 3
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+66 = Forward Dash
+44 = Backdash
+7/8/9 = Jump
+27/28/29 = Super Jump
+
+236 = Quarter-circle forward
+214 = Quarter-circle backward
+623 = Dragon-punch motion
+41236 = Half-circle forward
+63214 = Half-circle backward
+22 = Down, down
+
+j. = Airborne
+[Button] = Hold button
+]Button[ = Release button
+jc = Jump cancel
+djc = Double-jump cancel
+
+Enhanced specials generally use the corresponding motion + A+C.
+
+Enhanced specials cost 25% meter.
+
+Standard supers cost 50%.
+Ultimate attacks cost 100%.
+Roman Cancel costs 50%.
+
+Preserve the existing universal mechanics:
+
+- Shield.
+- Shield Counter.
+- Faultless Defense.
+- Burst.
+- Reverse Beat.
+- Roman Cancels.
+- Jump Cancels.
+- Super Jumps.
+- Air Dashes.
+- Double Jumps.
+- Wall Splat.
+- Wall Break.
+- Counter Hits.
+- Guard damage.
+- Damage scaling.
+- Ground recovery.
+- Air recovery.
+- Hitstun deterioration.
+
+All proposed frame values assume 60 FPS.
+
+==================================================
+6. CORE COMBAT IDENTITY
+==================================================
+
+This character should possess four distinct gameplay pillars.
+
+PILLAR ONE — TECHNICAL MARTIAL ARTS
+
+His basic attacks consist of:
+
+- Precise punches.
+- Open-handed strikes.
+- Rapid combinations.
+- Advancing elbows.
+- Rotating kicks.
+- Diving attacks.
+- Multi-stage martial arts techniques.
+- Unusual launch angles.
+
+PILLAR TWO — PRECISION ENERGY CONTROL
+
+He possesses accurate and fast energy attacks.
+
+These include:
+
+- Thin horizontal beams.
+- Diagonal energy shots.
+- Airborne energy attacks.
+- Geometric pressure blasts.
+- Concentrated spiritual eruptions.
+
+PILLAR THREE — COMPANION ASSISTANCE
+
+MOTE allows him to:
+
+- Temporarily restrain opponents.
+- Extend combinations.
+- Establish pressure.
+- Protect certain approaches.
+- Create delayed attack opportunities.
+- Perform a once-per-round sacrificial super.
+
+PILLAR FOUR — SELF-SACRIFICING DAMAGE
+
+His strongest techniques consume portions of his own health.
+
+The player must decide whether immediate damage is worth becoming increasingly vulnerable.
+
+He should possess some of the highest potential damage in the game when spending his health and meter together.
+
+==================================================
+7. STANDING NORMAL ATTACKS
+==================================================
+
+5A — Crane Jab
+
+Startup: 5 frames
+Damage: 300
+
+A fast straight punch.
+
+Properties:
+
+- Fastest standing attack.
+- Chains into itself.
+- Special cancellable.
+- Jump cancellable on hit.
+- Excellent defensive interruption.
+
+--------------------------------------------------
+
+5A > 5A — Twin Palm
+
+Startup: 6 frames
+Damage: 350
+
+A follow-up open-handed strike.
+
+Properties:
+
+- Moves forward slightly.
+- Increased horizontal reach.
+- Chains into medium and heavy attacks.
+- Special cancellable.
+
+--------------------------------------------------
+
+5A > 5A > 5A — Ascending Lotus
+
+Startup: 10 frames
+Damage: 650
+
+A rising palm attack that launches the opponent.
+
+Properties:
+
+- Beginner-friendly launcher.
+- Jump cancellable.
+- Allows aerial pursuit.
+- Punishable when the entire sequence is blocked.
+
+--------------------------------------------------
+
+5B — Meridian Strike
+
+Startup: 8 frames
+Damage: 600
+
+A powerful forward straight punch.
+
+Properties:
+
+- Excellent horizontal reach.
+- Moves forward slightly.
+- Special cancellable.
+- Jump cancellable on hit.
+- Strong hit-confirming properties.
+- Primary grounded combo starter.
+
+--------------------------------------------------
+
+5B > 5B — Turning Heel
+
+Startup: 9 frames
+Damage: 650
+
+A spinning horizontal heel kick.
+
+Properties:
+
+- Moves forward.
+- Special cancellable.
+- Chains into heavy attacks.
+- Excellent corner carry.
+
+--------------------------------------------------
+
+5C — Mountain Palm
+
+Startup: 13 frames
+Damage: 950
+
+A powerful two-handed palm strike.
+
+Properties:
+
+- Excellent horizontal range.
+- Releases a brief spiritual shockwave.
+- Causes horizontal knockback.
+- Causes wall bounce on counter hit.
+- Can transition into aerial pursuit.
+- Special cancellable.
+
+--------------------------------------------------
+
+5[C] — Mountain Splitter
+
+Maximum charge: 40 frames
+Damage: 1,300
+
+He concentrates spiritual force into both palms before striking.
+
+Properties:
+
+- Increased guard damage.
+- Greater horizontal reach.
+- Causes wall bounce on normal hit.
+- Causes extended wall splat on counter hit.
+- Destroys ordinary projectiles during active frames.
+- Vulnerable during charging.
+
+--------------------------------------------------
+
+5E — Crescent Descent
+
+Startup: 22 frames
+Damage: 750
+
+A universal overhead Dust attack.
+
+He raises one leg before delivering a downward crescent kick.
+
+Must be blocked standing.
+
+--------------------------------------------------
+
+5[E] — Celestial Ascent
+
+Charged Dust launcher.
+
+He strikes upward with both palms while releasing an eruption of spiritual energy.
+
+Initiates the universal aerial Dust sequence.
+
+==================================================
+8. CROUCHING NORMAL ATTACKS
+==================================================
+
+2A — Crouching Fist
+
+Startup: 5 frames
+Damage: 280
+
+A quick crouching punch.
+
+Properties:
+
+- Hits mid.
+- Chains into itself.
+- Special cancellable.
+- Reliable defensive interruption.
+
+--------------------------------------------------
+
+2B — Serpent Sweep
+
+Startup: 9 frames
+Damage: 600
+
+A long-reaching crouching kick.
+
+Properties:
+
+- Hits low.
+- Moves forward slightly.
+- Special cancellable.
+- Chains into standing medium and heavy attacks.
+- Primary low combo starter.
+
+--------------------------------------------------
+
+2C — Heavenward Palm
+
+Startup: 11 frames
+Damage: 850
+
+A powerful rising palm strike.
+
+Properties:
+
+- Dedicated anti-air.
+- Launches grounded opponents.
+- Upper-body invulnerability during designated frames.
+- Jump cancellable.
+- Can transition into aerial pursuit.
+- Increased launch on counter hit.
+
+--------------------------------------------------
+
+2E — Circular Sweep
+
+Startup: 13 frames
+Damage: 800
+
+A rotating low sweep.
+
+Properties:
+
+- Hits low.
+- Hard knockdown.
+- Excellent horizontal range.
+- Enables companion-assisted pressure.
+- Punishable when blocked at close range.
+
+==================================================
+9. COMMAND NORMALS
+==================================================
+
+6A — Crane Interception
+
+Startup: 7 frames
+Damage: 500
+
+An upward open-handed strike.
+
+Properties:
+
+- Universal anti-air.
+- Upper-body invulnerability.
+- Special cancellable.
+- Can combo into rising martial arts specials.
+
+--------------------------------------------------
+
+6B — Advancing Elbow
+
+Startup: 12 frames
+Damage: 650
+
+A forward-moving elbow strike.
+
+Properties:
+
+- Closes distance.
+- High hitstun.
+- Special cancellable.
+- Useful for stagger pressure.
+- Strong counter-hit conversions.
+
+--------------------------------------------------
+
+6C — Falling Mountain
+
+Startup: 23 frames
+Damage: 950
+
+He raises both arms before delivering a downward double-palm strike.
+
+Properties:
+
+- Overhead.
+- Causes ground bounce on counter hit.
+- Increased guard damage.
+- Moves forward during startup.
+- Cannot normally combo from light attacks.
+
+--------------------------------------------------
+
+4B — Retreating Crane
+
+Startup: 10 frames
+Damage: 550
+
+A backward-moving side kick.
+
+Properties:
+
+- Creates separation.
+- Excellent against advancing opponents.
+- Can cancel into energy attacks.
+- Useful for whiff punishment.
+
+--------------------------------------------------
+
+4C — Reverse Crescent
+
+Startup: 15 frames
+Damage: 900
+
+A spinning backward kick.
+
+Properties:
+
+- Hits slightly behind his body.
+- Useful against cross-ups.
+- Causes stagger on counter hit.
+- Special cancellable.
+
+--------------------------------------------------
+
+3B — Sliding Palm
+
+Startup: 11 frames
+Damage: 550
+
+A low advancing palm strike surrounded by spiritual force.
+
+Properties:
+
+- Hits low.
+- Greater forward movement than 2B.
+- Special cancellable.
+- Excellent for catching retreating opponents.
+
+--------------------------------------------------
+
+3C — Rising Crane
+
+Startup: 14 frames
+Damage: 900
+
+A twisting upward knee strike.
+
+Properties:
+
+- Launches grounded opponents.
+- Excellent corner conversion tool.
+- Jump cancellable.
+- High counter-hit reward.
+
+--------------------------------------------------
+
+6E — Solar Glare
+
+Startup: 21 frames
+Damage: 250
+
+He concentrates light through the crystal above his forehead and releases a short-range flash.
+
+Properties:
+
+- Short-range spiritual attack.
+- Causes a brief stagger on hit.
+- Can be blocked standing or crouching.
+- Does not visually obscure the actual player's screen.
+- Allows limited combo extensions.
+- Once per combo.
+- Substantial recovery on block.
+
+--------------------------------------------------
+
+4E — Meditative Shift
+
+Startup: 9 frames
+
+He performs a short backward evasive movement.
+
+Properties:
+
+- Brief upper-body strike evasion.
+- Vulnerable to low attacks.
+- Vulnerable to throws.
+- Can transition into selected energy attacks.
+- Cannot activate during hitstun or blockstun.
+
+==================================================
+10. AERIAL NORMAL ATTACKS
+==================================================
+
+j.A — Aerial Jab
+
+Startup: 5 frames
+Damage: 280
+
+A fast airborne punch.
+
+Properties:
+
+- Excellent air-to-air.
+- Chains into itself.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.B — Flying Crane
+
+Startup: 7 frames
+Damage: 550
+
+A horizontal airborne kick.
+
+Properties:
+
+- Wide hitbox.
+- Cross-up potential.
+- Excellent aerial combo tool.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.C — Falling Summit
+
+Startup: 11 frames
+Damage: 850
+
+A powerful downward double-palm strike.
+
+Properties:
+
+- Sends opponents downward.
+- Causes sliding knockdown.
+- Ground bounce on counter hit.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.E — Heavenly Expulsion
+
+Startup: 12 frames
+Damage: 800
+
+A horizontal airborne kick.
+
+Properties:
+
+- Sends the opponent toward the wall.
+- Causes wall splat near the corner.
+- Can transition into aerial pursuit.
+- Excellent wall carry.
+
+--------------------------------------------------
+
+j.2A — Descending Finger Strike
+
+Startup: 6 frames
+Damage: 300
+
+A quick downward spiritual strike.
+
+Useful for interrupting opponents directly beneath him.
+
+--------------------------------------------------
+
+j.2B — Diving Crane
+
+Startup: 10 frames
+Damage: 600
+
+A diagonal downward kick.
+
+Properties:
+
+- Accelerates descent.
+- Changes aerial trajectory.
+- Limited to once per jump.
+- Excellent for varying jump-in timing.
+
+--------------------------------------------------
+
+j.2C — Ascending Spirit
+
+Startup: 11 frames
+Damage: 750
+
+A rising aerial palm strike.
+
+Properties:
+
+- Launches opponents upward.
+- Double-jump cancellable.
+- Can transition into aerial pursuit.
+- Limited to one full-strength launch per combo.
+
+--------------------------------------------------
+
+j.6C — Soaring Elbow
+
+Startup: 12 frames
+Damage: 800
+
+An advancing aerial elbow.
+
+Properties:
+
+- Carries both fighters horizontally.
+- Excellent corner carry.
+- Consumes remaining air-dash availability.
+- Special cancellable.
+
+==================================================
+11. TARGET COMBINATIONS
+==================================================
+
+LIGHT COMBINATION
+
+5A > 5A > 5A
+
+Crane Jab > Twin Palm > Ascending Lotus
+
+Launches the opponent.
+
+Allows manual aerial pursuit.
+
+--------------------------------------------------
+
+MEDIUM COMBINATION
+
+5B > 5B > 5C
+
+Meridian Strike > Turning Heel > Mountain Palm
+
+Reliable horizontal damage combination.
+
+--------------------------------------------------
+
+HEAVY COMBINATION
+
+5C > 6C
+
+Mountain Palm > Falling Mountain
+
+Available as a dedicated follow-up when the first attack connects at close range.
+
+--------------------------------------------------
+
+PRESSURE COMBINATION
+
+5A > 5B > 6B
+
+Jab > Straight > Advancing Elbow
+
+Provides a straightforward pressure sequence.
+
+--------------------------------------------------
+
+LOW COMBINATION
+
+2A > 2B > 5B
+
+Reliable low hit-confirm sequence.
+
+--------------------------------------------------
+
+AERIAL COMBINATION
+
+j.A > j.B > j.2C > double jump > j.B > j.C
+
+Beginner-friendly aerial extension.
+
+Manual combinations should coexist with these dedicated target strings.
+
+Manual routes should generally provide greater damage, improved positioning, and more resource-efficient conversions.
+
+==================================================
+12. NORMAL THROWS
+==================================================
+
+B+C — Redirecting Palm
+
+Damage: 1,300
+
+He redirects the opponent's momentum before throwing them forward.
+
+Properties:
+
+- Creates medium-distance separation.
+- Enables energy attack setups.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+4B+C — Reverse Rotation
+
+Damage: 1,350
+
+A rotating martial arts throw that switches sides.
+
+Properties:
+
+- Useful for escaping the corner.
+- Creates a grounded knockdown.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+j.B+C — Descending Spiral
+
+Damage: 1,300
+
+An airborne capture followed by a rapid spinning descent.
+
+Properties:
+
+- Ends in hard knockdown.
+- Maintains close-range pressure.
+- Follows universal air-throw rules.
+
+==================================================
+13. SPECIAL MOVE — PIERCING STAR
+==================================================
+
+Input: 236+A
+Airborne input: j.236+A
+
+He extends one finger and releases an extremely narrow beam of concentrated spiritual energy.
+
+This is his primary ranged neutral tool.
+
+GROUND VERSION
+
+Startup: 14 frames
+Damage: 750
+Hits: 1
+
+Properties:
+
+- Full-screen horizontal reach.
+- Very fast projectile travel.
+- Narrow vertical hitbox.
+- Limited recovery.
+- Excellent for interrupting movement.
+- Destroys ordinary single-hit energy bolts.
+- Can be cancelled into selected supers.
+- Can confirm into enhanced companion attacks.
+
+The beam should appear almost instantly after the startup animation completes.
+
+--------------------------------------------------
+
+CHARGED VERSION
+
+Input: 236+[A]
+
+Maximum charge: 35 frames
+Damage: 1,100
+
+Properties:
+
+- Increased beam width.
+- Increased projectile durability.
+- Causes extended hitstun.
+- Causes wall bounce on counter hit.
+- Increased guard damage.
+- Vulnerable during charging.
+
+--------------------------------------------------
+
+UPWARD VERSION
+
+Input: 236+A, then hold 8 during startup.
+
+The beam travels diagonally upward.
+
+Properties:
+
+- Excellent anti-air coverage.
+- Can intercept high aerial movement.
+- Causes aerial stagger.
+- Can miss grounded opponents.
+
+--------------------------------------------------
+
+AIR VERSION
+
+Input: j.236+A
+
+He fires diagonally downward.
+
+Hold 6 during startup to fire horizontally.
+
+Properties:
+
+- Briefly suspends airborne momentum.
+- Useful for controlling landing space.
+- Excellent aerial combo ender.
+- Limited to once per normal airborne state.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 236+A+C
+Airborne input: j.236+A+C
+
+Cost: 25%
+Startup: 10 frames
+Damage: 1,350
+Hits: 3
+
+He releases three successive concentrated beams.
+
+Properties:
+
+- Improved projectile priority.
+- Extended hitstun.
+- Greater horizontal control.
+- Causes wall bounce.
+- Allows advanced combo extensions.
+
+==================================================
+14. SPECIAL MOVE — CRANE ASSAULT
+==================================================
+
+Input: 236+B
+Airborne input: j.236+B
+
+He rapidly advances toward the opponent while performing a rotating martial arts strike.
+
+Startup: 14 frames
+Damage: 950
+
+Properties:
+
+- Travels approximately one-third of the screen.
+- Useful for closing distance.
+- Passes over certain low attacks after takeoff.
+- Carries the opponent forward.
+- Launches slightly on hit.
+- Punishable when poorly spaced.
+
+AIR VERSION
+
+Travels diagonally forward and downward.
+
+Useful for:
+
+- Air-to-ground approaches.
+- Aerial damage extensions.
+- Changing jump trajectory.
+- Punishing projectile recovery.
+
+--------------------------------------------------
+
+CHARGED VERSION
+
+Input: 236+[B]
+
+Maximum charge: 30 frames
+Damage: 1,200
+
+Properties:
+
+- Increased travel distance.
+- Delayed attack timing.
+- Greater horizontal knockback.
+- Causes wall bounce on counter hit.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 236+B+E
+
+Cost: 25%
+Startup: 11 frames
+Damage: 1,400
+
+Properties:
+
+- Increased movement speed.
+- Two-hit advancing combination.
+- Improved low-attack evasion after takeoff.
+- Launches on successful hit.
+- Allows jump-cancel follow-ups.
+
+==================================================
+15. SPECIAL MOVE — CELESTIAL RELAY
+==================================================
+
+Input: 236+C
+
+A distinctive multi-stage martial arts technique that repeatedly redirects the opponent through different trajectories.
+
+The opening attack consists of a low-positioned upward palm strike.
+
+On successful contact, the opponent is launched upward.
+
+The player may then manually perform additional attacks.
+
+This is one of his signature technical combo tools.
+
+--------------------------------------------------
+
+STAGE ONE — RECEIVE
+
+Input: 236+C
+
+Startup: 16 frames
+Damage: 650
+
+Properties:
+
+- Launches the opponent upward.
+- Excellent combo starter.
+- Can connect against designated airborne juggle states.
+- Punishable on block.
+
+On successful hit, enter the Relay Follow-Up state.
+
+--------------------------------------------------
+
+STAGE TWO — ASCEND
+
+Input: A, B, or C during Relay Follow-Up.
+
+A — Short Redirect
+
+Damage: 400
+
+Redirects the opponent forward.
+
+Allows grounded follow-ups near the corner.
+
+B — Vertical Redirect
+
+Damage: 450
+
+Launches the opponent directly upward.
+
+Allows aerial combinations.
+
+C — Reverse Redirect
+
+Damage: 500
+
+Throws the opponent behind him.
+
+Useful for changing corner positioning.
+
+--------------------------------------------------
+
+STAGE THREE — DESCEND
+
+Input: A, B, or C during the second follow-up window.
+
+A — Horizontal Finish
+
+Damage: 600
+
+Sends the opponent toward the wall.
+
+B — Ascending Finish
+
+Damage: 650
+
+Launches the opponent upward and allows aerial pursuit.
+
+C — Meteor Finish
+
+Damage: 850
+
+He leaps above the opponent and strikes downward.
+
+Causes sliding hard knockdown.
+
+--------------------------------------------------
+
+COMPLETE EXAMPLE
+
+236C > B > C
+
+Receive > Vertical Redirect > Meteor Finish
+
+Total unscaled damage: 1,950
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 236+C+E
+
+Cost: 25%
+
+Properties:
+
+- Faster initial startup.
+- Improved capture height.
+- Increased follow-up windows.
+- Additional spiritual impact effects.
+- Final attack creates ground bounce.
+- Allows one additional grounded conversion.
+
+Maximum unscaled damage: 2,300
+
+--------------------------------------------------
+
+MECHANICAL RULES
+
+- This is a strike-based combination.
+- The opening attack is blockable.
+- Follow-ups only become available after a successful hit.
+- The opponent remains in the appropriate combo state.
+- The player must manually enter follow-up commands.
+- Missing the follow-up window ends the sequence.
+- Full Relay sequences may occur only once per combo.
+- Apply appropriate minimum damage and combo scaling.
+
+==================================================
+16. SPECIAL MOVE — FOURFOLD DISCIPLINE
+==================================================
+
+Input: 214+A/B/C
+Airborne input: j.214+A/B/C
+
+He manifests two additional spectral arms made of spiritual energy.
+
+The summoned arms move independently alongside his physical arms.
+
+He then performs a rapid sequence of martial arts strikes.
+
+The additional arms disappear when the technique ends.
+
+--------------------------------------------------
+
+A VERSION — SHORT BARRAGE
+
+Startup: 9 frames
+Damage: 800
+Hits: 4
+
+Properties:
+
+- Fastest version.
+- Reliable light-attack combo ender.
+- Short forward movement.
+- Leaves the opponent relatively close.
+
+--------------------------------------------------
+
+B VERSION — ADVANCING BARRAGE
+
+Startup: 13 frames
+Damage: 1,050
+Hits: 7
+
+Properties:
+
+- Medium forward movement.
+- Excellent corner carry.
+- Strong medium-attack combo ender.
+- Final hit launches slightly.
+
+--------------------------------------------------
+
+C VERSION — COMPLETE BARRAGE
+
+Startup: 19 frames
+Damage: 1,350
+Hits: 10
+
+Properties:
+
+- Longest forward movement.
+- Increased guard damage.
+- Final palm causes wall bounce.
+- Significant recovery on block.
+
+--------------------------------------------------
+
+AIR VERSION
+
+j.214A:
+Short airborne strike sequence.
+
+j.214B:
+Carries the opponent horizontally.
+
+j.214C:
+Ends in a descending four-arm palm strike.
+
+Causes sliding knockdown.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 214+A+C
+
+Cost: 25%
+Startup: 10 frames
+Damage: 1,600
+Hits: 12
+
+Properties:
+
+- Rapid advancing barrage.
+- Increased hitstun.
+- Final strike launches.
+- Allows jump-cancel follow-ups.
+- Causes wall bounce near the corner.
+
+Airborne enhanced input: j.214+A+C
+
+The aerial enhanced version causes ground bounce.
+
+==================================================
+17. SPECIAL MOVE — ASCENDING CRANE
+==================================================
+
+Input: 623+A/B/C
+
+A rising martial arts technique surrounded by concentrated spiritual energy.
+
+This is his designated anti-air special.
+
+--------------------------------------------------
+
+A VERSION
+
+Startup: 7 frames
+Damage: 800
+
+Properties:
+
+- Fast anti-air.
+- Upper-body invulnerability.
+- Short vertical travel.
+- Reliable combo ender.
+
+--------------------------------------------------
+
+B VERSION
+
+Startup: 10 frames
+Damage: 1,050
+
+Properties:
+
+- Greater vertical movement.
+- Two-hit rising attack.
+- Improved anti-air coverage.
+- Excellent against aerial approaches.
+
+--------------------------------------------------
+
+C VERSION
+
+Startup: 14 frames
+Damage: 1,300
+
+Properties:
+
+- Greatest vertical travel.
+- Three-hit rising combination.
+- Launches opponents high into the air.
+- Can transition into spiritual pursuit.
+- Highly punishable on block.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 623+A+C
+
+Cost: 25%
+Startup: 7 frames
+Damage: 1,450
+
+Properties:
+
+- Full strike invulnerability during initial startup.
+- Dedicated reversal.
+- Four-hit rising attack.
+- Hard knockdown.
+- Substantial recovery on block or whiff.
+
+==================================================
+18. SPECIAL MOVE — CELESTIAL FLASH
+==================================================
+
+Input: 214+E
+Airborne input: j.214+E
+
+He concentrates spiritual energy through his forehead crystal before releasing a circular flash.
+
+This technique temporarily disrupts the opponent's senses.
+
+Startup: 20 frames
+Damage: 350
+
+Properties:
+
+- Hits on both sides.
+- Medium circular range.
+- Causes a special stagger state on hit.
+- Can be blocked.
+- Can be Shielded.
+- Does not cause literal blindness or obscure the player's display.
+- Provides approximately 35 frames of hit advantage on a clean hit.
+- Limited to once per combo.
+
+The stagger should be represented through an opponent animation and a small status effect.
+
+--------------------------------------------------
+
+AIR VERSION
+
+Releases a spherical flash around his airborne position.
+
+Properties:
+
+- Briefly suspends his movement.
+- Can catch airborne opponents.
+- Causes a floating stagger.
+- Allows selected aerial follow-ups.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 214+B+E
+
+Cost: 25%
+Startup: 14 frames
+Damage: 600
+
+Properties:
+
+- Larger radius.
+- Improved startup.
+- Extended stagger.
+- Destroys ordinary projectiles within the flash radius.
+- Allows advanced combo extensions.
+
+Whiff recovery must remain substantial.
+
+==================================================
+19. SPECIAL MOVE — SPIRIT DUPLICATION
+==================================================
+
+Input: 41236+A/B/C
+
+He briefly divides his spiritual energy into multiple independent projections of himself.
+
+The projections are translucent and visually distinguishable from the real fighter.
+
+Each projection performs a predetermined martial arts attack before disappearing.
+
+--------------------------------------------------
+
+A VERSION — FORWARD IMAGE
+
+Startup: 19 frames
+Damage: 600
+
+A spiritual projection travels forward and performs a straight punch.
+
+Properties:
+
+- Delayed mid attack.
+- Useful for covering approaches.
+- Limited durability.
+- Disappears when struck.
+
+--------------------------------------------------
+
+B VERSION — ASCENDING IMAGE
+
+Startup: 22 frames
+Damage: 700
+
+A projection appears in front of him and delivers an upward kick.
+
+Properties:
+
+- Anti-air coverage.
+- Can extend certain combos.
+- Useful for controlling vertical space.
+
+--------------------------------------------------
+
+C VERSION — DESCENDING IMAGE
+
+Startup: 30 frames
+Damage: 800
+
+A projection appears above a designated nearby position and performs a downward palm strike.
+
+Properties:
+
+- Overhead.
+- Visibly telegraphed.
+- Slow startup.
+- Causes knockdown on hit.
+- Can be challenged before becoming active.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 41236+A+C
+
+Cost: 25%
+Damage: 1,200 total
+
+Two spiritual projections appear.
+
+The first attacks horizontally.
+
+The second performs a delayed upward strike.
+
+Properties:
+
+- Excellent combo extension.
+- Strong pressure tool.
+- Can create delayed offense.
+- Both projections disappear if the main character is hit before their attacks become active.
+
+--------------------------------------------------
+
+DUPLICATION RULES
+
+- Only one ordinary duplication sequence may be active at a time.
+- Duplicate attacks share the main character's combo scaling.
+- Duplicates cannot use throws.
+- Duplicates cannot call additional duplicates.
+- Duplicates disappear after completing their attack.
+- Duplicates cannot generate infinite meter.
+- Prevent unavoidable simultaneous high-low combinations.
+
+==================================================
+20. COMPANION SYSTEM — MOTE
+==================================================
+
+MOTE is a character-specific assist system.
+
+MOTE should function independently from any universal team or assist mechanics.
+
+Create a dedicated companion availability indicator near the character's health bar.
+
+MOTE has four possible states:
+
+1. READY
+2. ACTIVE
+3. RECOVERING
+4. EXPENDED
+
+READY:
+MOTE can be summoned.
+
+ACTIVE:
+MOTE is performing an assigned action.
+
+RECOVERING:
+MOTE is unavailable until its cooldown finishes.
+
+EXPENDED:
+MOTE is unavailable for the remainder of the round.
+
+Ordinary companion attacks do not require universal meter.
+
+Each action has its own cooldown.
+
+MOTE cannot be summoned during:
+
+- Hitstun.
+- Blockstun.
+- Throw animations.
+- Knockdown.
+- Cinematic supers.
+- Another companion action.
+
+==================================================
+21. COMPANION ATTACK — PSYCHIC BIND
+==================================================
+
+Input: 22+A
+
+MOTE appears near the opponent and projects psychic energy around their body.
+
+Startup: 27 frames
+Damage: 250
+Cooldown: 8 seconds
+
+Properties:
+
+- Blockable psychic attack.
+- Briefly restrains grounded opponents.
+- Suspends airborne opponents.
+- Allows the main character to approach.
+- Enables combo extensions.
+- Has a visible targeting effect before activation.
+
+On successful hit:
+
+Grounded restraint duration: 32 frames.
+Airborne suspension duration: 28 frames.
+
+Rules:
+
+- Cannot automatically grab opponents through block.
+- Cannot indefinitely restrain opponents.
+- Cannot be used twice within the same combo.
+- If the main character is struck before activation, cancel MOTE's attack.
+- The opponent may use eligible universal defensive mechanics.
+
+This is the companion's primary combo-extension technique.
+
+==================================================
+22. COMPANION ATTACK — SPIRIT BOLT
+==================================================
+
+Input: 22+B
+
+MOTE appears above and behind the main character before firing a small projectile diagonally toward the opponent.
+
+Startup: 20 frames
+Damage: 550
+Cooldown: 5 seconds
+
+Properties:
+
+- Provides delayed projectile coverage.
+- Can cover an advancing approach.
+- Causes a small amount of hitstun.
+- Can extend pressure.
+- Loses to stronger energy projectiles.
+- Can be reflected or Shielded where appropriate.
+
+The main character may move after the initial summoning recovery.
+
+MOTE's projectile should disappear after leaving the screen or colliding with an eligible object.
+
+==================================================
+23. COMPANION ATTACK — GUARDIAN ORBIT
+==================================================
+
+Input: 22+C
+
+MOTE creates a small rotating spiritual barrier in front of the main character.
+
+Startup: 18 frames
+Duration: 60 frames
+Cooldown: 10 seconds
+
+Properties:
+
+- Absorbs up to two ordinary projectile hits.
+- Does not protect against physical strikes.
+- Does not protect against throws.
+- Does not absorb supers.
+- Follows the main character within a limited radius.
+- Disappears when depleted.
+
+This provides a temporary approach tool against projectile-heavy opponents.
+
+==================================================
+24. ENHANCED COMPANION ATTACK — SPIRITUAL LOCK
+==================================================
+
+Input: 22+A+C
+
+Cost: 25%
+Startup: 16 frames
+Damage: 600
+Cooldown: 12 seconds
+
+MOTE creates a larger geometric psychic field.
+
+Properties:
+
+- Improved activation speed.
+- Increased target coverage.
+- Extended psychic restraint.
+- Can suspend airborne opponents.
+- Excellent combo extension.
+- Blockable.
+- Cannot bypass invulnerability.
+
+Successful restraint duration: 42 frames.
+
+The enhanced version shares its combo limitation with ordinary Psychic Bind.
+
+Only one successful psychic restraint may occur per combo.
+
+==================================================
+25. SPECIAL MOVEMENT — SPIRITUAL PURSUIT
+==================================================
+
+Input: 6+A+E
+Airborne input: j.6+A+E
+
+He surrounds himself with turquoise spiritual energy before accelerating toward the opponent.
+
+Startup: 20 frames in neutral
+Damage: 650
+
+Properties:
+
+- Travels toward the opponent's current position.
+- Can approach airborne opponents.
+- Destroys ordinary single-hit projectiles during active travel.
+- Loses to dedicated anti-air attacks.
+- Loses to sufficiently powerful beams.
+- Can be Shielded.
+- Limited tracking after acceleration begins.
+- Disadvantageous on block.
+
+ON HIT
+
+Allows follow-ups into:
+
+- j.A
+- j.B
+- j.C
+- j.2C
+- Aerial special attacks
+
+COMBO VERSION
+
+The following attacks allow a faster pursuit cancel:
+
+- 5A > 5A > 5A
+- 5C
+- 5[C]
+- 2C
+- 3C
+- j.E
+- j.2C
+- 623C
+- Celestial Relay ascending finish.
+- Successful enhanced Piercing Star.
+
+Limit Spiritual Pursuit to once per ordinary combo.
+
+==================================================
+26. CHARACTER-SPECIFIC RESOURCE — VITALITY
+==================================================
+
+This character uses his own current health as a secondary offensive resource.
+
+His most powerful energy attacks require both universal meter and health.
+
+Certain life-sacrificing attacks convert a portion of their health cost into recoverable health.
+
+Other techniques permanently consume health.
+
+The player must always understand exactly how much health will be spent.
+
+Display potential health costs directly on the health bar when preparing a sacrifice technique.
+
+Use three distinct visual indicators:
+
+NORMAL HEALTH
+
+Current available health.
+
+RECOVERABLE HEALTH
+
+Health temporarily lost through designated spiritual techniques.
+
+PERMANENT SACRIFICE
+
+Health permanently spent during the current round.
+
+GENERAL RULES
+
+- Health costs are calculated from maximum health.
+- Health sacrifice bypasses ordinary defense modifiers.
+- Health sacrifice does not generate universal meter.
+- Health sacrifice does not generate Burst.
+- Health sacrifice does not trigger counter-hit mechanics.
+- Health sacrifice cannot be reduced through armor.
+- Health sacrifice does not count as receiving an opponent's attack.
+- Ordinary sacrifice techniques cannot reduce the character below 1 HP.
+- Require sufficient health to pay each listed cost while retaining 1 HP.
+- Do not allow repeated activation at 1 HP without paying the required cost.
+- Clearly communicate unavailable sacrifice techniques through the UI.
+
+Recoverable health should begin regenerating after three seconds without taking an opponent's hit or spending additional health.
+
+Suggested recovery rate:
+
+100 health per second.
+
+Permanent sacrifice damage remains unavailable until the next round.
+
+==================================================
+27. CHARACTER-SPECIFIC TECHNIQUE — MEDITATION
+==================================================
+
+Input: 22+E
+
+He assumes a stationary meditation posture.
+
+Hold E to continue meditating.
+
+Release E to stop.
+
+Startup: 24 frames
+Release recovery: 18 frames
+
+Effects:
+
+- Generates 6% universal meter per second.
+- Accelerates recoverable health regeneration.
+- Reduces MOTE's remaining ordinary cooldown slightly.
+
+Suggested meditation recovery rate:
+
+180 recoverable health per second.
+
+Restrictions:
+
+- Cannot restore permanently sacrificed health.
+- Cannot restore health beyond the recoverable portion.
+- Cannot revive an expended companion.
+- Cannot activate during hitstun or blockstun.
+- Cannot directly cancel into defensive invulnerability.
+- Vulnerable to ordinary attacks and throws.
+
+This move should encourage opponents to approach when they surrender excessive space.
+
+==================================================
+28. CHARACTER-SPECIFIC POWER STATE
+==================================================
+
+TRANSCENDENT FOCUS
+
+Input: 4+A+E
+
+Cost: 25% universal meter.
+Additional cost: 500 permanent health.
+Duration: 10 seconds.
+
+The crystal above his forehead opens and emits brilliant turquoise light.
+
+Two additional spectral arms appear behind his shoulders.
+
+Geometric patterns circulate around his hands.
+
+BENEFITS
+
+- 8% increased normal attack damage.
+- Improved energy projectile velocity.
+- Faster spiritual duplication startup.
+- Reduced ordinary companion cooldowns by 25%.
+- Increased hitstun on selected martial arts specials.
+- Access to an exclusive energy attack.
+- Access to an alternate ultimate cinematic.
+
+RESTRICTIONS
+
+- Does not reduce health-sacrifice costs.
+- Does not restore permanently lost health.
+- Does not revive MOTE.
+- Does not grant passive armor.
+- Does not grant invulnerability.
+- Does not reset combo scaling.
+- Cannot be activated more than once per round.
+
+Activation deals no damage.
+
+Activation cannot be used as a free combo extension.
+
+==================================================
+29. POWER-STATE-EXCLUSIVE SPECIAL
+==================================================
+
+CELESTIAL ARRAY
+
+Input: 623+E
+
+Available only during Transcendent Focus.
+
+He manifests several spiritual arms and releases multiple beams in a coordinated geometric pattern.
+
+Startup: 18 frames
+Damage: 1,400
+Hits: 5
+
+Properties:
+
+- Wide forward coverage.
+- Can intercept airborne opponents.
+- Destroys ordinary projectiles.
+- Causes wall bounce on successful grounded hit.
+- Can extend a combo once.
+- Consumes three seconds of remaining transformation time.
+
+Airborne input: j.623+E
+
+The airborne version fires diagonally downward.
+
+Limit the technique to once per combo.
+
+==================================================
+30. SUPER ATTACK 1 — TRIANGULAR EXTINCTION
+==================================================
+
+Input: 236236+A
+Airborne input: j.236236+A
+
+Cost: 50% universal meter.
+Health cost: 400 HP.
+Recoverable portion: 300 HP.
+Permanent portion: 100 HP.
+
+Damage: 3,300
+
+He brings both hands together and forms a triangular opening.
+
+Light gathers between his palms.
+
+A large geometric field appears around the opponent.
+
+He releases an enormous concentrated eruption of spiritual energy.
+
+Properties:
+
+- Large forward energy attack.
+- High projectile priority.
+- Excellent combo ender.
+- Causes hard knockdown.
+- Can cause wall break.
+- Blockable.
+- Deals significant guard damage.
+- Consumes health when the energy is released regardless of hit or block.
+
+AIR VERSION
+
+The character briefly suspends himself in the air before directing the attack diagonally downward.
+
+Can connect against grounded and airborne opponents.
+
+The health cost must remain clearly visible.
+
+Minimum required current health: 401 HP.
+
+==================================================
+31. SUPER ATTACK 2 — HUNDRED-HAND ASCENSION
+==================================================
+
+Input: 236236+B
+Airborne input: j.236236+B
+
+Cost: 50%
+Health cost: None.
+Damage: 2,800
+
+A cinematic martial arts combination.
+
+OPENING
+
+He advances rapidly and strikes the opponent with an open palm.
+
+If the opening connects, the full sequence begins.
+
+SEQUENCE
+
+1. A rapid straight punch.
+2. A rising elbow.
+3. A spinning kick.
+4. Two spectral arms appear.
+5. An extended four-arm martial arts barrage.
+6. A rising double-palm launch.
+7. A descending spiritual strike.
+
+Properties:
+
+- Strike-based opening.
+- Blockable.
+- Reliable combo finisher.
+- Excellent corner carry.
+- Ends in hard knockdown.
+- Available even at critically low health.
+
+This is his conventional damage super for situations where sacrificing health would be excessively risky.
+
+==================================================
+32. SUPER ATTACK 3 — FINAL COMPANION
+==================================================
+
+Input: 214214+B
+
+Cost: 50% universal meter.
+Additional cost: MOTE becomes EXPENDED for the remainder of the round.
+
+Damage: 3,800
+
+Availability:
+
+MOTE must be READY.
+
+MOTE rapidly approaches the opponent and surrounds them with a large spiritual containment field.
+
+If the opening attack connects, MOTE concentrates its entire spiritual form into a brilliant sphere of energy.
+
+The sphere contracts before releasing a powerful cinematic explosion.
+
+The main character reaches toward the disappearing light.
+
+MOTE's physical form disappears for the remainder of the round.
+
+GAMEPLAY PROPERTIES
+
+- Blockable opening attack.
+- Can be used as a combo finisher.
+- Excellent damage.
+- Causes hard knockdown.
+- Can cause wall break.
+- Once per round.
+- Does not consume the main character's health.
+- Does not permanently remove MOTE from future rounds.
+
+RESOURCE CONSEQUENCE
+
+After committing to the super:
+
+- Psychic Bind becomes unavailable.
+- Spirit Bolt becomes unavailable.
+- Guardian Orbit becomes unavailable.
+- Spiritual Lock becomes unavailable.
+- MOTE cannot be restored through Meditation.
+- The companion indicator displays EXPENDED.
+
+The meter and companion are consumed when MOTE begins the committed final attack, even if the opponent blocks or escapes.
+
+This decision should represent a meaningful sacrifice.
+
+The player exchanges future companion utility for immediate damage.
+
+==================================================
+33. ULTIMATE ATTACK — HEAVEN'S FINAL DECREE
+==================================================
+
+Input: 236236+C
+Airborne input: j.236236+C
+
+Cost: 100% universal meter.
+Initial health cost: 700 HP.
+Initial recoverable portion: 200 HP.
+Initial permanent portion: 500 HP.
+
+Base damage: 4,000
+
+This is his signature high-risk ultimate technique.
+
+He rises above the ground.
+
+The crystal above his forehead opens completely.
+
+His hands form a triangular opening.
+
+A massive geometric symbol appears beneath the opponent.
+
+He releases a colossal downward eruption of spiritual energy.
+
+The arena floor fractures beneath the impact.
+
+Properties:
+
+- Large energy-based opening.
+- Can connect against grounded and airborne opponents.
+- Blockable.
+- High projectile priority.
+- Causes hard knockdown.
+- Can cause wall break.
+- Requires at least 701 HP to activate.
+
+THE PLAYER MAY MANUALLY REPEAT THE ATTACK.
+
+After the first successful hit, enter the Final Decree Follow-Up state.
+
+The player may press C again during each continuation window.
+
+Every additional activation:
+
+- Releases another concentrated energy eruption.
+- Consumes additional permanent health.
+- Extends the cinematic sequence.
+- Deals additional damage.
+- Increases visual intensity.
+- Makes the character visibly more exhausted.
+
+The repeated attacks do not require additional universal meter.
+
+They require additional health.
+
+==================================================
+34. REPEATED ULTIMATE SYSTEM
+==================================================
+
+Allow a maximum of seven total energy eruptions, including the opening attack.
+
+Use the following initial balancing values.
+
+ERUPTION 1
+
+Damage: 4,000
+Additional health cost: 700
+Total health spent: 700
+Total unscaled damage: 4,000
+
+ERUPTION 2
+
+Additional damage: 650
+Additional health cost: 350
+Total health spent: 1,050
+Total unscaled damage: 4,650
+
+ERUPTION 3
+
+Additional damage: 600
+Additional health cost: 400
+Total health spent: 1,450
+Total unscaled damage: 5,250
+
+ERUPTION 4
+
+Additional damage: 550
+Additional health cost: 450
+Total health spent: 1,900
+Total unscaled damage: 5,800
+
+ERUPTION 5
+
+Additional damage: 500
+Additional health cost: 500
+Total health spent: 2,400
+Total unscaled damage: 6,300
+
+ERUPTION 6
+
+Additional damage: 450
+Additional health cost: 550
+Total health spent: 2,950
+Total unscaled damage: 6,750
+
+ERUPTION 7
+
+Additional damage: 400
+Additional health cost: 600
+Total health spent: 3,550
+Total unscaled damage: 7,150
+
+--------------------------------------------------
+
+CONTINUATION RULES
+
+The first attack must successfully hit before follow-ups become available.
+
+Additional eruptions cannot be performed against a blocking opponent.
+
+Each follow-up requires a separate C input.
+
+Holding C does not automatically perform every eruption.
+
+Provide approximately 18 frames of continuation input time between attacks.
+
+Display the next health cost during each continuation window.
+
+The player may stop voluntarily by declining to press C.
+
+The sequence automatically ends when:
+
+- The next health cost cannot be paid.
+- The opponent is defeated.
+- Seven eruptions have occurred.
+- The continuation window expires.
+
+Do not consume health for an attack that never begins.
+
+Apply standard super damage scaling and minimum damage rules.
+
+Additional eruptions must not reset combo scaling.
+
+The player must retain at least 1 HP after each health payment.
+
+==================================================
+35. ULTIMATE VISUAL PROGRESSION
+==================================================
+
+ERUPTION 1
+
+A large triangular symbol appears.
+
+The character releases a concentrated spiritual blast.
+
+ERUPTION 2
+
+The triangular pattern expands.
+
+Small rocks begin floating around the character.
+
+ERUPTION 3
+
+The camera moves closer to his face.
+
+His arms begin visibly trembling.
+
+ERUPTION 4
+
+The crystal above his forehead becomes unstable.
+
+Multiple energy rings appear beneath the opponent.
+
+ERUPTION 5
+
+The surrounding environment darkens.
+
+The character visibly struggles to maintain the attack.
+
+ERUPTION 6
+
+His spiritual aura becomes nearly white.
+
+The surrounding ground begins breaking apart.
+
+ERUPTION 7
+
+He gathers the final remaining energy he is willing to sacrifice.
+
+The screen briefly becomes silent.
+
+A massive geometric eruption fills the arena.
+
+After the final impact, he slowly descends and falls to one knee.
+
+If the opponent survives, the main character must recover through a vulnerable landing animation appropriate to the remaining knockdown advantage.
+
+Keep the complete seven-eruption cinematic within approximately eight seconds.
+
+Allow accessibility settings to reduce flashing lights and screen shake.
+
+==================================================
+36. ALTERNATE ULTIMATE — TRANSCENDENCE
+==================================================
+
+Input: 236236+C during Transcendent Focus.
+
+Cost: 100% universal meter.
+Health cost: Same schedule as the ordinary ultimate.
+
+This variation replaces the ordinary ultimate cinematic while the power state is active.
+
+The character manifests two additional pairs of spiritual arms.
+
+Each pair forms a different geometric energy pattern.
+
+The patterns combine into a massive luminous formation before releasing the attack.
+
+GAMEPLAY DIFFERENCES
+
+- Improved opening vertical coverage.
+- Slightly increased horizontal targeting range.
+- The first eruption receives an additional 250 base damage.
+- Follow-up eruptions retain their ordinary damage and health costs.
+- Standard combo scaling still applies.
+- The transformation ends immediately after the ultimate.
+
+Do not allow this variation to bypass health requirements.
+
+==================================================
+37. SPECIAL CANCEL RULES
+==================================================
+
+GROUND NORMAL CANCELS
+
+5A:
+Can cancel into fast martial arts specials.
+
+5B:
+Can cancel into most ordinary specials.
+
+5C:
+Can cancel into energy attacks, martial arts specials, and pursuit on hit.
+
+2A:
+Can cancel into fast strike specials.
+
+2B:
+Can cancel into medium normals, heavy normals, or specials.
+
+2C:
+Can jump cancel or pursuit cancel on successful hit.
+
+6A:
+Can cancel into Ascending Crane.
+
+6B:
+Can cancel into martial arts specials.
+
+6C:
+Can special cancel on counter hit.
+
+3C:
+Can jump cancel or pursuit cancel.
+
+6E:
+Allows a normal follow-up during the designated stagger state.
+
+--------------------------------------------------
+
+AERIAL CANCELS
+
+j.A:
+Can chain into j.B, j.C, j.E, and aerial specials.
+
+j.B:
+Can chain into j.C, j.2C, j.E, and aerial specials.
+
+j.2C:
+Can double-jump cancel or pursuit cancel.
+
+j.C:
+Can cancel into selected aerial specials.
+
+j.E:
+Can cancel into Spiritual Pursuit on hit.
+
+--------------------------------------------------
+
+COMPANION CANCELS
+
+Allow eligible grounded normals to cancel into companion summons.
+
+Allow designated successful specials to cancel into Psychic Bind.
+
+Companion summons must have appropriate startup and cooldown restrictions.
+
+Prevent repeated companion calls within a single uninterrupted combo.
+
+--------------------------------------------------
+
+ENERGY CANCELS
+
+Piercing Star may cancel into:
+
+- Enhanced Psychic Bind on hit.
+- Roman Cancel.
+- Designated supers.
+
+Celestial Relay may cancel into:
+
+- Designated follow-up stages.
+- Spiritual Pursuit after the ascending finish.
+- Selected supers after the final attack.
+
+--------------------------------------------------
+
+REVERSE BEAT
+
+Allow heavier normals to cancel into weaker unused normals.
+
+Apply established Reverse Beat scaling and frame-advantage penalties.
+
+Prevent the same normal from repeatedly resetting an attack chain.
+
+==================================================
+38. COMBO ROUTES
+==================================================
+
+Implement and test the following intended routes.
+
+BEGINNER COMBO 1
+
+5A > 5A > 5A > Spiritual Pursuit >
+j.A > j.B > j.C
+
+--------------------------------------------------
+
+BEGINNER COMBO 2
+
+2A > 2B > 5B > 214B
+
+--------------------------------------------------
+
+BEGINNER COMBO 3
+
+5B > 5B > 5C > 236A
+
+--------------------------------------------------
+
+STANDARD GROUNDED COMBO
+
+2B > 5B > 5C > 236C > B > C
+
+--------------------------------------------------
+
+STANDARD AERIAL COMBO
+
+2B > 5B > jc > j.B > j.A >
+j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+STANDARD BREAD-AND-BUTTER COMBO
+
+2B > 5B > 2C > Spiritual Pursuit >
+j.B > j.A > j.2C > djc >
+j.B > j.C > j.214C
+
+--------------------------------------------------
+
+CELESTIAL RELAY COMBO
+
+5B > 5C > 236C > B > B >
+Spiritual Pursuit > j.B >
+j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+SIDE-SWITCH COMBO
+
+2B > 5B > 236C > C > A
+
+Use the reverse redirect to change screen positioning.
+
+--------------------------------------------------
+
+ANTI-AIR COMBO
+
+6A > 623C > Spiritual Pursuit >
+j.B > j.A > j.2C >
+djc > j.B > j.C
+
+--------------------------------------------------
+
+PROJECTILE CONFIRM
+
+236A > 22A+C >
+dash > 5B > 2C >
+Spiritual Pursuit > j.B > j.C
+
+Requires 25% meter and an available companion.
+
+--------------------------------------------------
+
+COMPANION COMBO
+
+5A > 5B > 5C > 22A >
+dash > 5B > 236C > B > B >
+Spiritual Pursuit > j.B > j.C
+
+--------------------------------------------------
+
+COMPANION CORNER EXTENSION
+
+2B > 5B > 214C >
+22A > 5B > 3C >
+jc > j.B > j.2C >
+djc > j.B > j.C > j.236A
+
+--------------------------------------------------
+
+ENHANCED PIERCING STAR COMBO
+
+2B > 5B > 236A+C >
+dash > 5B > 2C >
+Spiritual Pursuit > j.B >
+j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+ENHANCED FOURFOLD COMBO
+
+5A > 5B > 214A+C >
+jc > j.B > j.A > j.2C >
+djc > j.B > j.C
+
+--------------------------------------------------
+
+DUPLICATION COMBO
+
+41236A > dash > 2B > 5B >
+5C > 236C > B > C
+
+--------------------------------------------------
+
+FLASH COMBO
+
+6E > 5B > 5C >
+236C > B > B >
+Spiritual Pursuit >
+j.B > j.C
+
+--------------------------------------------------
+
+ROMAN CANCEL COMBO
+
+2B > 5B > 5C > 236B >
+Roman Cancel > dash >
+5B > 2C > Spiritual Pursuit >
+j.B > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+METERED SUPER COMBO
+
+2B > 5B > 5C > 214B > 236236A
+
+--------------------------------------------------
+
+HEALTH-PRESERVING SUPER COMBO
+
+5A > 5B > 5C > 236B > 236236B
+
+--------------------------------------------------
+
+COMPANION SACRIFICE COMBO
+
+2B > 5B > 236C > B > C >
+214214B
+
+Requires MOTE to be READY when the super begins.
+
+--------------------------------------------------
+
+ULTIMATE COMBO
+
+2B > 5B > 2C >
+Spiritual Pursuit > j.B >
+j.C > j.236236C
+
+--------------------------------------------------
+
+MAXIMUM SACRIFICE COMBO
+
+5B > 5C > 236C > B > B >
+Spiritual Pursuit > j.B > j.C >
+j.236236C > C > C > C > C > C > C
+
+Requires 100% universal meter and at least 3,551 current health when the ultimate begins.
+
+--------------------------------------------------
+
+ADVANCED TRANSCENDENCE COMBO
+
+Activate Transcendent Focus.
+
+5B > 5C > 214B >
+22A > dash > 5B >
+3C > jc > j.B > j.2C >
+djc > j.B > j.C >
+j.623E
+
+Validate every route against the actual hitstun, gravity, wall-bounce, resource, and cancel systems.
+
+Adjust the intended routes where necessary.
+
+Do not grant unrestricted cancels simply to make proposed combos work.
+
+==================================================
+39. OFFENSIVE PRESSURE AND MIX-UPS
+==================================================
+
+BASIC BLOCKSTRING
+
+5A > 5A > 5B > 214A
+
+--------------------------------------------------
+
+LOW MIX-UP
+
+5A > 5B > delayed 2B
+
+--------------------------------------------------
+
+OVERHEAD MIX-UP
+
+5A > 5B > delayed 6C
+
+--------------------------------------------------
+
+THROW RESET
+
+5A > 5A > short dash > B+C
+
+--------------------------------------------------
+
+COMPANION PRESSURE
+
+22B > forward dash > 5B
+
+Use the delayed projectile to cover an approach.
+
+--------------------------------------------------
+
+PSYCHIC PRESSURE
+
+22A > dash > 2B
+
+Alternative:
+
+22A > dash > 6C
+
+The opponent must retain a legitimate opportunity to block or challenge the setup.
+
+--------------------------------------------------
+
+DUPLICATION PRESSURE
+
+41236A > dash > 5A > 5B
+
+--------------------------------------------------
+
+DELAYED OVERHEAD PRESSURE
+
+41236C > forward movement
+
+Prevent the main character from creating a simultaneous unblockable high-low attack.
+
+Apply universal high-low protection according to the existing combat engine.
+
+--------------------------------------------------
+
+FLASH RESET
+
+5A > 5B > delayed 214E
+
+--------------------------------------------------
+
+AIR APPROACH
+
+Forward air dash > j.B > 2A > 2B
+
+--------------------------------------------------
+
+CROSS-UP APPROACH
+
+Super jump > air dash > j.B
+
+--------------------------------------------------
+
+EMPTY JUMP MIX-UP
+
+Forward jump > land > 2B
+
+Alternative:
+
+Forward jump > land > B+C
+
+--------------------------------------------------
+
+PROJECTILE APPROACH
+
+236A > forward dash > 5B
+
+All pressure resets must contain appropriate defensive opportunities.
+
+==================================================
+40. DEFENSIVE OPTIONS
+==================================================
+
+Available defensive options:
+
+- Universal Shield.
+- Universal Shield Counter.
+- Faultless Defense.
+- Burst.
+- Fast standing jab.
+- Fast crouching jab.
+- Universal 6A anti-air.
+- 2C launcher.
+- Ascending Crane.
+- Enhanced Ascending Crane.
+- Meditative Shift.
+- Celestial Flash.
+- Guardian Orbit.
+- Backdash.
+- Double jump.
+- Air dash.
+
+The character should possess reliable defensive options while remaining vulnerable after spending his resources aggressively.
+
+The companion must not automatically interrupt an opponent's confirmed combo.
+
+MOTE cannot be summoned as a free defensive escape during hitstun or blockstun.
+
+Enhanced Ascending Crane remains punishable when blocked.
+
+==================================================
+41. RESOURCE MANAGEMENT AND BALANCING
+==================================================
+
+The character possesses three distinct resources.
+
+RESOURCE ONE — UNIVERSAL METER
+
+Used for:
+
+- Enhanced specials.
+- Roman Cancels.
+- Standard supers.
+- Ultimate attacks.
+- Transcendent Focus.
+
+RESOURCE TWO — HEALTH
+
+Used for:
+
+- Triangular Extinction.
+- Heaven's Final Decree.
+- Repeated ultimate eruptions.
+- Transcendent Focus.
+
+RESOURCE THREE — MOTE AVAILABILITY
+
+Used for:
+
+- Psychic Bind.
+- Spirit Bolt.
+- Guardian Orbit.
+- Spiritual Lock.
+- Final Companion.
+
+The player should constantly make meaningful decisions.
+
+Examples:
+
+Spend 50% meter and 400 health for increased damage.
+
+Spend 50% meter without health for a safer conventional finisher.
+
+Spend 50% meter and permanently lose companion assistance for the round.
+
+Save 100% meter and sufficient health for a devastating repeated ultimate.
+
+Spend health and meter early to activate Transcendent Focus.
+
+Preserve resources for defensive options.
+
+Do not automatically select the most damaging option for the player.
+
+==================================================
+42. VISUAL AND AUDIO DESIGN
+==================================================
+
+LIGHT ATTACKS
+
+- Sharp martial arts impact sounds.
+- Small turquoise sparks.
+- Minimal screen shake.
+- Short motion trails.
+
+MEDIUM ATTACKS
+
+- Stronger impact sounds.
+- Gold and turquoise flashes.
+- Moderate hitstop.
+- Visible air displacement.
+
+HEAVY ATTACKS
+
+- Deep impact sounds.
+- Geometric shockwaves.
+- Ground fractures.
+- Brief camera shake.
+- Substantial hitstop.
+
+ENERGY ATTACKS
+
+- High-pitched concentrated energy sounds.
+- Geometric patterns.
+- Bright white beam cores.
+- Turquoise outer light.
+- Distorted air around concentrated energy.
+
+COMPANION ATTACKS
+
+- Distinct musical tones.
+- Violet psychic effects.
+- Floating geometric symbols.
+- Unique activation and cooldown-ready sounds.
+
+HEALTH SACRIFICE
+
+- Brief red pulse on the health bar.
+- Visible exhaustion animation.
+- Subtle heartbeat sound.
+- Energy leaking from the character's arms.
+- Increased breathing intensity.
+
+REPEATED ULTIMATE
+
+- Escalating energy sounds.
+- Increasing environmental distortion.
+- Progressive exhaustion.
+- Intensifying geometric patterns.
+- Dramatic final eruption.
+
+Provide accessibility settings for reduced flashing lights, screen shake, and distortion.
+
+==================================================
+43. STRENGTHS AND WEAKNESSES
+==================================================
+
+STRENGTHS
+
+- Exceptional damage potential.
+- Strong grounded martial arts combinations.
+- Excellent precision projectiles.
+- Strong aerial conversions.
+- Companion-assisted pressure.
+- Creative combo extensions.
+- Multiple attack angles.
+- Dangerous resource-based finishers.
+- Excellent comeback potential.
+- Strong corner carry.
+- Flexible offensive routing.
+
+WEAKNESSES
+
+- Self-sacrificing techniques reduce survivability.
+- Requires careful resource management.
+- Average base health.
+- Companion cooldown restrictions.
+- Permanently losing the companion reduces pressure options.
+- Limited defensive resources after spending meter.
+- Some special attacks have substantial recovery.
+- Repeated ultimate attacks become unavailable at insufficient health.
+- Spiritual duplication requires setup.
+- Strongest techniques require significant commitment.
+
+==================================================
+44. DAMAGE AND BALANCING TARGETS
+==================================================
+
+Assuming a standard opponent with 10,000 health:
+
+Light starter combo:
+1,800–2,400 damage
+
+Medium starter combo:
+2,500–3,100 damage
+
+Heavy starter combo:
+3,000–3,600 damage
+
+Optimized meterless combo:
+3,200–3,800 damage
+
+Companion-assisted combo:
+3,500–4,100 damage
+
+25% meter combo:
+3,600–4,200 damage
+
+50% meter conventional combo:
+4,000–4,700 damage
+
+50% meter health-sacrifice combo:
+4,400–5,100 damage
+
+Companion-sacrifice combo:
+4,800–5,500 damage
+
+100% meter ordinary ultimate combo:
+5,000–5,800 damage
+
+Repeated ultimate combo:
+6,000–7,500 damage
+
+Maximum-resource optimized sacrifice combo:
+Approximately 8,000 damage
+
+These values are initial balancing targets.
+
+The largest damage values must require meaningful expenditure of meter, health, and positioning.
+
+Apply universal damage scaling, minimum damage, hitstun deterioration, gravity scaling, wall-bounce limitations, and combo restrictions.
+
+Prevent infinite loops involving:
+
+- Psychic restraint.
+- Companion cooldown resets.
+- Celestial Relay.
+- Spiritual duplication.
+- Energy projectiles.
+- Repeated aerial launches.
+- Health regeneration.
+- Meditation.
+- Repeated ultimate attacks.
+
+Do not allow health-sacrifice damage to be refunded through ordinary combo resets.
+
+==================================================
+45. AI BEHAVIOR
+==================================================
+
+Create AI behavior reflecting the character's disciplined personality and calculated willingness to sacrifice resources.
+
+BEGINNER AI
+
+- Uses simple martial arts combinations.
+- Occasionally fires Piercing Star.
+- Uses basic aerial attacks.
+- Rarely sacrifices health.
+- Uses MOTE infrequently.
+
+INTERMEDIATE AI
+
+- Uses companion assistance.
+- Performs Celestial Relay.
+- Punishes predictable jumps.
+- Performs basic aerial conversions.
+- Uses conventional super attacks.
+
+ADVANCED AI
+
+- Extends combos with Psychic Bind.
+- Uses duplication for pressure.
+- Manages companion cooldowns.
+- Uses Meditation at safe distances.
+- Evaluates whether health sacrifice is worthwhile.
+- Uses repeated ultimate attacks when they are likely to secure victory.
+
+EXPERT AI
+
+- Optimizes health expenditure.
+- Preserves sufficient health for defensive survival.
+- Uses companion sacrifice only when strategically justified.
+- Recognizes opportunities for projectile punishment.
+- Performs advanced aerial and corner combinations.
+- Stops repeated ultimate attacks when additional expenditure would be wasteful.
+
+The AI should use observable gameplay information and configurable reaction delays.
+
+Do not allow the AI to read future inputs or access hidden player commands.
+
+==================================================
+46. COMPLETE IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Implement this character within our existing fighting-game architecture.
+
+Include:
+
+- Complete character data.
+- Grounded movement.
+- Aerial movement.
+- Standing normals.
+- Crouching normals.
+- Aerial normals.
+- Command normals.
+- Target combinations.
+- Normal throws.
+- Precision energy projectiles.
+- Directional beams.
+- Multi-stage martial arts techniques.
+- Spectral-arm attacks.
+- Spiritual duplication.
+- Companion AI.
+- Companion cooldowns.
+- Companion tracking.
+- Psychic restraint.
+- Companion sacrifice.
+- Health-sacrifice mechanics.
+- Recoverable health.
+- Permanent health expenditure.
+- Meditation.
+- Transcendent Focus.
+- Transformation-exclusive attacks.
+- Enhanced specials.
+- Super attacks.
+- Repeated ultimate attacks.
+- Alternate ultimate cinematic.
+- Hitboxes.
+- Hurtboxes.
+- Collision detection.
+- Frame data.
+- Hitstop.
+- Blockstun.
+- Hitstun.
+- Knockdown.
+- Ground bounce.
+- Wall bounce.
+- Wall splat.
+- Wall break.
+- Projectile clashes.
+- Combo scaling.
+- Input buffering.
+- Cancel windows.
+- Controller compatibility.
+- Keyboard compatibility.
+- Training-mode command list.
+- Training-mode combo trials.
+- Companion management tutorials.
+- Health-sacrifice tutorials.
+- AI behavior.
+- Visual effects.
+- Audio hooks.
+- Animation state transitions.
+- Resource UI.
+- Rollback-compatible gameplay state.
+
+Preserve the existing game's architecture and previously implemented universal systems.
+
+Before completing implementation, verify that:
+
+1. Every special move has a practical and unique input.
+
+2. Character-specific commands do not override universal mechanics.
+
+3. Every grounded and aerial normal functions correctly.
+
+4. MOTE correctly transitions between READY, ACTIVE, RECOVERING, and EXPENDED.
+
+5. Companion attacks cannot create unavoidable simultaneous high-low situations.
+
+6. Psychic Bind cannot repeatedly reset a combo.
+
+7. Spiritual duplicates disappear correctly.
+
+8. Health costs are consistent across both players.
+
+9. Recoverable health and permanent sacrifice health remain separate.
+
+10. Meditation cannot restore permanently sacrificed health.
+
+11. Every repeated ultimate attack consumes its exact listed cost.
+
+12. Repeated ultimate attacks stop when insufficient health remains.
+
+13. The character cannot obtain free sacrifice techniques at 1 HP.
+
+14. MOTE remains unavailable after being expended.
+
+15. MOTE is restored correctly at the beginning of a new round.
+
+16. Enhanced specials consume the correct meter amount.
+
+17. Every listed combo is tested against the actual combat engine.
+
+18. Spiritual Pursuit cannot create infinite aerial loops.
+
+19. All attacks have appropriate defensive counterplay.
+
+20. The character functions consistently on both sides of the screen.
+
+21. Companion state and health expenditure remain synchronized during rollback.
+
+22. The character can be selected, controlled, trained against, and played through complete matches.
+
+The finished character should feel like an extraordinarily disciplined martial artist who has pushed his physical and spiritual abilities beyond ordinary limits.
+
+His player should feel capable of achieving tremendous damage through technical mastery and calculated sacrifice.
+
+Every decision to spend health should carry emotional and strategic weight.
+
+His strongest moments should occur when the player willingly risks everything to finish the fight.

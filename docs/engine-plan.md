@@ -113,6 +113,11 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 | Transformation limbs | `stretch.head` puts a creature's head (wolf, serpent, maw, stag, crocodile, raven, claw: `js/beasts.js`) at the end of the stretched arm; `stretchLook` gives the arm its hide | [S] |
 | Combo-ender throws | A throw with `comboGrab` can be cancelled into from a normal that hit (same ground/air) and takes a rival out of hitstun. Only moves that ask for it (Myriad's air throws) | [S] |
 | Intros and victories | `intro: name` and `wins: [names]` in a character's data name shows in `SHOW` (game.js): keyframed scenes with props, poses and effects, the fighters frozen. The intro plays before round 1 of a match (not in Training); a random win plays when the match is won (otherwise the standard victory pose). `settings.intros = false` skips intros (no Options entry yet) | [S] |
+| Creature contact and the Roman Cancel | A creature that connects (hit or block) while its summoner is still in the move that sent it makes that move count as having made contact (`viaHit`), so a Roman Cancel there is Red, as after any move that connected. Only the RC colour reads it: no cancel opens | [S] Red RC rule, owner-requested for Myriad's RC route |
+| Combo air-throw reach | A `comboGrab` air throw can carry `comboY: [below, above]`: its vertical reach on a rival caught in a combo (a neutral air throw keeps the ordinary reach). With `draw: frames` the rival is drawn onto the hands over that time; `catchLimb` stretches the arms to the rival meanwhile (contact rule), `catchPose` is the pose they reach from | [P], owner-requested for Myriad's anti-air route |
+| Landing | A fall that ends a hair above the floor (y > 0, falling) lands like any other; before, an air move could keep playing on the ground | Bug fix |
+| Fresh 22 | A 22 motion needs a fresh first down: a down held for a normal that was then released (2A, 2B) is not the start of a 22. Other motions unchanged | [A] owner-requested (2A > 2B read as 22B) |
+| CPU against projectiles | The CPU reads everything of the rival's that hits on its own and is coming at it: shots, creatures (by path: flying, crawling, charging, diving, burrowing, erupting under it), ground shockwaves, drops, and a projectile or summon move still winding up. It estimates when each arrives and how it must be met (guarded low or high, not guardable, jumpable, a spot to step out of), decides once per projectile (Easy 50 %, Normal 80 %, Hard 95 %), and keeps the decision: it guards at the right height and away from where the thing comes from, jumps what runs along the floor (always, for what can't be guarded), steps out of an eruption, and doesn't dash or attack into something about a second away. A held creature is read once it's let go (`aiThreat`, `aiAnswer` in game.js) | [P] owner report: CPUs let projectiles hit at every difficulty |
 
 ### Contact
 
@@ -147,6 +152,8 @@ own, so no fighter's gameplay changes.
   victim, and its radius stretches up to `max`.
 - **Creatures** lean in: when a creature's hit lands, the creature leans toward the victim's body by what's left of
   the gap (at most `CONTACT.max`) and eases back (`beastLean`; reported to `__onContact` as `who: 'beast'`).
+- **Nothing drawn**: when no part of the victim's body is drawn (a fighter hidden inside a scene), there is no
+  gap to close and nothing leans; the frame goes on (it used to throw there).
 
 ### Gait
 
@@ -178,28 +185,31 @@ the command list are computed from the same data, so the move list always matche
 | Phase | Status |
 |---|---|
 | Spec saved, docs | Done |
-| Input parser (`js/input.js`) | Done: 49/49 unit tests |
+| Input parser (`js/input.js`) | Done: 54/54 unit tests |
 | Move data compiler, levels, universal moves, validator (`js/engine.js`) | Done |
-| game.js integration (controls, mechanics) | Done: 48/48 scripted mechanic tests |
+| game.js integration (controls, mechanics) | Done: 55/55 scripted mechanic tests |
 | Frame accounting | Done: measured frame advantage equals the data's on block and on hit (12/12 checks) |
 | Data-driven AI | Done: reads each character's moves (`ai` tags or inferred); guards, punishes, anti-airs, combos, Red/Yellow RC, Bursts, techs |
 | HUD, controls screen, generated move list, touch/pad maps | Done |
 | Training: input display, frame advantage | Done |
 | Dev fighter (`js/testbed.js`) | Done: exercises every feature; not in the roster |
-| First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 132/132 character checks, 48/48 universal checks, CPU matches clean |
+| First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 133/133 character checks, 55/55 universal checks, CPU matches clean |
 | Dedicated kara macro (optional in the Bulwark spec) | Not done |
 | Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m), every grab, throw and catch checked on screenshots |
 | Key binder (Controls screen, `js/binds.js`) | Done and published: 84/84 unit checks, 33/33 in-browser checks (`bind2.js`) |
 | Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); filmed forward, backward and facing left or running |
+| CPU against projectiles (owner report) | Done: CPU-vs-CPU (`tests/browser/aiproj.js`): projectiles that reached a CPU landed 88-97 % of the time at every difficulty before; after, Hard 26 %, Normal 30 %, Easy 72 % (most of what still lands is mid-combo or a guard crush); Bulwark's shockwave lands 2-5 times a match (was 5-14). Myriad's suite: a Hard CPU takes at most 1 of 10 stags, serpents or crows |
 | Projectile rule (owner, every fighter) | Done: 7 engine checks (`mech.js`: a second shot waits, hit/blocked/expired shots resolve, supers wait with Tension unspent, a volley is one move, assists don't count), Bulwark's Earthshaker waits on his Rampart Wave (`titan.js`), Myriad's creature checks (`myr.js`), CPU matches never have two out (`projsim.js`) |
 | Creature system, character resource, install, scene props | Done (Myriad): 126/126 character checks cover every creature, one at a time, command, recall, held summons, guard protection, expiry, no infinites, shields and RC against summons |
-| Second owner character: Myriad (spec ID BLACK_MENAGERIE), `docs/characters/myriad.md` | Done: 126/126 character checks; 9 of the spec's 13 combo routes connect (the other 4 are left for the owner's playtest, untuned); contact and creature audits clean; CPU matches, including a mirror, clean |
+| Second owner character: Myriad (spec ID BLACK_MENAGERIE), `docs/characters/myriad.md` | Done: 137/137 character checks; all 13 of the spec's combo routes connect (5 fixed at the owner's request); contact and creature audits clean; CPU matches, including a mirror, clean |
 | Intros and victories | Done for Myriad (an intro and three victories); other characters keep the standard victory pose until they get their own |
 
 ## 7. Testing
 
-Playwright scripts in the session scratchpad (`v4/`) run against a test copy of the game (`vtest/`, made by
-`mkvtest.sh`: the real files with the testbed and a recoloured second testbed in the roster):
+The suites live in the repository's `tests/` (`tests/README.md` says how to run each): Node unit tests in
+`tests/unit/`, Playwright scripts in `tests/browser/` that run against a test copy of the game (made by
+`tests/mkvtest.sh`: the real files with the testbed and a recoloured second testbed in the roster). Their output
+goes to `tests/out/`. The list below gives the scripts by their names there:
 
 - `mech.js`: scripted inputs through `window.T` (press, hold, motions, wait frames, reset), one check per
   mechanic, including frame advantage measured against `frameData()`.
@@ -219,9 +229,11 @@ Playwright scripts in the session scratchpad (`v4/`) run against a test copy of 
 - `grabshot.js`: screenshots of a grab, throw or catch over time, with the palms' distance from the grip,
   fight versus drawn positions and facing.
 - `sheet.py`: joins shots into one contact sheet.
-- `myr.js`: Myriad's checks (126; A = Myriad, B = the second testbed), assembled from `myr.head.js`, `myr.extra.js`,
-  `myr.scen.js`, `myr.extra2.js`, `myr.extra3.js`, `myr.combo.js`, `myr.tail.js`. `route()` presses each part of a
-  combo when the last one lands; `R` marks a route that must connect, `K` one that is only recorded ("route (open)").
+- `myr/`: Myriad's checks (137; A = Myriad, B = the second testbed), assembled by `myr/build.sh` from `head`,
+  `extra`, `scen`, `extra2`, `extra3`, `combo`, `ai` and `tail` (add `rt` for the route-debugging helpers).
+  `croute()` presses each part of a combo when the last one lands; `R` marks a route that must connect.
+- `aiproj.js`: CPU against CPU (`PA`, `PB` pick the fighters, `LV` the difficulties): every projectile that
+  reaches a CPU, its outcome and what the CPU was doing; ordinary strikes alongside for comparison.
 - `beastct.js`: the creature contact audit: every creature at several distances; raw gap at impact and shown gap
   after the lean (flags anything over 0.05 m).
 - `showfilm.js`: films a character's intro (frame by frame, with `__hold`) and each victory (`__game.show(name, side)`).
@@ -234,7 +246,7 @@ Playwright scripts in the session scratchpad (`v4/`) run against a test copy of 
   players, cancel, clear, refused keys, pad buttons through a fake pad, reset, a reload, and the new keys in a
   fight (including a rebind from the pause menu mid-match).
 
-Hooks: `window.__game` (internals, `simulate(sec)` runs the clock without drawing, `inPress`/`inBtn` for
+Hooks: `window.__onResolve(side, move, result, defenderMode)` (every hit attempt's outcome), `window.__game` (internals, `simulate(sec)` runs the clock without drawing, `inPress`/`inBtn` for
 inputs, `bodyGap`, `camera`), `window.__onFloat(text, unit)` (every pop-up text, synchronously),
 `window.__onContact({ id, who, gap, partA, partB, t })` (every strike's raw contact gap; creatures report
 `who: 'beast'`), `__game.show(name, side)` (plays a show), `window.__hold`

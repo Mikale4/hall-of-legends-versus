@@ -95,8 +95,9 @@ hair, a body holding 666 beasts that burst out of the coat). The gameplay is kep
     projectile-invulnerable (1-20). [S]; [P] frame ranges.
 21. **Cancel routes.** Universal gatlings and Reverse Beat; 4C, 6C, 3C and both Dusts end strings. Summons can
     go straight into 6E or 4E from their recovery. c.C, 3C, j.A, j.B jump-cancel on hit. [S]
-22. **Combos.** The 13 routes of specification section 25 are tested; 9 connect as built, 4 don't (see
-    "Combo routes"). Not tuned to connect: that is a balance change, left for the owner's playtest. [S] routes.
+22. **Combos.** The 13 routes of specification section 25 are tested and all connect. Nine did as built; the
+    other four, and a fifth that stopped short, were made to connect at the owner's request (see "Owner-requested
+    changes"). [S] routes.
 23. **Pressure.** Creatures layered with his own strikes: a low serpent or viper with an overhead raven or 6C,
     a crow or murder in front while he walks in, the stag or hound behind a blocked string; 6E fires waiting
     creatures on cue. Guard protection keeps it fair (see the creature system). [S]
@@ -304,8 +305,9 @@ Filmed forward, backward and running.
 
 ## Combo routes (specification section 25)
 
-Tested in `v4/myr.js` with a driver that presses each part as the previous one lands. Untuned: nothing was
-changed to make a route connect.
+Tested in `tests/browser/myr/combo.js` with a driver that presses each part as the previous one lands. The
+first eight connected as built. The last five didn't; the owner asked for them to be fixed, and what changed
+for each is under "Owner-requested changes".
 
 | Route | Result |
 |---|---|
@@ -317,19 +319,20 @@ changed to make a route connect.
 | Creature confirm: raven hit > dash > 5B > c.C > 3C > air | Connects, 241 (needs a 20-frame run; a short one makes the press f.C) |
 | Metered: 5A > 5B > c.C > 2C > Throne of the Beasts | Connects, 231 |
 | Ultimate: CH 4C > wall bounce > dash > c.C > 3C > Every Living Thing | Connects, 200 (the counter hit, the wall bounce and the ultimate all show) |
-| Extended air: 5B > c.C > 3C > jc > j.B > j.C > dj > j.B > j.C > j.E | **Doesn't connect**: he lands before the double jump (j.C has no jump cancel, and the spec gives it none) |
-| Ground control: 5B > f.C > Crawling Serpent | **Doesn't connect**: the serpent arrives after the rival has recovered |
-| Anti-air: CH 6A > 3C > jc > j.B > j.C > air throw | **Doesn't fully connect**: everything to j.C does; the air throw then whiffs after the longer juggle |
-| Corner: j.C > 5B > c.C > 2C > EX Nest > 3C > air | **Doesn't connect** past 2C: the nest doesn't reach a rival in 2C's soft knockdown in time |
-| Roman Cancel: 5B > f.C > Stag > RRC > dash > c.C > 3C > air | **Doesn't connect**: the stag doesn't combo from f.C, so the cancel comes out Blue, not Red |
+| Extended air: 5B > c.C > 3C > jc > j.B > j.C > dj > j.B > j.C > j.E | Connects, 289 (was: he landed before the double jump) |
+| Ground control: 5B > f.C > Crawling Serpent | Connects, 144 (the serpent pressed during f.C's hitstop; was: it arrived after the rival recovered) |
+| Anti-air: CH 6A > 3C > jc > j.B > j.C > air throw | Connects, 266 (was: the air throw whiffed on a rival 1.35 m above him) |
+| Corner: j.C > 5B > c.C > 2C > EX Nest > 3C > air | Connects, 259, with "OTG" (was: the nest erupted after the rival had got up) |
+| Roman Cancel: 5B > f.C > Stag > RRC > dash > c.C > 3C > air | Connects, 280, "Red Roman Cancel" (was: the stag didn't combo from f.C, and the cancel came out Blue). The dash is the Roman Cancel's own (forward held) and then a short run |
 
-The four that don't connect are left for the owner's playtest: making them connect means changing frames,
-launch heights or cancels, which is a balance change.
+The test also checks what each fix must not do: Sky Hunter's long reach upward works only on a rival in a
+combo (a neutral air throw at a rival 1.5 m above still misses), and a summon cancelled before its creature
+connects still gives a Purple Roman Cancel.
 
 ## Validation (combat-spec section 12 and specification section 35)
 
-All automated, in the session scratchpad (`v4/myr.js`, 130 scenarios; `v4/mech.js`, 48 universal ones;
-`v4/titan.js`, Bulwark's 132):
+All automated, in the repository's `tests/` (`tests/browser/myr/`, 137 scenarios; `tests/browser/mech.js`, 55
+universal ones; `tests/browser/titan.js`, Bulwark's 133):
 
 | Check | Result |
 |---|---|
@@ -361,7 +364,9 @@ All automated, in the session scratchpad (`v4/myr.js`, 130 scenarios; `v4/mech.j
 | 22 motions vs normal strings | Pass: 2A > 2B > 2E with down held stays a string |
 | Movement | Pass: walk 2.64 / 2.08 m/s as the data, run (66 and A+B), invulnerable hop backdash, double jump, super jump, one air dash (forward or back, not a second) |
 | Frame data | Pass: measured advantage equals the data on block and on hit (5A, 5B, 2A, 2B, f.C, 6B, 6C, 5E: 16 checks) |
-| Spec combo routes | 9 of 13 connect (above) |
+| Spec combo routes | 13 of 13 connect (above) |
+| 2A > 2B, down released in between | Pass: stays 2A > 2B (a fresh 2, 5, 2 + B is still Distant Viper) |
+| The CPU against his creatures | Pass: a Hard CPU sent a stag, a serpent or a crow from range takes at most 1 hit in 10 (guards at the right height, or jumps) |
 | Command list | Pass: every move's name appears in the in-game move list |
 | Ownership | By construction: a creature only ever tests its owner's rival for a hit (the summoner is never its target), and the mirror match, with both sides' creatures out, ran clean |
 | Other fighters | Pass: CPU matches against both test fighters (Myriad on each side) and a mirror match (creatures destroyed each other 21 times), intros and victories included, no page errors. Bulwark's 132 checks and the 48 universal checks still pass |
@@ -405,6 +410,25 @@ exception).
   - Throne no longer has anything waiting to take back (its `absorb` only collects a creature already leaving);
   - 6E and 4E work on the one creature out; 4E (recall) frees the next summon at once;
   - stocks, damage, speed and every creature's behaviour are unchanged.
+- **The spec's combo routes connect** (the owner: "fix these issues"). Each fix is the smallest found that makes
+  its route connect at the spec's spacing; nothing else in his data changed:
+  - *Extended air*: j.C jump-cancels on hit (`cancel: { jc: 'hit' }`), so the double jump comes before he lands.
+  - *Ground control*: f.C's hitstun is 30 frames (was 19, level 3's default) and the Crawling Serpent comes out
+    in 4 frames (was 8). Pressed during f.C's hitstop, it reaches the rival in hitstun.
+  - *Anti-air*: Sky Hunter (j.B+C, both directions) reaches a rival caught in a combo from 1.2 m below to 1.7 m
+    above him (`comboY`; a neutral air throw keeps the ordinary reach). His arms stretch into claws and draw the
+    rival in over 6 frames (`draw`, `catchLimb`, the `skyCatch` pose), so the catch touches on screen (contact
+    rule). The grab itself is unchanged.
+  - *Corner*: the Abyssal Nest erupts 12 frames after it's placed (was 30) and its jaws can pick up a rival on the
+    floor (`otg`; the universal limit of three OTG hits a combo applies).
+  - *Roman Cancel*: the Rampaging Stag comes out in 4 frames and waits 2 before charging (was 10 and 4), so it
+    combos from f.C. And an engine rule (every summoner): a creature that connects while its summoner is still in
+    the move that sent it makes that move count as having made contact, so a Roman Cancel there is Red, as after
+    any move that hit. Cancels are unchanged (a creature's hit opens no new cancel).
+- **2A > 2B no longer reads as Distant Viper (22B).** A 22 now needs its first down to be a fresh one: a down
+  held for 2A (released, then down again for 2B) is not the start of a 22. Every other motion is unchanged.
+- **An engine bug found on the way** (every fighter): a fall that ended a hair above the floor never landed, so an
+  air move could keep playing on the ground. It lands now.
 - **Multi-hit supers reach the spec's damage raw.** The combo scaling of a super's own hits brought them under the
   spec's ranges (Throne 226, spec 28-35 %; Every Living Thing 438, spec 45-52 %). A move marked `scaleOnce` now
   keeps the scaling its first hit landed with: Throne 300 raw (all 10 hits land; the stampede pauses on each hit,
@@ -413,9 +437,6 @@ exception).
 
 ## Not done, or done differently
 
-- **Four spec combo routes don't connect** (above), left for the playtest.
-- **2A > 2B with down released in between reads as Distant Viper (22B)**: specials beat normals in the universal
-  priority. Holding down keeps the string.
 - **The cinematics, intro and victories are in-engine keyframed scenes**, not hand-animated.
 - **Sounds are synthesised** like the rest of the game; no recorded animal calls.
 - **The intro can't be turned off yet** (there is a setting key, `intros`, but no option on the Options screen).

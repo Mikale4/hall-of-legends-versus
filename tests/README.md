@@ -40,7 +40,8 @@ regular expression that picks checks by name as its second.
 |---|---|
 | `node tests/browser/mech.js [url] [filter]` | Engine mechanics on the testbed: frame advantage equals the data, cancels, throws, Roman Cancel, Burst, Shield, the projectile rule (55 checks) |
 | `node tests/browser/titan.js [url] [filter]` | Bulwark's scenarios: every move, the spec's validation list, combo routes (133 checks) |
-| `node "$(tests/browser/myr/build.sh)" [url] [filter]` | Myriad's scenarios: creatures, stocks, supers, the spec's combo routes (the suite is assembled from its parts in `myr/`) |
+| `node "$(tests/browser/myr/build.sh)" [url] [filter]` | Myriad's scenarios: creatures, stocks, supers, the spec's combo routes, the CPU answering his creatures (137 checks; the suite is assembled from its parts in `myr/`) |
+| `PA=myriad PB=bulwark LV=easy,normal,hard node tests/browser/aiproj.js [url] [matches]` | CPU against CPU: how often projectiles that reach a CPU land, and what it was doing (after any AI change) |
 | `PA=myriad PB=bulwark node tests/browser/sim.js [url] [matches]` | CPU against CPU: no page errors, every round ends, which moves come up |
 | `PA=myriad PB=bulwark node tests/browser/projsim.js [url] [matches]` | CPU against CPU: never more than one projectile move out per fighter |
 | `node tests/browser/contact.js <fighter> testbed2` | Contact audit: every melee move swept over distance; the raw gap must be about 0.3 m or less and the shown gap about 0 |

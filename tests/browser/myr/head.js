@@ -50,7 +50,9 @@ const only = process.argv[3];
   await p.evaluate(() => {
     const st0 = T.step, r0 = T.reset;
     T.step = (n = 1) => { for (let i = 0; i < n; i++) { st0(1); T.minB = Math.min(T.minB ?? 1e9, T.B().u.hp); T.minA = Math.min(T.minA ?? 1e9, T.A().u.hp); } };
-    T.reset = (...a) => { for (const q of T.D().projs || []) q.life = 0; r0(...a); for (const q of T.D().projs) if (q.obj.parent) q.obj.parent.remove(q.obj); T.D().projs.length = 0; T.minB = T.B().u.max; T.minA = T.A().u.max; };
+    // a check that ends inside a cinematic (the ultimate's scene) lets it play out first, so the scene's own end
+    // shows the body again and lifts the cinematic flag; teleporting out of it would leave both behind
+    T.reset = (...a) => { for (let k = 0; k < 900 && ['A', 'B'].some(s => { const F = T.D().f[s]; return F.mv && F.mv.sc; }); k++) st0(1); for (const q of T.D().projs || []) q.life = 0; r0(...a); for (const q of T.D().projs) if (q.obj.parent) q.obj.parent.remove(q.obj); T.D().projs.length = 0; T.minB = T.B().u.max; T.minA = T.A().u.max; };
     window.hpLost = () => T.B().u.max - T.minB;
     window.hpLostA = () => T.A().u.max - T.minA;
     window.firstIs = id => T.log[0] === 'A:' + id;

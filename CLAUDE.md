@@ -61,12 +61,13 @@ Republish with `publish_files` from this folder (get the live version first). Do
 
 ## Testing
 
-See `docs/engine-plan.md` section 7. In short: Playwright scripts in the session scratchpad (`v4/`)
-against a test copy (`vtest/`, rebuilt by `mkvtest.sh`) whose roster loads the testbed. `window.__game`
-exposes the internals, `simulate(sec)` runs the clock without drawing, and `window.__onFloat` reports
-every pop-up text. After any engine change: input unit tests, `mech.js` (all must pass, frame advantage
+See `docs/engine-plan.md` section 7 and `tests/README.md`. In short: Node unit tests in `tests/unit/`, and
+Playwright scripts in `tests/browser/` against a test copy (rebuilt by `tests/mkvtest.sh`) whose roster loads the
+testbed. `window.__game` exposes the internals, `simulate(sec)` runs the clock without drawing,
+`window.__onFloat` reports every pop-up text and `window.__onResolve` every hit's outcome. After any engine change: input unit tests, `mech.js` (all must pass, frame advantage
 must equal the data), a few `sim.js` matches with no page errors. Each owner character also gets its
-own scenario file (Bulwark: `titan.js`, 132 checks); rerun those too.
+own scenario file (Bulwark: `titan.js`, 133 checks; Myriad: `myr/`, 137); rerun those too. After an AI
+change: `aiproj.js` (CPU against CPU, how projectiles are answered).
 
 ## Character queue
 
@@ -153,9 +154,28 @@ Build in order, one at a time, each through the full checklist, contact audit an
     12-second install that time-costs its exclusive specials, one extra air action (double jump or air dash), target
     combos, cinematic supers, a low-health empowered ultimate. Projectile rule: Silent Verdict, the retaliation
     shockwaves and the Crimson Cataclysm sphere are projectiles (the enhanced Verdict's three waves are one volley).
+15. TECHNICAL_MARTIAL_ARTIST (no spec ID given; spec-technical_martial_artist.txt): the self-sacrificing martial artist
+    with the companion MOTE. His kit follows Dragon Ball's Tien with Chiaotzu as played in its fighting games: a third
+    eye (here an eye-shaped forehead crystal), a triangle hand sign for a health-costing beam super and a repeated
+    ultimate that spends more health with each press and ends with him on one knee, four spectral arms, multi-form
+    duplicates, a blinding flash named "Solar Glare", a finger beam, "Crane" move names (his school), and a small
+    pale psychic companion that restrains the rival and sacrifices itself. His look (brown skin, hair knot, blue
+    tunic, ivory trousers) is already his own: give him an original name, make the forehead gem a shape that isn't
+    an eye, give the sacrifice beams a different hand sign (keep the geometric light), rename the Crane moves and
+    Solar Glare, give Heaven's Final Decree a look of its own rather than a repeated triangle beam, and keep MOTE's
+    look (faceplate, halo, floating hands) clear of that companion's. Needs health as a resource (recoverable and permanent bands
+    on the health bar, costs that leave 1 HP, regeneration after 3 s), a companion with READY / ACTIVE /
+    RECOVERING / EXPENDED and per-action cooldowns (restraint once per combo, a barrier that absorbs two shots, a
+    once-per-round sacrifice super), a three-stage follow-up special with A/B/C branches, multi-hit spectral-arm
+    barrages, duplicate entities on the creature system, a held meditation (meter, faster recovery, shorter
+    cooldowns), a 10 s install with an exclusive special that spends install time, a repeated ultimate (up to seven
+    presses, each with its own damage and health cost, an 18-frame window, none against a blocking rival),
+    directional and charged beams, a homing pursuit once per combo, target combos, enhanced chords on B+E and C+E.
+    Projectile rule: Piercing Star (the enhanced three beams are one volley), Spirit Bolt, Psychic Bind's field,
+    the duplicates, Celestial Array and the sacrifice beams are projectiles.
 
-The three wrestler specs, the energy martial artist's and the counter powerhouse's give health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control
-adaptation).
+The three wrestler specs and the energy martial artist's, counter powerhouse's and technical martial artist's give
+health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control adaptation).
 
 **No balance changes (owner, standing):** don't retune any fighter's numbers (damage, frames, reach, speed,
 health, movement) until the owner's group has tested the full roster. Contact fixes must be visual only.

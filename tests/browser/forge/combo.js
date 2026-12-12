@@ -51,7 +51,8 @@
   CR('wall 02, to the 623B: CH 6C > 236C > wall bounce > 623B', ['6C!', 'w5', 'B:f5C', 'L', '236C', 'r', '623B', 'fa', 'E', 'C', '214A'], 4, [3.4, 5.8], null, hit('6C', 'rpC', 'upB') + " && __fl.includes('COUNTER!') && __fl.includes('Wall bounce!')");
   CR('wall 03: full charge 236C > wall > dash > c.C > 623B > j.6C', ['H236C:60', 'r', 'run6', 'C', '623B', 'fa', '6C'], 4, [3.4, 5.4], null, hit('rpC', 'cC', 'upB'));
   CR('Tempered wall: 236B > stagger > dash > c.C > 3C > 623B > j.B > j.C > j.214A', ['236B', 'r', 'run4', 'C', '3C', '623B', 'fa', 'B', 'C', '214A'], 6, [4.0, 5.6], { emp: true }, hit('rpBE', 'cC', '3C', 'upB') + " && __fl.includes('Wall stagger!')");
-  CR('Tempered metered: 236B > stagger > c.C > 623A+C > j.C > j.214A > red RC > 236236C', ['236B', 'r', 'run4', 'C', '623A+C', 'fa', 'C', '214A', 'RC', '236236C'], 5, [4.0, 5.6], { emp: true }, hit('rpBE', 'upEX'));
+  // (the Fist of Dominion is a ground super: after the Red RC he lands, then it catches them off the slam's ground bounce)
+  CR('Tempered metered: 236B > stagger > c.C > 623A+C > j.C > j.214A > red RC > 236236C', ['236B', 'r', 'run4', 'C', '623A+C', 'fa', 'C', '214A', 'RC', 'wl', '236236C'], 5, [4.0, 5.6], { emp: true }, hit('rpBE', 'upEX', 'jSlamA') + " && __fl.includes('Red Roman Cancel') && __fl.includes('Fist of Dominion')");
   CR('corner: j.C > c.C > 3C > ground bounce > 623B > j.B > j.6C > wall bounce > j.214A+C', ['j9', 'f1.4', 'C', 'wl', 'C', '3C', '623B', 'fa', 'B', '6C', '214A+C'], 6, [4.2, 6.2], null, hit('jC', 'cC', '3C', 'upB'));
   CR('wall break: Tempered 236C > stagger > 5B > c.C > 236236C > wall break', ['236C', 'r', 'run4', 'B', 'C', '236236C'], 4, [4.0, 5.6], { emp: true, wall: 90 }, hit('rpCE', '5B', 'cC') + " && __fl.includes('Wall stagger!') && __fl.includes('Positive Bonus')");
   // section 31

@@ -15,11 +15,13 @@ node validate-myriad.mjs
 node validate-ordeal.mjs
 node validate-caprice.mjs
 node validate-halcyon.mjs
+node validate-crucible.mjs
 node fdtable-bulwark.mjs                    # frame-data tables (markdown), as in the character docs
 node fdtable-myriad.mjs
 node fdtable-ordeal.mjs
 node fdtable-caprice.mjs
 node fdtable-halcyon.mjs
+node fdtable-crucible.mjs
 ```
 
 ## Browser suites
@@ -50,6 +52,7 @@ regular expression that picks checks by name as its second.
 | `node "$(tests/browser/ordeal/build.sh)" [url] [filter]` | Ordeal's scenarios: every move, the Vigil and the awakened moves, the Last Ordeal, input conflicts, both facings, the projectile rule, the spec's 18 combo routes, the CPU (131 checks; assembled from its parts in `ordeal/`) |
 | `node "$(tests/browser/heretic/build.sh)" [url] [filter]` | Caprice's scenarios: every move, the Spotlight and its input rules (negative-edge E, dismissal, one press one cue), cues and Composure, the curse, the understudy, the shows, the supers' scenes, input conflicts, both facings, the projectile rule, the spec's 13 combo routes (159 checks; assembled from its parts in `heretic/`) |
 | `node "$(tests/browser/circuit/build.sh)" [url] [filter]` | Halcyon's scenarios: every move, the wall and fast fall, the Dash Charge, Streaks and resets, Still Water and Mirror Lake, cooldowns, both installs and The Last Plunge, the supers' scenes, input conflicts, both facings, the projectile rule, the spec's 22 combo routes, the CPU playing him (178 checks; assembled from its parts in `circuit/`) |
+| `F=$(MORE="sys sys2 sys3 sys4 combo norm ui ai" tests/browser/forge/build.sh) && node "$F" [url] [filter]` | Crucible's scenarios: every move and its input, the kinetic stocks, every Forge Drive strength and charge, the charge cancel and the rocket jump, Anvil Fall, its wave and its cancel, Bellows Rise, Quench Guard and the Temper, Overhealth, the wall stagger, cooldowns, every EX, super and Heaven's Anvil, both facings, the projectile rule, the spec's 26 combo routes, every normal at its distance, the HUD and training readout, the intro and victories, the CPU playing him (180 checks; assembled from its parts in `forge/`; without `MORE` only the input checks) |
 | `PA=myriad PB=bulwark LV=easy,normal,hard node tests/browser/aiproj.js [url] [matches]` | CPU against CPU: how often projectiles that reach a CPU land, and what it was doing (after any AI change) |
 | `PA=myriad PB=bulwark node tests/browser/sim.js [url] [matches]` | CPU against CPU: no page errors, every round ends, which moves come up |
 | `PA=myriad PB=bulwark node tests/browser/projsim.js [url] [matches]` | CPU against CPU: never more than one projectile move out per fighter |

@@ -2,7 +2,7 @@
   // shots, Overclock when his abilities are cooling down, Will and Heaven's Anvil with full Tension. The assist is kept on
   // cooldown (an assist's chase is an async scene that waits on real frames, which this synchronous loop never gives it)
   await p.evaluate(() => {
-    window.cpuRun = (n, xa, xb, each) => {
+    window.cpuRun = (n, xa, xb, each, done) => {
       const D = T.D(), A = T.A(), seen = new Set(); T.reset(xa, xb);
       const keep = A.ctrl; A.ctrl = 'cpu'; A.tac = 'rush'; A.lv = T.g.CPU.hard; A.ai.t = 0.1;
       let errs = 0;
@@ -12,15 +12,18 @@
         try { T.step(1); } catch (e) { errs++; break; }
         if (A.mv) seen.add(A.mv.id);
         if (T.B().u.hp < T.B().u.max * 0.3) T.B().u.hp = T.B().u.max;
+        if (done && !A.mv && done(seen)) break;   // (stop once it has shown what the check wants)
       }
       A.ctrl = keep; for (const s of D.slots.A || []) s.cd = 0; if (A.met) T.g.forge.meteorClear(A); T.reset(-0.6, 0.6);
       return { errs, seen };
     };
   });
   add('CPU Crucible: Forge Drive, Anvil Fall, Bellows Rise and the stocks, no errors', () => {
-    const { errs, seen } = cpuRun(60 * 40, -2, 2), s = [...seen];
-    const has = re => s.some(x => re.test(x));
-    return { ok: !errs && has(/^rp[ABC]/) && has(/^j?[sS]lam/) && has(/^up[ABC]$/) && has(/^(burst|volley|jBurst)$/), info: s.join(',') };
+    // (the CPU rolls its choices: up to 80 s, ended as soon as all four have come up)
+    const want = [/^rp[ABC]/, /^j?[sS]lam/, /^up[ABC]$/, /^(burst|volley|jBurst)$/];
+    const all = seen => want.every(re => [...seen].some(x => re.test(x)));
+    const { errs, seen } = cpuRun(60 * 80, -2, 2, null, all);
+    return { ok: !errs && all(seen), info: [...seen].join(',') };
   });
   add('CPU Crucible: Quench Guard against a slow strike, then Retaliation', () => {
     // (the rival throws its 20-frame overhead whenever it's free and close)

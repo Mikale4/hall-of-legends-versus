@@ -15,7 +15,7 @@ import { VX } from './vox.js';
 import { buildFighter } from './gear.js';
 import { ROSTER, STATES, KEYS } from './roster.js';
 import { STANCE, POSE, Poser } from './anim.js';
-import { fr, SIM, makeHistory, pushDir, pushBtn, noteFacing, numAt, cmdMatch, motionMatch, chordAt, doubleTap, upEdge, parseCmd, ARROW as GLYPH } from './input.js';
+import { fr, SIM, makeHistory, pushDir, pushBtn, noteFacing, numAt, cmdMatch, motionMatch, chordAt, doubleTap, downTap, upEdge, parseCmd, ARROW as GLYPH } from './input.js';
 import { compileChar, LEVELS, SCALE, TENSION, UNI, STRENGTH, frameData, validate } from './engine.js';
 import { buildCreature, animCreature, buildHead, animHead, buildMouth, animMouth } from './beasts.js';
 import * as BK from './binds.js';
@@ -1207,6 +1207,7 @@ function sampleInputs() {
     if (pushDir(F.ih, clock, F.hold.x, F.hold.up ? 1 : F.hold.down ? -1 : 0) && human) {
       const tap = doubleTap(F.ih, clock); if (tap) addPend(F, { kind: 'dash', t: clock, dx: tap });
       const ue = upEdge(F.ih, clock); if (ue) addPend(F, { kind: 'jump', t: clock, sup: ue.sup });
+      if (F.mvk.ffall && downTap(F.ih, clock)) addPend(F, { kind: 'ffall', t: clock });   // j.22, no button: a fast fall
     }
     if (I) {
       while (I.q.length) { const q = I.q.shift(); const e = pushBtn(F.ih, clock, q.b, !!q.up); if (e) readEvent(F, e); }
@@ -1239,13 +1240,14 @@ function fighterStep(D, F, O, dt) {
   F.tprot = Math.max(0, F.tprot - dts); F.shOk = Math.max(0, F.shOk - dts); F.homing = Math.max(0, F.homing - dts);
   if (F.mode === 'tumble') F.untech -= dts;
   if (F.mode === 'thrown') F.techT -= dts;
-  for (const k in F.cd) F.cd[k] -= dts;
+  F.medK = medNow(F);
+  const cdk = cdRate(F); for (const k in F.cd) F.cd[k] -= dts * (k === 'prr' ? 1 : cdk);   // cooldowns (meditation and an install speed them)
   if (F.ctr > 0) F.ctr -= dts;
   if (F.armorT > 0 && (F.armorT -= dts) <= 0) F.armor = 0;
   if (F.curse > 0) F.curse = Math.max(0, F.curse - dts);                  // Typecast wears off (any fighter)
   if (F.powT > 0 && (F.powT -= dts) <= 0 && u.buf) u.buf.pow = 1;
   resTick(F, dts, HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0));
-  if (F.inst > 0 && !D.cine) (F.instKind ? aimInstTick : instTick)(D, F, dts);
+  if (F.inst > 0 && !D.cine) (F.instKind === 'form' ? formTick : F.instKind ? aimInstTick : instTick)(D, F, dts);
   if (F.stance && F.mode !== 'atk' && (F.stanceT -= dts) <= 0) { F.stance = null; if (F.mode === 'idle') setMode(F, 'idle'); }
   if (F.mode !== 'guard') { F.ggT -= dts; if (F.ggT <= 0) F.gg = Math.min(100, F.gg + 28 * dts); }
   // leaving hitstun, blockstun or a wake-up: a moment no throw can take
@@ -1309,8 +1311,11 @@ function act(D, F, O, dts) {
     tryCmd(D, F, O, 'guard');
     return;
   }
+  if (m === 'wall') { wallStep(D, F, O, dts); return; }
   if (tryStart(D, F, O)) return;
   if (airborne(F)) {
+    if (F.mvk.ffall && takeP(F, 'ffall') && !F.ffUsed) fastFall(F);
+    if (F.mvk.wall && wallReach(F)) { wallStart(F); return; }
     if (F.hold.x) F.vx += (F.hold.x * F.mvk.walk * 1.1 - F.vx) * Math.min(1, 3 * dts);
     if (F.mode !== 'air') setMode(F, 'air');
     F.fd = false;
@@ -1391,6 +1396,142 @@ function airJump(F) {
   F.jumps--; F.vy = F.mvk.jump * 0.9; F.vx = Math.sign(F.hold.x) * F.mvk.jumpX; resetAir(F); F.mv = null;
   setMode(F, 'air'); sfx.whoosh(); fx.ring(V3().set(F.x, F.y + 0.1, DUEL_Z), 0xe8e0ff, 0.7, 0.3);
 }
+// The wall (data move.wall: { climb, cling, vy, jump: [vx, vy] }; the cyber-ninja, EMERALD_CIRCUIT spec section 8):
+// in the air, pushing into the stage's edge, he takes hold and climbs for up to `climb` frames, then clings for up to
+// `cling` while still pushing into it; letting go, or down, drops him. Up (any jump) springs him off it, away from
+// the wall. One climb and one wall jump a jump (back on landing). From the wall he can do any air move; a move with
+// wallOnly (Wall Rebound) only from there
+const WALL_DEF = { climb: 30, cling: 24, vy: 4.2, jump: [6.2, 8.4], maxY: 5.2 };
+const wallCfg = F => ({ ...WALL_DEF, ...(F.mvk.wall === true ? {} : F.mvk.wall) });
+const wallSide = F => (Math.abs(F.x) >= STAGE_X - 0.03 ? Math.sign(F.x) : 0);
+function wallReach(F) {
+  if (F.mode !== 'air' || F.wallUsed || F.y < 0.6 || F.vy < -9) return false;
+  const s = wallSide(F); return !!s && Math.sign(F.hold.x) === s;
+}
+function wallStart(F) {
+  const s = wallSide(F); F.wallUsed = true; F.wallS = s; F.dir = -s; F.vx = 0; F.vy = wallCfg(F).vy; F.mv = null;
+  setMode(F, 'wall'); F.u.poser.set(POSE.wallClimb || POSE.air, 0.06); sfx.step();
+  if (fxLevel() > 0) fx.burst(V3().set(s * WALL_X, F.y + 1, DUEL_Z), [0x7affc0, 0xe8fff4], 8, 1.6, 0.05, 0.3);
+}
+function wallStep(D, F, O, dts) {
+  const c = wallCfg(F), t = F.mt, s = F.wallS, into = Math.sign(F.hold.x) === s;
+  F.x = s * STAGE_X;
+  // up off the wall (any jump), once a jump
+  const pj = takeP(F, 'jump');
+  if (pj && !F.wjUsed) return wallJump(F);
+  if (tryCmd(D, F, O, 'neutral')) return;
+  if (t < fr(c.climb) && F.y < c.maxY) { F.vy = into || t < fr(6) ? c.vy : 0; if (!into && t >= fr(6)) return wallDrop(F); return; }
+  F.vy = 0; if (F.u.poser && t < fr(c.climb) + 0.02) F.u.poser.set(POSE.wallCling || POSE.air, 0.08);
+  if (!into || F.hold.down || t >= fr(c.climb + c.cling)) wallDrop(F);
+}
+function wallJump(F) {
+  const c = wallCfg(F), s = F.wallS;
+  F.wjUsed = true; F.vx = -s * c.jump[0]; F.vy = c.jump[1]; F.dir = -s; resetAir(F);
+  setMode(F, 'air'); sfx.whoosh(); floater(F.u, 'Wall jump', 'miss', 0.1);
+  if (fxLevel() > 0) { const at = V3().set(s * WALL_X, F.y + 0.8, DUEL_Z); fx.ring(at, 0x7affc0, 0.8, 0.25); fx.burst(at, [0x7affc0, 0xe8fff4, 0x2ad08a], 12, 2.4, 0.05, 0.3); }
+  return true;
+}
+function wallDrop(F) { F.vx = -F.wallS * 0.8; F.vy = 0; setMode(F, 'air'); }
+// a fast fall (j.22 with no button; data move.ffall): straight down, faster; once a jump, not out of a move
+function fastFall(F) {
+  F.ffUsed = true; F.vy = Math.min(F.vy, -(F.mvk.ffall === true ? 13 : F.mvk.ffall)); F.vx *= 0.6;
+  if (fxLevel() > 0) fx.ring(chest(F.u), 0x7affc0, 0.5, 0.2);
+}
+/* ------------------------------------------- cooldowns, streaks, installs -- */
+// Cooldowns (data cool: frames, coolKey: a shared name, coolFree: usable while it runs, and it still starts it): F.cd
+// counts down; a press while it runs is used up with "Not ready". Meditation (type 'meditate', medK) and a form install
+// (form.cdRate) speed every cooldown and the unique gauge's refill. The perfect-reflect reset's own timer (prr) runs
+// at the normal rate.
+const medNow = F => (F.mode === 'atk' && F.mv && F.mv.type === 'meditate' && F.mv.phase !== 'rc' ? F.mv.medK || 2 : 1);
+const cdRate = F => (F.form && F.inst > 0 ? F.form.cdRate || 1 : 1) * (F.medK || 1);
+// the combo this fighter is running right now (the rival still in it), or null
+function liveCombo(D, F, O) { const c = D.combo[F.side]; return c && (HURT.includes(O.mode) || O.u.state) ? c : null; }
+// Streaks (data streak: true; the cyber-ninja's signature dash, spec section 17): each costs the Dash Charge (the unique
+// gauge, res.cost), and a combo allows character data streak.ss of them (streak.formSs in an install that says so);
+// each after the first scales the rest of the combo by streak.scale and makes the rival fall faster (streak.grav)
+const streakLim = (F, k) => { const S = F.u.d.streak, f = F.form && F.inst > 0 && F.form.streak; return (f && f[k]) || S[k]; };
+function streakCapped(D, F) {
+  const S = F.u.d.streak; if (!S) return false;
+  const O = D.f[foe(F.side)], c = liveCombo(D, F, O);
+  return !!c && (c.ss || 0) >= streakLim(F, 'ss');
+}
+function streakUse(D, F, O, x) {
+  const S = F.u.d.streak, c = S && liveCombo(D, F, O); if (!c) return;
+  x.ssC = c; c.ss = (c.ss || 0) + 1; streakWeigh(F, c);
+}
+function streakWeigh(F, c) {
+  const S = F.u.d.streak;
+  if (c.ss > 1) { c.scale = (c.scale ?? 1) * (S.scale || 0.88); c.ssG = (c.ssG || 0) + (S.grav || 0.1); }
+}
+// a hit of his: a Streak that started the combo counts now; a counter-hit Streak and the third aerial normal after a
+// Streak each earn a reset once a combo; a perfect reflect's shot that lands earns one (its own short cooldown)
+function streakHit(D, F, O, m, c, ch, first) {
+  const S = F.u.d.streak;
+  if (m.streak && first && m.ssC !== c) { m.ssC = c; c.ss = (c.ss || 0) + 1; if (!c.t0 || c.n <= 1) c.scale = c.scale ?? 1; streakWeigh(F, c); }
+  if (m.streak && ch && !c.drCH) { c.drCH = true; dashReset(D, F, 'Counter hit', c); }
+  if ((c.ss || 0) > 0 && !c.drAir && NORMALS.includes(m.kind) && m.air && first) {
+    c.airAfter = (c.airAfter || 0) + 1;
+    if (c.airAfter >= (S.airN || 3)) { c.drAir = true; dashReset(D, F, 'Aerial confirm', c); }
+  }
+  if (m.perfect && m.refl && first && (F.cd.prr || 0) <= 0) { F.cd.prr = fr(S.prrCd || 120); dashReset(D, F, 'Perfect reflect', c); }
+}
+// a Dash Reset: the charge comes back at once (only what's missing; streak.dr earned a combo, streak.formDr in an
+// install that says so). The diamond flashes, an emerald pulse, a chime and a small mark
+function dashReset(D, F, why, c) {
+  const S = F.u.d.streak, R = F.u.d.resource; if (!S || !R) return false;
+  if (c === undefined) c = liveCombo(D, F, D.f[foe(F.side)]);
+  if (F.res >= R.max - 1e-9) { if (D.train) D.train.reset = { t: D.simT, why, full: true }; return false; }
+  if (c) {
+    if ((c.dr || 0) >= streakLim(F, 'dr')) { if (D.train) D.train.reset = { t: D.simT, why, limit: true }; floater(F.u, 'Reset limit', 'miss', 0.1); return false; }
+    c.dr = (c.dr || 0) + 1;
+  }
+  F.res = Math.min(R.max, F.res + 1); F.resT = 0; F.resP = 0; F.resFlash = clock;
+  floater(F.u, '◆ Reset', 'state st-launch', 0.15); sfx.ui();
+  if (fxLevel() > 0) { fx.ring(chest(F.u), 0x3cffa0, 1.2, 0.3); fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4, 0xffffff], 14, 2.2, 0.05, 0.35); }
+  if (D.train) D.train.reset = { t: D.simT, why, n: c ? c.dr : 0 };
+  return true;
+}
+// a refill (data refill: { res, cut: { key: share } }; Overclock): a unit of the gauge back, and each named cooldown
+// cut by that share. Refused ("Already full") when there is nothing to give back
+function refillHas(F, m) {
+  const R = F.u.d.resource, k = m.refill;
+  return (k.res && R && F.res < R.max - 1e-9) || Object.keys(k.cut || {}).some(n => (F.cd[n] || 0) > 1e-9);
+}
+function refillDo(D, F, m) {
+  const R = F.u.d.resource, k = m.refill;
+  if (k.res && R) { F.res = Math.min(R.max, F.res + k.res); F.resT = 0; F.resFlash = clock; }
+  for (const n in k.cut || {}) if (F.cd[n] > 0) F.cd[n] *= 1 - k.cut[n];
+  if (fxLevel() > 0) { fx.ring(worldOf(F.u), 0x3cffa0, 1.6, 0.4); fx.rise(worldOf(F.u), [0x3cffa0, 0xffffff], 16, 2.4); }
+  sfx.magic(); floater(F.u, m.name, 'state st-launch', 0.2);
+  if (D.train) D.train.refill = { t: D.simT, res: F.res, cd: { ...F.cd } };
+}
+// Form installs (data type 'form', formStart: { kind, name, dur (frames), spd (movement x), cdRate, resRate, off: [ids
+// it replaces], noProj (ordinary projectiles refused), noProjWhy, streak: { ss, dr } (the combo limits in it), col,
+// reset (the charge back on activation) }): F.inst counts down out of cinematics (the HUD's install bar); moves with
+// form: kind belong to it. A move with formEnd spends what is left (formScale: its damage from none left to all).
+function formStart(D, F, O, m) {
+  const k = m.formStart;
+  F.inst = F.instMax = fr(k.dur); F.instKind = 'form'; F.form = k;
+  if (k.spd) { F.mvk0 = F.mvk0 || { ...F.mvk }; for (const n of ['walk', 'back', 'runV', 'dashV', 'jumpX', 'airV']) if (F.mvk0[n] != null || n === 'airV') F.mvk[n] = (F.mvk0[n] ?? 8.5) * k.spd; }
+  if (k.reset) dashReset(D, F, 'Install');
+  floater(F.u, k.name || m.name, 'state big burstf', 0.4); sfx.art();
+  if (fxLevel() > 0) { const c = k.col || 0x3cffa0; fx.burst(chest(F.u), [c, 0xffffff, 0x1a6a4a], 40, 4, 0.08, 0.7, 0); fx.ring(worldOf(F.u), c, 2.4, 0.5); }
+  if (D.train) D.train.inst = { t: D.simT, kind: k.kind };
+}
+function formTick(D, F, dts) {
+  F.inst -= dts;
+  if (fxLevel() > 0 && F.u.alive && rnd() < dts * 14) {
+    const w = worldOf(F.u), c = F.form.col || 0x3cffa0;
+    fx.spawn(V3().set(w.x + (rnd() - 0.5) * 0.9, 0.3 + rnd() * 1.8, w.z + (rnd() - 0.5) * 0.6), { col: rnd() < 0.7 ? c : 0xffffff, size: 0.05, life: 0.5, g: -1 });
+  }
+  if (F.inst <= 0) formEnd(D, F);
+}
+function formEnd(D, F, spent) {
+  const k = F.form; F.inst = 0; F.instKind = null; F.form = null;
+  if (F.mvk0) { Object.assign(F.mvk, F.mvk0); F.mvk0 = null; }
+  if (k && !spent) floater(F.u, k.endWord || 'Install over', 'miss', 0.2);
+  if (D.train) D.train.instEnd = { t: D.simT, kind: k && k.kind, spent: !!spent };
+}
 function jumpCancel(F, O) {
   // a move that allows it cancels into a jump after the rival (MBAACC jump cancel; also the rejump)
   const fwd = F.hold.x ? Math.sign(F.hold.x) : Math.sign(O.x - F.x) || F.dir;
@@ -1420,7 +1561,7 @@ function dashStart(F, dx, focus) {
   if (focus) { F.vx = dx * 9; F.dashFocus = true; setMode(F, 'dash', 0.18); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), 6); return true; }
   if (airborne(F)) {
     if (F.adash <= 0 || (rel < 0 && !mv.airBack)) return false;
-    F.adash--; F.vx = dx * 8.5; F.vy = 0; setMode(F, 'adash', 0.22); sfx.whoosh(); fx.ring(chest(F.u), 0xe8f0ff, 0.6, 0.25);
+    F.adash--; F.vx = dx * (mv.airV || 8.5); F.vy = 0; setMode(F, 'adash', 0.22); sfx.whoosh(); fx.ring(chest(F.u), 0xe8f0ff, 0.6, 0.25);
     return true;
   }
   if (rel > 0) {
@@ -1464,13 +1605,17 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.cost > battle.tension[F.side] + 1e-6) return false;
   if (m.inst && F.inst > 0) return false;                                       // an install does not stack with itself
   if (m.aimInst && F.inst > 0) return false;                                    // Caprice's two installs: neither stacks
+  if (m.type === 'form' && F.inst > 0) return false;                            // nor do the cyber-ninja's (or any install)
+  if (m.form && !(F.form && F.inst > 0 && F.form.kind === m.form)) return false;   // a move of an install's own table
+  if (F.form && F.inst > 0 && F.form.off && F.form.off.includes(m.id)) return false;   // ... and the move it replaces
+  if (m.wallOnly && F.mode !== 'wall') return false;                            // only from the wall (Wall Rebound)
   if (m.res && m.res.cost && F.res < m.res.cost && !swallows(m)) return false;
   const ok = ctx === 'neutral' ? true : ctx === 'pre' ? m.special || m.type === 'grab'
     : ctx === 'guard' ? m.kind === 'shield' && battle.tension[F.side] >= TENSION.shieldBs : cancelOk(D, F, O, F.mv, m, p);
   if (!ok) return false;
   // what would come out but has a projectile still out, no stock or nothing to act on: F.gate says why, and the press
   // is used up with that word (a refused super never comes out as the special its motion also spells)
-  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' ? gateWhy(D, F, m) : null;
+  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' || m.cool || m.streak || m.refill ? gateWhy(D, F, m) : null;
   if (why) { F.gate = why; return false; }
   return true;
 }
@@ -1501,6 +1646,7 @@ function cancelOk(D, F, O, cur, m, p) {
 function followOk(F, m) {
   const cur = F.mv; if (!cur || !cur.follow || !cur.follow.includes(m.id)) return false;
   if (cur.fcon && !(cur.hit || cur.blk)) return false;                       // a target combo: only on contact
+  if (cur.fneed === 'refl' && !cur.refl) return false;                       // only after a reflect or parry worked
   if (cur.fwin) return frameIn(cur, cur.fwin);
   return cur.phase !== 'st';
 }
@@ -1617,6 +1763,7 @@ function doMove(D, F, O, m, p, ctx) {
   if (m.cost) { battle.tension[F.side] -= m.cost; }
   if (m.res && m.res.cost && m.type !== 'summon') spendRes(F, m.res.cost);   // a summon pays when its creature appears
   if (m.aimCost) aimPay(F, m);                                            // Composure (Caprice)
+  if (m.cool) F.cd[m.coolKey || m.id] = m.st + m.ac + m.rc + fr(m.cool);  // its cooldown runs from the move's end
   const S = airborne(F) ? F.astr : F.str;
   let rb = false;
   if (NORMALS.includes(m.kind)) {
@@ -1631,7 +1778,9 @@ function doMove(D, F, O, m, p, ctx) {
     x.karaV = K.karaPush || 4; x.kara = 0; x.karaInto = null;
     floater(F.u, 'Kara', 'state', 0.15); if (D.train) D.train.kara = (D.train.kara || 0) + 1;
   }
-  if (F.inst > 0) {                                                       // an install (Open Collection): faster summons and commands
+  if (m.streak) streakUse(D, F, O, x);                                    // a Streak: counted in the combo
+  if (m.formEnd && F.form && F.inst > 0) { x.formLeft = F.inst / F.instMax; formEnd(D, F, true); }   // the install's finisher spends what's left
+  if (F.inst > 0 && !F.instKind) {                                        // an install (Open Collection): faster summons and commands
     if (m.type === 'summon') x.rc = m.rc * INST.summonRc;
     if (m.need === 'command') x.st = Math.max(fr(2), m.st * INST.commandSt);
   }
@@ -1735,6 +1884,12 @@ function moveStep(D, F, O, dts) {
       if (m.got !== m.tick) tryHit(D, F, O, m);
     }
     if (m.diving && !airborne(F)) m.t = m.st + m.ac;
+    if (m.holdAc && m.t >= m.st + m.ac - fr(1) - EPS && m.ac < fr(m.holdAc.max) - EPS && m.ev && held(F, m.ev.b) && !m.holdLet) {
+      // a held stance stays up (to holdAc.max active frames); each frame held adds recovery, and its cooldown waits
+      const k = Math.min(dts, fr(m.holdAc.max) - m.ac); m.ac += k; m.held = (m.held || 0) + k;
+      const kr = m.refl ? 0 : k * (m.holdAc.rcK ?? 0.5); m.rc += kr;
+      if (m.cool) F.cd[m.coolKey || m.id] = (F.cd[m.coolKey || m.id] || 0) + k + kr;
+    } else if (m.holdAc && m.ev && !held(F, m.ev.b)) m.holdLet = true;
     if (F.mode === 'atk' && F.mv === m && m.t >= m.st + m.ac - EPS && !(m.diving && airborne(F))) {
       m.phase = 'rc'; if (!airborne(F)) F.vx = 0;
       if (m.type === 'vigil') vigilDone(D, F, O, m);
@@ -1770,9 +1925,14 @@ function holdLevel(F, m) {
 // a glide (data glide: { dx, from, to }: metres forward over those frames; a negative dx goes back): the body slides
 // across the floor, through the rival while ghostW frames last, and stops at the wall
 function glideStep(F, m) {
-  const g = m.glide, f = frameOf(m);
-  if (f >= g.from && f <= g.to) { F.vx = F.dir * g.dx / fr(g.to - g.from + 1); m.gliding = true; if (rnd() < 0.8) glideTrail(F, m); }
-  else if (m.gliding && f > g.to) { m.gliding = false; F.vx = 0; }
+  const g = m.glide, f = frameOf(m), n = fr(g.to - g.from + 1);
+  if (f >= g.from && f <= g.to) {
+    F.vx = F.dir * g.dx / n; m.gliding = true; if (rnd() < 0.8) glideTrail(F, m);
+    // a glide with dy goes up or down too (a rising or diving Streak): no gravity on the way, and a downward one
+    // that meets the floor stops there
+    if (g.dy) { F.vy = g.dy / n; if (g.dy > 0) F.y = Math.max(F.y, 0.001); }
+  }
+  else if (m.gliding && f > g.to) { m.gliding = false; F.vx = (g.carry || 0) * F.dir; if (g.dy) F.vy = g.vyEnd ?? 0; }
 }
 function glideTrail(F, m) {
   const c = m.trailCol || [0x1a1020, 0x4a1a5a, 0x8a2a3a];
@@ -1835,7 +1995,7 @@ function endMove(F) {
   if (F.yawHold != null && !(fin && fin.side === F.side)) { F.yawHold = null; const e = F.u.rig.parts.emblem; if (e && !F.awake) e.visible = false; }
   if (!airborne(F)) resetString(F);
   // rising and diving specials leave you falling until you land
-  if (airborne(F)) setMode(F, m && (m.rise || m.diving || m.hop || m.special || m.burst) ? 'fall' : 'air');
+  if (airborne(F)) setMode(F, m && (m.rise || m.diving || m.hop || m.special || m.burst) && !(m.endAir && (m.hit || m.endAir === 'always')) ? 'fall' : 'air');
   else setMode(F, 'idle');
 }
 // a move's own effect as it goes active (data fx): Ordeal's embers, kiln bursts, eruptions and pillar
@@ -1902,8 +2062,11 @@ function activate(D, F, O, m) {
   else if (t === 'trap') placeTrap(D, F, m);
   else if (t === 'buff') { applyBuff(F, m); if (m.v2 && m.toStance !== undefined) { F.stance = m.toStance; F.stanceT = m.stanceTime ? fr(m.stanceTime) : 3; } }
   else if (t === 'counter') { F.ctr = m.window || m.ac; m.ac = m.window || m.ac; fx.ring(chest(u), 0xfff3c8, 0.9, 0.3); sfx.ui(); }
+  else if (t === 'form') formStart(D, F, O, m);
+  else if (t === 'refill') refillDo(D, F, m);
+  else if (t === 'meditate') { fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0x3cffa0, 1.4, 0.6); sfx.magic(); }
   else if (t === 'brake') { steamAt(u, 14); sfx.steam(); fx.dust(V3().set(F.x + F.dir * 0.4, 0, DUEL_Z), 12); }
-  else if (t === 'reflect') { m.melee = !!m.dmg; m.reflecting = true; sfx.whoosh(); }
+  else if (t === 'reflect') { m.melee = !!m.dmg && !m.parry; m.reflecting = true; m.ac0 = m.ac; sfx.whoosh(); if (m.reflFx) m.reflFx(D, F, m); }
   else if (t === 'grab') tryGrab(D, F, O, m);
   else if (t === 'summon') summonOut(D, F, O, m);
   else if (t === 'command') beastCommand(D, F);
@@ -2811,7 +2974,7 @@ function tryHit(D, F, O, m) {
   if (r === 'hit' && m.scene && m.type !== 'grab' && F.mv === m && O.u.alive && SCENE[m.scene]) sceneCatch(D, F, O, m);
   m.got = m.tick;
   if (m.conT == null) m.conT = m.t;                    // the first contact (frame data checks)
-  if (r === 'hit' || r === 'armour') { m.hit = true; m.hitT = m.t; } else if (r === 'blocked') m.blk = true;
+  if (r === 'hit' || r === 'armour') { m.hit = true; m.hitT = m.t; } else if (r === 'blocked' || r === 'parried') m.blk = true;
 }
 // what a hit runs into: invulnerability, a parry, a Shield, a guard (high, low, air, Faultless), armour,
 // the floor, or the fighter (a counter hit if they were starting or swinging an attack)
@@ -2833,6 +2996,8 @@ function resolveHit(D, F, O, m, from) {
   D.quiet = 0;
   const cm = O.mode === 'atk' && O.mv && O.mv.type === 'counter' && O.ctr > 0 ? O.mv : null;
   if (cm && m.kind !== 'cover' && m.kind !== 'assist' && (!(m.type === 'shot' || m.type === 'drop' || m.type === 'quake' || m.type === 'impact') || cm.proj)) { counterHit(D, O, F, m); return 'countered'; }
+  const pm = O.mode === 'atk' && O.mv && O.mv.parry && O.mv.reflecting && O.mv.phase === 'ac' ? O.mv : null;
+  if (pm && parryable(pm, m, F, O)) return parryHit(D, O, F, m);
   if (O.mode === 'atk' && O.mv && O.mv.kind === 'shield' && O.mv.phase === 'ac' && shieldCovers(O, m, F)) { shieldHit(D, F, O, m); return 'shielded'; }
   if (guards(D, O, F, m)) { blockHit(D, F, O, m, from); if (m.status === 'curse' && m.statusBlock) applyCurse(D, F, O, m); return 'blocked'; }
   // a status shot (Typecast): no damage, no hitstun, only the status
@@ -2991,7 +3156,8 @@ function landHitV2(D, F, O, m, from, ch) {
   let sc = c.scale * hitF * SCALE.repeat ** reps;
   if (ch) sc *= SCALE.ch;
   if (otg) sc *= 0.85;
-  if (F.inst > 0 && m.stretch && NORMALS.includes(m.kind)) sc *= INST.normDmg;   // Open Collection: the beast-limb normals bite harder
+  if (F.inst > 0 && !F.instKind && m.stretch && NORMALS.includes(m.kind)) sc *= INST.normDmg;   // Open Collection: the beast-limb normals bite harder
+  if (m.formLeft != null && m.formScale) sc *= m.formScale[0] + (m.formScale[1] - m.formScale[0]) * m.formLeft;   // more install left, more damage
   const dmg = blow(from, O.u, (m.dmg || 0) * sc, c, 'pts', { heavy: m.heavy, noArc: !!m.type && m.type !== 'hit', arcCol: m.arcCol, n: m.kind === 'super' ? 20 : 12 });
   if (c.n === 1 && m.pro) c.scale *= m.pro;
   if (m.fpro && first) c.scale *= m.fpro;
@@ -2999,6 +3165,7 @@ function landHitV2(D, F, O, m, from, ch) {
   if (m.gold) { battle.tension[F.side] = 100; floater(F.u, 'Tension max', 'state st-launch', 0.1); }
   if (dmg > 0) { gain(F.side, m.special ? TENSION.special : TENSION.hit); gain(O.side, TENSION.taken); battle.burst[O.side] = Math.min(100, battle.burst[O.side] + 1.5); }
   if (m.res && m.res.gain) F.res = Math.min((F.u.d.resource || {}).max || 100, F.res + m.res.gain);
+  if (F.u.d.streak) streakHit(D, F, O, m, c, ch, first);
   O.mv = null; resetString(O); O.ctr = 0; O.stance = null; O.fd = false;
   stopFor(m, O, fr(m.hitstopF + (ch ? L.chHs : 0)));
   if (ch) counterFx(D, F, O, m);
@@ -3008,7 +3175,7 @@ function landHitV2(D, F, O, m, from, ch) {
   const ct = D.simT - c.t0;
   if (ct > SCALE.autoTech && !otg) return airTech(D, O, F);
   const decay = Math.max(0.3, 1 - 0.07 * Math.max(0, ct - 1.4) - 0.05 * (c.rb || 0)) * (m.rb ? SCALE.rbStun : 1) * 0.92 ** reps;
-  O.gs = 1 + Math.min(0.8, 0.07 * ct + 0.012 * c.n);
+  O.gs = 1 + Math.min(0.8, 0.07 * ct + 0.012 * c.n) + (c.ssG || 0);   // (each extra Streak adds weight)
   const away = Math.sign(O.x - (m.ox ?? F.x)) || F.dir;
   const last = !(m.hits > 1) || m.tick >= m.hits - 1;
   const R = last ? { ...(m.onHit || {}), ...((ch && m.onCH) || {}) } : {};
@@ -3151,6 +3318,7 @@ function wallBreak(D, F, O) {
   banner('Wall Break', '', 'duelb wb', 1300); sfx.boom(); sfx.wall(); shake(0.6); hitstop = Math.max(hitstop, 0.4); slowmo(0.6);
   fx.burst(V3().set(ws * WALL_X, 1.4, DUEL_Z), [0xb4a690, 0x8a7e72, 0xffffff, 0xffd0a0], 60, 6, 0.1, 1.2);
   document.body.classList.add('wbflash'); setTimeout(() => document.body.classList.remove('wbflash'), 700);
+  if (O.u.d.streak) dashReset(D, O, 'Wall break', c);
   endCombo(D, O.side); clearShots(D);
   F.mv = null; F.reel = false; F.wsp = false; F.gbP = false; F.x = ws * 1.1; F.y = 0; F.vx = F.vy = 0;
   if (F.u.alive) { knockdown(D, F, 'hard', 0); F.dur = 1.3; } else setMode(F, 'down', 9);
@@ -3161,8 +3329,9 @@ function wallBreak(D, F, O) {
 }
 function physics(D, F, O, dts) {
   if (F.mode === 'adash' || F.mode === 'splat' || F.mode === 'thrown' || (F.mv && F.mv.sc)) F.vy = 0;
+  else if (F.mode === 'wall') { F.y += F.vy * dts; F.vx = 0; }
   else if (airborne(F) || (F.y > 0 && F.vy < 0)) {        // (a fall that ends a hair above the floor still lands)
-    const fl = F.mode === 'atk' && F.mv && F.mv.float != null && F.mv.phase !== 'rc' ? F.mv.float : 1;   // a move that hangs in the air
+    const fl = F.mode === 'atk' && F.mv && F.mv.gliding && F.mv.glide.dy ? 0 : F.mode === 'atk' && F.mv && F.mv.float != null && F.mv.phase !== 'rc' ? F.mv.float : 1;   // a move that hangs in the air
     F.vy -= (F.mvk.grav || 22) * dts * (F.mode === 'tumble' ? 0.92 * F.gs : fl);
     F.y += F.vy * dts;
     if (F.y <= 0) land(D, F, O);
@@ -3178,6 +3347,7 @@ function physics(D, F, O, dts) {
 }
 function land(D, F, O) {
   F.y = 0; F.jumps = F.mvk.jumps || 1; F.adash = F.mvk.air || 0; F.upUsed = false; resetAir(F); F.aonce.clear();
+  F.wallUsed = false; F.wjUsed = false; F.ffUsed = false; F.airN = {};
   fx.dust(V3().set(F.x, 0, DUEL_Z), 4);
   if (F.mode === 'tumble') {
     if (F.gbP) {
@@ -3368,11 +3538,15 @@ function projStep(D, dt) {
     if (rf && !p.m.noReflect && !p.ground && p.kind !== 'barrier' && p.m.kind !== 'super' && p.vx * O.dir < 0) {
       const ahead = (p.x - O.x) * O.dir;
       if (ahead > -0.2 && ahead < (rf.reach || 1.2) + 0.5 && p.y > O.y && p.y < O.y + 2.6 * (O.hh || 1)) {
-        p.F = O; p.vx = -p.vx * 1.15; p.m = { ...p.m, uid: ++useN, from: O.u, refl: true, asst: false, dmg: (p.m.dmg || 0) * (rf.reflMul || 1.2) }; p.life = Math.max(p.life, 1.4); p.trail = 0xffa040;
+        // its first `perfect` active frames: a perfect reflect (a stronger, faster shot; less recovery; a reset if it lands)
+        const pf = !!rf.perfect && rf.t - rf.st < fr(rf.perfect) - EPS, rc = rf.reflCol || 0xffa040;
+        p.F = O; p.vx = -p.vx * 1.15 * (pf ? rf.perfV || 1.25 : 1); p.m = { ...p.m, uid: ++useN, from: O.u, refl: true, perfect: pf, asst: false, dmg: (p.m.dmg || 0) * (pf ? rf.perfMul || 1.5 : rf.reflMul || 1.2) }; p.life = Math.max(p.life, 1.4); p.trail = rc;
         const at = p.obj.position.clone();
-        fx.burst(at, [0xffa040, 0xffe08a, 0xffffff], 22, 4); fx.ring(at, 0xffa040, 1.6, 0.3); sfx.clank(); sfx.boom(); shake(0.15);
-        floater(O.u, 'Reflect!', 'state st-launch', 0.3); rf.refl = true; hitstop = Math.max(hitstop, fr(6));
-        if (D.train) D.train.reflect = (D.train.reflect || 0) + 1;
+        fx.burst(at, [rc, 0xffe08a, 0xffffff], pf ? 34 : 22, pf ? 5 : 4); fx.ring(at, rc, pf ? 2.2 : 1.6, 0.3); sfx.clank(); sfx.boom(); shake(0.15);
+        if (pf) { fx.ring(chest(O.u), 0xffffff, 1.8, 0.25); sfx.art(); }
+        floater(O.u, pf ? 'Perfect!' : 'Reflect!', 'state st-launch', 0.3); rf.refl = true; hitstop = Math.max(hitstop, fr(pf ? 10 : 6));
+        if (rf.rcOk != null) rf.rc = Math.min(rf.rc, fr(pf && rf.rcPerfect != null ? rf.rcPerfect : rf.rcOk));
+        if (D.train) { D.train.reflect = (D.train.reflect || 0) + 1; D.train.reflLast = { t: D.simT, perfect: pf, frame: Math.round((rf.t - rf.st) * 60) + 1 }; }
         continue;
       }
     }
@@ -3566,9 +3740,14 @@ function gateWhy(D, F, m) {
   if (A && m.toAim && (A.depT > 0 || A.comp < A.cfg.reEnter)) return 'No composure';
   if (m.hpCost && F.u.hp - Math.round(F.u.max * m.hpCost) < 1) return 'Not enough health';
   if (m.type === 'recharge' && R && F.res >= R.max) return R.name + ' full';
+  // the cyber-ninja: a cooldown still running, the combo's streaks spent, nothing to refill, no darts in the install
+  if (m.cool && !m.coolFree && (F.cd[m.coolKey || m.id] || 0) > 1e-9) return 'Not ready';
+  if (m.streak && streakCapped(D, F)) return 'Combo limit';
+  if (m.refill && !refillHas(F, m)) return 'Already full';
+  if (F.form && F.inst > 0 && F.form.noProj && projMove(m) && !m.form) return F.form.noProjWhy || 'Not now';
   return null;
 }
-const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge');   // never read as another move
+const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge' || !!m.cool || !!m.streak || !!m.refill);   // never read as another move
 function gateNote(D, F, why) {
   if (D.simT - (F.gateT ?? -9) > 0.35 || F.gateW !== why) { floater(F.u, why, 'miss', 0.2); F.gateT = D.simT; F.gateW = why; }
   if (D.train) D.train.gate = { t: D.simT, why };
@@ -3583,8 +3762,8 @@ function resTick(F, dts, stunned) {
   const R = F.u.d.resource; if (!R || !R.regen) return;
   if (F.res >= R.max) { F.resT = 0; return; }
   if (F.resP > 0) { F.resP -= dts; return; }
-  if (stunned) return;
-  F.resT = (F.resT || 0) + dts * (F.inst > 0 ? R.instRegen || 1 : 1);
+  if (stunned && !R.always) return;
+  F.resT = (F.resT || 0) + dts * (F.inst > 0 ? (F.form ? F.form.resRate || 1 : R.instRegen || 1) : 1) * (F.medK || 1);
   const per = fr(R.regen);
   while (F.resT >= per - EPS && F.res < R.max) { F.resT -= per; F.res = Math.min(R.max, F.res + 1); }
 }
@@ -5045,6 +5224,37 @@ function counterHit(D, C, A, m) {
   landHit(D, C, A, { dmg: cm.dmg, state: cm.state, name: cm.name, special: true, heavy: true, stun: 0.5, push: 0.35, kind: 'special', arcCol: cm.arc });
 }
 
+// A reflect stance that also meets strikes (data parry: 'negate' | 'counter'; the cyber-ninja's Still Water and Mirror
+// Lake): a strike from in front on its active frames is turned aside. 'negate' (the plain stance) stops highs and mids
+// (a low, a throw, a projectile it can't send back and a super get through) and the stance goes on; 'counter' (the EX)
+// answers any close strike with the move's own hit (its dmg, lv and onHit), then recovers
+function parryable(pm, m, F, O) {
+  if (['shot', 'drop', 'quake', 'impact', 'grab'].includes(m.type) || m.kind === 'throw' || m.beast) return false;
+  if (m.kind === 'cover' || m.kind === 'assist' || m.kind === 'super' || m.ultimate || m.burst) return false;
+  if ((F.x - O.x) * O.dir < -0.15) return false;                                   // from behind
+  if (pm.parry === 'counter') return Math.abs(F.x - O.x) <= (pm.parryRange || 2.4);
+  return !m.low;
+}
+function parryHit(D, C, A, m) {
+  const cm = C.mv, at = chest(C.u); at.x += C.dir * 0.4;
+  cm.refl = true;
+  if (D.train) D.train.parry = { t: D.simT, kind: cm.parry, name: m.name };
+  if (cm.parry === 'counter') {
+    floater(C.u, cm.parryWord || 'Counter!', 'state st-launch', 0.45); sfx.wall(); hitstop = Math.max(hitstop, 0.16);
+    fx.ring(at, cm.reflCol || 0xfff3c8, 1.6, 0.35); fx.burst(at, [cm.reflCol || 0xfff3c8, 0xffffff], 20, 3.4);
+    cm.phase = 'rc'; cm.t = cm.st + cm.ac; cm.hit = true;
+    A.mv = null; resetString(A); if (!airborne(A)) setMode(A, 'stun', 0.3);
+    C.dir = Math.sign(A.x - C.x) || C.dir;
+    C.u.poser.set(P_(cm.ctrPose || cm.pose) || C.u.stance, 0.05, true);
+    landHit(D, C, A, { ...cm, uid: ++useN, phase: 'ac', ox: C.x, type: 'hit', parry: null }, C.u, false);
+    return 'countered';
+  }
+  floater(C.u, cm.parryWord || 'Deflected', 'state', 0.2); sfx.clank();
+  if (fxLevel() > 0) { fx.burst(at, [cm.reflCol || 0xfff3c8, 0xffffff], 12, 2.6, 0.05, 0.25); fx.ring(at, cm.reflCol || 0xfff3c8, 0.9, 0.2); }
+  stopFor(m, C, fr(8));
+  if (!airborne(A)) A.vx = (Math.sign(A.x - C.x) || -C.dir) * 3.2;
+  return 'parried';
+}
 /* ---------------------------------------------------------------- assists -- */
 // One assist each, with no health bar. Called in, they drop onto the stage from behind you (or behind the
 // rival), do their move and leave. Called mid-combo while the rival is in the state their chase answers,

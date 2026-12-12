@@ -262,7 +262,7 @@ export function validate(key, d) {
       if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow') errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
       // follow-ups only clash with follow-ups of the same move
       const ctx = m.only === 'follow' ? (parents[m.id] || []).sort().join(',') : m.only || '';
-      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || ''].join('|');
+      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : ''].join('|');
       if (seen.has(sig) && seen.get(sig) !== m.id) errors.push(`${m.id} and ${seen.get(sig)} share the command ${c.raw}`);
       seen.set(sig, m.id);
       if (c.btns.some(b => !'ABCDE'.includes(b))) errors.push(`${m.id}: ${c.raw} uses a button that doesn't exist`);
@@ -277,6 +277,13 @@ export function validate(key, d) {
     for (const k of ['sp', 'su']) if (Array.isArray(m.cancel[k])) for (const f of m.cancel[k]) if (!C.moves[f]) errors.push(`${m.id}: cancels into ${f}, which doesn't exist`);
     if (m.charge && !m.cmds.some(c => c.motion && c.motion.type === 'charge')) warnings.push(`${m.id}: charge frames on a move with no charge command`);
     if (m.ultimate && m.cost !== 100) warnings.push(`${m.id}: an ultimate that doesn't cost 100`);
+    // installs with their own move table (type 'form'), cooldowns and Streaks (game.js "cooldowns, streaks, installs")
+    if (m.form && !C.list.some(x => x.type === 'form' && x.formStart && x.formStart.kind === m.form)) errors.push(`${m.id}: belongs to install ${m.form}, which no move starts`);
+    if (m.type === 'form' && !(m.formStart && m.formStart.kind && m.formStart.dur > 0)) errors.push(`${m.id}: a form install needs formStart { kind, dur }`);
+    if (m.formEnd && !m.form) errors.push(`${m.id}: formEnd on a move outside an install`);
+    if (m.streak && !(d.streak && d.resource)) errors.push(`${m.id}: a Streak needs the character's streak limits and resource`);
+    if (m.cool != null && !(m.cool > 0)) errors.push(`${m.id}: cool must be a positive number of frames`);
+    if (m.type === 'form') for (const f of m.formStart.off || []) if (!C.moves[f]) errors.push(`${m.id}: replaces ${f}, which doesn't exist`);
     if (!m.cmds.length) errors.push(`${m.id} has no command`);
     if (m.cost < 0 || m.cost > 100) errors.push(`${m.id}: cost ${m.cost} is outside 0-100`);
     if (m.stF < 1) errors.push(`${m.id}: startup must be at least 1 frame`);

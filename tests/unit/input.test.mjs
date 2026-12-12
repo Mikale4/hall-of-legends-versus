@@ -119,6 +119,16 @@ let threw = false; try { I.parseCmd('2X'); } catch (e) { threw = true; } ok(thre
   const v = I.makeHistory();
   I.pushDir(v, f(0), 0, 1);
   ok(I.upEdge(v, f(0)).sup === false, 'plain jump');
+  // 22 with no button (a fast fall in the air)
+  const d = I.makeHistory();
+  I.pushDir(d, f(0), 0, -1); I.pushDir(d, f(4), 0, 0); I.pushDir(d, f(8), 0, -1);
+  ok(I.downTap(d, f(8)), '22 down tap');
+  const e2 = I.makeHistory();
+  I.pushDir(e2, f(0), 0, -1); I.pushDir(e2, f(20), 0, 0); I.pushDir(e2, f(40), 0, -1);
+  ok(!I.downTap(e2, f(40)), 'slow downs are not 22');
+  const e3 = I.makeHistory();
+  I.pushDir(e3, f(0), 0, -1); I.pushDir(e3, f(4), 0, 0); I.pushDir(e3, f(8), 0, -1);
+  ok(!I.downTap(e3, f(9)), '22 counts only on the frame it lands');
 }
 ok(Math.abs(I.chargeTime((() => { const h = I.makeHistory(); I.pushDir(h, 0, -1, 0); return h; })(), 0.5, '147', 1) - 0.5) < 1e-9, 'charge time');
 console.log(`${pass} passed, ${fail} failed`);

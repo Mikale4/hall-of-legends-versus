@@ -262,6 +262,13 @@ export function doubleTap(h, t) {
   if (a.t !== t || !a.x || a.y || b.x === a.x || c.x !== a.x || c.y) return 0;
   return b.t >= t - fr(MOTIONS[66].win) ? a.x : 0;     // let go of that side, and back on it, quickly
 }
+// down was just pressed again after being let go, quickly (22 with no button: a fast fall in the air)
+export function downTap(h, t) {
+  const D = h.dirs, n = D.length; if (n < 3) return false;
+  const a = D[n - 1], b = D[n - 2], c = D[n - 3];
+  if (a.t !== t || a.y !== -1 || b.y === -1 || c.y !== -1) return false;
+  return b.t >= t - fr(MOTIONS[66].win);
+}
 // up was just pressed (a jump); super if down was held within 12 frames before
 export function upEdge(h, t) {
   const D = h.dirs, n = D.length; if (n < 2) return null;

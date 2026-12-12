@@ -48,7 +48,8 @@
      name, cmd: '236A' or a list of commands (see input.js), kind: 'normal' |
        'command' | 'special' | 'ex' | 'super' | 'throw' | 'dust' (set from the
        command when left out).
-     st, ac, rc: startup, active, recovery frames. hits: hits spread over ac.
+     st, ac, rc: startup, active, recovery frames. hits: hits spread over ac (carry: a
+       rising multi-hit lifts them with it on each hit before the last).
      dmg (per hit), chip (× dmg on block), lv (attack level 0-4), hitstun,
        blockstun, hitstop (frames, override the level's).
      guard: 'mid' | 'high' | 'low' | 'unblockable'. airOK: false = ground normals
@@ -102,8 +103,9 @@
        swallow (a press whose move can't be done for want of a creature or resource is used up, with a
        pop-up saying why, rather than becoming another move), need: 'command' | 'recall' (a creature it can
        act on), cancel.free: [ids] (cancels into these after its start-up, contact or not),
-       glide: { dx, from, to } (slides dx metres over those frames, through the rival while ghostW: [from, to]
-       lasts; stops at the wall), fall: [vx, vy] (an air move that drops: fallTo 'behind' lands just behind the
+       glide: { dx, from, to, stop, drag, wallRc } (slides dx metres over those frames, through the rival while
+       ghostW: [from, to] lasts; stops at the wall; stop: on contact; drag: a hit carries them on in front to the end
+       of the travel, and at the wall the move ends with wallRc frames of recovery), fall: [vx, vy] (an air move that drops: fallTo 'behind' lands just behind the
        rival), onLand (its start-up waits for the floor; then it's a ground attack), float (gravity × through its
        start-up and active frames), minY (an air move that needs that much height), lowHp (only at or below that
        share of health), awake (only once awakened), prio (added to its priority: one of two moves on a command),
@@ -122,7 +124,8 @@
        calls off the charge), travelJc: { win: [from, to], keep } (a jump out of its travel), airCancel: { btn, keep,
        keepY } (a leap called off in the air), wave: id (a leap's landing hit, a sub-move: sub: true, no cmd),
        glide.stop (the glide stops on contact), type 'absorb' (absorb: { cut, perfect, perfK, gain, more, rcOk,
-       rcPerfect }; held with holdAc, holdAc.btn the held button), fneed 'absorb' (a follow-up after an absorb), perfSt
+       rcPerfect }; held with holdAc, holdAc.btn the held button), fneed 'absorb' (a follow-up after an absorb), onAir (what a hit does
+       to a rival in the air, over onHit), perfSt
        (its start-up out of a Perfect absorb), type 'meteor' (meteor: { up, aim, speed, lock, fall, h, yMax, zones, restore,
        rc }), falloff: [from, to, share] (a shot weaker with distance), onHit.wst (frames of wall stagger, once a combo), flash (superflash; on for supers),
        cine (a cinematic scene), wind, pose, alt (animation), fx, arc (slash
@@ -278,7 +281,7 @@ export function validate(key, d) {
       seen.set(sig, m.id);
       if (c.btns.some(b => !'ABCDE'.includes(b))) errors.push(`${m.id}: ${c.raw} uses a button that doesn't exist`);
     }
-    for (const f of [].concat(m.follow || [])) if (!C.moves[f]) errors.push(`${m.id}: follow-up ${f} doesn't exist`);
+    for (const f of (m.follow === true ? [] : [].concat(m.follow || []))) if (!C.moves[f]) errors.push(`${m.id}: follow-up ${f} doesn't exist`);
     if (Array.isArray(m.cancel.chain)) for (const f of m.cancel.chain) if (!C.moves[f]) errors.push(`${m.id}: chains into ${f}, which doesn't exist`);
     if (m.only === 'follow' && !C.list.some(x => [].concat(x.follow || []).includes(m.id))) errors.push(`${m.id} is a follow-up that nothing leads to`);
     for (const k of [].concat(m.karaInto || [])) { if (!C.moves[k]) errors.push(`${m.id}: kara into ${k}, which doesn't exist`); else if (!C.moves[k].special && C.moves[k].type !== 'grab') errors.push(`${m.id}: kara into ${k}, which isn't a special`); }

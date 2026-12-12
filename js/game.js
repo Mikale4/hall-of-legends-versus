@@ -443,6 +443,9 @@ const GAIT = {
   prowl: { step: 0.6, lift: 0.1, late: 0.45, bob: 0.6, dip: 0, sway: 0.02, twist: 0.05, arms: 0.2, lean: 0.1 },
   // unhurried and loose: long easy steps, the hips rolling, the shoulders turning against them, leaning back a little
   saunter: { step: 0.85, lift: 0.1, late: 0.42, bob: 0.8, dip: 0, sway: 0.05, twist: 0.11, arms: 0.22, lean: -0.05 },
+  // a big man's unhurried advance: long flat-footed steps, shoulders square, the body rolling a little over each foot,
+  // the gauntlet barely swinging
+  march: { step: 1.0, lift: 0.16, late: 0.55, bob: 1.1, dip: 0.025, sway: 0.06, twist: 0.04, arms: 0.12, lean: -0.03 },
   run:   { step: 1.4, lift: 0.32, late: 0.45, bob: 0.5, dip: 0, sway: 0.025, twist: 0.12, arms: 0.85, lean: 0.12 },
 };
 function gait(u, dt, add) {
@@ -972,6 +975,7 @@ const MOVES = {
     return ok && t.alive;
   },
   async kickUp(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.kick, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
+  async driveChase(a, T, sk, c, t) { await approach(a, t, 0.9, 0.2); await swing(a, POSE.forgeDraw, POSE.forgeDrive, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async summitChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.summit, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   // Halcyon: a Streak through the reeling rival, a jade line left behind
   async streakChase(a, T, sk, c, t) {
@@ -1275,13 +1279,14 @@ function fighterStep(D, F, O, dt) {
   if (F.mode === 'tumble') F.untech -= dts;
   if (F.mode === 'thrown') F.techT -= dts;
   F.medK = medNow(F);
-  const cdk = cdRate(F); for (const k in F.cd) F.cd[k] -= dts * (k === 'prr' ? 1 : cdk);   // cooldowns (meditation and an install speed them)
+  const cdk = cdRate(F); for (const k in F.cd) if (F.cd[k] > 0) F.cd[k] = Math.max(0, F.cd[k] - dts * (k === 'prr' ? 1 : cdk));   // cooldowns (meditation and an install speed them)
   if (F.ctr > 0) F.ctr -= dts;
   if (F.armorT > 0 && (F.armorT -= dts) <= 0) F.armor = 0;
   if (F.curse > 0) F.curse = Math.max(0, F.curse - dts);                  // Typecast wears off (any fighter)
   if (F.powT > 0 && (F.powT -= dts) <= 0 && u.buf) u.buf.pow = 1;
   resTick(F, dts, HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0));
   if (F.u.d.oh) ohTick(F, dts);
+  if (F.u.d.empParts && F.empShown !== !!F.emp) { const E = F.u.d.empParts; F.empShown = !!F.emp; partsShow(F.u.rig, E.on, F.empShown); partsShow(F.u.rig, E.off, !F.empShown); }   // the Tempered gauntlet
   if (F.inst > 0 && !D.cine) (F.instKind === 'form' ? formTick : F.instKind ? aimInstTick : instTick)(D, F, dts);
   if (F.stance && F.mode !== 'atk' && (F.stanceT -= dts) <= 0) { F.stance = null; if (F.mode === 'idle') setMode(F, 'idle'); }
   if (F.mode !== 'guard') { F.ggT -= dts; if (F.ggT <= 0) F.gg = Math.min(100, F.gg + 28 * dts); }
@@ -1670,7 +1675,7 @@ function airCancelDo(D, F, O, m) {
 // a jump out of a travelling punch (data travelJc: { win: [from, to], keep }; Rocket Jump): once a use, part of its
 // speed carried (capped by move.vxMax), the punch's hitbox gone, its cooldown still running
 function rocketJump(D, F, O, m) {
-  const k = m.travelJc, vx = F.vx, cap = F.mvk.vxMax || 12;
+  const k = m.travelJc, vx = m.gliding ? F.vx : m.gv ?? F.vx, cap = F.mvk.vxMax || 12;
   m.rj = true; coolSet(F, m);
   jumpCancel(F, O);
   F.vx = clamp(vx * (k.keep ?? 0.75), -cap, cap);
@@ -1733,7 +1738,8 @@ function absorbHit(D, C, A, m, from) {
 function wallStagger(D, F, O, c) {
   const n = c.wstNext; c.wstNext = 0; c.wst = true;
   F.reel = false; F.wsp = false; F.st = 'reel';
-  if (F.y < 0.7) { F.y = 0; F.vy = 0; setMode(F, 'crumple', n); F.vx = -Math.sign(F.x) * 0.5; }
+  // (on the floor a standing stagger against the wall: hitstun, so a hit in it starts its own like any other)
+  if (F.y < 0.7) { F.y = 0; F.vy = 0; setMode(F, 'stun', n); F.vx = -Math.sign(F.x) * 0.5; }
   else { setMode(F, 'splat', n); F.vx = 0; F.vy = 0; }
   c.scale *= 0.85;
   const ws = Math.sign(F.x) || 1; D.wallG[ws] = Math.min(100, D.wallG[ws] + 24);
@@ -1951,7 +1957,7 @@ function cancelOk(D, F, O, cur, m, p) {
   return false;
 }
 function followOk(F, m) {
-  const cur = F.mv; if (!cur || !cur.follow || !cur.follow.includes(m.id)) return false;
+  const cur = F.mv; if (!cur || !Array.isArray(cur.follow) || !cur.follow.includes(m.id)) return false;   // (follow: true is a rising launcher's)
   if (cur.fcon && !(cur.hit || cur.blk)) return false;                       // a target combo: only on contact
   if (cur.fneed === 'refl' && !cur.refl) return false;                       // only after a reflect or parry worked
   if (cur.fneed === 'absorb' && !cur.absorbed) return false;                 // only after an absorb (Retaliation)
@@ -2163,7 +2169,8 @@ function moveStep(D, F, O, dts) {
   if (m.burst && m.phase !== 'rc') { F.vy = Math.max(0, F.vy); if (airborne(F)) F.vy = 0.2; F.vx *= 0.8; }
   if (m.type === 'brake') F.vx *= Math.exp(-(m.brake || 11) * dts);
   if (m.stopOnHit && (m.hit || m.blk) && m.lunge && !airborne(F)) F.vx *= Math.exp(-18 * dts);
-  if (m.glide && !m.grabbed && !m.sc) glideStep(F, m);
+  // (a held charge waits where it is: no glide until it's let go)
+  if (m.glide && !m.grabbed && !m.sc && !(m.hold && !m.charged && held(F, m.hold.btn) && (m.chg || 0) < fr(m.hold.max))) glideStep(F, m, O);
   // a Streak turns round once it is through them, so a cancel from there (c.C, another Streak) goes back at them
   if (m.turnRc && m.gdir && (O.x - F.x) * m.gdir < -0.3 && F.dir === m.gdir) F.dir = -m.gdir;
   if (m.airCancel && airborne(F) && (m.leapt || !m.leap) && m.phase !== 'rc' && takePress(F, m, m.airCancel.btn || 'D')) { airCancelDo(D, F, O, m); return; }
@@ -2183,7 +2190,7 @@ function moveStep(D, F, O, dts) {
       // a hold move charges at the end of its start-up while the button stays down (hold.cancel's button calls it off)
       if (m.hold.cancel && takePress(F, m, m.hold.cancel.btn || 'D')) { holdCancelDo(D, F, m); return; }
       if (held(F, m.hold.btn) && (m.chg || 0) < fr(m.hold.max)) {
-        m.chg = (m.chg || 0) + dts; m.t = m.st - fr(1);
+        m.chg = (m.chg || 0) + dts; m.t = m.st - fr(1); if (!airborne(F)) F.vx *= Math.exp(-14 * dts);   // (planted while it charges)
         if (!m.glow && m.chg >= fr(m.hold.lv2 || m.hold.max)) { m.glow = true; fx.burst(chest(u), [0xfff0b0, 0xffffff], 10, 1.5, 0.05, 0.3, -1); fx.ring(chest(u), 0xfff0b0, 1.1, 0.3); }
         if (m.hold.lv) { const n = holdLvAt(F, m); if (n > (m.lvShown || 1)) { m.lvShown = n; const c = m.hold.col || 0xc070ff; fx.burst(chest(u), [c, 0xff3040, 0xffffff], 10 + 6 * n, 1.6, 0.05, 0.3, -1); fx.ring(chest(u), c, 0.8 + 0.3 * n, 0.3); sfx.magic(); } }
         return;
@@ -2224,8 +2231,8 @@ function moveStep(D, F, O, dts) {
     if (!airborne(F)) F.vx *= Math.exp(-12 * dts);
     if (m.t >= m.st + m.ac + m.rc - EPS) endMove(F);
   }
-  // a rising launcher takes you up after them
-  if (F.mv === m && m.follow === true && m.hit && !m.followed && m.t >= m.hitT + 0.05) {
+  // a rising launcher takes you up after them (a multi-hit one once its last hit has landed)
+  if (F.mv === m && m.follow === true && m.hit && !m.followed && m.t >= m.hitT + 0.05 && (m.tick || 0) >= (m.hits || 1) - 1 && m.got === m.tick) {
     m.followed = true;
     F.vy = Math.max(7, O.vy * 0.97); F.y = Math.max(F.y, 0.001); F.vx = O.vx + (Math.sign(O.x - F.x) || F.dir) * clamp((Math.abs(O.x - F.x) - 0.8) * 3, 0.4, 3);
     F.jumps = F.mvk.jumps - 1; F.adash = F.mvk.airdash; resetAir(F); F.mv = null; resetString(F);
@@ -2244,14 +2251,25 @@ function holdLevel(F, m) {
   if (n < 2) return;
   const L = m.hold.lv[n - 2];
   Object.assign(m, L.set || {}); if (F.awake && L.awake) Object.assign(m, L.awake);
+  if (L.set && L.set.rc != null) m.rc = fr(L.set.rc);                     // (a level's recovery is in frames, like the data's)
   floater(F.u, L.name || 'Level ' + n, 'state st-launch', 0.2);
 }
 // a glide (data glide: { dx, from, to }: metres forward over those frames; a negative dx goes back): the body slides
 // across the floor, through the rival while ghostW frames last, and stops at the wall
-function glideStep(F, m) {
+function glideStep(F, m, O) {
   const g = m.glide, f = frameOf(m), n = fr(g.to - g.from + 1);
   const d = m.turnRc ? (m.gdir ??= F.dir) : F.dir;                    // a Streak keeps its line when he turns round in it
-  if (g.stop && (m.hit || m.blk)) { if (m.gliding) { m.gliding = false; F.vx = 0; } return; }   // (glide.stop: it stops on contact)
+  // (glide.drag: a hit carries them on in front of him to the end of the travel, to the wall if it's in reach; there the
+  // move is over and glide.wallRc, if given, is its recovery)
+  const drag = g.drag && m.hit && !m.blk && O && HURT.concat('tumble').includes(O.mode) && !m.rj;
+  if (g.stop && (m.hit || m.blk) && !drag) { if (m.gliding) { m.gliding = false; m.gv = F.vx; F.vx = 0; } return; }   // (glide.stop: it stops on contact; a rocket jump still has its speed)
+  if (drag && f >= g.from && f <= g.to) {
+    m.dragGap ??= clamp(Math.abs(O.x - F.x), 0.6, 1.1);
+    const wall = Math.abs(O.x) >= STAGE_X - 0.02 && Math.sign(O.x) === d;
+    // at the wall the punch is over: his recovery starts from there
+    if (wall) { F.x = O.x - d * m.dragGap; F.vx = 0; m.gliding = false; m.gv = d * g.dx / n; if (m.phase === 'ac') { m.t = Math.max(m.t, m.st + m.ac - EPS); if (g.wallRc != null) m.rc = Math.min(m.rc, fr(g.wallRc)); } return; }
+    if ((O.x - F.x) * d < m.dragGap) O.x = clamp(F.x + d * m.dragGap, -STAGE_X, STAGE_X);   // (their own speed is kept for after)
+  }
   if (f >= g.from && f <= g.to) {
     F.vx = d * g.dx / n; m.gliding = true; if (rnd() < 0.8) glideTrail(F, m);
     // a glide with dy goes up or down too (a rising or diving Streak): no gravity on the way, and a downward one
@@ -2391,6 +2409,29 @@ const MFX = {
     sfx.whoosh();
   },
   plungeArc(D, F, O, m) { if (fxLevel() > 0) { fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4, 0xff9a3a], 24, 3, 0.08, 0.45, 0); fx.ring(chest(F.u), 0x3cffa0, 1.8, 0.35); } sfx.magic(); },
+  // Crucible: orange energy off the gauntlet (blue-white when Tempered or an EX/super), a punch into the floor, the guard
+  forgeHit(D, F, O, m) { if (fxLevel() === 0) return; const h = strikeHand(F, m), b = F.emp; fx.burst(h, b ? [0x58c8ff, 0xe0f6ff, 0xffffff] : [0xff9a3a, 0xffd08a, 0x6a4a2a], 12, 1.8, 0.05, 0.3, 0); },
+  forgeHitE(D, F, O, m) { if (fxLevel() === 0) return; const h = strikeHand(F, m); fx.burst(h, [0x58c8ff, 0xe0f6ff, 0xff9a3a, 0xffffff], 22, 2.8, 0.07, 0.4, 0); fx.ring(h, 0x58c8ff, 1.3, 0.25); sfx.magic(); },
+  forgeHitBig(D, F, O, m) { if (fxLevel() === 0) return; const h = strikeHand(F, m); fx.burst(h, [0xff9a3a, 0xffd08a, 0xffffff, 0x6a4a2a], 30, 3.8, 0.09, 0.5, 0); fx.ring(h, 0xff9a3a, 2.0, 0.3); sfx.boom(); },
+  anvilHit(D, F, O, m) { if (fxLevel() === 0) return; const h = strikeHand(F, m); fx.burst(h, [0xff9a3a, 0xffd08a, 0x7a6a58], 16, 2.4, 0.07, 0.35, 0); },
+  quench(D, F, O, m) {
+    if (fxLevel() > 0) { const h = strikeHand(F, { ...m, by: 'armR' }); fx.ring(h, F.emp ? 0x58c8ff : 0xff9a3a, 1.2, 0.3); fx.burst(h, [0xff9a3a, 0x58c8ff, 0xffffff], 10, 1.2, 0.04, 0.3, 0); }
+    sfx.clank();
+  },
+  quenchEX(D, F, O, m) { MFX.quench(D, F, O, m); if (fxLevel() > 0) { fx.ring(chest(F.u), 0x58c8ff, 2.0, 0.4); fx.rise(worldOf(F.u), [0x58c8ff, 0xe0f6ff], 14, 3, 0.5); } sfx.art(); },
+  groundZero(D, F, O, m) {
+    const r = m.reach || 1.6, at = V3().set(F.x, 0.05, DUEL_Z);
+    fx.ring(at, 0xff9a3a, r * 2, 0.4); fx.ring(at, 0xffd08a, r * 1.3, 0.3); fx.dust(V3().set(F.x, 0, DUEL_Z), 22, 0x7a6a58);
+    if (fxLevel() > 0) for (const k of [-0.9, -0.5, 0.5, 0.9]) fx.rise(V3().set(F.x + k * r, 0, DUEL_Z), [0xff9a3a, 0xffd08a, 0x5a4a3a], 10, 4, 0.3);
+    sfx.boom(); shake(0.2);
+  },
+  shatter(D, F, O, m) {
+    const r = m.reach || 2.2, at = V3().set(F.x, 0.05, DUEL_Z);
+    fx.ring(at, 0x58c8ff, r * 2, 0.5); fx.ring(at, 0xff9a3a, r * 1.6, 0.45); fx.ring(at, 0xffffff, r, 0.3); fx.dust(V3().set(F.x, 0, DUEL_Z), 30, 0x7a6a58);
+    if (fxLevel() > 0) for (const k of [-0.95, -0.6, -0.25, 0.25, 0.6, 0.95]) fx.rise(V3().set(F.x + k * r, 0, DUEL_Z), [0xff9a3a, 0x58c8ff, 0xffd08a, 0x5a4a3a], 12, 6, 0.3);
+    sfx.boom(); sfx.wall(); shake(0.3);
+  },
+  willAura(D, F, O, m) { if (fxLevel() > 0) { fx.rise(worldOf(F.u), [0x58c8ff, 0xe0f6ff, 0xff9a3a], 34, 4.5, 0.55); fx.ring(chest(F.u), 0x58c8ff, 3, 0.6); fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0x58c8ff, 2.6, 0.5); } sfx.art(); sfx.boom(); shake(0.25); },
   pillar(D, F, O, m) {
     // the columns stand out to the move's reach on both sides (it is an area hit: the drawn pillar is what touches them)
     const r = m.reach || 1.6;
@@ -2404,7 +2445,7 @@ function activate(D, F, O, m) {
   if (m.empUse && F.emp) empUse(D, F, m);                                // the Overcharge is spent now, not before
   if (m.onLand) { m.air = false; F.vx = 0; fx.dust(V3().set(F.x, 0, DUEL_Z), 10); }   // it landed: a ground attack now (a low is a low)
   u.poser.set(P_(m.pose) || u.stance, 0.05, true); setFace(u, 'stern', 'shout');
-  if (m.diving && m.dive) { F.vx = F.dir * m.dive[0]; F.vy = m.dive[1]; m.ac = 2; }
+  if ((m.diving || (m.leap && airborne(F))) && m.dive) { F.vx = F.dir * m.dive[0]; F.vy = m.dive[1]; m.ac = 2; }   // (a leap's dive: down from the top of it)
   if (m.leap) m.diving = true;                            // active until it lands
   if (m.airHop && airborne(F)) F.vy = Math.max(F.vy, m.airHop);
   if (m.karaV && !airborne(F) && m.type === 'grab') F.vx = 0;
@@ -2776,6 +2817,40 @@ SCENE.lastPlunge = [
   { t: 1.75, y: 0, dx: 0.9, ox: 0.8, oy: 0, rot: -1.55, pose: 'hammerDown', free: true, hit: 130 / 280, fx: 'kfCrash', cam: { w: 9, y0: 1.3, yk: 1 } },
   { t: 2.2, pose: 'halcyon', fx: 'wingsFold' },
   { t: 2.6, end: true },
+];
+// Crucible (IRON_DOMINION). Gravitational Crush: the gauntlet closes on their chest, lifts them overhead one-handed and
+// drives them into the floor
+SCENE.crush = [
+  { t: 0, y: 0, dx: 0, ox: 0.9, oy: 0, rot: 0, pose: 'gauntletGrip', at: 'chest', one: true, fx: 'crushGrip', cam: { w: 7.5, y0: 1.5, yk: 1 } },
+  { t: 0.26, y: 0, dx: 0.1, ox: 0.55, oy: 1.4, rot: -0.2, pose: 'willRaise', at: 'chest', one: true, fx: 'crushLift', cam: { w: 8.5, y0: 2.3, yk: 1 } },
+  { t: 0.5, y: 0, dx: 0.15, ox: 0.6, oy: 1.6, rot: -0.35, pose: 'willRaise', at: 'chest', one: true },
+  { t: 0.72, y: 0, dx: 0.3, ox: 1.0, oy: 0, rot: -1.5, pose: 'earthPunch', at: 'chest', one: true, hit: 1, fx: 'crushSlam', cam: { w: 8, y0: 1.2, yk: 1 } },
+  { t: 1.02, end: true },
+];
+// Fist of Dominion (strike-started): they hang in the air on the first blow; the camera swings round as every panel of
+// the gauntlet lights; he draws back and drives it into them again, an orange and blue blast; they fly across the stage
+// into a barrier of light that cracks; he settles. (each share is n / sceneDmg: the rounded blows add up)
+SCENE.dominion = [
+  { t: 0, y: 0, dx: 0, ox: 1.0, oy: 0.25, rot: 0, pose: 'forgeDrive', free: true, fx: 'domImpact', cam: { w: 6.5, y0: 1.4, yk: 1, dx: 0.4 } },
+  { t: 0.3, ox: 1.0, oy: 0.35, rot: -0.1, pose: 'forgeDraw', free: true, hit: 45 / 300, fx: 'domCharge', cam: { w: 7, y0: 1.5, yk: 1, dx: -0.6, pitch: 0.12 } },
+  { t: 0.62, ox: 1.0, oy: 0.35, rot: -0.15, pose: 'forgeDrive', free: true, hit: 75 / 300, fx: 'domBlast', cam: { w: 8, y0: 1.5, yk: 1, dx: 0.8 } },
+  { t: 0.95, ox: 6.0, oy: 0.9, rot: -0.5, pose: 'forgeDrive', free: true, cam: { on: 'O', w: 9, y0: 1.6, yk: 1, pitch: 0.08 } },
+  { t: 1.1, ox: 7.0, oy: 0.9, rot: -0.6, free: true, hit: 180 / 300, fx: 'domBarrier' },
+  { t: 1.45, pose: 'crucible', fx: 'domSettle', cam: { w: 9, y0: 1.5, yk: 1 } },
+  { t: 1.75, end: true },
+];
+// Rising Catastrophe (strike-started): up through them in a column of orange light, high above the stage; blow after
+// blow there (the gauntlet, the left palm's burst, an uppercut); he is over them, then down with them into the ground
+SCENE.catastrophe = [
+  { t: 0, y: 0.4, dx: 0, ox: 0.8, oy: 0.4, rot: 0, pose: 'summit', free: true, fx: 'catRise', cam: { w: 8, y0: 1.8, yk: 1 } },
+  { t: 0.28, y: 4.5, dx: 0.1, ox: 0.8, oy: 0.6, rot: -0.2, pose: 'summit', free: true, hit: 27 / 270, fx: 'catBlast', cam: { w: 9, y0: 4.6, yk: 0.2, pitch: 0.1 } },
+  { t: 0.46, y: 5.0, dx: 0.15, ox: 0.95, oy: 0.2, rot: -0.3, pose: 'forgeDrive', free: true, hit: 33 / 270, fx: 'catBlast' },
+  { t: 0.62, y: 5.0, dx: 0.15, ox: 0.95, oy: 0.25, rot: -0.35, pose: 'burstPalm', free: true, hit: 33 / 270, fx: 'catBurst' },
+  { t: 0.78, y: 5.1, dx: 0.15, ox: 0.9, oy: 0.5, rot: -0.5, pose: 'uppercut', free: true, hit: 33 / 270, fx: 'catBlast' },
+  { t: 0.98, y: 6.0, dx: 0.4, ox: 0.4, oy: -0.7, rot: -1.0, pose: 'hammerUp', free: true, fx: 'catGather', cam: { w: 9.5, y0: 4.8, yk: 0.2, pitch: 0.16 } },
+  { t: 1.22, y: 0, dx: 0.7, ox: 0.8, oy: 0, rot: -1.5, pose: 'hammerDown', free: true, hit: 144 / 270, fx: 'catCrash', cam: { w: 9, y0: 1.3, yk: 1 } },
+  { t: 1.58, pose: 'crucible' },
+  { t: 1.88, end: true },
 ];
 function sceneStart(D, F, O, m) {
   // a scene with a low-health version (data sceneLow, lowAt: the health share, 0.25 by default; lowMul: its damage)
@@ -3584,7 +3659,7 @@ function landHitV2(D, F, O, m, from, ch) {
   O.gs = 1 + Math.min(0.8, 0.07 * ct + 0.012 * c.n) + (c.ssG || 0);   // (each extra Streak adds weight)
   const away = Math.sign(O.x - (m.ox ?? F.x)) || F.dir;
   const last = !(m.hits > 1) || m.tick >= m.hits - 1;
-  const R = last ? { ...(m.onHit || {}), ...((ch && m.onCH) || {}) } : {};
+  const R = last ? { ...(m.onHit || {}), ...((m.onAir && airborne(O) && m.onAir) || {}), ...((ch && m.onCH) || {}) } : {};   // (onAir: on a rival in the air)
   if (last) c.wstNext = R.wst && !c.wst ? fr(R.wst) : 0;                     // a wall stagger waits for the wall this sends them to
   if (F.mv && F.mv.id === m.id && airborne(F) && m.air && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling
   if (m.homing && last) F.homing = fr(UNI.homing);
@@ -3614,6 +3689,9 @@ function landHitV2(D, F, O, m, from, ch) {
     knockdown(D, O, R.kd, away * (R.kd === 'hard' ? 1.5 : 3));
   } else if (R.wb || R.ws) {
     tumble(O, 3.2, away * 9, 'hard', 0.6); O.reel = !!R.wb; O.wsp = !!R.ws;
+  } else if (!last && m.carry && F.mv && F.mv.id === m.id && airborne(F)) {
+    // a rising multi-hit (data carry) takes them up with it: each hit before the last lifts them at his speed
+    tumble(O, Math.max(F.vy, O.vy, 4), away * 0.6, 'soft', fr(L.ut + 10)); O.y = Math.max(O.y, 0.05);
   } else if (airborne(O) || O.mode === 'tumble') {
     tumble(O, Math.max(0, O.vy) * 0.25 + (R.float ?? 3.4 + 0.35 * m.lv) * decay, away * (m.push || 0.2) * 4, O.kd || 'soft', fr(L.ut + (ch ? L.chHt : 0)) * decay);
   } else if (O.mode === 'crumple') {
@@ -3888,6 +3966,8 @@ const PROJ = {
   lance: () => { const g = new THREE.Group(), sh = ORB(0x3cffa0), c = ORB(0xe0fff0), tip = ORB(0xe2a066); sh.scale.set(0.75, 0.5, 3.4); c.scale.set(0.36, 0.24, 2.6); tip.scale.set(0.3, 0.2, 0.8); tip.position.z = 0.42; g.add(sh); g.add(c); g.add(tip); return g; },
   // Jade Wings' Spirit Wave: a low crescent of light along the floor
   jadeWave: () => { const g = new THREE.Group(), sh = ORB(0x3cffa0), c = ORB(0xe0fff0); sh.scale.set(1.5, 0.7, 0.7); c.scale.set(0.9, 0.4, 0.4); g.add(sh); g.add(c); return g; },
+  // Crucible's kinetic bursts: a short-lived cluster of gold energy (a big orb and four small ones round it)
+  kinetic: () => { const g = new THREE.Group(), c = ORB(0xffb040); c.scale.setScalar(0.62); g.add(c); for (const [x, y, z] of [[0.09, 0.07, 0.05], [-0.08, -0.06, 0.04], [0.05, -0.09, -0.06], [-0.06, 0.09, -0.04]]) { const o = ORB(0xffe08a); o.scale.setScalar(0.32); o.position.set(x, y, z); g.add(o); } return g; },
   curse: () => { const g = new THREE.Group(), c = ORB(0x7a2ad0), sh = ORB(0x1a0a24), gl = ORB(0xffd870); sh.scale.setScalar(1.3); gl.scale.setScalar(0.35); gl.position.set(0.05, 0.06, 0.08); g.add(sh); g.add(c); g.add(gl); g.scale.setScalar(0.75); return g; },
 };
 const BARRIER_GEO = [new THREE.BoxGeometry(0.42, 3.3, 1.3), new THREE.BoxGeometry(0.14, 3.1, 0.9)];
@@ -5399,6 +5479,30 @@ async function playIntros(D) {
   await Promise.all(['A', 'B'].map(sd => { const F = D.f[sd], n = F.u.d.intro; return n && SHOW[n] ? SHOW[n](D, F) : null; }));
 }
 const PFX = {
+  // Crucible's scenes (orange forge light; blue-white for the Tempered energy)
+  crushGrip(D, F, O) { const h = palmOf(F.u, 'R') || chest(F.u); fx.burst(h, [0xff9a3a, 0xffd08a, 0xffffff], 12, 1.6, 0.05, 0.3, 0); sfx.clank(); },
+  crushLift(D, F, O) { fx.rise(V3().set(F.x, 0, DUEL_Z), [0xff9a3a, 0xffd08a], 14, 3, 0.4); fx.dust(V3().set(F.x, 0, DUEL_Z), 12); sfx.steam(); },
+  crushSlam(D, F, O) { const x = V3().set(O.x, 0.05, DUEL_Z); fx.ring(x, 0xff9a3a, 3, 0.45); fx.ring(x, 0xffd08a, 1.6, 0.3); fx.burst(x, [0xff9a3a, 0xffd08a, 0x7a6a58], 34, 5, 0.1, 0.6, 8); fx.dust(x, 26, 0x7a6a58); sfx.boom(); sfx.thud(); shake(0.5); },
+  domImpact(D, F, O) { const c = chest(O.u); fx.burst(c, [0xff9a3a, 0x58c8ff, 0xffffff], 30, 4, 0.08, 0.5, 0); fx.ring(c, 0xff9a3a, 1.8, 0.3); sfx.boom(); shake(0.3); hitstop = Math.max(hitstop, 0.12); },
+  domCharge(D, F, O) {
+    const h = palmOf(F.u, 'R') || chest(F.u); fx.ring(h, 0x58c8ff, 1.6, 0.4); fx.rise(V3().set(F.x, 0, DUEL_Z), [0x58c8ff, 0xff9a3a, 0xe0f6ff], 26, 3.5, 0.6);
+    if (fxLevel() > 0) for (let i = 0; i < 16; i++) fx.spawn(h.clone().add(V3().set((rnd() - 0.5) * 0.8, (rnd() - 0.5) * 0.8, 0)), { v: V3().set((rnd() - 0.5) * 3, (rnd() - 0.5) * 3, 0), col: rnd() < 0.5 ? 0x58c8ff : 0xffffff, size: 0.05, life: 0.18, g: 0, drag: 3 });
+    sfx.magic(); sfx.art();
+  },
+  domBlast(D, F, O) { const c = chest(O.u); fx.burst(c, [0xff9a3a, 0x58c8ff, 0xffd08a, 0xffffff], 60, 7, 0.12, 0.8, 0); fx.ring(c, 0x58c8ff, 3.4, 0.45); fx.ring(c, 0xff9a3a, 2.2, 0.35); sfx.boom(); sfx.wall(); shake(0.6); flashBody('wbflash', 0.1); },
+  domBarrier(D, F, O) {
+    const s = Math.sign(O.x - F.x) || F.dir, wx = clamp(O.x + s * 0.5, -WALL_X, WALL_X);
+    // a wall of light where they land, cracking: bright lines out from the impact, shards falling
+    if (fxLevel() > 0) for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; for (let k = 1; k <= 6; k++) fx.spawn(V3().set(wx, 1.2 + Math.sin(a) * k * 0.22, DUEL_Z + Math.cos(a) * k * 0.22), { col: k > 4 ? 0x58c8ff : 0xffffff, size: 0.09, life: 0.45, g: 0, drag: 2 }); }
+    fx.burst(V3().set(wx, 1.2, DUEL_Z), [0x58c8ff, 0xff9a3a, 0xffffff, 0xe0f6ff], 50, 6, 0.1, 0.9, 6); fx.ring(V3().set(wx, 1.2, DUEL_Z), 0x58c8ff, 3.2, 0.5);
+    sfx.wall(); sfx.boom(); shake(0.75); hitstop = Math.max(hitstop, 0.14);
+  },
+  domSettle(D, F, O) { steamAt(F.u, 14); sfx.steam(); if (fxLevel() > 0) fx.burst(palmOf(F.u, 'R') || chest(F.u), [0xff9a3a, 0x6a4a2a], 10, 1, 0.05, 0.4, -1); },
+  catRise(D, F, O) { const at = V3().set(F.x, 0.05, DUEL_Z); fx.ring(at, 0xff9a3a, 2.4, 0.45); fx.rise(at, [0xff9a3a, 0xffd08a, 0xffffff], 40, 9, 0.5); fx.dust(V3().set(F.x, 0, DUEL_Z), 24); sfx.boom(); sfx.whoosh(); shake(0.35); },
+  catBlast(D, F, O) { const c = chest(O.u); fx.burst(c, [0xff9a3a, 0xffd08a, 0xffffff], 24, 3.6, 0.08, 0.4, 0); fx.ring(c, 0xff9a3a, 1.5, 0.25); sfx.hit(true); shake(0.2); },
+  catBurst(D, F, O) { const c = chest(O.u); fx.burst(c, [0xffb040, 0xffe08a, 0xffffff], 30, 4, 0.07, 0.4, 0); sfx.magic(); sfx.hit(true); shake(0.2); },
+  catGather(D, F, O) { const h = palmOf(F.u, 'R') || chest(F.u); fx.ring(h, 0xff9a3a, 2, 0.35); fx.burst(h, [0xff9a3a, 0x58c8ff, 0xffffff], 20, 2.4, 0.07, 0.4, 0); sfx.magic(); },
+  catCrash(D, F, O) { const x = V3().set(O.x, 0.05, DUEL_Z); fx.ring(x, 0xff9a3a, 4.2, 0.6); fx.ring(x, 0xffffff, 2, 0.35); fx.burst(x, [0xff9a3a, 0xffd08a, 0x7a6a58, 0xffffff], 60, 6.5, 0.12, 0.9, 9); fx.rise(x, [0xff9a3a, 0xffd08a], 30, 5, 1.2); fx.dust(x, 34, 0x7a6a58); sfx.boom(); sfx.thud(); shake(0.8); },
   // Halcyon's scenes (jade light)
   phantomVanish(D, F, O) { echoShow(F, { pose: 'streakDash' }, { x: F.x, pose: 'streakDash', t: 0.4, col: 'jade' }); fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4, 0xffffff], 24, 3, 0.07, 0.4, 0); sfx.whoosh(); },
   phantomCut(D, F, O) {
@@ -7595,6 +7699,9 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
   // Halcyon's systems: the wall, the install, resets (tests/browser/circuit)
   circ: { wallStart: F => wallStart(F), formEnd: F => formEnd(battle.duel, F), dashReset: (F, why) => dashReset(battle.duel, F, why), partsShow, streakLim,
     combo: F => liveCombo(battle.duel, F, battle.duel.f[foe(F.side)]), WALL_DEF, STAGE_X },
+  // Crucible's systems: Overhealth, the Temper gauge, the landing ultimate (tests/browser/forge)
+  forge: { ohCap, empOn: (F, why) => empOn(battle.duel, F, why), gaugeAdd: (F, n) => gaugeAdd(battle.duel, F, n), meteorClear,
+    reset(F) { if (F.met) meteorClear(F); F.u.shield = 0; F.ohT = 0; F.emp = false; F.gauge = 0; F.cd = {}; F.cdMax = {}; F.empShown = null; } },
   aim: { aimDot, aimWhy, aimEnter, aimExit, AIM_DEF, imps: () => (battle && battle.duel && battle.duel.imps) || [], decoys: () => (battle && battle.duel && battle.duel.decoys) || [],
     // a clean slate for a test: no Spotlight, no impacts, no understudy, no mark, no curse, no show
     reset() {

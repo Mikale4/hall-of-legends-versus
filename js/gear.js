@@ -712,6 +712,98 @@ function halcyonGear(M, r) {
   }
 }
 
+// Crucible (IRON_DOMINION): a foundry marshal. An iron-grey flat-top and a short grey beard, a slate plate set into the
+// left temple with an amber sensor line; a sleeveless slate-blue armoured vest (bare arms), a bronze epaulette on the
+// left shoulder, bronze plates down the spine; a deep teal sash knotted at the left hip; slate trousers with copper
+// piping, armoured knees, black boots with bronze ankle plates. The right arm is the forge gauntlet: a slate pauldron
+// rimmed in bronze, a plated upper arm, a huge forearm in slate and bronze bands with a furnace grate along it that glows
+// amber (blue-white when he is Tempered: part grateB), and a fist of articulated slate fingers with bronze knuckles
+const VEST = 0x34465a, VEST_L = 0x46607a, VEST_D = 0x243242, SLATE = 0x4a525e, SLATE_L = 0x6a7480, SLATE_D = 0x30363e, CRU_TROU = 0x3a3f48, CRU_SASH = 0x1f4f55, CRU_SASH_D = 0x153a3f;
+const FURN = 0xff9a3a, FURN_L = 0xffd08a, BLUEW = 0x58c8ff, BLUEW_L = 0xe0f6ff;
+function crucibleGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, { B, W, HR, FZ, Z0 } = r, hd = P.head.grid, skin = r.skin, skinD = shade(skin, 0.8);
+  // the flat-top: cropped close at the sides (the 'shaved' shadow), a flat block of iron grey on top
+  for (let x = -W; x <= W; x++) for (let z = Z0 - 1; z <= FZ; z++) {
+    if (!r.inSkull(x, B + HR - 4, z) || Math.abs(x) > W - 1 || z > FZ - 2) continue;
+    for (let y = B + HR - 3; y <= B + HR + 2; y++) if (!r.inSkull(x, y, z)) hd.set(x, y, z, y === B + HR + 2 && H(x, y, z) < 0.35 ? r.hairD : r.hairC);
+  }
+  // the temple plate (his own left: +x) with an amber sensor line, bolted
+  for (let y = B + 6; y <= B + 10; y++) for (let z = -1; z <= 3; z++) hd.set(W + 1, y, z, y === B + 8 && z >= 0 ? glow(FURN) : (y === B + 6 || y === B + 10) ? SLATE_D : SLATE);
+  hd.set(W + 2, B + 8, -1, SLATE_L); hd.set(W + 2, B + 8, 3, SLATE_L);
+  // the vest: slate-blue plates (a seam every few rows), a V at the neck where the skin shows, bronze edges at the
+  // armholes and hem; bronze plates down the spine
+  const chestY = Math.round(Wt + (top - Wt) * 0.6);
+  tor.paint((x, y, z) => outer(tor, x, y, z) && y >= Wt, (x, y, z) => {
+    const ax = Math.abs(x);
+    if (z >= 1 && y >= chestY + 1 && ax <= Math.max(0, (y - chestY - 1) * 0.7)) return null;            // the V of the neck: skin
+    if (y >= top || ax >= r.chestX) return BRONZE;                                                     // collar and armholes
+    if (y === Wt) return BRONZE_D;
+    if (z < 0 && ax <= 1 && y > Wt + 1 && y < top - 1) return (y & 1) ? BRONZE : BRONZE_L;              // the spine plates
+    if ((y - Wt) % 4 === 0) return VEST_D;
+    if (z >= 1 && ax === 1 && y < chestY) return VEST_D;                                               // the front closure
+    return H(x, y, z) < 0.12 ? VEST_L : VEST;
+  });
+  // the left epaulette: three tiers of bronze
+  { const ua = P.uArmL.grid, ax = r.armX;
+    for (let k = 0; k < 3; k++) ua.ell(ax + 0.5, r.Sh - 0.4 - k * 1.3, 0, b.upR + 2.2 - k * 0.5, 1.1, b.upR + 1.9 - k * 0.4, k === 2 ? BRONZE_D : k === 1 ? BRONZE : BRONZE_L);
+    ua.set(ax + b.upR + 2, r.Sh - 0.4, 0, BRONZE_L); }
+  // the gauntlet (right arm, -x): the pauldron, the plated upper arm, the forearm, the fist
+  const ax = -r.armX, sx = -1, ua = P.uArmR.grid, fa = P.fArmR.grid, hg = P.handR.grid;
+  for (let k = 0; k < 2; k++) ua.ell(ax + sx * 0.8, r.Sh - 0.2 - k * 2.2, 0, b.upR + 3.4 - k * 0.6, 2.0, b.upR + 3.0 - k * 0.5, (x, y, z) => (y < r.Sh - 3.6 - k * 2.2 ? -1 : k === 0 ? (H(x, y, z) < 0.12 ? SLATE_L : SLATE) : SLATE_D));
+  for (let a = 0; a < 36; a++) { const t = a / 36 * TAU; ua.set(Math.round(ax + sx * 0.8 + Math.cos(t) * (b.upR + 3.6)), r.Sh - 2, Math.round(Math.sin(t) * (b.upR + 3.2)), BRONZE); }   // its bronze rim
+  ua.disc(ax, 0, b.upR + 1.2, r.E + 1, r.Sh - 4, (x, y, z) => ((y & 3) === 0 ? BRONZE_D : H(x, y, z) < 0.1 ? SLATE_L : SLATE));
+  const R0 = b.foR + 4.0;
+  for (let y = Math.round(r.Wr - 1); y <= r.E + 1; y++) {
+    const t = (y - r.Wr) / (r.E - r.Wr), rr = R0 + Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 1.0 - (t > 0.92 ? 1.4 : 0);
+    fa.disc(ax, 0, rr, y, y, (x, yy, z) => {
+      const k = (yy - Math.round(r.Wr)) % 5;
+      if (k === 0) return BRONZE;                                                                       // the bronze bands
+      return H(x, yy, z) < 0.1 ? SLATE_L : z < -1 && H(x, yy, z) > 0.88 ? SLATE_D : SLATE;
+    });
+  }
+  // the furnace grate along the outside and front of the forearm: slots that glow (two copies: amber, and the Tempered
+  // blue-white one the game shows instead)
+  const gy0 = Math.round(r.Wr + 2), gy1 = Math.round(r.E - 2);
+  const grate = (name, c0, c1) => {
+    const g = M.part(name, 'fArmR', [ax, r.Wr, 0]);
+    for (let y = gy0; y <= gy1; y++) {
+      if ((y - Math.round(r.Wr)) % 5 === 0 || (y & 1)) continue;
+      const t = (y - r.Wr) / (r.E - r.Wr), rr = R0 + Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 1.0 + 0.6;
+      for (let a = -2; a <= 8; a++) { const ang = a * 0.16; g.set(Math.round(ax + sx * Math.cos(ang) * rr), y, Math.round(Math.sin(ang) * rr), glow(a === 3 ? c1 : c0)); }
+    }
+    // the knuckles' glow
+    const w = Math.round(r.Wr - 0.5);
+    for (let x = ax - 3; x <= ax + 3; x += 2) g.set(x, w - 7, 6, glow(c1));
+    return g;
+  };
+  grate('grateO', FURN, FURN_L); grate('grateB', BLUEW, BLUEW_L);
+  // the fist: four articulated fingers of slate, bronze knuckle plates, a thumb plate
+  const w = Math.round(r.Wr - 0.5);
+  hg.box(ax - 4, w - 8, -4, ax + 4, w, 5, (x, y, z) => (y === w - 8 ? SLATE_D : z === 5 ? (Math.abs(x - ax) % 2 === 0 ? BRONZE : SLATE_D) : Math.abs(x - ax) === 4 ? SLATE_D : y > w - 3 ? BRONZE_D : SLATE));
+  for (let x = ax - 3; x <= ax + 3; x += 2) for (let y = w - 6; y <= w - 3; y += 3) hg.set(x, y, 6, BRONZE_L);
+  hg.box(ax + 4, w - 5, 0, ax + 5, w - 1, 4, SLATE_L);
+  // the left forearm: a slim bronze bracer (the natural arm, bare above it)
+  P.fArmL.grid.disc(r.armX, 0, b.foR + 0.6, r.Wr + 1, r.Wr + 4, (x, y, z) => (y === Math.round(r.Wr + 4) ? BRONZE_D : BRONZE));
+  // the sash: deep teal, knotted at the left hip, two tails
+  for (let y = Wt - 3; y <= Wt - 1; y++) hips.paint((x, yy, z) => yy === y && outer(hips, x, yy, z), (x, yy, z) => (yy === Wt - 2 && H(x, yy, z) < 0.22 ? CRU_SASH_D : CRU_SASH));
+  const kz = r.frontOf(hips, b.hipW, Wt - 2) ?? 2;
+  hips.ell(b.hipW + 0.5, Wt - 2, kz, 1.4, 1.3, 1.0, CRU_SASH_D);
+  const tl = M.part('sashTail', 'hips', [b.hipW, Wt - 2, kz]);
+  for (const dz of [-1, 1]) for (let i = 0; i < 10; i++) for (let wd = 0; wd <= 1; wd++) tl.set(Math.round(b.hipW + 1 + i * 0.1), Wt - 3 - i, Math.round(kz + dz * (0.5 + i * 0.12)) + wd * dz, i > 8 ? CRU_SASH_D : CRU_SASH);
+  // the legs: copper piping down the outer seam, armoured knees, bronze ankle plates
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, cx = s * b.legX, th = P['thigh' + n].grid, sh = P['shin' + n].grid;
+    for (const g of [th, sh]) {
+      let xo = -99 * s; g.each((x) => { if (x * s > xo * s) xo = x; });
+      g.paint((x, y, z) => x === xo && Math.abs(z) <= 0 && outer(g, x, y, z), COPPER_L);
+    }
+    sh.ell(cx, r.K - 0.5, 1.2, b.knR + 1.4, 2.0, b.knR + 1.2, (x, y, z) => (z > 1 && H(x, y, z) < 0.2 ? SLATE_L : SLATE));
+    sh.disc(cx, 0, b.anR + 1.0, 3, 4, (x, y, z) => (z > 0 ? BRONZE : BRONZE_D));
+  }
+  // the bare arm's skin: a few scars across the left upper arm
+  for (const [y, z] of [[r.Sh - 6, 2], [r.Sh - 8, 1]]) for (let dx = -1; dx <= 1; dx++) { const g = P.uArmL.grid, x = r.armX + dx; if (g.get(x, y, z + b.upR) >= 0) g.set(x, y, z + b.upR, skinD); }
+}
+
 /* ------------------------------------------------------------------ the cast -- */
 // each fighter's look: the PEOPLE description, then what goes on top
 export const LOOKS = {
@@ -743,6 +835,8 @@ export const LOOKS = {
     gear: (M, r) => capriceGear(M, r) },
   halcyon: { L: { h: 1, girth: 0.86, skin: 0x2a3a3e, hair: 0x1a1a1e, style: 'shaved', eye: JADE, shirt: TEAL, sleeve: TEAL, legs: TEAL_D, boots: TEAL_D, gloves: 0x182426, tunic: false },
     gear: (M, r) => halcyonGear(M, r) },
+  crucible: { scale: 1.18, L: { big: true, girth: 1.18, skin: 0x5a3626, hair: 'grey', style: 'shaved', beard: true, eye: 0x3a2a20, shirt: VEST, sleeve: 0x5a3626, legs: CRU_TROU, boots: 0x18181c, tunic: false },
+    gear: (M, r) => crucibleGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };

@@ -41,6 +41,7 @@ import { MYRIAD } from './myriad.js';
 import { ORDEAL } from './ordeal.js';
 import { CAPRICE } from './caprice.js';
 import { HALCYON } from './halcyon.js';
+import { CRUCIBLE } from './crucible.js';
 
 export const STATES = {
   launch: { name: 'Launch', short: 'Launch', col: '#ffcf4a', icon: '⇈' },
@@ -55,6 +56,7 @@ export const ROSTER = {
   ordeal: ORDEAL,
   caprice: CAPRICE,
   halcyon: HALCYON,
+  crucible: CRUCIBLE,
 };
 
 export const KEYS = Object.keys(ROSTER);

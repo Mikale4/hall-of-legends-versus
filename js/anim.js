@@ -36,6 +36,8 @@ export const STANCE = {
   showman: P({ drop: 0.02, torso: d(-5, -12), head: d(-8, 14), uArmR: d(-30, 0, -8), fArmR: d(-36), handR: d(80), uArmL: d(10, 0, 32), fArmL: d(-82, -24), thighL: d(-12), shinL: d(10), thighR: d(8), shinR: d(4), hips: d(0, 8) }),
   // Halcyon: low and calm, the lead hand open and forward like a blade, the rear fist at the hip
   halcyon: P({ drop: 0.09, torso: d(14, -20), head: d(-12, 18), uArmL: d(-46, 0, 6), fArmL: d(-56), handL: d(0, 0, 10), uArmR: d(-6, 0, -16), fArmR: d(-84), thighL: d(-30), shinL: d(30), thighR: d(18), shinR: d(26), hips: d(0, 10) }),
+  // Crucible: square and heavy, the gauntlet low and forward, the natural left fist up by the jaw
+  crucible: P({ drop: 0.09, torso: d(12, 16), head: d(-10, -14), uArmR: d(-30, 0, -16), fArmR: d(-58), handR: d(10), uArmL: d(-46, 0, 14), fArmL: d(-112), thighL: d(-26, 0, 10), shinL: d(26), thighR: d(14, 0, -10), shinR: d(20), hips: d(0, 8) }),
   titan: P({ drop: 0.07, torso: d(14, -12), head: d(-12, 10), uArmR: d(-26, 0, -18), fArmR: d(-74), uArmL: d(-38, 0, 18), fArmL: d(-70), thighL: d(-20, 0, 10), shinL: d(22), thighR: d(12, 0, -10), shinR: d(18), hips: d(0, 8) }),
 };
 
@@ -232,6 +234,22 @@ export const POSE = {
   wallClimb: P({ hips: d(0, 180), torso: d(6), head: d(-20), uArmL: d(-160, 0, 14), fArmL: d(-20), uArmR: d(-100, 0, -14), fArmR: d(-60), thighL: d(-80), shinL: d(100), thighR: d(-10), shinR: d(40) }),
   wallClimb2: P({ hips: d(0, 180), torso: d(6), head: d(-20), uArmL: d(-100, 0, 14), fArmL: d(-60), uArmR: d(-160, 0, -14), fArmR: d(-20), thighL: d(-10), shinL: d(40), thighR: d(-80), shinR: d(100) }),
   wallCling: P({ drop: 0.1, torso: d(16, -14), head: d(-14, 12), uArmL: d(-50, 0, 10), fArmL: d(-60), uArmR: d(50, 0, -30), fArmR: d(-30), handR: d(40), thighL: d(-90), shinL: d(110), thighR: d(-50), shinR: d(90) }),
+  // Crucible: Forge Drive (the gauntlet drawn back low, then driven out flat with everything behind it), Quench Guard
+  // (the gauntlet across his upper body, crouched behind it), a punch into the floor, the kinetic burst off the left
+  // palm, a backward-leaning elbow, Dominion Step, the gauntlet's grab, Overclocked Systems (the gauntlet raised to
+  // his face), Unbreakable Will (the fist raised), Heaven's Anvil's drop (gauntlet first, straight down)
+  forgeDraw: P({ drop: 0.24, torso: d(26, -44), head: d(-22, 40), uArmR: d(38, 0, -22), fArmR: d(-96), uArmL: d(-64, 0, 16), fArmL: d(-50), thighL: d(-64), shinL: d(62), thighR: d(38), shinR: d(28), hips: d(0, 10) }),
+  forgeDrive: P({ drop: 0.22, fwd: 0.2, torso: d(38, 40), head: d(-32, -34), uArmR: d(-94, 0, 0), fArmR: d(-2), uArmL: d(14, 0, 30), fArmL: d(-50), thighL: d(-72), shinL: d(60), thighR: d(44), shinR: d(8) }),
+  quench: P({ drop: 0.16, torso: d(14, 26), head: d(-12, -20), uArmR: d(-80, 0, 8), fArmR: d(-96, 44), uArmL: d(-26, 0, 22), fArmL: d(-104), thighL: d(-36, 0, 12), shinL: d(40), thighR: d(22, 0, -12), shinR: d(30) }),
+  earthPunch: P({ drop: 0.42, fwd: 0.1, torso: d(48, 18), head: d(-30, -12), uArmR: d(-36, 0, -8), fArmR: d(-6), uArmL: d(-10, 0, 34), fArmL: d(-60), thighL: d(-84, 0, 8), shinL: d(88), thighR: d(26), shinR: d(104) }),
+  burstWind: P({ drop: 0.06, torso: d(6, 30), head: d(-6, -26), uArmL: d(-50, 0, -36), fArmL: d(-110), handL: d(0, 0, -20), uArmR: d(-26, 0, -18), fArmR: d(-66), thighL: d(-24), shinL: d(24), thighR: d(14), shinR: d(16) }),
+  burstPalm: P({ drop: 0.08, torso: d(8, -32), head: d(-8, 28), uArmL: d(-88, 0, 4), fArmL: d(-6), handL: d(-60), uArmR: d(-26, 0, -18), fArmR: d(-70), thighL: d(-32), shinL: d(28), thighR: d(18), shinR: d(18) }),
+  elbowCheck: P({ drop: 0.05, torso: d(-8, -36), head: d(-4, 30), uArmL: d(-82, 0, -20), fArmL: d(-136), uArmR: d(-24, 0, -16), fArmR: d(-64), thighL: d(-12), shinL: d(14), thighR: d(20), shinR: d(18) }),
+  domStep: P({ drop: 0.14, fwd: 0.1, torso: d(20, 30), head: d(-16, -24), uArmR: d(-60, 0, 6), fArmR: d(-100, 40), uArmL: d(-40, 0, 16), fArmL: d(-100), thighL: d(-50), shinL: d(46), thighR: d(30), shinR: d(20) }),
+  gauntletGrip: P({ drop: 0.1, fwd: 0.1, torso: d(18, 34), head: d(-14, -28), uArmR: d(-84, 0, -2), fArmR: d(-14), handR: d(-10), uArmL: d(-30, 0, 26), fArmL: d(-80), thighL: d(-40), shinL: d(36), thighR: d(26), shinR: d(14) }),
+  overclock: P({ drop: 0.04, torso: d(-6, 10), head: d(-4, 14), uArmR: d(-60, 0, -10), fArmR: d(-112, 30), handR: d(0, 0, -20), uArmL: d(-10, 0, 20), fArmL: d(-20), thighL: d(-14, 0, 8), shinL: d(12), thighR: d(-14, 0, -8), shinR: d(12) }),
+  willRaise: P({ drop: 0.0, torso: d(-12), head: d(-22), uArmR: d(-160, 0, -10), fArmR: d(-20), uArmL: d(-10, 0, 30), fArmL: d(-90), thighL: d(-12, 0, 8), shinL: d(8), thighR: d(-12, 0, -8), shinR: d(8) }),
+  anvilDrop: P({ torso: d(66), head: d(-50), uArmR: d(-64, 0, -6), fArmR: d(-4), uArmL: d(20, 0, 30), fArmL: d(-40), thighL: d(-30), shinL: d(56), thighR: d(10), shinR: d(44) }),
   stroll: P({ drop: 0.02, torso: d(-6, -6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(-26), shinL: d(14), thighR: d(18), shinR: d(10) }),
 };
 

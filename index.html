@@ -72,6 +72,16 @@ body.duel #top { display: grid; }
 .sp .rs.pips u.on { display: block; }
 .sp .rs.pips u i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: #b0182c; }
 .sp.foe .rs.pips u i { left: auto; right: 0; }
+/* Caprice: the last cue pulses; Composure under the cues */
+.sp .rs.pips.warn b i { animation: cuewarn .6s ease-in-out infinite alternate; }
+@keyframes cuewarn { from { border-color: var(--line2); } to { border-color: #ffd870; box-shadow: 0 0 6px rgba(255,216,112,.7); } }
+@media (prefers-reduced-motion: reduce) { .sp .rs.pips.warn b i { animation: none; border-color: #ffd870; } }
+.sp .rs.cmp i { background: #c8b8a0; transition: width .08s linear; }
+.sp .rs.cmp.on i { background: #ffd870; }
+.sp .rs.cmp.calm i { box-shadow: 0 0 6px #8ad8ff; }
+.sp .rs.cmp.low i { background: #c87a3a; }
+.sp .rs.cmp.out i { background: #6a6470; }
+.sp .rs.cmp.out span::after { content: ' · resting'; font-weight: 400; }
 #top .mid { display: flex; justify-content: center; align-items: end; }
 .wallg { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
 .wallg b { position: relative; width: 70px; height: 6px; border-radius: 3px; background: rgba(0,0,0,.5); border: 1px solid var(--line2); overflow: hidden; display: flex; }
@@ -208,6 +218,13 @@ body.ashen.ashhit #veil svg, body.ashwhite #veil svg { opacity: 1; }
 body.ashen.ashhit #view { filter: grayscale(1) contrast(3) brightness(.85); }
 body.ashwhite #veil { opacity: 1; transition: none; background: radial-gradient(ellipse at 50% 55%, #ffffff 0%, #ffd6cc 40%, #d0202e 100%); }
 @media (prefers-reduced-motion: reduce) { body.ashen.ashhit #view { filter: none; } body.ashen.ashhit #veil { opacity: .7; } }
+/* Caprice's supers: the house lights dim (Thunderous Applause); the colour drains out of the world, the panels bring a
+   little back, a gold and cyan flash as it all erupts (The Perfect Punchline) */
+body.housedim #view { filter: brightness(.5) saturate(.85); transition: filter .3s ease; }
+body.mono #view { filter: grayscale(.92) contrast(1.06); transition: filter .3s ease; }
+body.mono.monosoft #view { filter: grayscale(.5) contrast(1.04); }
+body.gcflash #veil { opacity: .92; transition: none; background: radial-gradient(ellipse at 50% 55%, #ffffff 0%, #fff0b0 22%, #8ad8ff 55%, rgba(16,40,80,0) 100%); }
+@media (prefers-reduced-motion: reduce) { body.gcflash #veil { opacity: .5; } }
 body.cine #top, body.cine #ctl, body.cine #keys { opacity: 0; transition: opacity .2s; }
 #artcard { position: absolute; left: 0; bottom: 14vh; display: flex; align-items: center; gap: 14px; padding: 12px 26px 12px 14px; max-width: min(640px, 94vw); background: linear-gradient(90deg, rgba(20,40,80,.95), rgba(20,40,80,.0)); border-left: 5px solid var(--ally); opacity: 0; transform: translateX(-60px); transition: opacity .25s, transform .3s ease-out; pointer-events: none; }
 #artcard.foe { left: auto; right: 0; flex-direction: row-reverse; text-align: right; background: linear-gradient(270deg, rgba(90,20,16,.95), rgba(90,20,16,0)); border-left: 0; border-right: 5px solid var(--foe); padding: 12px 14px 12px 26px; transform: translateX(60px); }

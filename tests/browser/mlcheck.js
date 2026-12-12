@@ -1,4 +1,4 @@
-// the move list on the real build: which moves carry the projectile-rule tag; a screenshot of the first ones
+// the move list on the real build: which moves carry the projectile-rule tag; a screenshot of the first ones (node mlcheck.js [url] [fighters,...])
 const { chromium } = require('playwright');
 const OUTDIR = d => { const p = require('path').join(__dirname, '..', 'out', d); require('fs').mkdirSync(p, { recursive: true }); return p; };
 const url = process.argv[2] || 'http://127.0.0.1:8810/index.html';
@@ -10,7 +10,7 @@ const url = process.argv[2] || 'http://127.0.0.1:8810/index.html';
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(url);
   await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
-  for (const pt of ['myriad', 'bulwark']) {
+  for (const pt of (process.argv[3] || 'myriad,bulwark').split(',')) {
     await p.evaluate(pt => window.__game.startMatch({ mode: 'training', A: { pt, as: null }, B: { pt: 'bulwark', as: null } }), pt);
     await p.waitForFunction(() => { const B = window.__game.battle; return B && B.duel && B.duel.live; }, null, { timeout: 30000 });
     await p.waitForTimeout(800);

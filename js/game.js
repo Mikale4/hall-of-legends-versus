@@ -440,6 +440,8 @@ const GAIT = {
   // low and ready to spring: short, quick steps, knees bent
   stride: { step: 1.15, lift: 0.1, late: 0.55, bob: 0.55, dip: 0, sway: 0.012, twist: 0.025, arms: 0.06, lean: -0.03 },
   prowl: { step: 0.6, lift: 0.1, late: 0.45, bob: 0.6, dip: 0, sway: 0.02, twist: 0.05, arms: 0.2, lean: 0.1 },
+  // unhurried and loose: long easy steps, the hips rolling, the shoulders turning against them, leaning back a little
+  saunter: { step: 0.85, lift: 0.1, late: 0.42, bob: 0.8, dip: 0, sway: 0.05, twist: 0.11, arms: 0.22, lean: -0.05 },
   run:   { step: 1.4, lift: 0.32, late: 0.45, bob: 0.5, dip: 0, sway: 0.025, twist: 0.12, arms: 0.85, lean: 0.12 },
 };
 function gait(u, dt, add) {
@@ -531,6 +533,7 @@ function unitUpdate(u, dt) {
     if (u.bk === 'wolf') { add.tail = [0, b * 0.3, 0]; add.head = [b * 0.04, 0, 0]; }
     if (u.bk === 'golem') { add.torso = [b * 0.02, 0, 0]; add.head = [0, b * 0.1, 0]; }
   }
+  if (u.d.aim && battle && battle.duel && battle.duel.f[u.side] && battle.duel.f[u.side].u === u) aimArmAdd(u, battle.duel.f[u.side], add);   // the baton points at the impact
   u.poser.update(dt, add);
   u.gx = u.g.position.x;
   if (u.stretch || u.stretchOn) applyStretch(u);
@@ -591,6 +594,23 @@ function trainUI() {
   // a summoner: creatures out, stocks, the install, guard protections given, and why the last press was refused
   const FA = D.f.A, BS = FA.C && FA.C.beasts && Object.keys(FA.C.beasts).length;
   const sm = BS ? `<div class="cmb">Creatures out ${beastsPending(D, FA)} · ${esc((FA.u.d.resource || {}).name || 'Stocks')} ${FA.res}/${(FA.u.d.resource || {}).max}${FA.inst > 0 ? ` · Install ${FA.inst.toFixed(1)}s` : ''}${T.gprot ? ` · Guard protection ×${T.gprot}` : ''}${T.gate && D.simT - T.gate.t < 1.5 ? ` · ${esc(T.gate.why)}` : ''}</div>` : '';
+  // a targeting fighter (spec AZURE_HERETIC section 39): the state, Composure, the Spotlight's instability, the wait to
+  // the next cue, cues, a curse on the rival, the understudy, a show, why the last press was refused; then E's history
+  const AM = FA.aim, RA = FA.u.d.resource || {};
+  let am = '';
+  if (AM) {
+    const dc = D.decoys.find(d => d.F === FA), cB = D.f.B.curse || 0;
+    const parts = [AIM_NAME[AM.st] || AM.st, `Composure ${Math.round(AM.comp)}${AM.depT > 0 ? ` (resting ${AM.depT.toFixed(1)}s)` : ''}`];
+    if (AM.st !== 'off') parts.push(`Spotlight ${AM.i <= AM.cfg.markHit ? 'steady' : Math.round(AM.i * 100) + '%'}`);
+    parts.push(`${RA.name || 'Cues'} ${FA.res}/${RA.max}`);
+    if (AM.rc > 0) parts.push(`next cue ${Math.ceil(AM.rc * 60 - 1e-6)}f`);
+    if (cB > 0) parts.push(`Typecast ${cB.toFixed(1)}s`);
+    if (dc) parts.push(`Understudy ${dc.hp}/${dc.hpMax} · ${dc.life.toFixed(1)}s`);
+    if (FA.inst > 0 && FA.instKind) parts.push(`${FA.instKind === 'method' ? 'Method Acting' : 'The World Is a Stage'} ${FA.inst.toFixed(1)}s`);
+    if (AM.mark) parts.push(`Mark ${(AM.mark.t).toFixed(1)}s`);
+    if (T.gate && D.simT - T.gate.t < 1.5) parts.push(T.gate.why);
+    am = `<div class="cmb">${parts.map(esc).join(' · ')}</div><div class="cmb">E ${AM.log.slice(-6).map(e => esc(e.what + (e.x ? ' ' + e.x : ''))).join(' › ') || '–'}</div>`;
+  }
   // an ultimate held back for low health, and a hidden ritual: whether they can be done now
   const ux = [];
   for (const m of (FA.C && FA.C.list) || []) {
@@ -599,7 +619,7 @@ function trainUI() {
   }
   if (T.sceneLow && D.simT - T.sceneLow.t < 5) ux.push('Low-health ending');
   const uxl = ux.length ? `<div class="cmb">${ux.map(esc).join(' · ')}</div>` : '';
-  const html = adv + cb + sm + uxl + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
+  const html = adv + cb + sm + am + uxl + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
 }
 const floats = [];
@@ -657,7 +677,7 @@ function hudOpen(D) {
     const r = D.f[s].u.d.resource;
     return `<div class="sp ${s === 'A' ? 'ally' : 'foe'}" id="sp${s}"><div class="lab"><span class="what">Tension</span><b class="val">0</b><span class="art">RC · OD 50</span><span class="pb">Positive Bonus</span></div><div class="bar"><i class="fill"></i><i class="cost" style="--c:50%"></i><s></s></div>
       <div class="row"><div class="bu" title="Psych Burst: A+D once full"><i></i><span>Burst</span></div>${r ? (r.pips ? `<div class="rs pips" title="${esc(r.name)}"><span>${esc(r.name)}</span><b>${'<i></i>'.repeat(r.max)}</b><u title="Install"><i></i></u></div>`
-      : `<div class="rs" title="${esc(r.name)}"><span>${esc(r.name)}</span><b><i></i></b></div>`) : ''}</div></div>`;
+      : `<div class="rs" title="${esc(r.name)}"><span>${esc(r.name)}</span><b><i></i></b></div>`) : ''}</div>${D.f[s].aim ? '<div class="row"><div class="rs cmp" title="Composure: targeting drains it, cues cost it; it comes back while the Spotlight is down"><span>Composure</span><b><i></i></b></div></div>' : ''}</div>`;
   };
   $('#top').innerHTML = meter('A') + '<div class="mid"><div class="wallg" title="Wall gauges: full, the next wall hit breaks it"><b class="wl"><i></i></b><span>Wall</span><b class="wr"><i></i></b></div></div>' + meter('B');
   for (const s of ['A', 'B']) D.f[s].trail = hpOf(D.f[s].u);
@@ -678,12 +698,28 @@ function meterUI() {
     if (R.pips) {
       // one pip a stock; the next one fills as it regrows; a crimson line while an install runs
       const ps = el.querySelectorAll('.rs b i'), per = (R.regen || 120) / 60;
+      el.querySelector('.rs').classList.toggle('warn', R.warn != null && F.res <= R.warn);   // the last cue (or none): the pips pulse
       ps.forEach((p, i) => { p.classList.toggle('on', i < F.res); const nx = i === F.res && F.res < R.max; p.classList.toggle('next', nx); if (nx) p.style.setProperty('--k', (100 * clamp((F.resT || 0) / per, 0, 1)).toFixed(0) + '%'); });
       const ib = el.querySelector('.rs u'); ib.classList.toggle('on', F.inst > 0); if (F.inst > 0) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
     } else { const rs = el.querySelector('.rs i'); if (rs) rs.style.width = clamp(100 * F.res / (R.max || 100), 0, 100).toFixed(1) + '%'; }
+    // Composure: grey while it waits to come back, gold while the Spotlight is up, slower drain shown by a glow
+    const cm = F.aim && el.querySelector('.rs.cmp');
+    if (cm) {
+      const A = F.aim; cm.querySelector('i').style.width = clamp(100 * A.comp / A.cfg.comp, 0, 100).toFixed(1) + '%';
+      cm.classList.toggle('out', A.depT > 0); cm.classList.toggle('on', A.st !== 'off'); cm.classList.toggle('low', A.depT <= 0 && A.comp < A.cfg.reEnter);
+      cm.classList.toggle('calm', (F.inst > 0 && F.instKind === 'method') || A.lowDrain > 0);
+    }
   }
   const wg = $('#top .wallg');
   if (wg && D.wallG) { wg.querySelector('.wl i').style.width = D.wallG[-1].toFixed(0) + '%'; wg.querySelector('.wr i').style.width = D.wallG[1].toFixed(0) + '%'; wg.classList.toggle('hot', D.wallG[-1] >= 100 || D.wallG[1] >= 100); }
+}
+// the targeting fighter's state and show, and a curse on anyone (Typecast), by the name
+function hudState(F) {
+  const t = [];
+  if (F.aim && F.aim.st !== 'off') t.push(F.aim.st === 'prec' ? 'Limelight' : F.aim.st === 'exit' ? 'Lights up' : 'Spotlight');
+  if (F.inst > 0 && F.instKind) t.push(`${F.instKind === 'method' ? 'Method Acting' : 'The World Is a Stage'} ${Math.ceil(F.inst)}s`);
+  if (F.curse > 0) t.push(`Typecast ${Math.ceil(F.curse)}s`);
+  return t.join(' · ');
 }
 function vsHud(dt) {
   const D = battle && battle.duel; if (!D || !D.f.A) return;
@@ -705,7 +741,7 @@ function vsHud(dt) {
     const tc = p.querySelector('.tac'), want = ctrlTag(F); if (tc.textContent !== want) tc.textContent = want;
     // a fighter's own state by the name: a ritual counting down, then what it gave (the Vigil, Awakened)
     const st = p.querySelector('.stt'), vm = F.mode === 'atk' && F.mv && F.mv.type === 'vigil' && F.mv.phase === 'ac' ? F.mv : null;
-    const sv = vm ? `${vm.name.split(' ')[0]} ${Math.max(0, Math.ceil(vm.st + vm.ac - vm.t))}s` : F.awake ? (u.d.awakeName || 'Awakened') : '';
+    const sv = vm ? `${vm.name.split(' ')[0]} ${Math.max(0, Math.ceil(vm.st + vm.ac - vm.t))}s` : F.awake ? (u.d.awakeName || 'Awakened') : hudState(F);
     if (st && st.textContent !== sv) { st.textContent = sv; st.classList.toggle('awk', !vm && !!sv); }
   }
   meterUI();
@@ -1096,6 +1132,7 @@ function makeF(u, ctrl, tac, x) {
     untech: 0, gs: 1, lowG: false, spd: 1, slowT: 0, frz: 0, powT: 0, trail: 1,
     stance: null, stanceT: 0, aonce: new Set(), res: (d.resource && d.resource.start) || 0, resT: 0, resP: 0, inst: 0, gprot: null, gate: null, tprot: 0, shOk: 0, fd: false, homing: 0, techT: 0,
     root: null, rootT: -1, stunned: false, freeAt: 0,
+    aim: d.aim ? aimNew(d.aim) : null, curse: 0, curseMax: 0, instKind: null, spots: null,   // targeting (Caprice), Typecast
     hh: sz.h || 1, hw: HW * (sz.w || 1),
     ai: { t: 0.3 + rnd() * 0.3, walk: 0, blockT: 0, downT: 0, fdT: 0, hold: 0 },
   };
@@ -1140,6 +1177,7 @@ function dirFit(c, num) {
 // a button event becomes a waiting command: every move whose command it completes, most specific first
 function readEvent(F, e) {
   if (e.b === 'S') { if (!e.up) addPend(F, { kind: 'assist', t: e.t }); return; }
+  if (F.aim && e.b === 'E') aimEvent(F, e);                 // targeting reads E by its own rules (and commands still may)
   const h = F.ih, f = F.dir, num = numAt(h, e.t, f), cands = [];
   for (const m of SYS.concat(F.C.list)) {
     let best = -1, cm = null;
@@ -1204,9 +1242,10 @@ function fighterStep(D, F, O, dt) {
   for (const k in F.cd) F.cd[k] -= dts;
   if (F.ctr > 0) F.ctr -= dts;
   if (F.armorT > 0 && (F.armorT -= dts) <= 0) F.armor = 0;
+  if (F.curse > 0) F.curse = Math.max(0, F.curse - dts);                  // Typecast wears off (any fighter)
   if (F.powT > 0 && (F.powT -= dts) <= 0 && u.buf) u.buf.pow = 1;
   resTick(F, dts, HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0));
-  if (F.inst > 0 && !D.cine) instTick(D, F, dts);
+  if (F.inst > 0 && !D.cine) (F.instKind ? aimInstTick : instTick)(D, F, dts);
   if (F.stance && F.mode !== 'atk' && (F.stanceT -= dts) <= 0) { F.stance = null; if (F.mode === 'idle') setMode(F, 'idle'); }
   if (F.mode !== 'guard') { F.ggT -= dts; if (F.ggT <= 0) F.gg = Math.min(100, F.gg + 28 * dts); }
   // leaving hitstun, blockstun or a wake-up: a moment no throw can take
@@ -1217,6 +1256,7 @@ function fighterStep(D, F, O, dt) {
   if (F.dummy) dummyStep(D, F, O, dts); else if (!isHuman(F)) aiStep(D, F, O, dts);
   act(D, F, O, dts);
   if (D.paused) return;
+  if (F.aim) aimStep(D, F, O, dts);                        // the targeting system: its own state machine, every frame
   // Faultless Defense drains Tension while it is up; moving in builds it
   if (F.fd && F.mode === 'guard') { battle.tension[F.side] = Math.max(0, battle.tension[F.side] - TENSION.fd * dts); if (battle.tension[F.side] <= 0) F.fd = false; }
   if ((F.mode === 'walk' || F.mode === 'dash') && F.vx * F.dir > 0.5) gain(F.side, TENSION.forward * dts);
@@ -1282,15 +1322,15 @@ function act(D, F, O, dts) {
   if (F.hold.up) { const p = takeP(F, 'jump'); startJump(F, p && p.sup); return; }
   const away = !!F.hold.x && Math.sign(F.hold.x) === -(Math.sign(O.x - F.x) || F.dir);
   F.fd = away && fdWanted(F, O);
-  if (away && (F.fd || threat(D, F, O))) { if (F.mode !== 'guard' || F.lowG !== F.hold.down) { F.vx = 0; setMode(F, 'guard'); } return; }
+  if (away && !aimNoGuard(F) && (F.fd || threat(D, F, O))) { if (F.mode !== 'guard' || F.lowG !== F.hold.down) { F.vx = 0; setMode(F, 'guard'); } return; }
   if (F.hold.down) { if (F.mode !== 'crouch') { F.vx = 0; setMode(F, 'crouch'); } return; }
-  if (F.hold.x) { const back = F.hold.x * F.dir < 0; F.vx = F.hold.x * (back ? F.mvk.back : F.mvk.walk); if (F.mode !== 'walk') setMode(F, 'walk'); }
+  if (F.hold.x) { const back = F.hold.x * F.dir < 0; F.vx = F.hold.x * (back ? F.mvk.back : F.mvk.walk) * aimWalk(F); if (F.mode !== 'walk') setMode(F, 'walk'); }
   else if (F.mode !== 'idle') { F.vx = 0; setMode(F, 'idle'); }
 }
 // D held with back, Tension left: Faultless Defense
 function fdWanted(F, O) {
   const away = !!F.hold.x && Math.sign(F.hold.x) === -(Math.sign(O.x - F.x) || F.dir);
-  return away && held(F, 'D') && battle.tension[F.side] > 0;
+  return away && held(F, 'D') && battle.tension[F.side] > 0 && !aimNoGuard(F);
 }
 // is an attack on its way? (holding back blocks instead of walking away)
 function threat(D, F, O) {
@@ -1300,6 +1340,8 @@ function threat(D, F, O) {
   if (D.acts.some(A => A.side === O.side && A.phase !== 'rc' && Math.abs(A.x - F.x) < 3)) return true;
   // a creature striking, aiming, or waiting to (over them, under the floor): a guard goes up for it
   if (D.ents.some(e => e.F === O && (e.act || e.st === 'aim' || e.st === 'wait' || e.under) && e.st !== 'gone' && Math.abs(e.x - F.x) < 3.2)) return true;
+  // an impact gathering on them (or bursting): the ring is warning enough to guard
+  if ((D.imps || []).some(ip => ip && ip.F === O && !ip.done && Math.abs(ip.x - F.x) < ip.r + 1.4)) return true;
   return D.drops.some(d => d.F === O && Math.abs(d.x - F.x) < 1.6);
 }
 function tryStart(D, F, O) {
@@ -1374,6 +1416,7 @@ function vanish(F, dx) {
 }
 function dashStart(F, dx, focus) {
   const rel = dx * F.dir, mv = F.mvk;
+  if (F.aim && F.aim.st === 'prec' && !focus && !airborne(F)) return false;      // precision tracking: no ground dash
   if (focus) { F.vx = dx * 9; F.dashFocus = true; setMode(F, 'dash', 0.18); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), 6); return true; }
   if (airborne(F)) {
     if (F.adash <= 0 || (rel < 0 && !mv.airBack)) return false;
@@ -1420,13 +1463,14 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.kind === 'shield' && p && [1, 4, 7].includes(p.num)) return false;        // back + D is Faultless Defense
   if (m.cost > battle.tension[F.side] + 1e-6) return false;
   if (m.inst && F.inst > 0) return false;                                       // an install does not stack with itself
+  if (m.aimInst && F.inst > 0) return false;                                    // Caprice's two installs: neither stacks
   if (m.res && m.res.cost && F.res < m.res.cost && !swallows(m)) return false;
   const ok = ctx === 'neutral' ? true : ctx === 'pre' ? m.special || m.type === 'grab'
     : ctx === 'guard' ? m.kind === 'shield' && battle.tension[F.side] >= TENSION.shieldBs : cancelOk(D, F, O, F.mv, m, p);
   if (!ok) return false;
   // what would come out but has a projectile still out, no stock or nothing to act on: F.gate says why, and the press
   // is used up with that word (a refused super never comes out as the special its motion also spells)
-  const why = (m.res && m.res.cost) || projMove(m) || m.need ? gateWhy(D, F, m) : null;
+  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' ? gateWhy(D, F, m) : null;
   if (why) { F.gate = why; return false; }
   return true;
 }
@@ -1439,6 +1483,8 @@ function cancelOk(D, F, O, cur, m, p) {
   if (Array.isArray(cn.free) && cn.free.includes(m.id) && cur.phase !== 'st') return true;   // a summon's recovery into a command
   if (p && cur.ev && cur.phase === 'st' && cur.t <= fr(UNI.upgrade) && p.t >= cur.ev.t - 1e-9 && p.t - cur.ev.t <= SIM + 1e-6 && m.score > cur.score && m.id !== cur.id) return true;
   if (karaWin(cur) && cur.karaInto.includes(m.id)) return true;
+  // Wind the Watch: each cue it restores opens a short window into a special, an Overdrive or a grab (not the EX's)
+  if (cur.type === 'recharge' && !cur.all && cur.bnd > 0 && (m.special || m.type === 'grab') && m.type !== 'recharge') return true;
   if (m.only === 'follow') return followOk(F, m);
   // a move that isn't only a follow-up but is listed as one (the vault's air shots): in the follow-up window
   if (Array.isArray(cur.follow) && cur.follow.includes(m.id)) return followOk(F, m);
@@ -1508,6 +1554,8 @@ function tryCmd(D, F, O, ctx) {
   // the press and the presses that made its chord are used up
   const used = best.k.c && best.k.c.btns ? best.k.c.btns : [];
   F.pend = F.pend.filter(p => p !== best.p && !(p.kind === 'cmd' && p.t >= best.p.t - SIM - 1e-9 && p.t <= best.p.t + 1e-9 && used.includes(p.e.b)));
+  // a command made with E (236236E, 236B+E, 214B+E, their fallbacks) takes the press from targeting: no impact
+  if (F.aim && best.p.e && best.k.c && best.k.c.btns && best.k.c.btns.includes('E')) aimTake(F, best.p);
   if (best.why) { gateNote(D, F, best.why); return true; }
   if (best.k.m.sys === 'dash') {
     const back = best.p.num ? [1, 4, 7].includes(best.p.num) : F.hold.x * F.dir < 0;
@@ -1568,6 +1616,7 @@ function doMove(D, F, O, m, p, ctx) {
   if (ctx === 'cancel') noteRoot(F);
   if (m.cost) { battle.tension[F.side] -= m.cost; }
   if (m.res && m.res.cost && m.type !== 'summon') spendRes(F, m.res.cost);   // a summon pays when its creature appears
+  if (m.aimCost) aimPay(F, m);                                            // Composure (Caprice)
   const S = airborne(F) ? F.astr : F.str;
   let rb = false;
   if (NORMALS.includes(m.kind)) {
@@ -1592,6 +1641,7 @@ function doMove(D, F, O, m, p, ctx) {
   if (ctx === 'guard' && m.kind === 'shield') battle.tension[F.side] -= TENSION.shieldBs;
   if (m.only === 'shield') F.shOk = 0;
   if (F.mode === 'walk' && !airborne(F)) F.vx = 0;                      // a walk stops dead; a dash's momentum carries
+  if (F.aim) aimMoveStart(D, F, O, x);                                   // a move that ends targeting, or a Shield out of it
   begin(F, x);
   if (x.fall && airborne(F)) fallStart(F, O, x);
   if (m.flash) superFlash(D, F, m);
@@ -1677,6 +1727,8 @@ function moveStep(D, F, O, dts) {
     if (m.grabbed) { throwStep(D, F, O, m, dts); return; }
     if (m.type === 'vigil' && vigilStep(D, F, O, m)) return;
     if (m.throwing && !m.grabbed && !m.missed) { if (throwTry(D, F, O, m)) return; }
+    if (m.type === 'recharge') rechargeStep(D, F, O, m, dts);                  // Wind the Watch: cues while held
+    else if (m.type === 'focus') focusStep(D, F, O, m, dts);                   // Between Acts: Composure while held
     if (m.melee) {
       const n = m.hits || 1, k = Math.max(0, Math.min(n - 1, Math.floor((m.t - m.st + EPS) / (m.ac / n))));
       if (k !== m.tick) { m.tick = k; if (m.alt && n > 1) u.poser.set(P_(k & 1 ? m.alt : m.pose), 0.04, true); }
@@ -1803,6 +1855,15 @@ const MFX = {
     const h = strikeHand(F, m, fitted);
     fx.burst(h, [0xff3040, 0x7a2ad0, 0x1a0c22, 0xffd0c0, 0xffffff], 44, 5.2, 0.1, 0.6, 0); fx.ring(h, 0xff3040, 2.6, 0.4); sfx.boom(); shake(0.3);
   },
+  // Caprice: False Exit leaves him standing where he was, for a moment; Falling Star bursts under him (the area drawn is
+  // the hitbox: reach either side, yLo..yHi round him)
+  capEcho(D, F, O, m) { echoShow(F, m, { x: F.x, pose: F.u.stance, t: 0.5 }); fx.burst(chest(F.u), [0xfff6d8, 0xffd870], 8, 1.2, 0.04, 0.3, 0); sfx.whoosh(); },
+  fallingStar(D, F, O, m) {
+    const r = m.reach || 0.75, y0 = F.y + (m.yLo ?? -1.3), y1 = F.y + (m.yHi ?? 0.2), cy = (y0 + y1) / 2, at = V3().set(F.x, Math.max(0.1, cy), DUEL_Z);
+    fx.burst(at, [0xfff6d8, 0xffd870, 0x8ad8ff, 0xffffff], 34, 3.0, 0.07, 0.35, 0); fx.ring(at, 0xffd870, r * 2.2, 0.3); fx.ring(at, 0xffffff, r * 1.2, 0.2);
+    for (const k of [-1, -0.5, 0, 0.5, 1]) fx.spawn(V3().set(F.x + k * r, Math.max(0.05, lerp(y0, y1, 0.5 + 0.4 * Math.cos(k * 2))), DUEL_Z), { col: 0xffffff, size: 0.12, life: 0.25, g: 0 });
+    sfx.magic(); shake(0.08);
+  },
   pillar(D, F, O, m) {
     // the columns stand out to the move's reach on both sides (it is an area hit: the drawn pillar is what touches them)
     const r = m.reach || 1.6;
@@ -1829,6 +1890,9 @@ function activate(D, F, O, m) {
   if (m.fin === 'pound') { fx.ring(V3().set(F.x + F.dir * 0.9, 0.05, DUEL_Z), 0xd8c8a8, 1.8, 0.35); fx.dust(V3().set(F.x + F.dir * 0.9, 0, DUEL_Z), 16); shake(0.15); }
   if (m.shake) shake(m.shake);
   if (m.quake) quakeOut(D, F, m);
+  if (m.toAim && F.aim) aimEnter(D, F, O, m.toAim);                        // Places, Please / Limelight
+  if (m.aimInst) aimInstStart(D, F, O, m);                                 // Method Acting / The World Is a Stage
+  if (F.instKind === 'stage' && F.inst > 0 && NORMALS.includes(m.kind)) echoShow(F, m);   // the stage's afterimages
   m.melee = false;
   if (m.burst) { burstWave(D, F, O, m); return; }
   if (m.kind === 'shield') { fx.ring(chest(u), 0x9ad8ff, 0.9, m.ac); sfx.block(); return; }
@@ -1847,6 +1911,11 @@ function activate(D, F, O, m) {
   else if (t === 'blink') { blinkStrike(F, O, m); m.melee = !!m.dmg; if (m.dmg) sfx.slash(); }
   else if (t === 'move') { if (m.onAct) m.onAct(D, F, O, m); }           // movement only (a vault, a glide): no hitbox
   else if (t === 'vigil') vigilBegin(D, F, O, m);
+  else if (t === 'impact') { impMove(D, F, O, m); m.melee = !!m.melee0; }   // it hits where they are, on its own
+  else if (t === 'mark') markPlace(D, F, m);
+  else if (t === 'decoy') decoySpawn(D, F, O, m);
+  else if (t === 'recharge') rechargeOne(D, F, m);
+  else if (t === 'focus') focusGain(D, F, m);
   else { m.melee = true; sfx.slash(); }
 }
 function blinkStrike(F, O, m) {
@@ -2109,21 +2178,58 @@ SCENE.lastOrdeal = [
   { t: 2.45, pose: 'emblemBack', yaw: 'back', fx: 'ashLift', cam: { w: 5.5, y0: 1.5, yk: 1, dx: -0.2, pitch: 0.06 } },
   { t: 3.1, end: true },
 ];
+// Caprice (AZURE_HERETIC). His supers catch them where they stand (an impact, then a scene at a distance: the arrays'
+// remote flag; ox/oy are offsets from where they were caught; near: he stands that far from them, wherever they were).
+// Thunderous Applause: the house lights dim; spotlights ring them; he conducts and each beat of the baton is an impact
+// on them, faster and faster, then the finale; the lights come back up on him, adjusting his monocle
+const APPLAUSE_BEATS = [0.5, 0.68, 0.84, 0.98, 1.1, 1.2].map((t, i) => ({ t, ox: (i % 2 ? 0.08 : -0.06), oy: 0.1 + i * 0.05, rot: (i % 2 ? -0.18 : 0.12),
+  pose: i % 2 ? 'conduct2' : 'conduct', free: true, hit: 25 / 290, fx: 'applauseBeat' }));
+SCENE.applause = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'conduct', free: true, fx: 'houseDim', cam: { on: 'O', w: 7.5, y0: 1.5, yk: 1 } },
+  { t: 0.24, ox: 0, oy: 0.1, rot: 0, pose: 'finaleUp', free: true, fx: 'spotRing' },
+  ...APPLAUSE_BEATS,
+  { t: 1.42, ox: 0.1, oy: 0.45, rot: -0.3, pose: 'finaleUp', free: true, fx: 'batonGlow', cam: { on: 'O', w: 8.5, y0: 1.7, yk: 1, pitch: 0.1 } },
+  { t: 1.62, ox: 0.7, oy: 0.3, rot: -1.2, pose: 'finaleDown', free: true, hit: 140 / 290, fx: 'applauseFinale' },
+  { t: 2.0, pose: 'monocle', free: true, fx: 'houseUp', cam: { w: 6, y0: 1.6, yk: 1, dx: 0.2 } },
+  { t: 2.45, end: true },
+], { remote: true });
+// The Perfect Punchline (the ultimate): the colour drains out of the world and everything stops; he strolls over to
+// them and looks them over, raises one finger: gold panels open all round them, each a frame of another ending, and
+// impact after impact lands through them as the camera cuts between them; he is in front of them, snaps his
+// fingers, every panel folds into one point of gold and cyan light and it erupts; colour comes back; they are down
+// and he is laughing
+const PUNCH_HITS = [[1.72, 0.9, 0.1, 0.4], [1.86, -0.7, 0.18, 0.25], [1.98, 0.6, -0.08, 0.5], [2.08, -0.5, 0.12, 0.3], [2.17, 0.3, -0.12, 0.45], [2.25, -0.2, 0.06, 0.35]]
+  .map(([t, cdx, pitch, rot], i) => ({ t, near: 1.7, ox: 0, oy: 0.7, rot: -rot, pose: i % 2 ? 'conduct2' : 'conduct', free: true, hit: 30 / 435, fx: 'panelHit',
+    cam: { on: 'O', w: 6.5 + (i % 3) * 0.8, y0: 1.7, yk: 1, dx: cdx, pitch } }));
+SCENE.punchline = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'conduct', free: true, fx: 'worldStill', cam: { on: 'O', w: 7, y0: 1.5, yk: 1 } },
+  { t: 0.3, dx: 0, ox: 0, oy: 0.15, rot: 0, pose: 'stroll', free: true, cam: { w: 9, y0: 1.5, yk: 1, dx: 1.2 } },
+  { t: 0.95, near: 1.7, ox: 0, oy: 0.3, rot: 0, pose: 'stroll', free: true, cam: { w: 6, y0: 1.6, yk: 1, dx: 0.6, pitch: 0.12 } },
+  { t: 1.2, near: 1.7, ox: 0, oy: 0.5, rot: 0, pose: 'monocle', free: true, fx: 'lookOver' },
+  { t: 1.45, near: 1.7, ox: 0, oy: 0.7, rot: 0, pose: 'oneFinger', free: true, fx: 'panelsOpen', cam: { w: 9.5, y0: 1.9, yk: 1, dx: 0.8, pitch: 0.16 } },
+  ...PUNCH_HITS,
+  { t: 2.45, near: 0.95, ox: 0, oy: 0.7, rot: -0.2, pose: 'snapUp', free: true, fx: 'punchSnap', cam: { w: 6.5, y0: 1.7, yk: 1, dx: 0.4 } },
+  { t: 2.7, near: 0.95, ox: 0.9, oy: 0.2, rot: -1.4, pose: 'snapUp', free: true, hit: 255 / 435, fx: 'punchErupt', cam: { w: 10.5, y0: 1.7, yk: 1, dx: 0.4 } },
+  { t: 3.15, near: 0.95, pose: 'laugh', free: true, fx: 'punchLaugh', cam: { w: 6.5, y0: 1.6, yk: 1 } },
+  { t: 3.75, end: true },
+], { remote: true });
 function sceneStart(D, F, O, m) {
   // a scene with a low-health version (data sceneLow, lowAt: the health share, 0.25 by default; lowMul: its damage)
   const low = !!(m.sceneLow && SCENE[m.sceneLow] && F.u.hp <= F.u.max * (m.lowAt || 0.25) + 1e-6), K = SCENE[low ? m.sceneLow : m.scene];
-  m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K, low };
+  // a scene at a distance (the array's remote flag: Caprice's supers, whose first strike was an impact): they stay
+  // where they were caught and the keys' ox/oy are offsets from there; a key's cam.on 'O' puts the camera on them
+  m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K, low, remote: !!K.remote, ox0: O.x, oy0: O.y };
   if (low && D.train) D.train.sceneLow = { t: D.simT, id: m.id };
   D.cine = true; F.inv = 99; O.vx = O.vy = 0;
-  cam.cine = F.u; cam.cineO = K[0].cam || null; cam.k = 6;
-  if (m.kind === 'super') document.body.classList.add('cine');
+  cam.cine = K[0].cam && K[0].cam.on === 'O' ? O.u : F.u; cam.cineO = K[0].cam || null; cam.k = 6;
+  if (m.kind === 'super' || m.kind === 'ultimate') document.body.classList.add('cine');
   sceneStep(D, F, O, m, 0);
 }
 function sceneEnd(D, F, O, m) {
   D.cine = false; F.inv = 0; O.rotT = null;
   F.u.body.visible = true; propsClear(D);
-  if (cam.cine === F.u) { cam.cine = null; cam.cineO = null; cam.k = 4; }
-  document.body.classList.remove('cine', 'ashen', 'ashhit', 'ashwhite');
+  if (cam.cine === F.u || cam.cine === O.u) { cam.cine = null; cam.cineO = null; cam.k = 4; }
+  document.body.classList.remove('cine', 'ashen', 'ashhit', 'ashwhite', 'housedim', 'mono', 'gcflash');
   m.sc = null; m.grabbed = false; m.done = true;
 }
 function sceneStep(D, F, O, m, dts) {
@@ -2141,7 +2247,7 @@ function sceneStep(D, F, O, m, dts) {
       return;
     }
     if (k.pose) F.u.poser.set(P_(k.pose) || POSE.raise, k.t ? 0.1 : 0.05, true);
-    if (k.cam) cam.cineO = k.cam;
+    if (k.cam) { cam.cineO = k.cam; cam.cine = k.cam.on === 'O' ? O.u : F.u; }
     if (k.hide != null) F.u.body.visible = !k.hide;
     if (k.yaw != null) F.yawHold = k.yaw === 'back' ? Math.PI - F.dir * 0.3 : k.yaw;      // 'back': his back to the camera
     sceneFx(D, F, O, k.fx);
@@ -2152,8 +2258,14 @@ function sceneStep(D, F, O, m, dts) {
   const u = clamp((S.t - k0.t) / Math.max(1e-3, k1.t - k0.t), 0, 1), e = (k1.y ?? S.y0) < (k0.y ?? S.y0) ? easeIn(u) : easeOut(u);
   const L = (a, b) => lerp(a ?? 0, b ?? a ?? 0, e);
   F.y = Math.max(0, L(k0.y ?? S.y0, k1.y ?? S.y0)); F.vy = 0; F.vx = 0;
-  F.x = clamp(S.x0 + F.dir * L(k0.dx, k1.dx), -STAGE_X, STAGE_X);
-  if (S.held) {
+  // near: he stands that far in front of where they were caught (the remote scenes)
+  const DX = k => (k.near != null ? Math.max(0, F.dir * (S.ox0 - S.x0) - k.near) : k.dx);
+  F.x = clamp(S.x0 + F.dir * L(DX(k0), DX(k1)), -STAGE_X, STAGE_X);
+  if (S.held && S.remote) {
+    O.x = clamp(S.ox0 + F.dir * L(k0.ox, k1.ox), -STAGE_X, STAGE_X);
+    O.y = Math.max(0, S.oy0 + L(k0.oy, k1.oy)); O.vx = O.vy = 0; O.dir = -F.dir;
+    O.rotT = L(k0.rot, k1.rot);
+  } else if (S.held) {
     O.x = clamp(F.x + F.dir * (L(k0.ox, k1.ox) + ((F.hw || HW) - HW)), -STAGE_X, STAGE_X);
     O.y = Math.max(0, F.y + L(k0.oy, k1.oy) * (F.hh || 1)); O.vx = O.vy = 0; O.dir = -F.dir;
     O.rotT = L(k0.rot, k1.rot);
@@ -2254,8 +2366,9 @@ function hurtSpan(O) {
 //   them. A hit-grab's catch does the same for its freeze frame.
 const CONTACT = { max: 0.5, touch: 0.02, decay: 0.82 };
 // the limb a strike lands with (move data `by`), when it is not simply the part nearest the victim
-const BY = { legR: /^(thigh|shin|foot)R$/, legL: /^(thigh|shin|foot)L$/, armR: /^(uArm|fArm|hand)R$|^stretch(Head|Jaw)?R$/, armL: /^(uArm|fArm|hand)L$|^stretch(Head|Jaw)?L$/, head: /^head$/, body: /^(torso|hips)$/ };
-const SOFT = /^(cape|scarf|tails|bandTail|crest|skirt|skirtF|skirtB|satchel|eyes|mouth|tuft[LR]|hat|lute|frets)$/;
+const BY = { legR: /^(thigh|shin|foot)R$/, legL: /^(thigh|shin|foot)L$/, armR: /^(uArm|fArm|hand)R$|^stretch(Head|Jaw)?R$/, armL: /^(uArm|fArm|hand)L$|^stretch(Head|Jaw)?L$/, head: /^head$/, body: /^(torso|hips)$/,
+  baton: /^(uArm|fArm|hand|wpn)R$/ };                                  // Caprice's baton strikes: the stick is what touches
+const SOFT = /^(cape|scarf|tails|bandTail|crest|skirt|skirtF|skirtB|satchel|eyes|mouth|tuft[LR]|hat|lute|frets|nimbus)$/;
 const capCache = new WeakMap();
 function partCap(j) {
   let c = capCache.get(j); if (c !== undefined) return c;
@@ -2684,6 +2797,8 @@ function tryHit(D, F, O, m) {
   const y0 = F.y + (hy ? hy[0] : m.yLo ?? 0.15), y1 = F.y + (hy ? hy[1] : m.yHi ?? 1.85);
   if (D.acts.length && hitAssists(D, F.side, a, b, y0, y1) && !m.hit && !m.blk) m.blk = true;   // an assist in the way takes it
   if (D.ents.length) hitBeasts(D, F, a, b, y0, y1, m);                                               // a rival's creature in the way wears down
+  const dc = m.kind !== 'throw' && m.type !== 'grab' && decoyBlocks(D, F, O, a, b, y0, y1);       // a rival's Understudy in the way takes it
+  if (dc) { decoyStruck(D, dc, F.x); m.got = m.tick; m.blk = true; if (m.conT == null) m.conT = m.t; return; }
   const [h0, h1] = hurtSpan(O);
   if (h1 < a || h0 > b) return;
   if (O.y > y1 || O.y + hurtTop(O) < y0) return;
@@ -2713,13 +2828,15 @@ function resolveHit(D, F, O, m, from) {
     const c = D.combo[F.side];
     if (!isOtg(m) || (c && (c.otg || 0) >= 3) || O.mt > O.dur - 0.08) return 'miss';
   }
-  if (invNow(O, 'strike') || (m.type === 'shot' && invNow(O, 'proj')) || (m.air && invNow(O, 'air'))) return 'miss';
+  if (invNow(O, 'strike') || ((m.type === 'shot' || m.type === 'impact') && invNow(O, 'proj')) || (m.air && invNow(O, 'air'))) return 'miss';
   if (invNow(O, 'upper') && (m.air || (!m.beast && F && airborne(F) && F.y > 0.4) || (m.yLo ?? 0.15) >= 0.9) && m.type !== 'grab') return 'miss';
   D.quiet = 0;
   const cm = O.mode === 'atk' && O.mv && O.mv.type === 'counter' && O.ctr > 0 ? O.mv : null;
-  if (cm && m.kind !== 'cover' && m.kind !== 'assist' && (!(m.type === 'shot' || m.type === 'drop' || m.type === 'quake') || cm.proj)) { counterHit(D, O, F, m); return 'countered'; }
+  if (cm && m.kind !== 'cover' && m.kind !== 'assist' && (!(m.type === 'shot' || m.type === 'drop' || m.type === 'quake' || m.type === 'impact') || cm.proj)) { counterHit(D, O, F, m); return 'countered'; }
   if (O.mode === 'atk' && O.mv && O.mv.kind === 'shield' && O.mv.phase === 'ac' && shieldCovers(O, m, F)) { shieldHit(D, F, O, m); return 'shielded'; }
-  if (guards(D, O, F, m)) { blockHit(D, F, O, m, from); return 'blocked'; }
+  if (guards(D, O, F, m)) { blockHit(D, F, O, m, from); if (m.status === 'curse' && m.statusBlock) applyCurse(D, F, O, m); return 'blocked'; }
+  // a status shot (Typecast): no damage, no hitstun, only the status
+  if (m.status === 'curse') { applyCurse(D, F, O, m); if (D.train) D.train.lastHit = { t: D.simT, id: m.id, status: true }; return 'status'; }
   const mv = O.mode === 'atk' && O.mv && O.mv.phase !== 'rc' ? O.mv : null;
   const aw = mv && mv.armorW;
   const arm = mv && (aw ? aw.hits > 0 && frameIn(mv, [aw.from, aw.to]) && !(m.low && aw.lows === false) : !mv.v2 && mv.armor > 0);
@@ -2742,6 +2859,7 @@ function resolveHit(D, F, O, m, from) {
 // Defense). Just after the sides switch, either way blocks.
 function guards(D, O, F, m) {
   if (m.unblock || m.kind === 'throw' || m.type === 'grab') return false;
+  if (O.aim && aimNoGuard(O)) return false;                  // targeting (entering, leaving it): no block at all
   // guard protection: a creature's hit within a few frames of another blocked hit from the same side is
   // blocked whatever its height or side (no high and low, or left and right, on the same frames)
   const gp = O.gprot;
@@ -3156,6 +3274,7 @@ function settleScene(D) {
 }
 function separate(D) {
   if (D.cine) return;
+  if (D.decoys.length) decoyPush(D);                     // an Understudy's pushbox: the rival on the ground stops at it
   const A = D.f.A, B = D.f.B;
   if (ghosting(A) || ghosting(B)) { for (const F of [A, B]) F.x = clamp(F.x, -STAGE_X, STAGE_X); return; }   // a glide passes through
   const gap = ((A.hw || HW) + (B.hw || HW)) * 0.92, dx = B.x - A.x;
@@ -3184,6 +3303,8 @@ const PROJ = {
   // the ascetic's sphere of dark energy: a violet core in a black shell, crimson sparks; bigger with each charge level
   cinder: () => { const g = new THREE.Group(), c = ORB(0x7a2ad0), sh = ORB(0x1a0c22); sh.scale.setScalar(1.35); g.add(sh); g.add(c); return g; },
   cinderBig: () => { const g = new THREE.Group(), c = ORB(0xa040ff), sh = ORB(0x2a0a18), r = ORB(0xff3040); sh.scale.setScalar(1.5); r.scale.setScalar(1.15); g.add(sh); g.add(r); g.add(c); g.scale.setScalar(2.4); return g; },
+  // Caprice's Typecast: a small dark-violet orb with a gold glint, lobbed (an arc: data vy0, grav)
+  curse: () => { const g = new THREE.Group(), c = ORB(0x7a2ad0), sh = ORB(0x1a0a24), gl = ORB(0xffd870); sh.scale.setScalar(1.3); gl.scale.setScalar(0.35); gl.position.set(0.05, 0.06, 0.08); g.add(sh); g.add(c); g.add(gl); g.scale.setScalar(0.75); return g; },
 };
 const BARRIER_GEO = [new THREE.BoxGeometry(0.42, 3.3, 1.3), new THREE.BoxGeometry(0.14, 3.1, 0.9)];
 function shoot(D, F, m) {
@@ -3203,8 +3324,8 @@ function fireOne(D, F, m, i = 0) {
   const ang = (m.angs ? m.angs[i % m.angs.length] : m.ang) || 0, sp = m.speed || 15, ca = Math.cos(ang * Math.PI / 180), sa = Math.sin(ang * Math.PI / 180);
   if (m.size) obj.scale.multiplyScalar(m.size);
   if (kind === 'cinder' || kind === 'cinderBig') { sfx.magic(); sfx.hit(true); fx.burst(V3().set(ox + dir * 0.6, oy + 1.15, DUEL_Z), [0x7a2ad0, 0xff3040, 0x1a0c22], 14, 2.6); }
-  D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + (m.oyAt ?? 1.15), vx: dir * sp * ca, vy: ang ? -sp * sa : m.vy0 ?? (arc ? 3 : 0), g: arc ? 6 : 0, life: m.life || 1.6,
-    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : null,
+  D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + (m.oyAt ?? 1.15), vx: dir * sp * ca, vy: ang ? -sp * sa : m.vy0 ?? (arc ? 3 : 0), g: m.grav ?? (arc ? 6 : 0), life: m.life || 1.6,
+    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : kind === 'curse' ? 0x9a4ad0 : null,
     multi: m.multi || null, n: 0, cd: 0, dur: m.dur || 1, boom: !!m.boom });
 }
 // a shot that meets the floor (data boom): it bursts there
@@ -3281,6 +3402,14 @@ function projStep(D, dt) {
         if (p.kind !== 'barrier' && !p.multi) { scene.remove(p.obj); D.projs.splice(i, 1); continue; }
       }
     }
+    // a rival's Understudy in its path takes it (a barrier strikes it once and goes on)
+    if (D.decoys.length && !p.ground) {
+      const dc = D.decoys.find(d => d.side !== p.F.side && d.hp > 0 && !(p.hitD && p.hitD.has(d)) && Math.abs(p.x - d.x) < DECOY_W + 0.2 && p.y > -0.1 && p.y < 1.9);
+      if (dc) {
+        (p.hitD || (p.hitD = new Set())).add(dc); decoyStruck(D, dc, p.x);
+        if (p.kind !== 'barrier') { scene.remove(p.obj); const j = D.projs.indexOf(p); if (j >= 0) D.projs.splice(j, 1); continue; }
+      }
+    }
     const wideB = p.kind === 'barrier' ? 0.3 : 0;
     const reachX = 0.45 + ((O.hw || HW) - HW) + wideB;
     let hit;
@@ -3348,8 +3477,27 @@ function trapStep(D, dt) {
 function clearShots(D) {
   for (const p of D.projs) scene.remove(p.obj); D.projs.length = 0;
   D.drops.length = 0;
+  if (D.imps) { for (const ip of D.imps) impFree(ip); D.imps.length = 0; }
   if (D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; }
   propsClear(D);
+}
+// what targeting leaves on the stage goes at the end of a round (and when the match is left): the Understudies, the
+// marks, the stage's spotlights, the Spotlight itself
+function aimClear(D) {
+  if (!D) return;
+  for (const d of (D.decoys || []).slice()) decoyGo(D, d, 'cleared');
+  for (const F of Object.values(D.f || {})) {
+    if (!F) continue;
+    if (F.aim) { if (F.aim.mark) { markGo(F.aim.mark, 'cleared'); F.aim.mark = null; } F.aim.st = 'off'; }
+    if (F.spots) { spotsShow(F, false); F.spots = null; }
+    aimHide(F.u);
+  }
+}
+function aimHide(u) {
+  if (!u) return;
+  for (const k of ['aimVis', 'decoyRig', 'echoRig']) if (u[k]) u[k].g.visible = false;
+  if (u.curseVis) u.curseVis.visible = false;
+  if (u.spotVis) for (const o of u.spotVis) o.visible = false;
 }
 /* ------------------------------------------------------------ creatures -- */
 // Creatures a summoner lets loose (the BLACK_MENAGERIE spec's summoning system; docs/characters/myriad.md;
@@ -3397,8 +3545,9 @@ const beastsPending = (D, F) => D.ents.reduce((n, e) => n + (e.F === F && beastP
 // EX or a super that sends one too) waits until every projectile of the fighter's own has resolved: landed all its
 // hits, been blocked, clashed, been destroyed, recalled or reflected away, or left the screen or run out. One move's
 // volley is one move. An assist's shots are the assist's, not the point fighter's; a reflected shot is the reflector's.
-const projMove = m => m.type === 'shot' || m.type === 'summon' || m.type === 'drop' || !!m.quake;
-const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst) || D.drops.some(d => d.F === F && !d.m.asst) || beastsPending(D, F) > 0;
+const projMove = m => m.type === 'shot' || m.type === 'summon' || m.type === 'drop' || m.type === 'impact' || !!m.quake;
+const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst) || D.drops.some(d => d.F === F && !d.m.asst) || beastsPending(D, F) > 0
+  || (D.imps || []).some(ip => ip.F === F && !ip.m.asst);
 function beastBox(e) { const b = e.def.box || { w: 0.3, y0: -0.3, y1: 0.3 }; return [e.x - b.w, e.x + b.w, e.y + b.y0, e.y + b.y1]; }
 // the creatures a command can act on: 6E sends those waiting that answer it; 4E takes back those that haven't struck
 function beastsFor(D, F, need) {
@@ -3411,9 +3560,15 @@ function gateWhy(D, F, m) {
   if (m.res && m.res.cost && F.res < m.res.cost - 1e-9) return 'No ' + ((R && R.name) || 'gauge').toLowerCase();
   if (m.type === 'summon' && !(F.C.beasts && F.C.beasts[m.beast])) return 'No such creature';
   if (m.need && !beastsFor(D, F, m.need).length) return m.need === 'recall' ? 'Nothing to recall' : 'Nothing to command';
+  // Caprice: Composure, his own health, cues already full (targeting: docs/characters/caprice.md)
+  const A = F.aim;
+  if (A && m.aimCost && A.comp < m.aimCost - 1e-9) return 'No composure';
+  if (A && m.toAim && (A.depT > 0 || A.comp < A.cfg.reEnter)) return 'No composure';
+  if (m.hpCost && F.u.hp - Math.round(F.u.max * m.hpCost) < 1) return 'Not enough health';
+  if (m.type === 'recharge' && R && F.res >= R.max) return R.name + ' full';
   return null;
 }
-const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m));   // never read as another move
+const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge');   // never read as another move
 function gateNote(D, F, why) {
   if (D.simT - (F.gateT ?? -9) > 0.35 || F.gateW !== why) { floater(F.u, why, 'miss', 0.2); F.gateT = D.simT; F.gateW = why; }
   if (D.train) D.train.gate = { t: D.simT, why };
@@ -3533,6 +3688,9 @@ function hitBeasts(D, F, a, b, y0, y1, m) {
 function beastTouch(D, e, O) {
   if (!O.u.alive || D.ending) return;
   const [a, b, y0, y1] = beastBox(e), [h0, h1] = hurtSpan(O);
+  // a rival's Understudy in its way takes the creature's attack (its attack is spent on it)
+  const dc = D.decoys.length && D.decoys.find(d => d.side !== e.side && d.hp > 0 && !(b < d.x - DECOY_W || a > d.x + DECOY_W || y1 < 0 || y0 > 1.9));
+  if (dc) { decoyStruck(D, dc, e.x); e.hitN = e.def.m.hits; e.cd = fr(e.def.gap || 8); e.open = 1; if (e.path !== 'pit' && e.path !== 'burrow') { e.act = false; e.st = 'recover'; e.t = 0; } return; }
   if (h1 < a || h0 > b || O.y > y1 || O.y + hurtTop(O) < y0) return;
   const F = e.F, m = e.def.m;
   const mm = { ...m, type: 'shot', proj: 'beast', beast: e, uid: e.uid, ox: e.x - e.mdir * 0.4, tick: e.hitN, hits: m.hits, from: F.u,
@@ -3680,6 +3838,567 @@ function beastAnim(e, dt) {
     lunge: e.lunge, lower: e.path === 'charge' && e.st === 'attack' ? 1 : 0 };
   for (const c of v.cs) { s.t = e.age + c.ph; animCreature(c, s); }
 }
+/* ------------------------------------------------------------- targeting -- */
+// The targeting system (the AZURE_HERETIC spec, sections 9-12, 23-25 and 35-38; docs/characters/caprice.md). A
+// character with `aim` data runs a second state machine beside the body's, every frame, whatever the body is doing:
+//   off -> enter -> std | prec -> exit -> off      ('off' with a regen delay when Composure runs out)
+// The Spotlight (the reticle) follows the rival's chest: its centre eases toward them, and its instability i (0..1)
+// falls over the stabilisation time and rises with his own movement, his impacts, the rival's speed, a teleport or a
+// turn. An impact lands on the dot: the centre plus i metres round a fixed orbit. Nothing is random: what is drawn
+// is what hits. E is read by its own rules: a press arms an attack and its release fires it (a tap is a short hold);
+// 2E or 4E dismisses; an E that completes a command (236236E, 236B+E, 214B+E) belongs to that command. One press,
+// one attack at most. Targeting can't block (guards, act, fdWanted), slows the walk in precision and stops the dash.
+const AIM_DEF = {
+  comp: 100, drain: { std: 3, prec: 8 }, regen: 8, regenDelay: 45, enter: 6, exit: 8, reEnter: 10,
+  stab: { std: 21, cursed: 12, prec: 10, precCursed: 6 }, track: { std: 7, prec: 12 }, cursedTrack: 1.6,
+  wobble: 1.0, spin: 0.22, after: { std: 0.55, prec: 0.45 }, dashKick: 0.3, jumpKick: 0.2, airKick: 0.5, turnKick: 0.5,
+  foeSpeed: 0.08, teleport: 1.5, buffer: 18, precWalk: 0.45, shieldDelay: 6, dismiss: [1, 2, 4],
+  method: { drain: 0.35, stab: 0.6, after: 0.5, track: 1.3 }, stage: { stab: 0.6, track: 1.3, near: 0.8, mark: 240 },
+  exFocus: 0.5, mark: 120, markHit: 0.15,
+};
+const AIM_NAME = { off: 'Inactive', enter: 'Entering', std: 'Standard tracking', prec: 'Precision tracking', exit: 'Exiting', spent: 'Resource depleted' };
+function aimNew(d) {
+  const c = { ...AIM_DEF, ...d };
+  for (const k of ['drain', 'stab', 'track', 'after', 'method', 'stage']) c[k] = { ...AIM_DEF[k], ...(d[k] || {}) };
+  return { cfg: c, st: 'off', t: 0, to: 'std', comp: c.comp, depT: 0, cx: 0, cy: 1, i: 1, th: 0, rc: 0, rcMax: 0, ps: [], req: null,
+    tx: null, ty: null, dir0: 0, mode0: null, jumps0: 0, boost: 0, lowDrain: 0, mark: null, arm: 0, armAt: null, log: [], fired: 0 };
+}
+const aimOn = F => !!F.aim && ['enter', 'std', 'prec'].includes(F.aim.st);
+// no ordinary block (standing, crouching, in the air) or Faultless Defense while targeting, entering or leaving it
+const aimNoGuard = F => !!F.aim && F.aim.st !== 'off';
+const aimWalk = F => (F.aim && F.aim.st === 'prec' ? F.aim.cfg.precWalk : 1);
+// the cue or the showstopper: the character's own move data (cue: 'cue', prec: 'showstopper' by default)
+const aimMove = (F, prec) => F.C.moves[prec ? F.u.d.aim.prec || 'showstopper' : F.u.d.aim.cue || 'cue'];
+function aimLog(F, what, x = '') {
+  const A = F.aim, D = battle && battle.duel; A.log.push({ t: D ? D.simT : 0, what, x }); if (A.log.length > 8) A.log.shift();
+  if (D && D.train && F.side === 'A') D.train.aimLog = A.log;
+}
+// an E press or release (readEvent): each press is kept until its chord window has passed and it has been read
+function aimEvent(F, e) {
+  const A = F.aim, D = battle && battle.duel, t = D ? D.simT : 0;
+  if (!e.up) {
+    const num = numAt(F.ih, e.t, F.dir);
+    A.ps.push({ e, t, num, dis: !airborne(F) && A.cfg.dismiss.includes(num), armed: false, up: false, done: false });   // on the ground only: j.4E is a cue
+    if (A.ps.length > 4) A.ps.shift();
+    aimLog(F, 'press', GLYPH[num] || '');
+  } else {
+    const P = A.ps.find(P => !P.up);
+    if (P) { P.up = true; P.upT = t; aimLog(F, 'release'); if (P.armed && !P.done) { P.done = true; A.req = { t }; } }
+  }
+}
+// a move made with E (236236E, 236B+E, 214B+E, an EX's fallback) takes the press: no impact comes of it
+function aimTake(F, p) {
+  const A = F.aim; if (!A) return;
+  const P = A.ps.find(P => !P.done && (!p || !p.e || Math.abs(P.e.t - p.e.t) <= SIM + 1e-9)); if (!P) return;
+  P.done = true; P.took = true; aimLog(F, 'taken');
+}
+const aimVoid = (F, why) => { for (const P of F.aim.ps) if (!P.done) { P.done = true; aimLog(F, 'void', why || ''); } F.aim.req = null; };
+// a press still waiting on a command it may complete
+const eMove = m => !m.only && m.cmds.some(c => c.btns.includes('E'));
+function aimWaiting(F, P) {
+  return F.pend.some(p => p.kind === 'cmd' && !p.e.up && p.chord && p.chord.has('E') && Math.abs(p.e.t - P.e.t) <= SIM + 1e-9
+    && p.cands.some(k => eMove(k.m) && k.m.cost <= battle.tension[F.side] + 1e-6));
+}
+function aimEnter(D, F, O, to) {
+  const A = F.aim;
+  if (HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0) || F.mode === 'getup' || !F.u.alive) return false;
+  if (A.depT > 0 || A.comp < A.cfg.reEnter) { gateNote(D, F, 'No composure'); return false; }
+  if (A.st === 'std' || A.st === 'prec') { if (to !== A.st) { A.st = to; A.t = 0; aimLog(F, to); } return true; }
+  if (A.st !== 'enter') {
+    // the Spotlight appears near them, wide, and closes in
+    const [tx, ty] = aimTarget(O);
+    A.cx = tx - F.dir * 0.9; A.cy = ty + 0.5; A.i = 1; A.tx = tx; A.ty = ty;
+  }
+  A.st = 'enter'; A.t = 0; A.to = airborne(F) ? 'std' : to;
+  aimLog(F, 'enter'); sfx.ui();
+  return true;
+}
+function aimOff(F, why) {
+  const A = F.aim; if (!A || A.st === 'off') return;
+  A.st = 'off'; A.t = 0; A.req = null; aimLog(F, 'off', why || '');
+}
+function aimExit(F, why) {
+  const A = F.aim; if (!A || A.st === 'off' || A.st === 'exit') return;
+  A.st = 'exit'; A.t = 0; A.req = null; aimLog(F, 'exit', why || '');
+}
+// where the Spotlight looks: the rival's chest (lower when they crouch, lie or tumble)
+const aimTarget = O => [O.x, O.y + hurtTop(O) * 0.55];
+// the dot: the centre, thrown off by the instability round a fixed orbit
+function aimDot(A) { const r = A.i * A.cfg.wobble; return [A.cx + r * Math.cos(A.th), A.cy + 0.6 * r * Math.sin(A.th)]; }
+// may an impact go now? (a reason if not: busy and recovery wait in the buffer; no cues or no composure don't)
+function aimWhy(D, F, O) {
+  const A = F.aim, m = F.mv;
+  if (A.st === 'enter') return 'entering';
+  if (A.st !== 'std' && A.st !== 'prec') return 'off';
+  if (D.cine || !F.u.alive || HURT.includes(F.mode) || F.mode === 'getup' || F.mode === 'roll' || F.mode === 'guard') return 'busy';
+  if (F.mode === 'atk' && m && m.kind !== 'land') {
+    if (m.burst || m.kind === 'shield' || m.aimEnd || m.grabbed || m.sc || m.kind === 'throw' || m.type === 'grab') return 'busy';
+    if (!taOk(m)) return 'busy';
+  }
+  if (A.rc > 0) return 'recovery';
+  const mv = aimMove(F, A.st === 'prec');
+  if (F.res < (mv.cues ?? 1)) return 'No cues';
+  if (A.comp < (mv.comp || 0) - 1e-9) return 'No composure';
+  if (projsOut(D, F)) return 'Still out';
+  return null;
+}
+// a physical move's independent attack window (data ta: true, [from, to] frames, 'rc' recovery, 'con' after contact)
+function taOk(m) {
+  const ta = m.ta;
+  if (ta === true) return true;
+  if (!ta) return false;
+  if (Array.isArray(ta)) return frameIn(m, ta);
+  if (ta === 'rc') return m.phase === 'rc';
+  if (ta === 'con') return !!(m.hit || m.blk);
+  return false;
+}
+// an impact: the cue or showstopper's data, on the dot, paid now
+function aimFire(D, F, O) {
+  const A = F.aim, prec = A.st === 'prec', mv = aimMove(F, prec), c = A.cfg;
+  F.res = Math.max(0, F.res - (mv.cues ?? 1)); A.comp = Math.max(0, A.comp - (mv.comp || 0));
+  const [x, y] = aimDot(A), stab = A.i <= c.markHit;
+  const m = { ...mv, uid: ++useN, phase: 'ac', stab };
+  if (stab && mv.stabGuard) m.guardDmg = mv.stabGuard;
+  impAdd(D, F, m, x, y);
+  const meth = F.inst > 0 && F.instKind === 'method';
+  A.rc = A.rcMax = mv.rc; A.fired++;
+  A.i = Math.min(1, A.i + (prec ? c.after.prec : c.after.std) * (meth ? c.method.after : 1));
+  A.arm = fr(16); A.armAt = [x, y];
+  aimLog(F, prec ? 'showstopper' : 'cue', stab ? 'stable' : Math.round(A.i * 100) + '%');
+  if (D.train) D.train.aimFired = (D.train.aimFired || 0) + 1;
+}
+// one step of the targeting system (every frame, after the body has acted)
+function aimStep(D, F, O, dts) {
+  const A = F.aim, c = A.cfg;
+  A.t += dts; A.rc = Math.max(0, A.rc - dts); A.arm = Math.max(0, A.arm - dts);
+  if (A.boost > 0) A.boost -= dts; if (A.lowDrain > 0) A.lowDrain -= dts;
+  // hit, thrown, knocked down: targeting ends at once, and the presses in hand with it
+  if (HURT.includes(F.mode) || F.mode === 'getup' || !F.u.alive) { if (A.st !== 'off') aimOff(F, 'hit'); aimVoid(F, 'hit'); }
+  // the presses in hand: once a press's chord window has passed (and no command it completes is still waiting) it
+  // dismisses or arms; an armed press's release asks for an impact (aimEvent)
+  for (const P of A.ps) {
+    if (P.done || P.armed || D.simT - P.t < SIM - 1e-9 || aimWaiting(F, P)) continue;
+    if (P.dis) { P.done = true; if (A.st !== 'off' && A.st !== 'exit') { aimExit(F, 'dismissed'); floater(F.u, 'Lights up', 'miss', 0.1); } else aimLog(F, 'dismiss'); }
+    else if (aimEnter(D, F, O, A.st === 'prec' ? 'prec' : 'std')) { P.armed = true; if (P.up) { P.done = true; A.req = { t: P.upT }; } }
+    else P.done = true;
+  }
+  A.ps = A.ps.filter(P => !P.done || D.simT - P.t < 0.5);
+  if (A.req) {
+    const why = aimWhy(D, F, O);
+    if (!why) { aimFire(D, F, O); A.req = null; }
+    // refused outright (the projectile rule's "Still out" included): the press is used up, never kept for later
+    else if (why === 'No cues' || why === 'No composure' || why === 'Still out') { gateNote(D, F, why); aimLog(F, 'refused', why); A.req = null; }
+    else if (D.simT - A.req.t > fr(c.buffer) + 1e-9) { aimLog(F, 'dropped', why); A.req = null; }
+    else A.req.why = why;
+  }
+  // the states
+  if (A.st === 'enter' && A.t >= fr(c.enter) - 1e-9) { A.st = A.to; A.t = 0; aimLog(F, A.st); }
+  if (A.st === 'exit' && A.t >= fr(c.exit) - 1e-9) { A.st = 'off'; A.t = 0; aimLog(F, 'off'); }
+  if (A.st === 'prec' && airborne(F)) { A.st = 'std'; A.t = 0; aimLog(F, 'std', 'airborne'); }
+  // Composure: drains while targeting, comes back while not (after a pause when it ran out); Between Acts adds its own
+  const on = A.st === 'enter' || A.st === 'std' || A.st === 'prec', meth = F.inst > 0 && F.instKind === 'method';
+  if (on && !D.cine) {
+    A.comp -= (A.st === 'prec' ? c.drain.prec : c.drain.std) * (meth ? c.method.drain : 1) * (A.lowDrain > 0 ? c.exFocus : 1) * dts;
+    if (A.comp <= 0) { A.comp = 0; A.depT = fr(c.regenDelay); aimExit(F, 'spent'); floater(F.u, 'Composure spent', 'state st-down', 0.2); if (D.train) D.train.aimSpent = D.simT; }
+  } else if (A.depT > 0) A.depT -= dts;
+  else if (!(F.mode === 'atk' && F.mv && F.mv.type === 'focus')) A.comp = Math.min(c.comp, A.comp + c.regen * dts);
+  // the Spotlight
+  const [tx, ty] = aimTarget(O);
+  if (A.tx == null) { A.tx = tx; A.ty = ty; }
+  const vx = (tx - A.tx) / Math.max(dts, 1e-4), vy = (ty - A.ty) / Math.max(dts, 1e-4), jump = Math.hypot(tx - A.tx, ty - A.ty);
+  A.tx = tx; A.ty = ty;
+  const cursed = O.curse > 0, stage = F.inst > 0 && F.instKind === 'stage', near = stage && (F.spots || []).some(x => Math.abs(O.x - x) < c.stage.near);
+  if (A.st !== 'off') {
+    if (jump > c.teleport) A.i = Math.max(A.i, 0.8);                                    // they vanished and reappeared
+    const prec = A.st === 'prec';
+    let T = prec ? (cursed ? c.stab.precCursed : c.stab.prec) : (cursed ? c.stab.cursed : c.stab.std);
+    if (meth) T *= c.method.stab; if (near) T *= c.stage.stab; if (A.boost > 0) T *= 0.5;
+    A.i -= dts / fr(Math.max(1, T));
+    A.i += c.foeSpeed * Math.hypot(vx, vy) * (cursed ? 0.5 : 1) * dts;
+    if (airborne(F)) A.i += c.airKick * dts;
+    if (F.mode !== A.mode0 && ['dash', 'bdash', 'adash'].includes(F.mode)) A.i += c.dashKick;
+    if (F.mode === 'air' && (A.mode0 === 'pre' || F.jumps < A.jumps0)) A.i += c.jumpKick;
+    if (A.dir0 && F.dir !== A.dir0) A.i = Math.max(A.i, c.turnKick);
+    A.i = clamp(A.i, 0, 1);
+    const k = (prec ? c.track.prec : c.track.std) * (cursed ? c.cursedTrack : 1) * (meth ? c.method.track : 1) * (near ? c.stage.track : 1);
+    const e = 1 - Math.exp(-k * dts);
+    A.cx += (tx - A.cx) * e; A.cy += (ty - A.cy) * e;
+    A.th += c.spin * 60 * dts;
+  }
+  A.dir0 = F.dir; A.mode0 = F.mode; A.jumps0 = F.jumps;
+  // the mark (22B): when they cross it the Spotlight settles at once and settles faster for a while
+  const M = A.mark;
+  if (M && (M.t -= dts) <= 0) { markGo(M, 'faded'); A.mark = null; }
+  else if (M && O.u.alive && Math.abs(O.x - M.x) < (O.hw || HW) + 0.15 && O.y < 2.4) {
+    A.boost = fr(stage ? c.stage.mark : c.mark); if (A.st !== 'off') A.i = 0;
+    markGo(M, 'crossed'); A.mark = null; floater(F.u, 'Marked!', 'state st-launch', 0.2);
+    if (D.train) D.train.marked = D.simT;
+  }
+}
+// Composure and cues: a move's costs and gains (data aimCost: Composure, res.cost: cues; recharge and focus moves)
+function aimPay(F, m) { if (F.aim && m.aimCost) F.aim.comp = Math.max(0, F.aim.comp - m.aimCost); }
+// a move that enters (toAim) or ends (aimEnd) targeting
+function aimMoveStart(D, F, O, m) {
+  const A = F.aim; if (!A) return;
+  if (m.aimEnd && A.st !== 'off') aimOff(F, m.id);
+  if (m.aimEnd) aimVoid(F, m.id);
+  if (m.kind === 'shield' && A.st !== 'off') {
+    // a Shield out of targeting: it ends at once and the Shield comes out late (no free defence), no impact
+    aimOff(F, 'shield'); m.st += fr(A.cfg.shieldDelay); aimVoid(F, 'shield');
+  }
+}
+
+/* -------------------------------------------------------------- impacts -- */
+// Impacts: an attack that appears at a point and hits on its own (a cue, a showstopper, Perfect Timing, the supers'
+// first strike). Each is a projectile under the projectile rule until it has landed all its hits or run out. Data:
+// st (frames before it bursts), ac (frames it can hit), r (its radius: the burst drawn is the hitbox), hits, gap.
+const IMP_COL = { cue: [0xffd870, 0xfff6d8, 0xff6aa0], prec: [0xfff0b0, 0xffffff, 0x8ad8ff] };
+function impAdd(D, F, m, x, y) {
+  const r = m.r || 0.4, ip = { F, m, x: clamp(x, -WALL_X, WALL_X), y: Math.max(0.1, y), r, t: 0, st: m.st, ac: m.ac, n: 0, cd: 0, hits: m.hits || 1, done: false, live: false };
+  D.imps.push(ip);
+  // the gathering: a ring closes on the point
+  const at = V3().set(ip.x, ip.y, DUEL_Z + 0.35), col = (m.impCol || IMP_COL[m.prec ? 'prec' : 'cue']);
+  if (fxLevel() > 0) { fx.burst(at, col, 6, 1.0, 0.04, Math.max(0.12, m.st), 0); }
+  ip.ring = impRing(col[0]); ip.ring.position.copy(at); scene.add(ip.ring);
+  sfx.ui();
+  return ip;
+}
+const IMP_RING_GEO = new THREE.RingGeometry(0.86, 1, 36), IMP_BALL_GEO = new THREE.SphereGeometry(1, 16, 12);
+function impRing(col) { return new THREE.Mesh(IMP_RING_GEO, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); }
+function impFree(ip) {
+  for (const k of ['ring', 'ball']) if (ip[k]) { scene.remove(ip[k]); ip[k].material.dispose(); ip[k] = null; }
+}
+// a circle against a box: does the burst reach the body (or a creature, a decoy)?
+function circBox(x, y, r, a, b, y0, y1) { const nx = clamp(x, a, b), ny = clamp(y, y0, y1); return (x - nx) ** 2 + (y - ny) ** 2 <= r * r; }
+function impStep(D, dt) {
+  for (let i = D.imps.length - 1; i >= 0; i--) {
+    const ip = D.imps[i]; if (!ip) continue;
+    const F = ip.F, O = D.f[foe(F.side)], m = ip.m;
+    ip.t += dt; ip.cd -= dt;
+    const at = V3().set(ip.x, ip.y, DUEL_Z + 0.35);
+    if (ip.t < ip.st - 1e-9) {
+      const k = clamp(ip.t / Math.max(ip.st, 1e-3), 0, 1), s = ip.r * (2.6 - 1.6 * k);
+      if (ip.ring) { ip.ring.scale.setScalar(s); ip.ring.material.opacity = 0.35 + 0.6 * k; ip.ring.rotation.z += dt * 6; }
+      continue;
+    }
+    if (!ip.live) {
+      // it bursts: the ball drawn is the hitbox
+      ip.live = true; if (ip.ring) { scene.remove(ip.ring); ip.ring.material.dispose(); ip.ring = null; }
+      const col = m.impCol || IMP_COL[m.prec ? 'prec' : 'cue'];
+      ip.ball = new THREE.Mesh(IMP_BALL_GEO, new THREE.MeshBasicMaterial({ color: col[0], transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+      ip.ball.position.copy(at); ip.ball.scale.setScalar(ip.r); scene.add(ip.ball);
+      if (fxLevel() > 0) { fx.burst(at, col, m.prec ? 22 : 14, m.prec ? 3.6 : 2.6, 0.06, 0.35, 0); fx.ring(at, col[0], ip.r * 2.6, 0.25); }
+      if (m.prec) { sfx.boom(); shake(0.08); } else sfx.magic();
+    }
+    const end = ip.st + ip.ac;
+    if (ip.ball) { const k = clamp((ip.t - ip.st) / Math.max(ip.ac, 1e-3), 0, 1); ip.ball.scale.setScalar(ip.r * (1 + 0.15 * Math.sin(ip.t * 60))); ip.ball.material.opacity = 0.8 * (1 - 0.6 * k); }
+    let gone = ip.t >= end - 1e-9 || ip.done;
+    if (!gone && ip.cd <= 0) {
+      const a = ip.x - ip.r, b = ip.x + ip.r, y0 = ip.y - ip.r, y1 = ip.y + ip.r;
+      // a rival's decoy or creature in the burst takes it
+      const dc = D.decoys.find(d => d.side !== F.side && d.hp > 0 && circBox(ip.x, ip.y, ip.r, d.x - DECOY_W, d.x + DECOY_W, 0, 1.9));
+      if (dc) { decoyStruck(D, dc, ip.x); gone = true; }
+      else {
+        if (D.ents.length) hitBeasts(D, F, a, b, y0, y1, { ...m, tick: ip.n });
+        const [h0, h1] = hurtSpan(O);
+        if (O.u.alive && circBox(ip.x, ip.y, ip.r, h0, h1, O.y, O.y + hurtTop(O))) {
+          const x = { ...m, ox: F.x, tick: ip.n, hits: ip.hits, from: F.u };
+          const r = resolve(D, F, O, x);
+          if (r !== 'miss') {
+            ip.n++; ip.cd = fr(m.gap || 6);
+            if (fxLevel() > 0) fx.burst(V3().set(clamp(ip.x, h0, h1), clamp(ip.y, O.y + 0.2, O.y + hurtTop(O)), DUEL_Z + 0.2), [0xffffff, 0xfff0b0], 10, 3, 0.05, 0.3);
+            if (ip.n >= ip.hits) gone = true;
+            // a super's first strike: on a clean hit the scene takes them where they stand
+            if (r === 'hit' && m.scene && SCENE[m.scene] && F.mode === 'atk' && F.mv && F.mv.uid === m.uid && O.u.alive && !F.mv.grabbed) { remoteCatch(D, F, O, F.mv); gone = true; }
+            if (r === 'hit' && F.mode === 'atk' && F.mv && F.mv.uid === m.uid) { F.mv.hit = true; F.mv.hitT = F.mv.t; }
+          }
+        }
+      }
+    }
+    if (gone) { impFree(ip); const j = D.imps.indexOf(ip); if (j >= 0) D.imps.splice(j, 1); }
+  }
+}
+// a move whose active frame puts an impact on them (data type 'impact'; at: 'foe', the default, their chest where
+// they are; 'aim': the dot, snapped onto them first: Perfect Timing)
+function impMove(D, F, O, m) {
+  const A = F.aim;
+  let [x, y] = aimTarget(O);
+  if (m.at === 'aim' && A) { A.cx = x; A.cy = y; A.i = 0; if (A.st !== 'off') aimLog(F, 'snap'); }
+  impAdd(D, F, { ...m, phase: 'ac', st: fr(m.impSt ?? 6), ac: fr(m.impAc ?? 4), r: m.r || 0.5, gap: m.gap, prec: true, stab: true }, x, y);
+}
+
+/* ----------------------------------------------------- scenes at a distance -- */
+// a super that catches them where they are (its first strike was an impact): the scene keeps them there (data: the
+// scene array's remote flag; keys' ox/oy are offsets from where they were caught) and the camera can sit on them
+function remoteCatch(D, F, O, m) {
+  m.phase = 'ac'; m.t = Math.max(m.st, Math.min(m.t, m.st + m.ac - fr(1)));
+  sceneCatch(D, F, O, m); sceneStart(D, F, O, m);
+}
+
+/* ---------------------------------------------------------------- curse -- */
+// Typecast: a status on the rival (any fighter: O.curse, seconds left). It does no damage and no hitstun; a cursed
+// rival is easier for the Spotlight to settle on and follow. A dark-purple ring under them and a mark over the head.
+function applyCurse(D, F, O, m) {
+  const t = fr(m.curse || 300);
+  O.curse = Math.max(O.curse || 0, t); O.curseMax = Math.max(O.curse, O.curseMax && O.curse > 0 ? O.curseMax : 0, t);
+  floater(O.u, m.kind === 'ex' ? 'Typecast (EX)' : 'Typecast', 'state st-down', 0.3); sfx.magic();
+  if (fxLevel() > 0) { const c = chest(O.u); fx.burst(c, [0x3a1458, 0x7a2ad0, 0x140a20, 0xc070ff], m.kind === 'ex' ? 34 : 20, 2.4, 0.08, 0.7, -0.5); fx.ring(c, 0x7a2ad0, m.kind === 'ex' ? 2.2 : 1.5, 0.4); }
+  if (D.train) D.train.curse = { t: D.simT, len: t };
+}
+const CURSE_GEO = new THREE.RingGeometry(0.42, 0.52, 28);
+function curseDraw(F, dt) {
+  const u = F.u, on = F.curse > 0 && u.alive && u.g.visible;
+  if (!on) { if (u.curseVis) u.curseVis.visible = false; return; }
+  if (!u.curseVis) {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0x7a2ad0, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const ring = new THREE.Mesh(CURSE_GEO, mat); ring.rotation.x = -Math.PI / 2; g.add(ring);
+    const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: 0xb070ff, toneMapped: false })); mark.position.y = 2.25; g.add(mark);
+    g.userData = { ring, mark }; scene.add(g); u.curseVis = g;
+  }
+  const g = u.curseVis, k = clamp(F.curse / Math.max(F.curseMax || F.curse, 1e-3), 0, 1);
+  g.visible = true; g.position.set(F.x, 0.04, DUEL_Z); g.userData.ring.rotation.z += dt * 2; g.userData.ring.scale.setScalar(0.8 + 0.4 * k);
+  g.userData.mark.position.y = F.y + 1.95 * (F.hh || 1) + 0.3; g.userData.mark.rotation.y += dt * 3;
+  if (fxLevel() > 0 && rnd() < dt * 10) fx.spawn(V3().set(F.x + (rnd() - 0.5) * 0.7, F.y + 0.2 + rnd() * 1.6, DUEL_Z + (rnd() - 0.5) * 0.4), { v: V3().set(0, 0.5, 0), col: rnd() < 0.5 ? 0x7a2ad0 : 0x2a1040, size: 0.04, life: 0.6, g: -0.3, drag: 2 });
+}
+
+/* ----------------------------------------------------------------- mark -- */
+// Marked for Trouble (22B): a small floating sign in front of him, one at a time, for a while (data life, place)
+function markPlace(D, F, m) {
+  const A = F.aim; if (!A) return;
+  if (A.mark) markGo(A.mark, 'replaced');
+  const x = clamp(F.x + F.dir * (m.place || 2.2), -STAGE_X, STAGE_X), obj = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), new THREE.MeshBasicMaterial({ color: 0xffd870, toneMapped: false }));
+  obj.position.set(x, 1.2, DUEL_Z + 0.2); scene.add(obj);
+  A.mark = { x, t: fr(m.life || 600), obj };
+  if (fxLevel() > 0) { fx.ring(obj.position, 0xffd870, 0.8, 0.3); fx.burst(obj.position, [0xffd870, 0xffffff], 10, 1.4, 0.04, 0.3, 0); }
+  sfx.ui();
+}
+function markGo(M, why) {
+  if (!M || !M.obj) return;
+  if (fxLevel() > 0 && why !== 'cleared') fx.burst(M.obj.position, why === 'crossed' ? [0xffffff, 0xffd870, 0x8ad8ff] : [0xffd870], why === 'crossed' ? 16 : 6, 2, 0.05, 0.3, 0);
+  scene.remove(M.obj); M.obj.geometry.dispose(); M.obj.material.dispose(); M.obj = null;
+}
+
+/* ---------------------------------------------------------------- decoy -- */
+// The Understudy (214B): a translucent copy of him that stands where it appears. It takes one strike, shot,
+// creature or impact meant for him (two for the EX), stops the rival on the ground (a pushbox), and goes when struck
+// out, when its time is up, when a new one replaces it, and at the end of the round. One per fighter. Its health
+// cost is paid once it stands (never below 1); it doesn't come back when it goes.
+const DECOY_W = 0.34;
+function decoySpawn(D, F, O, m) {
+  for (const d of D.decoys.filter(d => d.F === F)) decoyGo(D, d, 'replaced');
+  const x = clamp(F.x + F.dir * (m.place ?? 0.75), -STAGE_X, STAGE_X), hp = m.decoyHp || 1;
+  const d = { id: ++entN, F, side: F.side, x, y: 0, dir: F.dir, hp, hpMax: hp, life: fr(m.life || 180), lifeMax: fr(m.life || 180), t: 0, vis: decoyVis(F.u) };
+  D.decoys.push(d);
+  const cost = Math.round(F.u.max * (m.hpCost || 0)), was = F.u.hp;
+  F.u.hp = Math.max(1, F.u.hp - cost); F.u.dmg = (F.u.dmg || 0);
+  if (was - F.u.hp > 0) floater(F.u, '-' + (was - F.u.hp) + ' health', 'dmg', 0.1);
+  if (fxLevel() > 0) { const at = V3().set(x, 1.1, DUEL_Z); fx.burst(at, [0xc8b0ff, 0xffffff, 0xffd870], 22, 2.4, 0.06, 0.45, 0); fx.ring(V3().set(x, 0.05, DUEL_Z), 0xc8b0ff, 1.2, 0.35); }
+  sfx.magic();
+  if (D.train) D.train.decoy = { t: D.simT, paid: was - F.u.hp };
+  return d;
+}
+// the copy's body: a second build of the fighter's look, see-through and lilac, posed at ease (built once per unit)
+function decoyVis(u) {
+  if (!u.decoyRig) {
+    const rig = buildFighter(u.d.look || u.key), g = new THREE.Group(); g.add(rig.root);
+    for (const mt of [rig.mat, rig.gmat]) if (mt) { mt.transparent = true; mt.opacity = 0.5; mt.depthWrite = false; }
+    rig.mat.color.setHex(0xc4b4ff); if (rig.mat.emissive) rig.mat.emissive.setRGB(0.12, 0.08, 0.22);
+    const P = new Poser(rig); P.set(STANCE[u.d.decoyPose] || POSE[u.d.decoyPose] || u.stance || {}, 0.0001); P.update(0.001);
+    u.decoyRig = { rig, g, P }; g.visible = false; scene.add(g);
+  }
+  const V = u.decoyRig; V.g.visible = true; return V;
+}
+function decoyGo(D, d, why) {
+  if (d.gone) return; d.gone = true; d.why = why;
+  if (d.vis) d.vis.g.visible = false;
+  if (fxLevel() > 0 && why !== 'cleared') { const at = V3().set(d.x, 1.0, DUEL_Z); fx.burst(at, [0xc8b0ff, 0xffffff, 0x8a6ad0], why === 'struck' ? 26 : 12, 2.6, 0.06, 0.45, 0); }
+  if (why === 'struck') floater(d.F.u, 'Understudy down', 'miss', 0.2);
+  const j = D.decoys.indexOf(d); if (j >= 0) D.decoys.splice(j, 1);
+  if (D.train) D.train.decoyGone = { t: D.simT, why };
+}
+function decoyStruck(D, d, fromX) {
+  d.hp--;
+  if (fxLevel() > 0) fx.burst(V3().set(d.x, 1.1, DUEL_Z + 0.1), [0xffffff, 0xc8b0ff], 10, 2.4, 0.05, 0.3);
+  sfx.hit(false); hitstop = Math.max(hitstop, fr(6));
+  floater(d.F.u, d.hp > 0 ? 'Understudy' : 'Understudy!', 'state st-lift', 0.1);
+  if (D.train) D.train.decoyHit = (D.train.decoyHit || 0) + 1;
+  if (d.hp <= 0) decoyGo(D, d, 'struck');
+}
+// a strike's box [a, b] x [y0, y1] by F: a decoy of the rival's, no further from F than the rival, takes it
+function decoyBlocks(D, F, O, a, b, y0, y1) {
+  if (!D.decoys.length) return null;
+  const far = (O.x - F.x) * F.dir;
+  return D.decoys.find(d => d.side !== F.side && d.hp > 0 && !(b < d.x - DECOY_W || a > d.x + DECOY_W || y1 < 0 || y0 > 1.9) && (d.x - F.x) * F.dir <= far + 0.1) || null;
+}
+function decoyStep(D, dt) {
+  for (let i = D.decoys.length - 1; i >= 0; i--) {
+    const d = D.decoys[i]; if (!d) continue;
+    d.t += dt; d.life -= dt;
+    if (d.life <= 0) { decoyGo(D, d, 'expired'); continue; }
+    const O = D.f[foe(d.side)], V = d.vis;
+    d.dir = Math.sign(O.x - d.x) || d.dir;
+    if (V) {
+      V.g.position.set(d.x, 0, DUEL_Z - 0.05); V.g.rotation.y = d.dir > 0 ? Math.PI / 2 - 0.28 : -Math.PI / 2 + 0.28;
+      const fade = Math.min(1, d.t / 0.15, d.life / 0.3);
+      for (const mt of [V.rig.mat, V.rig.gmat]) if (mt) mt.opacity = 0.5 * fade * (d.hp < d.hpMax ? 0.7 + 0.3 * Math.sin(d.t * 30) : 1);
+      V.P.update(dt, { torso: [Math.sin(d.t * 2.1) * 0.03, 0, 0], head: [0, Math.sin(d.t * 1.3) * 0.08, 0] });
+    }
+  }
+}
+// its pushbox: the rival on the ground can't walk through it (nor it through a wall: they're pushed clear of it)
+function decoyPush(D) {
+  for (const d of D.decoys) {
+    const O = D.f[foe(d.side)]; if (airborne(O) || O.mode === 'down' || ghosting(O)) continue;
+    const gap = (O.hw || HW) + DECOY_W * 0.92, dx = O.x - d.x;
+    if (Math.abs(dx) >= gap) continue;
+    const s = dx === 0 ? -d.dir : Math.sign(dx);
+    O.x = clamp(d.x + s * gap, -STAGE_X, STAGE_X);
+  }
+}
+
+/* ------------------------------------------------------------ installs -- */
+// Method Acting and The World Is a Stage (data aimInst: { kind, dur }): F.inst counts down (the HUD's install bar),
+// F.instKind says which. They don't stack. Method Acting: full Composure, slower drain, faster settling, half the
+// kick after an impact. The stage: three spotlights on the floor (where they stood and either side) that settle the
+// Spotlight faster near them, and afterimages on his normals.
+function aimInstStart(D, F, O, m) {
+  const k = m.aimInst, A = F.aim;
+  F.inst = F.instMax = fr(k.dur); F.instKind = k.kind;
+  if (k.kind === 'method' && A) { A.comp = A.cfg.comp; A.depT = 0; }
+  if (k.kind === 'stage') { F.spots = [-2.4, 0, 2.4].map(dx => clamp(O.x + dx, -STAGE_X + 0.3, STAGE_X - 0.3)); spotsShow(F, true); }
+  floater(F.u, k.kind === 'method' ? 'Method Acting' : 'The World Is a Stage', 'state big burstf', 0.4);
+  if (D.train) D.train.inst = { t: D.simT, kind: k.kind };
+}
+function aimInstTick(D, F, dts) {
+  F.inst -= dts;
+  const u = F.u;
+  if (fxLevel() > 0 && u.alive && rnd() < dts * 8) {
+    const w = worldOf(u);
+    fx.spawn(V3().set(w.x + (rnd() - 0.5) * 0.8, 0.3 + rnd() * 1.8, w.z + (rnd() - 0.5) * 0.5), { col: F.instKind === 'method' ? 0xffd870 : 0xfff0c0, size: 0.04, life: 0.5, g: -0.6 });
+  }
+  if (F.instKind === 'stage' && F.spots) spotsShow(F, true);
+  if (F.inst <= 0) {
+    F.inst = 0; floater(u, F.instKind === 'method' ? 'Curtain' : 'House lights', 'miss', 0.2);
+    if (F.instKind === 'stage') { spotsShow(F, false); F.spots = null; }
+    F.instKind = null;
+  }
+}
+// an afterimage: a gold see-through copy of him in the move's pose, a step behind, fading (built once per unit)
+// an afterimage of him in a pose (o: x, the pose, how long it lasts)
+function echoShow(F, m, o = {}) {
+  const u = F.u;
+  if (!u.echoRig) {
+    const rig = buildFighter(u.d.look || u.key), g = new THREE.Group(); g.add(rig.root);
+    for (const mt of [rig.mat, rig.gmat]) if (mt) { mt.transparent = true; mt.opacity = 0.4; mt.depthWrite = false; }
+    u.echoRig = { rig, g, P: new Poser(rig), t: 0 }; scene.add(g);
+  }
+  const E = u.echoRig, lilac = o.col === 'lilac';
+  E.rig.mat.color.setHex(lilac ? 0xc8b0ff : 0xffe08a); if (E.rig.mat.emissive) lilac ? E.rig.mat.emissive.setRGB(0.12, 0.08, 0.2) : E.rig.mat.emissive.setRGB(0.3, 0.22, 0.05);
+  E.P.set(P_(o.pose || m.pose) || u.stance, 0.0001); E.P.update(0.001); E.t = E.t0 = o.t ?? 0.3; E.g.visible = true;
+  E.g.position.set(o.x ?? F.x - F.dir * 0.3, F.y, DUEL_Z - 0.1); E.g.rotation.y = u.g.rotation.y;
+}
+function echoTick(u, dt) {
+  const E = u.echoRig; if (!E || !E.g.visible) return;
+  E.t -= dt; if (E.t <= 0) { E.g.visible = false; return; }
+  E.P.update(dt);
+  for (const mt of [E.rig.mat, E.rig.gmat]) if (mt) mt.opacity = 0.4 * Math.min(1, E.t / Math.min(E.t0 || 0.3, 0.3));   // it holds, then fades in its last 0.3 s
+}
+const SPOT_GEO = new THREE.CylinderGeometry(0.55, 0.75, 0.04, 28);
+function spotsShow(F, on) {
+  const u = F.u;
+  if (!on) { if (u.spotVis) for (const o of u.spotVis) o.visible = false; return; }
+  if (!u.spotVis) u.spotVis = [0, 1, 2, 3].map(() => { const o = new THREE.Mesh(SPOT_GEO, new THREE.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); scene.add(o); return o; });
+  // the three spots, and a fourth that follows him round the stage
+  u.spotVis.forEach((o, i) => { const x = i === 3 ? F.x : F.spots[i]; o.visible = x != null; if (x != null) { o.position.set(x, 0.03, DUEL_Z); o.material.opacity = (i === 3 ? 0.18 : 0.25) + 0.1 * Math.sin(clock * 4 + i); } });
+}
+
+/* ------------------------------------------------------- resource moves -- */
+// Wind the Watch (data type 'recharge'): cues come back one at a time, the first once the start-up is done, one more
+// every `every` frames while the button stays held, up to the maximum; then `rc` frames out. Each restored cue opens a
+// short window (bnd frames) where the move can be cancelled. `all`: every cue, one every `every` frames, on a fixed
+// clock (the EX). Hit out of it, the cues already back stay.
+function rechargeStep(D, F, O, m, dts) {
+  const R = F.u.d.resource || { max: 6 }, every = fr(m.every || 10);
+  m.bnd = Math.max(0, (m.bnd || 0) - dts);
+  m.rt = (m.rt || 0) + dts;
+  const holding = m.all || (m.holdBtn && (m.ev ? F.hold.btn[m.holdBtn] === m.ev.t : held(F, m.holdBtn)));
+  if (m.rt >= every - 1e-9) { m.rt -= every; if (holding && F.res < R.max) rechargeOne(D, F, m); }
+  if (!m.all && (!holding || F.res >= R.max) && !m.ended) { m.ended = true; m.phase = 'rc'; m.t = m.st + m.ac; }
+}
+function rechargeOne(D, F, m) {
+  const R = F.u.d.resource || { max: 6 };
+  if (F.res >= R.max) return;
+  F.res++; m.bnd = fr(m.bndF || 3); m.got1 = true;
+  const at = palmOf(F.u, 'R') || chest(F.u);
+  if (fxLevel() > 0) { fx.burst(at, [0xffd870, 0xffffff], 8, 1.4, 0.04, 0.3, 0); fx.ring(at, 0xffd870, 0.5, 0.2); }
+  sfx.ui(); if (D.train) D.train.recharged = (D.train.recharged || 0) + 1;
+}
+// Between Acts (data type 'focus'): `gain` Composure once the start-up is done; held, `rate` a second more for up to
+// `holdMax` frames; let go and it ends after `min` frames of that. No targeting through it.
+function focusStep(D, F, O, m, dts) {
+  const A = F.aim; if (!A) return;
+  const holding = !!m.holdBtn && (m.ev ? F.hold.btn[m.holdBtn] === m.ev.t : held(F, m.holdBtn));
+  const ft = m.t - m.st;
+  if (holding && ft < fr(m.holdMax || 60)) { A.comp = Math.min(A.cfg.comp, A.comp + (m.rate || 30) * dts); if (fxLevel() > 0 && rnd() < dts * 12) fx.rise(worldOf(F.u), [0xffd870, 0xfff0c0], 1, 1.4, 0.4); return; }
+  if (ft >= fr(m.min || 2) - 1e-9 && !m.ended) { m.ended = true; m.phase = 'rc'; m.t = m.st + m.ac; }
+}
+function focusGain(D, F, m) {
+  const A = F.aim; if (!A) return;
+  A.comp = m.full ? A.cfg.comp : Math.min(A.cfg.comp, A.comp + (m.gain || 50)); A.depT = 0;
+  if (m.lowDrain) A.lowDrain = fr(m.lowDrain);
+  floater(F.u, m.full ? 'Composure full' : '+' + (m.gain || 50) + ' composure', 'state st-launch', 0.2);
+  if (fxLevel() > 0) { fx.ring(worldOf(F.u), 0xffd870, 1.6, 0.4); fx.rise(worldOf(F.u), [0xffd870, 0xfff0c0, 0xffffff], 16, 2, 0.5); }
+  sfx.heal();
+}
+
+/* -------------------------------------------------------------- drawing -- */
+// the Spotlight: a ring the size of where the impact can land (radius + instability), red when wide, gold, then white
+// and steady; a dot where it lands now; four ticks that turn with the instability; a second, six-sided ring in
+// precision; a faint beam from above. A cursed rival's ring gets a violet edge.
+function aimDraw(D, F, dt) {
+  const A = F.aim, u = F.u;
+  const show = A && A.st !== 'off' && D.live && !D.ending && !D.cine && !D.paused && u.alive;
+  if (!show) { if (u.aimVis) u.aimVis.g.visible = false; return; }
+  if (!u.aimVis) {
+    const g = new THREE.Group(), add = (geo, col, o = 0.85) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); g.add(m); return m; };
+    const ring = add(new THREE.RingGeometry(0.9, 1, 48), 0xffd870), hex = add(new THREE.RingGeometry(0.62, 0.7, 6), 0xffffff, 0.9), curse = add(new THREE.RingGeometry(1.02, 1.1, 48), 0x9a4ad0, 0.7);
+    const dot = add(new THREE.CircleGeometry(0.07, 16), 0xffffff, 1), ticks = new THREE.Group(); g.add(ticks);
+    for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.2), ring.material); t.position.set(Math.cos(k * Math.PI / 2) * 1.12, Math.sin(k * Math.PI / 2) * 1.12, 0); t.rotation.z = k * Math.PI / 2 + Math.PI / 2; ticks.add(t); }
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    g.add(beam); scene.add(g);
+    u.aimVis = { g, ring, hex, curse, dot, ticks, beam };
+  }
+  const V = u.aimVis, c = A.cfg, mv = aimMove(F, A.st === 'prec'), r0 = (mv && mv.r) || 0.4;
+  const O = D.f[foe(F.side)], [dx, dy] = aimDot(A), R = r0 + A.i * c.wobble;
+  const fade = A.st === 'enter' ? clamp(A.t / Math.max(fr(c.enter), 1e-3), 0, 1) : A.st === 'exit' ? 1 - clamp(A.t / Math.max(fr(c.exit), 1e-3), 0, 1) : 1;
+  const meth = F.inst > 0 && F.instKind === 'method', bright = meth ? 1.25 : 1;
+  V.g.visible = true; V.g.position.set(0, 0, DUEL_Z + 0.4);
+  V.ring.position.set(A.cx, A.cy, 0); V.ring.scale.setScalar(R);
+  const col = A.i > 0.6 ? 0xff5a4a : A.i > 0.15 ? 0xffc84a : 0xfff6e0;
+  V.ring.material.color.setHex(col); V.ring.material.opacity = Math.min(1, (0.45 + 0.4 * (1 - A.i) + 0.12 * Math.sin(clock * (8 + 12 * A.i))) * fade * bright);
+  V.ticks.position.copy(V.ring.position); V.ticks.scale.setScalar(R); V.ticks.rotation.z = A.th * 0.5;
+  V.hex.visible = A.st === 'prec' || (A.st === 'enter' && A.to === 'prec'); V.hex.position.set(A.cx, A.cy, 0.01); V.hex.scale.setScalar(Math.max(0.35, R * 0.8)); V.hex.rotation.z = -A.th * 0.3;
+  V.hex.material.opacity = 0.9 * fade;
+  V.curse.visible = O.curse > 0; V.curse.position.copy(V.ring.position); V.curse.scale.setScalar(R); V.curse.material.opacity = 0.6 * fade;
+  V.dot.position.set(dx, dy, 0.02); V.dot.scale.setScalar(A.i <= c.markHit ? 1.4 : 1); V.dot.material.opacity = fade; V.dot.material.color.setHex(A.st === 'prec' ? 0xbfe8ff : 0xffffff);
+  V.beam.position.set(A.cx, A.cy + 4, -0.05); V.beam.scale.set(R * 1.1, 1, 1); V.beam.material.opacity = (A.st === 'prec' ? 0.1 : 0.06) * fade * bright;
+  // the side's own tint on the ticks in a mirror match (the dot and ring stay readable)
+  V.ticks.children.forEach(t => { t.material = V.ring.material; });
+}
+// what targeting, Typecast and the stage draw, every frame the game runs (hitstop keeps them where they are)
+function aimFrame(dt) {
+  const D = battle && battle.duel; if (!D || !D.f || !D.f.A) return;
+  for (const s of ['A', 'B']) { const F = D.f[s]; if (F.aim) aimDraw(D, F, dt); curseDraw(F, dt); if (F.u.echoRig) echoTick(F.u, dt); }
+}
+// the arm that holds the baton points at the impact for a moment (an additive layer over whatever the body is doing)
+function aimArmAdd(u, F, add) {
+  const A = F && F.aim; if (!A || A.arm <= 0 || !A.armAt) return;
+  const w = clamp(A.arm / fr(6), 0, 1), cur = u.poser.cur;
+  const sh = worldOf(u, 'uArmR'), ang = Math.atan2(A.armAt[1] - sh.y, Math.abs(A.armAt[0] - sh.x)) * 180 / Math.PI;
+  const tgt = { uArmR: [(-90 - clamp(ang, -40, 70)) * Math.PI / 180, 0, -0.1], fArmR: [-0.08, 0, 0], handR: [1.5, 0, 0] };
+  for (const n in tgt) if (cur[n]) { const o = add[n] || [0, 0, 0]; add[n] = [0, 1, 2].map(i => o[i] + (tgt[n][i] - cur[n][i]) * w); }
+}
+
 /* --------------------------------------------------------- scene props -- */
 // A cinematic's crowd: creatures and great jaws that are only for show (no boxes, no hits). They live on the
 // duel, step with the scene, and go when it ends. model: a creature kind or a list (as a creature's), or
@@ -3730,6 +4449,14 @@ function propAdd(D, model, o = {}) {
     const obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
     obj.add(yaw); yaw.add(pitch); pitch.add(h.root); scene.add(obj);
     v = { obj, yaw, pitch, cs: [], head: h };
+  } else if (model === 'panel') {                                                      // Caprice's panels: a pane of light in a gold frame
+    const root = new THREE.Group(), col = o.col ?? 0xffd870;
+    const face = new THREE.Mesh(PANEL_GEO, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    const edge = new THREE.LineSegments(PANEL_EDGE, new THREE.LineBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.95, toneMapped: false }));
+    root.add(face, edge);
+    const obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
+    obj.add(yaw); yaw.add(pitch); pitch.add(root); scene.add(obj);
+    v = { obj, yaw, pitch, cs: [], panel: { root, face, edge, col } };
   } else v = beastModel({ model });
   const p = { v, t: 0, life: o.life ?? 9, x: o.x ?? 0, y: o.y ?? 0, z: o.z ?? 0, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g || 0,
     dir: o.dir ?? 1, scale: o.scale ?? 1, pitch: o.pitch || 0, roll: o.roll || 0, open: o.open ?? 0.2, run: o.run ?? 0, flap: o.flap ?? 1, rise: o.rise ?? 1,
@@ -3737,10 +4464,16 @@ function propAdd(D, model, o = {}) {
   (D.props || (D.props = [])).push(p); propPlace(p);
   return p;
 }
+const PANEL_GEO = new THREE.PlaneGeometry(1.0, 0.62), PANEL_EDGE = new THREE.EdgesGeometry(PANEL_GEO);
 function propPlace(p) {
   const v = p.v; if (!v) return;
   v.obj.position.set(p.x, p.y, DUEL_Z + BZ + p.z); v.obj.scale.setScalar(p.scale);
-  v.yaw.rotation.y = v.mouth || v.void ? 0 : p.dir > 0 ? Math.PI / 2 : -Math.PI / 2; v.pitch.rotation.set(p.pitch, 0, p.roll);
+  v.yaw.rotation.y = v.panel ? p.yawA || 0 : v.mouth || v.void ? 0 : p.dir > 0 ? Math.PI / 2 : -Math.PI / 2; v.pitch.rotation.set(p.pitch, 0, p.roll);
+  if (v.panel) {
+    if (p.flash > 0) p.flash -= 1 / 60;
+    v.panel.face.material.opacity = (p.flash > 0 ? 0.8 : 0.3) * p.open; v.panel.edge.material.opacity = 0.95 * p.open;
+    v.panel.face.material.color.setHex(p.flash > 0 ? 0xffffff : v.panel.col);
+  }
   if (v.void) animVoid(v.void, p.rise, p.open, p.t);
   if (v.head) animHead(v.head, p.open);
   if (v.mouth) animMouth(v.mouth, p.open);
@@ -3752,6 +4485,7 @@ function propFree(p) {
   if (v.head) { v.pitch.remove(v.head.root); headPool[v.head.kind].push(v.head); }
   if (v.mouth) { v.pitch.remove(v.mouth.root); mouthPool.push(v.mouth); }
   if (v.void) { v.pitch.remove(v.void.root); voidPool.push(v.void); }
+  if (v.panel) { v.panel.face.material.dispose(); v.panel.edge.material.dispose(); }
   for (const c of v.cs) { if (c.root.parent) c.root.parent.remove(c.root); (beastPool[c.kind] || (beastPool[c.kind] = [])).push(c); }
   p.v = null;
 }
@@ -3958,6 +4692,54 @@ Object.assign(SHOW, {
     return showRun(D, F, 2.0, [[0.1, smoke(16)], [0.6, smoke(10)], [1.1, smoke(5)], [1.6, smoke(2)]]);
   },
 });
+// Caprice: his broken nimbus drifts down out of nowhere and the air under it bends; he steps out of the bend mid-bow,
+// straightens and sets his monocle. His victories: a bow to an audience nobody else can hear; a glance at his watch
+// ("right on time"); a shrug and a stroll off; an argument with his own understudy
+Object.assign(SHOW, {
+  capIntro(D, F) {
+    const u = F.u, x0 = F.x;
+    u.body.visible = false;
+    const halo = (y, n) => () => { if (fxLevel() > 0) { fx.ring(V3().set(x0, y, DUEL_Z), 0xffd870, 0.5, 0.35); fx.burst(V3().set(x0, y, DUEL_Z), STAGE_GOLD, n, 0.4, 0.04, 0.4, 0); } };
+    return showRun(D, F, 2.8, [
+      [0, halo(3.6, 6)], [0.25, halo(3.1, 6)], [0.5, halo(2.7, 8)], [0.75, halo(2.4, 8)],
+      [0.95, () => { if (fxLevel() > 0) { const c = V3().set(x0, 1.1, DUEL_Z); fx.ring(c, 0x8ad8ff, 1.8, 0.5); fx.ring(c, 0xfff6d8, 1.1, 0.4); fx.burst(c, [0xfff6d8, 0x8ad8ff, 0xffd870], 26, 2.2, 0.06, 0.5, 0); } sfx.magic(); }],
+      [1.1, () => { u.body.visible = true; u.poser.set(POSE.bowLow, 0.01); setFace(u, 'calm', 'smile'); }],
+      [1.75, () => { u.poser.set(POSE.monocle, 0.3); sfx.ui(); }],
+      [2.25, () => { floater(u, 'Places, everyone.', 'state st-launch', 0.2); rest(u, 0.4); }],
+    ]);
+  },
+  capBow(D, F) {
+    const u = F.u, x0 = F.x, confetti = n => () => { if (fxLevel() > 0) for (let i = 0; i < n; i++) fx.spawn(V3().set(x0 + (rnd() - 0.5) * 4, 3.2 + rnd() * 0.6, DUEL_Z + (rnd() - 0.5) * 2), { v: V3().set((rnd() - 0.5) * 0.4, -0.6, 0), col: STAGE_GOLD[i % 3], size: 0.05, life: 2.2, g: 0.4, drag: 0.4, shrink: false }); };
+    u.poser.set(POSE.bowLow, 0.4); setFace(u, 'calm', 'smile');
+    return showRun(D, F, 2.4, [[0.1, confetti(30)], [0.3, () => sfx.hit(false)], [0.5, () => sfx.hit(false)], [0.7, () => sfx.hit(false)], [0.8, confetti(20)],
+      [1.4, () => { u.poser.set(POSE.monocle, 0.3); floater(u, 'Thank you, thank you.', 'state st-launch', 0.2); }]]);
+  },
+  capWatch(D, F) {
+    const u = F.u;
+    u.poser.set(POSE.windWatch, 0.35);
+    return showRun(D, F, 2.2, [[0.5, () => { sfx.ui(); const h = palmOf(u, 'L') || chest(u); if (fxLevel() > 0) fx.burst(h, STAGE_GOLD, 6, 0.5, 0.04, 0.3, 0); }],
+      [0.9, () => floater(u, 'Right on time.', 'state st-launch', 0.2)], [1.5, () => u.poser.set(POSE.leanBack, 0.4)]]);
+  },
+  capShrug(D, F) {
+    const u = F.u, s = F.dir, x0 = u.g.position.x;
+    u.poser.set(POSE.shrug, 0.3); setFace(u, 'calm', 'smile');
+    return showRun(D, F, 2.4, [[0.4, () => floater(u, 'Was that the whole act?', 'state st-launch', 0.2)],
+      [1.1, () => { u.yawT = s > 0 ? -Math.PI / 2 : Math.PI / 2; u.poser.set(POSE.stroll, 0.25); tween(1.2, k => { u.g.position.x = x0 - s * 1.5 * k; }); }],
+      [1.4, () => { u.poser.set(POSE.strollB, 0.28); sfx.step(); }], [1.7, () => { u.poser.set(POSE.stroll, 0.28); sfx.step(); }], [2.0, () => { u.poser.set(POSE.strollB, 0.28); sfx.step(); }]]);
+  },
+  // his understudy steps out beside him and they argue over who did it
+  capDouble(D, F) {
+    const u = F.u, s = F.dir;
+    u.poser.set(POSE.oneFinger, 0.3);
+    return showRun(D, F, 2.6, [
+      [0.1, () => { echoShow(F, { pose: 'shrug' }, { x: u.g.position.x + s * 1.0, t: 2.4, col: 'lilac' }); u.echoRig.g.rotation.y = u.g.rotation.y + Math.PI; sfx.magic(); }],
+      [0.5, () => floater(u, 'I had them first.', 'state st-launch', 0.2)],
+      [1.2, () => { const E = u.echoRig; if (E) { E.P.set(POSE.oneFinger, 0.2); } u.poser.set(POSE.shrug, 0.3); }],
+      [1.5, () => floater(u, '…Fine. We both did.', 'state st-down', 0.35)],
+      [2.0, () => u.poser.set(POSE.laugh, 0.3)],
+    ]);
+  },
+});
 async function playIntros(D) {
   await Promise.all(['A', 'B'].map(sd => { const F = D.f[sd], n = F.u.d.intro; return n && SHOW[n] ? SHOW[n](D, F) : null; }));
 }
@@ -4098,6 +4880,78 @@ const PFX = {
     fx.rise(worldOf(F.u), [0x1a1418, 0x2a2430, 0x4a4048, 0x6a2030], 34, 1.2, 0.7); sfx.magic();
   },
 };
+// Caprice's beats (SCENE.applause, punchline)
+Object.assign(PFX, {
+  houseDim(D, F, O) { document.body.classList.add('housedim'); fx.burst(batonTip(F.u), STAGE_GOLD, 14, 1.4, 0.05, 0.4, -1); sfx.magic(); },
+  // spotlights ring them: five rings close in from all sides
+  spotRing(D, F, O) {
+    const c = chest(O.u);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, at = V3().set(c.x + Math.cos(a) * 1.1, c.y + Math.sin(a) * 0.9, DUEL_Z + 0.3); fx.ring(at, i % 2 ? 0xffd870 : 0xfff6d8, 0.7, 0.5); }
+    fx.ring(c, 0xffd870, 2.2, 0.5); sfx.ui();
+  },
+  applauseBeat(D, F, O) {
+    const c = chest(O.u), at = V3().set(c.x + (rnd() - 0.5) * 0.5, c.y + (rnd() - 0.4) * 0.6, DUEL_Z + 0.3);
+    fx.burst(at, STAGE_GOLD.concat([0xffffff]), 16, 3.2, 0.06, 0.35, 0); fx.ring(at, 0xffd870, 1.1, 0.2);
+    fx.burst(batonTip(F.u), STAGE_GOLD, 4, 0.8, 0.04, 0.25, 0); sfx.hit(true); shake(0.1);
+  },
+  batonGlow(D, F, O) { fx.burst(batonTip(F.u), STAGE_GOLD.concat([0xffffff]), 22, 1.6, 0.06, 0.5, -1); fx.ring(batonTip(F.u), 0xffd870, 0.9, 0.3); sfx.magic(); },
+  applauseFinale(D, F, O) {
+    const at = chest(O.u);
+    fx.burst(at, STAGE_GOLD.concat([0xffffff, 0xff6aa0]), 70, 8, 0.13, 1.0, 0); fx.ring(at, 0xfff6d8, 5, 0.6); fx.ring(at, 0xffd870, 3.2, 0.5);
+    document.body.classList.remove('housedim'); flashBody('wbflash', 0.1); sfx.boom(); sfx.thud(); shake(0.85);
+  },
+  houseUp(D, F, O) { document.body.classList.remove('housedim'); fx.burst(worldOf(F.u, 'head'), [0xfff6d8, 0xffd870], 6, 0.6, 0.04, 0.3, 0); sfx.ui(); },
+  // the colour goes out of the world; his understudy and his marks are gone
+  worldStill(D, F, O) {
+    document.body.classList.add('mono'); sfx.art(); shake(0.1);
+    for (const d of D.decoys.filter(d => d.F === F)) decoyGo(D, d, 'cleared');
+    if (F.aim && F.aim.mark) { markGo(F.aim.mark, 'cleared'); F.aim.mark = null; }
+    fx.burst(worldOf(F.u, 'head'), [0xfff6d8, 0x8ad8ff], 12, 1.0, 0.05, 0.5, 0);
+  },
+  lookOver(D, F, O) { fx.burst(worldOf(F.u, 'head'), [0xfff6d8, 0xffd870], 6, 0.5, 0.04, 0.3, 0); sfx.ui(); },
+  // gold panels open all round them: frames of other endings
+  panelsOpen(D, F, O) {
+    document.body.classList.add('monosoft');
+    const c = chest(O.u);
+    for (let i = 0; i < 10; i++) {
+      const a0 = i / 10 * TAU, r = 1.3 + (i % 3) * 0.35, h = (i % 4 - 1.5) * 0.45, tilt = (rnd() - 0.5) * 0.8;
+      propAdd(D, 'panel', { life: 1.4, tag: 'panel', col: i % 3 ? 0xffd870 : 0x8ad8ff, scale: 0.7 + (i % 3) * 0.15, upd(p, dt) {
+        const k = Math.min(1, p.t / 0.25), a = a0 + p.t * 0.6;
+        p.x = c.x + Math.cos(a) * r * k; p.y = c.y + h * k + Math.sin(p.t * 2 + i) * 0.05; p.z = Math.sin(a) * r * 0.6 * k;
+        p.roll = tilt; p.pitch = Math.sin(a) * 0.4; p.yawA = -a * 0.5; p.open = k;
+      } });
+    }
+    fx.ring(c, 0xffd870, 3, 0.5); sfx.magic();
+  },
+  panelHit(D, F, O) {
+    const c = chest(O.u); fx.burst(c, [0xffffff, 0xffd870, 0x8ad8ff], 18, 3.4, 0.06, 0.35, 0); fx.ring(c, 0x8ad8ff, 1.2, 0.2);
+    const ps = propsTagged(D, 'panel'); if (ps.length) { const p = ps[(rnd() * ps.length) | 0]; p.flash = 0.12; }
+    sfx.hit(true); shake(0.14);
+  },
+  // he snaps his fingers: every panel folds into one point
+  punchSnap(D, F, O) {
+    const c = chest(O.u);
+    for (const p of propsTagged(D, 'panel')) { const x0 = p.x, y0 = p.y, z0 = p.z, t0 = p.t; p.life = t0 + 0.26; p.upd = (q) => { const k = Math.min(1, (q.t - t0) / 0.24); q.x = lerp(x0, c.x, k); q.y = lerp(y0, c.y, k); q.z = lerp(z0, 0, k); q.open = 1 - k * 0.7; q.scale = Math.max(0.05, q.scale * (1 - k * 0.2)); }; }
+    fx.burst(palmOf(F.u, 'L') || chest(F.u), [0xffffff, 0xffd870], 8, 1.2, 0.04, 0.25, 0); sfx.ui(); sfx.magic();
+  },
+  punchErupt(D, F, O) {
+    const b = document.body.classList; b.remove('mono', 'monosoft'); b.add('gcflash'); later(0.24, () => b.remove('gcflash'));
+    const at = chest(O.u);
+    fx.burst(at, [0xffffff, 0xffd870, 0x8ad8ff, 0xfff6d8], 90, 9, 0.14, 1.1, 0); fx.ring(at, 0xffffff, 5.5, 0.6); fx.ring(at, 0x8ad8ff, 3.6, 0.5); fx.ring(at, 0xffd870, 2.2, 0.4);
+    sfx.boom(); sfx.thud(); shake(0.95);
+  },
+  // the joke lands: he laughs; his Composure is back
+  punchLaugh(D, F, O) {
+    if (F.aim) { F.aim.comp = F.aim.cfg.comp; F.aim.depT = 0; aimLog(F, 'restored'); }
+    fx.burst(worldOf(F.u, 'head'), [0xfff6d8, 0xffd870], 10, 0.9, 0.04, 0.4, -0.5); sfx.ui();
+  },
+});
+const STAGE_GOLD = [0xffd870, 0xfff6d8, 0xe8be4a];
+// the tip of his baton (the hand when he holds none)
+function batonTip(u) {
+  const w = u.rig && u.rig.parts.wpnR; if (!w) return palmOf(u, 'R') || chest(u);
+  w.updateWorldMatrix(true, false); return V3().set(0, 0, 0.6).applyMatrix4(w.matrixWorld).setZ(DUEL_Z);
+}
 const WRATH = [0x3a1448, 0x7a2ad0, 0xff3040, 0x9a1e2e], ASHES = [0x8e8a86, 0xc8c2ba, 0x4a4642];
 function eyesFlare(u) { const h = worldOf(u, 'head'); h.y += 0.08; fx.burst(h, [0xff3040, 0xffb0a0], 10, 0.8, 0.04, 0.3, 0); }
 function flashBody(cls, s) { if (fxLevel() === 0) return; document.body.classList.add(cls); later(s, () => document.body.classList.remove(cls)); }
@@ -4344,12 +5198,14 @@ function assistLeave(u) {
 // or is worked out from what it does. Its tactic sets how often it guards, evades, punishes and presses in.
 function aiKit(C) {
   if (C.ai) return C.ai;
-  const K = { poke: [], antiair: [], launcher: [], ender: [], reversal: [], zoning: [], mixup: [], approach: [], air: [], airEnd: [], super: [], otg: [], all: [], buff: [], command: [], recall: [] };
+  const K = { poke: [], antiair: [], launcher: [], ender: [], reversal: [], zoning: [], mixup: [], approach: [], air: [], airEnd: [], super: [], otg: [], all: [], buff: [], command: [], recall: [], setup: [] };
   for (const m of C.list) {
     if (m.type === 'buff' && m.ai && m.ai.includes('buff')) { K.buff.push(m); continue; }
     if (m.need) { K[m.need === 'command' ? 'command' : 'recall'].push(m); continue; }
     // never picked: follow-ups (their parent picks them), shields, stances, and a ritual (the Vigil: 25 s sitting still)
     if (m.only || m.kind === 'shield' || ['buff', 'counter', 'trap', 'reflect', 'brake', 'vigil'].includes(m.type)) continue;
+    // set-ups (Caprice's watch, a rest, his understudy, a mark, his shows): picked by their own rules (aiSetup), never as a punish
+    if (m.ai && m.ai.includes('setup')) { K.setup.push(m); continue; }
     const oh = m.onHit || {}, tags = new Set(m.ai || []);
     if (!m.ai) {
       if (m.type === 'shot') tags.add('zoning');
@@ -4380,6 +5236,7 @@ function folReach(F, O, x) {
 function aiFits(D, F, O, m, ctx) {
   const air = airborne(F), near = isNear(F, O);
   const c = m.cmds.find(c => !!c.air === air && (!c.prox || (c.prox === 'c') === near)) || m.cmds.find(c => !!c.air === air);
+  if (m.status === 'curse' && O.curse > 1) return false;                     // Typecast: not on a rival still cursed
   return !!c && canDo(D, F, O, m, c, ctx, null);
 }
 // would it reach them from here (extra: metres a kara cancel adds)
@@ -4389,6 +5246,8 @@ function inReach(F, O, m, extra = 0) {
   if (m.quake) return !airborne(O) && O.mode !== 'down' && dist < (m.quake.speed || 14) * (m.quake.life || 1.2) + (m.reach || 1.2);
   if (m.type === 'shot') return dist > 1.2 && dist < (m.speed || 15) * (m.life || 1.6) + 0.5;
   if (m.type === 'drop') return true;
+  if (m.type === 'impact') return dist > 0.3;                                // a strike that lands on them wherever they are (Caprice)
+  if (['recharge', 'focus', 'decoy', 'mark'].includes(m.type) || m.toAim || m.aimInst) return true;   // a set-up: the caller decides when
   if (m.type === 'reflect') return false;                                     // only against a shot (think)
   if (m.type === 'buff' || m.need) return true;                              // an install; a creature command (the caller checks the creatures)
   if (m.type === 'summon') {
@@ -4546,6 +5405,7 @@ function aiAnswer(D, F, O, th, fwd, air, ten) {
 function think(D, F, O) {
   const P = F.P, dist = Math.abs(O.x - F.x), fwd = Math.sign(O.x - F.x) || F.dir, K = aiKit(F.C), air = airborne(F);
   const om = O.mode === 'atk' && O.mv ? O.mv : null, ten = battle.tension[F.side], C = F.C.moves;
+  if (F.aim && F.ai.eHeld && (HURT.includes(F.mode) || F.mode === 'thrown')) { aiBtn(F, 'E', true); F.ai.eHeld = 0; }   // hit: let go of E
   if (F.mode === 'thrown') { if (F.techT > 0 && rnd() < P.tech * 0.8) addPend(F, { kind: 'do', id: '#tech', t: clock }); return; }
   if (HURT.includes(F.mode)) {
     const oc = D.combo[O.side];
@@ -4566,7 +5426,9 @@ function think(D, F, O) {
     if (C.shield && ten >= TENSION.shieldBs && rnd() < 0.04 * F.lv.def) return aiDo(F, 'shield', 'guard');
     return;
   }
-  if (!['idle', 'walk', 'crouch', 'guard', 'air', 'dash'].includes(F.mode)) return;
+  if (!['idle', 'walk', 'crouch', 'guard', 'air', 'dash'].includes(F.mode)) { if (F.aim && F.ai.eHeld) aiAim(D, F, O, dist, null, air, ten); return; }
+  // a targeting fighter: the Spotlight first (it can't guard while it's up)
+  if (F.aim && aiAim(D, F, O, dist, aiThreat(D, F, O), air, ten)) return;
   // a Shield that caught something: the counter
   if (F.shOk > 0 && C.shieldCounter && rnd() < P.punish) return aiDo(F, 'shieldCounter');
   // something coming: guard it, Shield it, beat it with an invincible move, or get away
@@ -4675,6 +5537,7 @@ function aiNeutral(D, F, O, dist, fwd, K) {
   if (K.command.length && D.ents.length && D.ents.some(e => e.F === F && e.def.cmd && !e.committed && !e.go && Math.abs(e.x - O.x) < 1.1 && !airborne(O)) && rnd() < 0.7) {
     const c = aiPick(D, F, O, K.command, 'neutral'); if (c) return aiDo(F, c.id, 'neutral');
   }
+  if (K.setup.length && aiSetup(D, F, O, dist, K)) return;
   if (K.buff.length && dist > 3 && rnd() < (F.u.d.resource && F.res <= 2 ? 0.35 : 0.06)) { const b = aiPick(D, F, O, K.buff, 'neutral'); if (b) return aiDo(F, b.id, 'neutral'); }
   if (dist > 3 && K.zoning.length && (T === 'keep' ? r < 0.6 : r < 0.18)) { const z = aiPick(D, F, O, K.zoning, 'neutral'); if (z) return aiDo(F, z.id, 'neutral'); }
   const grappler = (F.u.d.ai || {}).style === 'grapple';
@@ -4707,6 +5570,41 @@ function aiNeutral(D, F, O, dist, fwd, K) {
   if (dist < want - 0.8) { if (T === 'keep' && F.mvk.backdash !== 'none' && r < 0.5) return aiDash(F, -fwd); return aiWalk(F, -fwd, 0.25); }
   if (T === 'counter' && r < 0.5) return aiBlock(F, 0.35, rnd() < 0.35);
   return aiWalk(F, rnd() < 0.6 ? fwd : -fwd, 0.2);
+}
+// Caprice's Spotlight, as a player plays it: E held brings it up, let go when it has settled (a better CPU waits for
+// a steadier one), one cue a press; 2E puts it down when they come close or something is coming (it can't guard),
+// or when the cues or the Composure run out; a cue that lands is followed by another, or by Thunderous Applause
+function aiAim(D, F, O, dist, th, air, ten) {
+  const A = F.aim, AI = F.ai, P = F.P, on = ['enter', 'std', 'prec'].includes(A.st);
+  const press = down => { F.hold.x = 0; AI.walk = 0; F.hold.down = down; AI.downT = down ? 0.12 : 0; pushDir(F.ih, clock, 0, down ? -1 : 0); aiBtn(F, 'E'); if (down) aiBtn(F, 'E', true); };
+  if (AI.eHeld) {
+    if (A.st === 'off' || A.st === 'exit') { aiBtn(F, 'E', true); AI.eHeld = 0; return false; }
+    const steady = 0.08 + 0.3 * (1 - P.punish), stun = HURT.includes(O.mode) && O.mode !== 'down';
+    if (A.i <= steady || stun || clock - AI.eHeld > 1.3 || (th && th.t < 0.5)) { aiBtn(F, 'E', true); AI.eHeld = 0; }
+    return true;
+  }
+  if (F.mode !== 'idle' && F.mode !== 'walk' && F.mode !== 'crouch' && F.mode !== 'air') return false;
+  // a cue landed and they're reeling: the house rises
+  const C = F.C.moves, stun = (O.mode === 'stun' || O.mode === 'tumble') && D.combo[F.side];
+  if (stun && C.applause && ten >= C.applause.cost && rnd() < 0.45 && aiFits(D, F, O, C.applause, 'neutral')) return aiDo(F, 'applause', 'neutral'), true;
+  if (on && ((th && th.t < 0.6) || dist < 1.5 || (O.mode === 'atk' && O.mv && O.mv.phase === 'st' && dist < 2.6) || F.res <= 0 || A.comp < 10)) { if (!air) { press(true); return true; } }
+  const far = dist > 2.2 || stun;
+  if (F.res > 0 && A.depT <= 0 && A.comp >= (on ? 8 : 30) && A.rc <= 0 && far && !(th && th.t < 0.8) && rnd() < (on || stun ? 0.8 : 0.45)) { press(false); AI.eHeld = clock; return true; }
+  return false;
+}
+// his set-ups, from a distance: the watch when the cues run low (all six at once with Tension to spare), a rest when
+// Composure runs low, now and then a show, his understudy, a mark in their path
+function aiSetup(D, F, O, dist, K) {
+  const A = F.aim, C = F.C.moves, ten = battle.tension[F.side], r = rnd();
+  if (!A || dist < 3 || airborne(F)) return false;
+  const go = id => C[id] && aiFits(D, F, O, C[id], 'neutral') ? (aiDo(F, id, 'neutral'), true) : false;
+  if (F.res <= 1 && r < 0.6) return (F.res === 0 && ten >= 50 && rnd() < 0.5 && go('windEX')) || go('wind');
+  if ((A.comp < 35 || A.depT > 0) && r < 0.5) return go('between');
+  if (F.res <= 3 && r < 0.1) return go('wind');                               // topping up only once half are gone
+  if (ten >= 50 && !(F.inst > 0) && r < 0.04) return go(rnd() < 0.5 ? 'method' : 'stage');
+  if (r < 0.03 && F.u.hp > F.u.max * 0.5) return go('understudy');
+  if (r < 0.05 && !A.mark) return go('marker');
+  return false;
 }
 // the training dummy: stands, guards everything (with Faultless Defense if asked), crouch-guards, jumps, or
 // fights back; and techs, if asked
@@ -4925,6 +5823,7 @@ function duelStep(dt) {
     fighterStep(D, A, B, h); if (!D.paused) fighterStep(D, B, A, h);
     if (D.paused) break;
     separate(D); projStep(D, h); beastStep(D, h); dropStep(D, h); trapStep(D, h); assistStep(D, h);
+    if (D.imps.length) impStep(D, h); if (D.decoys.length) decoyStep(D, h);
     if (D.paused) break;
     syncF(A); syncF(B);
     if (D.ending) { if ((D.endT -= h) <= 0) return finishRound(D); continue; }
@@ -4960,7 +5859,7 @@ function timeUp(D) {
 function finishRound(D) {
   if (!D.live) return;
   D.live = false;
-  clearShots(D);
+  clearShots(D); aimClear(D);
   for (const t of D.traps) scene.remove(t.obj); D.traps.length = 0;
   stopAssists(D);
   if (D.end) D.end(D.ending);
@@ -4971,7 +5870,8 @@ function newRound(final) {
   const prev = battle.duel;                                     // what the last round left behind (a ritual's stones)
   document.body.classList.remove('ashen', 'ashhit', 'ashwhite');
   if (prev && prev.f) for (const F of Object.values(prev.f)) if (F && F.vst && F.vst.mesh) { for (const o of F.vst.mesh) scene.remove(o); F.vst = null; }
-  const D = { time: battle.training || !settings.timer ? Infinity : settings.timer, live: false, paused: true, ending: null, endT: 0, final, f: {}, projs: [], drops: [], traps: [], acts: [], ents: [],
+  if (prev && prev.f) aimClear(prev);
+  const D = { time: battle.training || !settings.timer ? Infinity : settings.timer, live: false, paused: true, ending: null, endT: 0, final, f: {}, projs: [], drops: [], traps: [], acts: [], ents: [], imps: [], decoys: [],
     combo: { A: null, B: null }, used: { A: {}, B: {} }, count: { A: {}, B: {} }, end: null, quiet: 0, slots: {}, simT: 0, wallG: { '-1': 0, 1: 0 },
     train: battle.training ? { log: [], lastT: clock, adv: null, last: null } : null };
   battle.duel = D;
@@ -5131,7 +6031,7 @@ function setScreen(name) {
 // leave whatever fight is running, quietly
 function quitBattle() {
   const D = battle && battle.duel;
-  if (D) { clearShots(D); for (const t of D.traps) scene.remove(t.obj); D.traps.length = 0; D.live = false; }
+  if (D) { clearShots(D); aimClear(D); for (const t of D.traps) scene.remove(t.obj); D.traps.length = 0; D.live = false; }
   battle = null; matchTok++; tasks.length = 0; hitstop = 0; slowT = 0; pauseOn = false; keyStack.length = 0;
   for (const id of ['#pause', '#moves', '#controls', '#vs', '#result']) $(id).classList.remove('show');
   document.body.classList.remove('cine', 'duel', 'manual', 'paused', 'watch');
@@ -5144,6 +6044,7 @@ function resetLook(u) {
   u.rig.mat.transparent = false; u.rig.mat.opacity = 1; u.rig.mat.depthWrite = true; u.rig.gmat.transparent = false; u.rig.gmat.opacity = 1;
   u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0);
   setFace(u, 'open', 'flat'); u.flash = 0; u.rig.mat.emissive.setRGB(0, 0, 0); u.busy = false; u.run = false; u.moveId++; u.anchor = null; u.buf = null;
+  aimHide(u);
 }
 // focus a button in an overlay that is fading in (it can't take focus until it is visible)
 function focusIn(b) { if (!b) return; b.focus(); if (document.activeElement !== b) requestAnimationFrame(() => { if (b.isConnected) b.focus(); }); }
@@ -5497,6 +6398,10 @@ function moveTags(m, C) {
 const cmdText = c => cmdHTML(c).replace(/&amp;/g, '&');
 function fdText(m) {
   if (m.kind === 'shield') return `${m.stF}f · ${m.acF} active · ${m.rcF} recovery`;
+  // Caprice: a cue lands a set time after E is let go, whatever his body is doing; a move whose strike is an impact
+  // lands its gathering time after the move's start-up
+  if (m.type === 'impact') return m.only ? `lands ${m.stF}f after the release · ${m.acF} active · ${m.rcF}f before the next` : `${m.stF}f, then ${m.impSt ?? 6}f to land · ${m.impAc ?? 4} active · ${m.rcF} recovery`;
+  if (m.only === 'aim') return 'At once';
   const f = frameData(m), sg = v => (v == null ? '–' : v > 0 ? '+' + v : String(v));
   return `${f.startup}f · ${f.active} active · ${f.recovery} recovery${f.onBlock != null ? ` · ${sg(f.onBlock)} on block` : ''}${f.onHit != null ? ` · ${sg(f.onHit)} on hit` : ''}`;
 }
@@ -5781,7 +6686,8 @@ function trainingPlace() {
   }
   D.wallG = { '-1': 0, 1: 0 };
   for (const s of ['A', 'B']) { endCombo(D, s); for (const sl of D.slots[s]) sl.cd = 0; }
-  clearShots(D); stopAssists(D);
+  clearShots(D); stopAssists(D); aimClear(D);
+  for (const s of ['A', 'B']) { const F = D.f[s]; F.curse = 0; if (F.aim) { F.aim.req = null; F.aim.ps.length = 0; F.aim.rc = 0; } }
 }
 
 /* -------------------------------------------------------------- the match -- */
@@ -5921,6 +6827,7 @@ function tick(gdt) {
     return;
   }
   duelStep(gdt);
+  aimFrame(gdt);
   stepTasks(gdt);
   for (const u of Object.values(units)) unitUpdate(u, gdt);
   contactPass(); holdPass();
@@ -5946,5 +6853,16 @@ async function start(data) {
 window.__game = { units, get battle() { return battle; }, get screen() { return screen; }, sel, settings, openTitle, openSelect, startMatch, togglePause, syncControls, IN, inPress, inBtn, KEYS, simulate, getUnit, CPU, aiDo, addPend, aiBtn, frameData, validate, get clock() { return clock; }, get hitstop() { return hitstop; },
   show: (n, sd) => SHOW[n] ? SHOW[n](battle.duel, battle.duel.f[sd]) : null,
   gap: () => { const D = battle && battle.duel; return D && D.f.A ? bodyGap(D.f.A.u, D.f.B.u) : null; }, palmOf, gripOf, bodyGap, applyStretch, BY,
-  get camera() { return camera; }, ents: () => (battle && battle.duel && battle.duel.ents) || [], clearBeasts: () => { const D = battle && battle.duel; if (D && D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; } }, beastsFor, gateWhy };
+  get camera() { return camera; }, ents: () => (battle && battle.duel && battle.duel.ents) || [], clearBeasts: () => { const D = battle && battle.duel; if (D && D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; } }, beastsFor, gateWhy,
+  aim: { aimDot, aimWhy, aimEnter, aimExit, AIM_DEF, imps: () => (battle && battle.duel && battle.duel.imps) || [], decoys: () => (battle && battle.duel && battle.duel.decoys) || [],
+    // a clean slate for a test: no Spotlight, no impacts, no understudy, no mark, no curse, no show
+    reset() {
+      const D = battle && battle.duel; if (!D) return;
+      for (const ip of D.imps) impFree(ip); D.imps.length = 0; aimClear(D);
+      for (const F of Object.values(D.f)) {
+        F.curse = 0; F.curseMax = 0; F.inst = 0; F.instKind = null; if (F.u.echoRig) F.u.echoRig.g.visible = false;
+        if (F.aim) Object.assign(F.aim, { ...aimNew({}), cfg: F.aim.cfg });
+      }
+      document.body.classList.remove('housedim', 'mono', 'monosoft', 'gcflash');
+    } } };
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});

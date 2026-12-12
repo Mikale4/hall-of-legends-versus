@@ -136,6 +136,13 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 | Scenes play out | A cinematic's blows before its last can't knock out (`keep1`): only its last blow ends the round, so the whole scene is seen. A finishing scene with `finWin` plays its own victory (`finShow`) | [A] |
 | Training health | Options in training: Your health Full / 25 % (refills to that; 25 % opens low-health moves) | [S] |
 | Projectile loop | A hit that clears every shot as it lands (a wall break, a scene starting) emptied the list the shot loop was walking; the loop then read an empty slot and stopped the match with an error (seen in a CPU match). The shot, drop, trap and creature loops skip emptied slots and remove by identity | Bug fix |
+| Targeting (a second state machine) | A character with `aim` data runs a targeting state machine beside the body's, every frame, whatever the body is doing (`AIM_DEF`, `aimStep` in game.js): off, entering, standard or precision, exiting, depleted. A Spotlight eases toward the rival and settles over time; his own movement, his impacts, the rival's speed, a teleport or a turn unsettle it. E is read by its own rules: a press arms an attack after the chord window, its release fires it (a tap is a short hold), one press makes one attack at most, 2E / 4E dismiss on the ground, an E that completes a command belongs to that command. No ordinary block or Faultless Defense while it is up; Shield ends it with a delay. Deterministic: what is drawn is what hits. First used by Caprice (`docs/characters/caprice.md`) | [S], [P] numbers |
+| Impacts (`type: 'impact'`) | A hit that happens at a point by itself (on the Spotlight, or on the rival): its own start-up, active frames, damage, hitstun, wall damage and guard wear, its drawn burst the hitbox. Impacts are projectiles under the projectile rule. A super whose first strike is an impact plays its scene where the rival stands (`remoteCatch`) | [S] |
+| Decoy, mark, status | `type: 'decoy'`: a see-through copy of the owner that takes a strike, shot, creature or impact meant for him (`decoyHp`, `life`, one at a time, `hpCost` never takes the last point). `type: 'mark'`: a placed sign that acts on whoever crosses it. `status: 'curse'`: a timed state on the rival from a shot that does no damage (`statusBlock`: on block too), a HUD tag and a ring | [S] |
+| Move data for AZURE_HERETIC | Documented at the top of `js/caprice.js`: `aim`, `ta` (when a cue may fire during a physical move), `cues` / `comp` / `aimCost` (costs), `toAim` / `aimEnd`, `aimInst` (installs that change the targeting, one at a time), `type: 'recharge'` / `'focus'` (held for more), `hpCost`, `noUniversal` (drop a universal move: his j.E is a cue) | [S], [P] numbers |
+| Second gauge, training line | A character with `aim` shows Composure under its resource on the HUD, and a state tag (targeting, a show and its seconds, a curse on the rival). Training shows the targeting state, Composure, instability, the next cue's wait, the curse, the understudy, the show, why a press was refused, and E's press and release history | [S] |
+| Guard dummy and impacts | The training dummy set to guard now blocks impacts too (`threat()` sees an impact of the rival's near it) | Bug fix |
+| A refused cue | A cue refused under the projectile rule says "Still out" and is used up, like every other refused press; it had waited in the buffer and then vanished | [S] projectile rule |
 
 ### Contact
 
@@ -213,15 +220,17 @@ the command list are computed from the same data, so the move list always matche
 | Dev fighter (`js/testbed.js`) | Done: exercises every feature; not in the roster |
 | First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 133/133 character checks, 55/55 universal checks, CPU matches clean |
 | Dedicated kara macro (optional in the Bulwark spec) | Not done |
-| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Ordeal's raw far gaps up to 0.39 m, shown ~0 except two single distances of his spinning kicks, 0.11-0.14 m), every grab, throw and catch checked on screenshots |
+| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal, Caprice and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Caprice 0.020 m, raw far gaps up to 0.29 m; Ordeal's raw far gaps up to 0.39 m, shown ~0 except two single distances of his spinning kicks, 0.11-0.14 m), every grab, throw and catch checked on screenshots |
 | Key binder (Controls screen, `js/binds.js`) | Done and published: 84/84 unit checks, 33/33 in-browser checks (`bind2.js`) |
-| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); filmed forward, backward and facing left or running |
+| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); Caprice saunters (0.8 m steps at 3.25 m/s, about 4 a second; a run at 6.88 m/s); filmed forward, backward and facing left or running |
 | CPU against projectiles (owner report) | Done: CPU-vs-CPU (`tests/browser/aiproj.js`): projectiles that reached a CPU landed 88-97 % of the time at every difficulty before; after, Hard 26 %, Normal 30 %, Easy 72 % (most of what still lands is mid-combo or a guard crush); Bulwark's shockwave lands 2-5 times a match (was 5-14). Myriad's suite: a Hard CPU takes at most 1 of 10 stags, serpents or crows |
 | Projectile rule (owner, every fighter) | Done: 7 engine checks (`mech.js`: a second shot waits, hit/blocked/expired shots resolve, supers wait with Tension unspent, a volley is one move, assists don't count), Bulwark's Earthshaker waits on his Rampart Wave (`titan.js`), Myriad's creature checks (`myr.js`), CPU matches never have two out (`projsim.js`) |
 | Creature system, character resource, install, scene props | Done (Myriad): 126/126 character checks cover every creature, one at a time, command, recall, held summons, guard protection, expiry, no infinites, shields and RC against summons |
 | Second owner character: Myriad (spec ID BLACK_MENAGERIE), `docs/characters/myriad.md` | Done: 137/137 character checks; all 13 of the spec's combo routes connect (5 fixed at the owner's request); contact and creature audits clean; CPU matches, including a mirror, clean |
 | Third owner character: Ordeal (spec ID WRATHFUL_ASCETIC), `docs/characters/ordeal.md` | Done: 131/131 character checks (every move, the Vigil, the Last Ordeal, input conflicts, both facings, the projectile rule, all 18 of the spec's combo routes, the CPU); 80/80 input unit checks; validator clean; CPU matches clean |
-| Intros and victories | Done for Myriad and Ordeal (an intro and three victories each; Ordeal's Last Ordeal has its own); other characters keep the standard victory pose until they get their own |
+| Fourth owner character: Caprice (spec ID AZURE_HERETIC), `docs/characters/caprice.md` | Done: 159/159 character checks (every move, the targeting system and its input rules, both resources, the curse, the understudy, the shows, the supers' scenes, input conflicts, both facings, the projectile rule, all 13 of the spec's combo routes); validator clean; CPU matches clean |
+| Targeting system, impacts, decoy, mark, curse status | Done (Caprice): a second state machine beside the body's, negative-edge E, two resources (cues, Composure), impacts as projectiles, a decoy entity, a placed mark, a tracking curse, two installs that change the targeting |
+| Intros and victories | Done for Myriad, Ordeal and Caprice (an intro and three victories each, four for Caprice; Ordeal's Last Ordeal and Caprice's Perfect Punchline have their own); other characters keep the standard victory pose until they get their own |
 
 ## 7. Testing
 
@@ -258,6 +267,14 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
   `P:SEQ` types a command during the previous hit's hitstop; a trailing `!` doesn't wait for the hit.
 - `ordshot.js`: Ordeal's look and poses at chosen moments (impacts, the pillar, Hand of the Pyre, the Penances).
 - `ut/validate-ordeal.mjs`, `ut/fdtable-ordeal.mjs` (Node): his validator run and his frame table (markdown).
+- `heretic/`: Caprice's checks (159; A = Caprice, B = the second testbed), assembled by `heretic/build.sh` from `head`,
+  `scen`, `moves`, `aim`, `spec`, `rules`, `combo` and `tail`. `E.hold` / `E.let` / `E.tap` / `E.settle` / `E.land`
+  work the Spotlight; `route(parts)` adds to Ordeal's parts `E+` (press E), `E-` (let go and wait for the impact),
+  `E-!` (let go, don't wait), `wE` (wait until the Spotlight has settled) and `wI` (wait until no impact is out).
+  Every hit of his is recorded with the combo count (`__hl`), so a route shows which hits were cues.
+- `capshot.js`: Caprice's look and poses at chosen moments (front and back, targeting, his normals and specials, the
+  understudy, the shows).
+- `ut/validate-caprice.mjs`, `ut/fdtable-caprice.mjs` (Node): his validator run and his frame table (markdown).
 - `aiproj.js`: CPU against CPU (`PA`, `PB` pick the fighters, `LV` the difficulties): every projectile that
   reaches a CPU, its outcome and what the CPU was doing; ordinary strikes alongside for comparison.
 - `beastct.js`: the creature contact audit: every creature at several distances; raw gap at impact and shown gap

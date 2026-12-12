@@ -32,6 +32,8 @@ export const STANCE = {
   // Ordeal: low and hunched, the lead fist forward, the rear fist by the jaw; awakened: upright, arms open and low
   ascetic: P({ drop: 0.11, torso: d(18, -16), head: d(-16, 14), uArmL: d(-52, 0, 8), fArmL: d(-90), uArmR: d(-28, 0, -10), fArmR: d(-108), thighL: d(-32), shinL: d(36), thighR: d(18), shinR: d(30), hips: d(0, 8) }),
   asceticAwake: P({ drop: 0.09, torso: d(8, -8), head: d(-6, 6), uArmL: d(-24, 0, 26), fArmL: d(-36), handL: d(0, 0, 20), uArmR: d(-18, 0, -26), fArmR: d(-32), handR: d(0, 0, -20), thighL: d(-28), shinL: d(28), thighR: d(18), shinR: d(24) }),
+  // Caprice: upright and easy, leaning back a little, the baton low and forward, the other hand on the hip
+  showman: P({ drop: 0.02, torso: d(-5, -12), head: d(-8, 14), uArmR: d(-30, 0, -8), fArmR: d(-36), handR: d(80), uArmL: d(10, 0, 32), fArmL: d(-82, -24), thighL: d(-12), shinL: d(10), thighR: d(8), shinR: d(4), hips: d(0, 8) }),
   titan: P({ drop: 0.07, torso: d(14, -12), head: d(-12, 10), uArmR: d(-26, 0, -18), fArmR: d(-74), uArmL: d(-38, 0, 18), fArmL: d(-70), thighL: d(-20, 0, 10), shinL: d(22), thighR: d(12, 0, -10), shinR: d(18), hips: d(0, 8) }),
 };
 
@@ -170,6 +172,46 @@ export const POSE = {
   bowed: P({ drop: 0.03, torso: d(10), head: d(26), uArmL: d(-4, 0, 10), fArmL: d(-10), uArmR: d(-4, 0, -10), fArmR: d(-10), thighL: d(-4, 0, 4), shinL: d(4), thighR: d(-2, 0, -4), shinR: d(2) }),
   introClench: P({ torso: d(-6), head: d(-14), uArmR: d(-60, 0, -10), fArmR: d(-110), uArmL: d(-6, 0, 10), fArmL: d(-14) }),
   toss: P({ drop: 0.02, torso: d(-24, -20), head: d(-24), uArmR: d(-150, 0, -10), fArmR: d(-20), handR: d(-50), uArmL: d(-60, 0, 30), fArmL: d(-30), thighL: d(-40), shinL: d(20), thighR: d(16), shinR: d(20) }),
+
+  // Caprice (AZURE_HERETIC): casual, theatrical strikes; the baton (right hand) points along hand x + forearm + arm
+  capJab: P({ drop: 0.04, torso: d(6, -28), head: d(-6, 24), uArmL: d(-88, 0, 2), fArmL: d(-4), uArmR: d(-24, 0, -12), fArmR: d(-46), handR: d(80), thighL: d(-26), shinL: d(20), thighR: d(14), shinR: d(10) }),
+  capKick: P({ drop: 0.0, torso: d(-18, 12), head: d(10, -10), uArmR: d(-18, 0, -34), fArmR: d(-36), handR: d(70), uArmL: d(10, 0, 34), fArmL: d(-82, -24), thighR: d(-84, 0, -6), shinR: d(6), thighL: d(8), shinL: d(10), hips: d(0, 12) }),
+  capTwist: P({ drop: 0.08, torso: d(10, -42), head: d(-8, 34), uArmR: d(22, 0, -20), fArmR: d(-92), handR: d(40), uArmL: d(-50, 0, 14), fArmL: d(-80), thighL: d(-34), shinL: d(28), thighR: d(20), shinR: d(20) }),
+  curtainCall: P({ drop: 0.02, torso: d(-6, 38), head: d(-22, -28), uArmR: d(-148, 0, -6), fArmR: d(-8), handR: d(40), uArmL: d(-20, 0, 34), fArmL: d(-60), thighL: d(-32), shinL: d(20), thighR: d(10), shinR: d(18) }),
+  batonThrust: P({ drop: 0.1, fwd: 0.3, torso: d(16, 66), head: d(-10, -44), uArmR: d(-96, 0, 0), fArmR: d(0), handR: d(86), uArmL: d(-12, 0, 40), fArmL: d(-48), thighL: d(-60), shinL: d(44), thighR: d(40), shinR: d(4) }),
+  finaleUp: P({ drop: 0.0, torso: d(-22, 20), head: d(-14, -14), uArmR: d(-176, 0, -14), fArmR: d(-20), handR: d(30), uArmL: d(-40, 0, 36), fArmL: d(-40), thighL: d(-24), shinL: d(12), thighR: d(12), shinR: d(10) }),
+  finaleDown: P({ drop: 0.14, torso: d(34, 26), head: d(-14, -20), uArmR: d(-74, 0, -4), fArmR: d(-6), handR: d(80), uArmL: d(10, 0, 40), fArmL: d(-40), thighL: d(-54), shinL: d(48), thighR: d(26), shinR: d(14) }),
+  capLow: P({ drop: 0.32, fwd: 0.08, torso: d(8, -16), head: d(-6, 14), uArmL: d(-30, 0, 18), fArmL: d(-90), uArmR: d(-16, 0, -14), fArmR: d(-60), handR: d(80), thighL: d(-64, 0, 4), shinL: d(10), thighR: d(-62), shinR: d(132) }),
+  slyLow: P({ drop: 0.4, fwd: 0.12, torso: d(-8, 14), head: d(12, -12), uArmR: d(24, 0, -26), fArmR: d(-50), handR: d(60), uArmL: d(16, 0, 32), fArmL: d(-70), thighR: d(-80, 0, -4), shinR: d(4), thighL: d(-100), shinL: d(140), hips: d(0, -10) }),
+  improv: P({ drop: 0.06, torso: d(2, 32), head: d(-26, -22), uArmR: d(-150, 0, -4), fArmR: d(-4), handR: d(20), uArmL: d(-30, 0, 30), fArmL: d(-90), thighL: d(-50), shinL: d(40), thighR: d(18), shinR: d(32) }),
+  curtainSweep: P({ drop: 0.34, fwd: 0.3, torso: d(22, 30), head: d(-18, -20), uArmR: d(20, 0, -30), fArmR: d(-30), handR: d(60), uArmL: d(-10, 0, 40), fArmL: d(-40), thighR: d(-80, 0, -6), shinR: d(6), thighL: d(-112), shinL: d(150), hips: d(0, -20) }),
+  monologue: P({ drop: 0.04, torso: d(-2, -30), head: d(-22, 20), uArmL: d(-134, 0, 6), fArmL: d(-8), uArmR: d(-30, 0, -24), fArmR: d(-50), handR: d(80), thighL: d(-38), shinL: d(22), thighR: d(18), shinR: d(20) }),
+  dancingStep: P({ drop: 0.0, fwd: 0.1, torso: d(-22, 26), head: d(16, -22), uArmR: d(-60, 0, -50), fArmR: d(-20), handR: d(70), uArmL: d(-30, 0, 60), fArmL: d(-30), thighR: d(-96, 0, -8), shinR: d(4), thighL: d(10), shinL: d(14), hips: d(0, 18) }),
+  mainEvent: P({ drop: 0.2, fwd: 0.16, torso: d(30, 50), head: d(-18, -40), uArmR: d(-94, 0, 0), fArmR: d(0), handR: d(90), uArmL: d(-20, 0, 40), fArmL: d(-40), thighL: d(-72), shinL: d(58), thighR: d(44), shinR: d(4) }),
+  retreatKick: P({ drop: 0.02, torso: d(-24, 14), head: d(14, -10), uArmR: d(-10, 0, -40), fArmR: d(-40), handR: d(60), uArmL: d(10, 0, 40), fArmL: d(-60), thighR: d(-78, 0, -6), shinR: d(8), thighL: d(14), shinL: d(16), hips: d(0, 12) }),
+  capAirJab: P({ torso: d(16, -26), head: d(-14, 22), uArmL: d(-62, 0, 4), fArmL: d(-4), uArmR: d(-40, 0, -24), fArmR: d(-60), handR: d(70), thighL: d(-50), shinL: d(80), thighR: d(-20), shinR: d(60) }),
+  capAirKick: P({ torso: d(-14, 24), head: d(10, -20), uArmL: d(-40, 0, 50), fArmL: d(-60), uArmR: d(-30, 0, -50), fArmR: d(-40), handR: d(70), thighR: d(-88, 0, -8), shinR: d(4), thighL: d(-40), shinL: d(90) }),
+  descent: P({ torso: d(26, 30), head: d(-16, -24), uArmR: d(-50, 0, -4), fArmR: d(-4), handR: d(80), uArmL: d(-40, 0, 40), fArmL: d(-60), thighL: d(-50), shinL: d(90), thighR: d(-20), shinR: d(60) }),
+  punchlineDive: P({ torso: d(30, 10), head: d(-10, -8), uArmR: d(-30, 0, -6), fArmR: d(-4), handR: d(80), uArmL: d(-120, 0, 30), fArmL: d(-30), thighL: d(-80), shinL: d(110), thighR: d(-40), shinR: d(80) }),
+  airFinale: P({ torso: d(-20, 30), head: d(14, -26), uArmL: d(-50, 0, 50), fArmL: d(-60), uArmR: d(-20, 0, -60), fArmR: d(-30), handR: d(60), thighR: d(-92, 0, -10), shinR: d(2), thighL: d(-50), shinL: d(100), hips: d(0, 20) }),
+  // the targeting: the baton up and conducting; the shoulder and arm point it (game.js aimArmAdd)
+  conduct: P({ drop: 0.02, torso: d(-8, 20), head: d(-10, -16), uArmR: d(-120, 0, -16), fArmR: d(-30), handR: d(40), uArmL: d(10, 0, 32), fArmL: d(-82, -24), thighL: d(-14), shinL: d(10), thighR: d(8), shinR: d(4), hips: d(0, 8) }),
+  conduct2: P({ drop: 0.03, torso: d(-4, 30), head: d(-6, -24), uArmR: d(-96, 0, -4), fArmR: d(-6), handR: d(90), uArmL: d(-30, 0, 40), fArmL: d(-50), thighL: d(-18), shinL: d(12), thighR: d(10), shinR: d(6), hips: d(0, 10) }),
+  windWatch: P({ drop: 0.03, torso: d(6, -8), head: d(18, 6), uArmL: d(-50, 0, -10), fArmL: d(-90, 20), handL: d(0, 0, 20), uArmR: d(-40, 0, 8), fArmR: d(-100, -20), handR: d(40), thighL: d(-10), shinL: d(8), thighR: d(6), shinR: d(4) }),
+  betweenActs: P({ drop: 0.04, torso: d(-10), head: d(-16), uArmR: d(-30, 0, -40), fArmR: d(-60), handR: d(30), uArmL: d(-30, 0, 40), fArmL: d(-60), thighL: d(-8), shinL: d(6), thighR: d(6), shinR: d(4) }),
+  lob: P({ drop: 0.04, torso: d(-14, 24), head: d(-16, -20), uArmL: d(-120, 0, 10), fArmL: d(-20), handL: d(-30), uArmR: d(-24, 0, -20), fArmR: d(-40), handR: d(70), thighL: d(-26), shinL: d(16), thighR: d(14), shinR: d(10) }),
+  pratfall: P({ drop: 0.62, fwd: 0.1, torso: d(70), head: d(-20), uArmL: d(-120, 0, 20), fArmL: d(-90), uArmR: d(-120, 0, -20), fArmR: d(-90), handR: d(0), thighL: d(-130), shinL: d(150), thighR: d(-130), shinR: d(150) }),
+  bowLow: P({ drop: 0.04, torso: d(42), head: d(10), uArmR: d(-60, 0, 10), fArmR: d(-90, -20), handR: d(90), uArmL: d(30, 0, 40), fArmL: d(-30), thighL: d(-20), shinL: d(10), thighR: d(16), shinR: d(6) }),
+  leanBack: P({ drop: 0.03, torso: d(-30, -10), head: d(-10, 10), uArmR: d(-20, 0, -40), fArmR: d(-30), handR: d(70), uArmL: d(-20, 0, 40), fArmL: d(-30), thighL: d(-30), shinL: d(30), thighR: d(30), shinR: d(20) }),
+  placeMark: P({ drop: 0.02, torso: d(6, 30), head: d(-6, -24), uArmR: d(-80, 0, -10), fArmR: d(-10), handR: d(60), uArmL: d(10, 0, 32), fArmL: d(-82, -24), thighL: d(-20), shinL: d(14), thighR: d(10), shinR: d(6) }),
+  starBurst: P({ torso: d(-10), head: d(16), uArmR: d(-10, 0, -60), fArmR: d(-10), handR: d(80), uArmL: d(-10, 0, 60), fArmL: d(-10), thighL: d(-60), shinL: d(90), thighR: d(-60), shinR: d(90) }),
+  snapUp: P({ drop: 0.0, torso: d(-6, 16), head: d(-10, -14), uArmL: d(-150, 0, 20), fArmL: d(-40), handL: d(-20), uArmR: d(-30, 0, -10), fArmR: d(-40), handR: d(80), thighL: d(-10), shinL: d(8), thighR: d(8), shinR: d(4) }),
+  oneFinger: P({ drop: 0.0, torso: d(-2, 10), head: d(-4, -6), uArmL: d(-100, 0, 10), fArmL: d(-90), handL: d(-20), uArmR: d(-20, 0, -10), fArmR: d(-40), handR: d(80), thighL: d(-6), shinL: d(4), thighR: d(4), shinR: d(2) }),
+  laugh: P({ drop: 0.02, torso: d(-16, 6), head: d(-30, -4), uArmL: d(-24, 0, 8), fArmL: d(-110, 30), uArmR: d(-40, 0, -30), fArmR: d(-40), handR: d(70), thighL: d(-8), shinL: d(6), thighR: d(6), shinR: d(4) }),
+  monocle: P({ drop: 0.0, torso: d(-4), head: d(6, -6), uArmL: d(-30, 0, 10), fArmL: d(-80, -10), uArmR: d(-70, 0, 26), fArmR: d(-130, -10), handR: d(10), thighL: d(-6), shinL: d(4), thighR: d(4), shinR: d(2) }),
+  strollB: P({ drop: 0.02, torso: d(-6, 6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(18), shinL: d(10), thighR: d(-26), shinR: d(14) }),
+  shrug: P({ drop: 0.0, torso: d(-4), head: d(-6, 0, 12), uArmL: d(0, 0, 48), fArmL: d(-80), handL: d(0, 0, -20), uArmR: d(0, 0, -48), fArmR: d(-80), handR: d(70), thighL: d(-4), shinL: d(2), thighR: d(4), shinR: d(2) }),
+  stroll: P({ drop: 0.02, torso: d(-6, -6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(-26), shinL: d(14), thighR: d(18), shinR: d(10) }),
 };
 
 // beasts: a few poses each, on their own joints

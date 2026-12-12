@@ -559,6 +559,79 @@ function ordealGear(M, r) {
   for (let y = cy - 8; y <= cy + 7; y++) { const x = Math.round((cy + 7 - y) * 0.2 - 1.5); for (const dx of [0, 1]) em.set(x + dx, y, zAt(x + dx, y) - 0.5, glow(y <= cy - 7 ? 0xffd0c0 : dx ? 0xb01828 : 0xff6050)); }
 }
 
+// Caprice (AZURE_HERETIC): a stage magician who plays the villain and enjoys it. An ivory tailcoat lined in crimson over
+// a black waistcoat with gold buttons, a white shirt and a crimson cravat; long tails at the back to the knee, split
+// at the seam; grey trousers, black pointed shoes, white gloves with a gold cuff. A gold monocle over the right eye. A
+// conductor's baton in the right hand (black, an ivory grip, a gold tip) and a gold pocket watch on a chain at the
+// waistcoat. Behind the head floats a broken nimbus: two gold arcs that never close.
+const IVORY = 0xece4d2, IVORY_D = 0xcfc5ae, CRIMSON = 0xa8182c, CRIMSON_D = 0x7a1020, WAISTC = 0x1c1a22, SHIRTW = 0xf6f2ea, CAP_GOLD = 0xe8be4a;
+function capriceGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt;
+  // the front: shirt, cravat and waistcoat in a narrowing V, the coat's lapels lined in crimson, the coat round the rest
+  tor.paint((x, y, z) => z >= 1 && outer(tor, x, y, z) && y >= Wt && y <= top, (x, y, z) => {
+    const ax = Math.abs(x), k = (y - Wt) / Math.max(1, top - Wt), vw = 1.6 + k * 2.6;
+    if (ax <= 1 && y >= top - 3) return y === top - 3 ? CRIMSON_D : CRIMSON;                  // the cravat, knotted at the throat
+    if (ax === 0 && y >= top - 6) return CRIMSON;                                            // its tail
+    if (ax <= 1 && y > Wt + 1) return SHIRTW;
+    if (ax <= vw) return x === 2 && (y - Wt) % 3 === 1 ? CAP_GOLD : noise(WAISTC, x, y, z, 0.1);
+    if (ax <= vw + 1) return CRIMSON;                                                        // the lapel's lining
+    return noise(IVORY, x, y, z, 0.1);
+  });
+  tor.paint((x, y, z) => z < 1 && outer(tor, x, y, z) && y >= Wt, (x, y, z) => (x === 0 && z < 0 ? IVORY_D : noise(IVORY, x, y, z, 0.1)));
+  // the coat's waist and the trousers' band: ivory at the sides and back, the waistcoat's point at the front
+  hips.paint((x, y, z) => y >= Wt - 2 && outer(hips, x, y, z), (x, y, z) => (z >= 1 && Math.abs(x) <= 3 ? (y === Wt - 2 && Math.abs(x) <= 1 ? WAISTC : WAISTC) : IVORY));
+  // the tails: from the back of the waist to the knee, split at the seam, crimson inside; their own part, so they swing
+  const zb = (r.backOf(hips, 0, Wt - 1) ?? -(b.dW + 1)) - 0.5, tl = M.part('cape', 'hips', [0, Wt, zb]), bot = Math.round(r.K + 2);
+  for (let y = bot; y <= Wt; y++) {
+    const t = (Wt - y) / Math.max(1, Wt - bot), hw = Math.round(b.hipW + 1 + t * 1.6);
+    for (let x = -hw; x <= hw; x++) {
+      if (Math.abs(x) <= Math.round(t * 2.2)) continue;                                      // the split widens toward the hem
+      const z = Math.round(zb - 0.3 - t * 1.8 - Math.cos(x * 0.9) * 0.3 * t);
+      const edge = y === bot || Math.abs(x) === hw || Math.abs(x) === Math.round(t * 2.2) + 1;
+      tl.set(x, y, z, edge ? (y === bot ? CRIMSON_D : IVORY_D) : noise(IVORY, x, y, z, 0.1));
+      tl.set(x, y, z + 1, CRIMSON);                                                          // the lining, seen as they swing
+    }
+  }
+  // the cuffs: ivory turned back, a gold band at the white glove
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX, R = b.foR;
+    P['fArm' + n].grid.disc(ax, 0, R + 0.6, r.Wr + 1.5, r.Wr + 3.5, (x, y) => (y === Math.round(r.Wr + 1.5) ? CAP_GOLD : IVORY_D));
+  }
+  // the monocle over his right eye, in every expression: a gold ring, a glint of glass, a fine chain toward the ear
+  for (const k in P.eyes.variants) {
+    const g = M.variant('eyes', k), { B, FZ } = r, s = -1;
+    for (let a = 0; a < 20; a++) { const t = a / 20 * TAU; g.set(s * 3 + Math.round(Math.cos(t) * 2.2), B + 6 + Math.round(Math.sin(t) * 2.2), FZ + 1, CAP_GOLD); }
+    g.set(s * 2, B + 7, FZ + 1, glow(0xf8f4ff));
+  }
+  // the pocket watch on its chain, from a waistcoat button to the pocket
+  for (let i = 0; i <= 5; i++) { const x = 1 + i, y = Wt + 4 - Math.round(Math.sin(i / 5 * Math.PI) * 1.5) - Math.round(i * 0.3); const z = r.frontOf(tor, x, y); if (z != null) tor.set(x, y, z + 1, (i & 1) ? CAP_GOLD : BRASS); }
+  { const x = 6, y = Wt + 1, z = (r.frontOf(tor, x, y) ?? r.frontOf(hips, x, y) ?? b.dW + 1) + 1; tor.ell(x, y, z, 1.2, 1.2, 0.5, (xx, yy, zz) => (xx === x && yy === y ? glow(0xfff0c0) : CAP_GOLD)); }
+  // the shoes: black, pointed, a gold buckle
+  for (const n of ['L', 'R']) {
+    const ft = P['foot' + n]; if (!ft) continue;
+    const g = ft.grid; let zmax = -99, xs = 0, n0 = 0; g.each((x, y, z) => { if (z > zmax) zmax = z; xs += x; n0++; });
+    const cx = Math.round(xs / Math.max(1, n0));
+    g.set(cx, 1, zmax + 1, 0x16141a); g.set(cx, 0, zmax + 1, 0x16141a); g.set(cx, 0, zmax + 2, 0x16141a);
+    g.set(cx, 3, zmax - 2, CAP_GOLD);
+  }
+  // the baton, in the right fist: points along +z
+  {
+    const { ax, gy } = grip(M, r, 'R'), g = M.part('wpnR', 'handR', [ax, gy, 0.5]);
+    for (let z = -3; z <= 1; z++) g.set(ax, gy, z, z === -3 ? CAP_GOLD : IVORY);              // the grip
+    g.box(ax - 1, gy - 1, 2, ax + 1, gy + 1, 2, CAP_GOLD);                                   // the collar
+    for (let z = 3; z <= 17; z++) g.set(ax, gy, z, 0x141218);
+    g.set(ax, gy, 18, glow(0xffe8a0)); g.set(ax, gy, 19, glow(0xfff6d8));
+  }
+  // the broken nimbus: two gold arcs on a ring behind the head, in the plane the side-on camera sees face on, a gap
+  // at the top and the bottom
+  const { B, HR, Z0 } = r, cy = B + HR + 1, cz = Z0 - 5, nb = M.part('nimbus', 'head', [0, cy, cz]);
+  for (let a = 0; a < 72; a++) {
+    const t = a / 72 * TAU; if (Math.abs(Math.sin(t)) < 0.3) continue;                     // the two gaps (top and bottom of the ring)
+    const y = Math.round(cy + Math.cos(t) * 6), z = Math.round(cz + Math.sin(t) * 6);
+    nb.set(0, y, z, glow(a % 9 === 0 ? 0xfff6d8 : CAP_GOLD));
+  }
+}
+
 /* ------------------------------------------------------------------ the cast -- */
 // each fighter's look: the PEOPLE description, then what goes on top
 export const LOOKS = {
@@ -586,6 +659,8 @@ export const LOOKS = {
     gear: (M, r) => myriadGear(M, r) },
   ordeal: { L: { big: true, girth: 1.12, skin: 0x7a4430, hair: 0xd6d2cc, style: 'mane', beard: true, eye: 0xd8202e, shirt: 0x7a4430, sleeve: 0x7a4430, legs: TROU, boots: 0x7a4430, tunic: false },
     gear: (M, r) => ordealGear(M, r) },
+  caprice: { L: { h: 1, girth: 0.9, skin: 0xd8cdd8, hair: 0x2a1c36, style: 'ponytail', ribbon: CAP_GOLD, eye: 0xc89a30, shirt: IVORY, sleeve: IVORY, legs: 0x5a5a64, boots: 0x16141a, gloves: 0xf4f2ec, tunic: false },
+    gear: (M, r) => capriceGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };

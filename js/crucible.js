@@ -82,11 +82,11 @@ const RPE = {
 // Anvil Fall (spec section 19: Seismic Slam; renamed): a leap that comes down gauntlet first. The descent is an
 // overhead; on a standing rival it leaves them reeling long enough for a 5A after he lands (a confirm), on one in the air
 // it bounces them off the floor. It can hit only from the top of the leap (its startup is the leap and the rise).
-// If the descent didn't connect, the landing wave is the hit (mid, both sides). D in the air calls it off. Its
-// cooldown starts at the leap.
-const ANVIL = { lv: 3, guard: 'high', reach: 1.15, yLo: -0.9, yHi: 1.2, airCancel: { btn: 'D', keep: 0.5, keepY: 0.5 }, cool: 180, coolKey: 'slam', coolAt: 'commit', ohGain: 0.04,
+// If the descent didn't connect (it lands only in front: a rival he has leapt past is the wave's), the landing wave is the
+// hit (mid, both sides). D in the air calls it off. Its cooldown starts at the leap.
+const ANVIL = { lv: 3, guard: 'high', reach: 1.15, rear: -0.35, yLo: -0.9, yHi: 1.2, airCancel: { btn: 'D', keep: 0.5, keepY: 0.5 }, cool: 180, coolKey: 'slam', coolAt: 'commit', ohGain: 0.04,
   onAir: { gb: true, state: 'down' }, onCH: { gb: true, state: 'down' }, cancel: { chain: false, sp: false, su: true }, ...NOFD,
-  wind: 'hammerUp', pose: 'hammerDown', by: 'armR', fx: 'anvilHit', shake: 0.18, ai: ['approach', 'mixup'] };
+  wind: 'hammerUp', pose: 'hammerDown', hipsIn: 0.7, by: 'armR', fx: 'anvilHit', shake: 0.18, ai: ['approach', 'mixup'] };
 const anvil = (name, cmd, o) => ({ name, cmd, ...ANVIL, ac: 2, rc: 2, ...o });
 // the landing wave: a sub-move (no command of its own); its recovery is the landing
 const wave = (dmg, r, rc, extra = {}) => ({ name: 'Anvil Wave', sub: true, kind: 'special', noList: true, st: 1, ac: 3, rc, dmg, lv: 2, area: true, both: true, reach: r, yLo: 0, yHi: 0.8,
@@ -95,7 +95,7 @@ const wave = (dmg, r, rc, extra = {}) => ({ name: 'Anvil Wave', sub: true, kind:
 // Bellows Rise (spec section 20: Rising Uppercut; renamed): up with the gauntlet; a hit takes him up after them, free
 // to act in the air (air normals, the air burst, an air Anvil Fall)
 const RISE = { lv: 3, reach: 1.05, yLo: 0.3, cool: 150, coolKey: 'up', coolAt: 'commit', ohGain: 0.03, follow: true, cancel: { chain: false, sp: false, su: true },
-  wind: 'crouch', pose: 'summit', by: 'armR', fx: 'forgeHit', ai: ['antiair', 'launcher'] };
+  wind: 'crouch', hipsIn: 0.7, pose: 'summit', by: 'armR', fx: 'forgeHit', ai: ['antiair', 'launcher'] };
 
 // the kinetic bursts: short-lived clusters of gold energy off his left hand (game.js PROJ.kinetic); several small
 // hits that weaken with distance
@@ -173,7 +173,7 @@ export const CRUCIBLE = {
     '6C': { name: 'Overwhelming Force', cmd: '6C', st: 18, ac: 5, rc: 28, dmg: 87, lv: 4, reach: 1.35, yLo: 0.7, yHi: 1.9, lunge: 1.4, wallDmg: 22, bigCH: true, chainIn: false,
       onCH: { launch: [2.4, 6], wb: true, state: 'reel' }, cancel: { chain: false, sp: true, su: true }, wind: 'breakerWind', hipsIn: 0.7, pose: 'breakerFist', by: 'armR', fx: 'forgeHit',
       shake: 0.2, ai: ['poke'], desc: 'His whole weight behind the gauntlet. A counter hit lifts them and bounces them off a wall in reach' },
-    '4B': { name: 'Retaliating Elbow', cmd: '4B', st: 9, ac: 3, rc: 14, dmg: 37, reach: 0.95, yLo: 0.8, yHi: 1.8, lunge: -0.5, hipsIn: 0.4, pose: 'elbowCheck', by: 'armL', ai: ['poke'] },
+    '4B': { name: 'Retaliating Elbow', cmd: '4B', st: 9, ac: 3, rc: 14, dmg: 37, reach: 0.95, yLo: 0.8, yHi: 1.8, lunge: -0.5, hipsIn: 0.75, pose: 'elbowCheck', by: 'armL', ai: ['poke'] },
     '4C': { name: 'Breaker’s Fist', cmd: '4C', st: 22, ac: 4, rc: 32, dmg: 115, lv: 4, reach: 1.45, yLo: 0.6, yHi: 2.0, hitstop: 16, wallDmg: 30, guardCrush: true, bigCH: true, chainIn: false,
       onCH: { crumple: 40 }, cancel: { chain: false, sp: false, su: true }, wind: 'breakerWind', hipsIn: 0.7, pose: 'breakerFist', by: 'armR', fx: 'forgeHitBig', shake: 0.3, ai: ['poke'],
       desc: 'Slow and enormous: crushes the guard; a counter hit leaves them crumpling' },
@@ -182,7 +182,7 @@ export const CRUCIBLE = {
       desc: 'Down into the floor at their feet: they bounce off it' },
 
     /* --------------------------------------------------------------- air -- */
-    jA: { name: 'Air Jab', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 25, reach: 1.0, yLo: -0.3, yHi: 1.6, rapid: 2, cancel: { jc: 'hit' }, hipsIn: 0.55, pose: 'airJab', by: 'armL' },
+    jA: { name: 'Air Jab', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 25, reach: 1.0, yLo: -0.3, yHi: 1.6, rapid: 2, cancel: { jc: 'hit' }, hipsIn: 0.9, stretch: { len: 0, max: 0, limb: 'L', aim: 50 }, pose: 'airJab', by: 'armL' },
     jB: { name: 'Aerial Knee', cmd: 'j.B', st: 7, ac: 4, rc: 11, dmg: 37, reach: 1.1, yLo: -0.6, yHi: 1.2, cancel: { jc: 'hit' }, hipsIn: 0.55, pose: 'kneeUp', by: 'legR' },
     jC: { name: 'Falling Gauntlet', cmd: 'j.C', st: 10, ac: 4, rc: 15, dmg: 60, lv: 3, reach: 1.2, yLo: -1.0, yHi: 1.3, blockstun: 20, bigCH: true, hipsIn: 0.6, pose: 'airStraight', by: 'armR', fx: 'forgeHit' },
     j2C: { name: 'Weight of the World', cmd: 'j.2C', st: 10, ac: 6, rc: 8, dmg: 61, lv: 3, guard: 'high', reach: 1.05, yLo: -1.3, yHi: 0.8, diving: true, dive: [0.8, -11.5], airOnce: true, landRc: 22,
@@ -218,11 +218,11 @@ export const CRUCIBLE = {
     waveA: wave(40, 1.3, 10), waveB: wave(46, 1.5, 14), waveC: wave(52, 1.8, 20, { wallDmg: 16 }),
 
     /* -------------------------------------------- Bellows Rise (spec 20) -- */
-    upA: { name: 'Bellows Rise (light)', cmd: '623A', ...RISE, st: 6, ac: 8, rc: 16, dmg: 70, yHi: 2.7, rise: 6.5, vx: 0.8, landRc: 10, onHit: { launch: [1.2, 8], state: 'launch' },
+    upA: { name: 'Bellows Rise (light)', cmd: '623A', ...RISE, reach: 0.95, st: 6, ac: 8, rc: 16, dmg: 70, yHi: 2.7, rise: 6.5, vx: 0.8, landRc: 10, onHit: { launch: [1.2, 8], state: 'launch' },
       desc: 'Up with the gauntlet: quick, low. A hit takes him up after them. 2.5 s cooldown' },
     upB: { name: 'Bellows Rise', cmd: '623B', ...RISE, st: 7, ac: 10, rc: 20, dmg: 80, yHi: 2.9, inv: { upper: [3, 12] }, rise: 9, vx: 1.0, landRc: 14, onHit: { launch: [1.4, 9.5], state: 'launch' },
       desc: 'Higher; the upper body is protected at first: the anti-air' },
-    upC: { name: 'Bellows Rise (heavy)', cmd: '623C', ...RISE, st: 9, ac: 12, rc: 24, hits: 2, carry: true, dmg: 48, yHi: 3.1, rise: 11, vx: 1.2, landRc: 20, wallDmg: 20, bigCH: true,
+    upC: { name: 'Bellows Rise (heavy)', cmd: '623C', ...RISE, reach: 0.95, st: 9, ac: 12, rc: 24, hits: 2, carry: true, dmg: 48, yHi: 3.1, rise: 11, vx: 1.2, landRc: 20, wallDmg: 20, bigCH: true,
       onHit: { launch: [1.6, 10.5], state: 'launch' }, desc: 'The highest, two hits; a long recovery on a miss' },
 
     /* -------------------------------------------- Quench Guard (spec 21) -- */
@@ -256,7 +256,7 @@ export const CRUCIBLE = {
     jSlamEX: anvil('Air Overdrive Anvil Fall', 'j.214A+C', { kind: 'ex', fallback: 'jSlamA', coolFree: true, st: 4, dmg: 85, onHit: { launch: [0.6, 7], state: 'lift' }, ohGain: 0.05, wallDmg: 24, diving: true, dive: [3.5, -13], landRc: 14,
       wave: 'waveEX', onAir: { gb: true, state: 'launch' }, onCH: { gb: true, state: 'launch' } }),
     waveEX: wave(60, 2.3, 14, { ohGain: 0.05, onHit: { launch: [1, 8], state: 'launch' } }),
-    upEX: { name: 'Overdrive Bellows Rise', cmd: '623A+C', kind: 'ex', fallback: 'upA', ...RISE, coolFree: true, ohGain: 0.05, st: 5, ac: 14, rc: 28, hits: 3, carry: true, dmg: 40, yHi: 3.2, inv: 8,
+    upEX: { name: 'Overdrive Bellows Rise', cmd: '623A+C', kind: 'ex', fallback: 'upA', ...RISE, reach: 0.95, coolFree: true, ohGain: 0.05, st: 5, ac: 14, rc: 28, hits: 3, carry: true, dmg: 40, yHi: 3.2, inv: 8,
       rise: 11.5, vx: 1.0, landRc: 22, wallDmg: 18, onHit: { launch: [1.5, 10.5], state: 'launch' }, fx: 'forgeHitE', ai: ['reversal', 'antiair'],
       desc: 'Invulnerable as it starts, three hits, high: his reversal. Works through the cooldown' },
     pbEX: { name: 'Absolute Quench', cmd: '214B+D', kind: 'ex', fallback: 'pb', type: 'absorb', st: 3, ac: 20, rc: 16, holdAc: { max: 90, btn: 'D', rcK: 0 }, cool: 180, coolKey: 'pb', coolAt: 'commit',
@@ -282,9 +282,9 @@ export const CRUCIBLE = {
         boost: { ids: ['cC', 'fC', '6C', '4C'], dmg: 1.1 }, endWord: 'Will spent' },
       wind: 'introClench', pose: 'willRaise', fx: 'willAura', ai: ['setup'],
       desc: '8 seconds: Tempered at once and Forge Drive back, cooldowns run faster, Overhealth up to 25% and slower to wear away, more Temper from Quench Guard, heavier heavies' },
-    catastrophe: { name: 'Rising Catastrophe', cmd: '236236B', kind: 'super', st: 6, ac: 10, rc: 30, dmg: 40, lv: 4, reach: 1.1, yLo: 0.2, yHi: 3.2, inv: 9, rise: 12, vx: 1.0, landRc: 24,
+    catastrophe: { name: 'Rising Catastrophe', cmd: '236236B', kind: 'super', st: 6, ac: 10, rc: 30, dmg: 40, lv: 4, reach: 0.85, yLo: 0.2, yHi: 3.2, inv: 9, rise: 12, vx: 0.5, landRc: 24,
       noRC: true, scene: 'catastrophe', sceneDmg: 270, sceneRc: 20, sceneEndPose: 'crucible', scaleOnce: true, wallDmg: 30, ohGain: 0.05, sceneOnHit: { kd: 'hard', state: 'down' },
-      onHit: { launch: [1, 10], state: 'launch' }, ...NOFD, wind: 'crouch', pose: 'summit', by: 'armR', fx: 'forgeHitE', ai: ['antiair', 'reversal', 'ender'],
+      onHit: { launch: [1, 10], state: 'launch' }, ...NOFD, wind: 'crouch', hipsIn: 0.7, pose: 'summit', by: 'armR', fx: 'forgeHitE', ai: ['antiair', 'reversal', 'ender'],
       desc: 'Invulnerable as he leaves the floor: up through them, then blow after blow above the stage and down into the ground' },
 
     /* --------------------------------------------- ultimate (spec 25) -- */

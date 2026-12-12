@@ -2128,7 +2128,7 @@ function karaRead(D, F, O, P, ctx) {
 }
 // what the AI asks for by name: the move, and the command of it that fits the air or the ground
 function doCand(F, id, ctx) {
-  const m = SYSID[id] || F.C.moves[id]; if (!m) return [];
+  const m = SYSID[id] || F.C.moves[id]; if (!m || !m.cmds.length) return [];   // (a move with no command of its own: only its parent reaches it)
   const air = airborne(F) && ctx !== 'pre';
   return [{ m, c: m.cmds.find(c => !!c.air === air) || m.cmds[0] }];
 }
@@ -3495,7 +3495,10 @@ function captureAt(D, F, O, m) {
 }
 function tryHit(D, F, O, m) {
   const dr = m.back ? -F.dir : F.dir;
-  const a = m.both ? F.x - m.reach : F.x + (dr > 0 ? -0.2 : -m.reach), b = m.both ? F.x + m.reach : F.x + (dr > 0 ? m.reach : 0.2);
+  // the box starts 0.2 m behind the body (data `rear`: another start; negative starts it ahead, for a strike that
+  // only lands in front, such as a leap that comes down gauntlet first)
+  const bh = m.rear ?? 0.2;
+  const a = m.both ? F.x - m.reach : F.x + (dr > 0 ? -bh : -m.reach), b = m.both ? F.x + m.reach : F.x + (dr > 0 ? m.reach : bh);
   const hy = m.hitY && m.hitY[Math.min(m.tick || 0, m.hitY.length - 1)];          // a hit of its own height (data hitY: [[lo, hi], ...] by hit)
   const y0 = F.y + (hy ? hy[0] : m.yLo ?? 0.15), y1 = F.y + (hy ? hy[1] : m.yHi ?? 1.85);
   if (D.acts.length && hitAssists(D, F.side, a, b, y0, y1) && !m.hit && !m.blk) m.blk = true;   // an assist in the way takes it

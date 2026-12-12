@@ -56,7 +56,8 @@
        that can't be air-blocked without Faultless Defense (the default for ground
        normals).
      reach, yLo, yHi (hitbox: forward reach and height band, in metres from the
-       feet), back (hits behind), both (both sides).
+       feet), back (hits behind), both (both sides), rear (where the box starts behind
+       the body, default 0.2 m; negative starts it ahead).
      inv: { strike, throw, air, upper, proj: [from, to] } invulnerable frames (or inv: n
        for frames 1-n, strike and throw; upper: air attacks and high-reaching hits).
        lowProfile: [from, to]. armor: { hits, from, to, lows (false: a low breaks

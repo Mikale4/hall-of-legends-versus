@@ -33,7 +33,7 @@ const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2',
     };
     const out = [];
     for (const m of A().u.C.list) {
-      const ty = m.type || 'hit'; if (!['hit', 'blink', 'reflect'].includes(ty) || (ty !== 'hit' && !m.dmg) || m.kind === 'throw' || m.only === 'follow' || m.kind === 'system') continue;
+      const ty = m.type || 'hit'; if (!['hit', 'blink', 'reflect'].includes(ty) || (ty !== 'hit' && !m.dmg) || m.kind === 'throw' || m.only === 'follow' || m.kind === 'system' || !m.cmds.length) continue;   // (no command of its own: a part of another move)
       if (ONLY && !new RegExp(ONLY).test(m.id)) continue;
       const air = m.air ? Math.max(1.1, (m.minY || 0) + 0.3) : 0, bAir = m.airOnly ? 1.6 : BAIR;
       const rows = []; let hitAny = false, miss = 0;

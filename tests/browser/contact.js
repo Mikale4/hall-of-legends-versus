@@ -39,6 +39,7 @@ const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2',
       const rows = []; let hitAny = false, miss = 0;
       for (let d = 0.9; d <= 4.2 && miss < 2; d += 0.15) {
         reset(-d / 2, d / 2, air, bAir);
+        if (m.airAfter) A().airFrom = [].concat(m.airAfter)[0];     // (an air move allowed only after a cancel or a rocket jump)
         g.aiDo(A(), m.id, 'neutral');
         let k = 0; while (!ev && k < 90) { step(1); k++; }
         if (!ev) { if (hitAny) miss++; continue; }

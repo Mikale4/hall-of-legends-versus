@@ -54,6 +54,16 @@ const url = process.argv[2] || 'http://127.0.0.1:8811/index.html';
   await p2.evaluate(() => { document.body.classList.add('touch'); window.__game.startMatch({ mode: 'training', A: { pt: 'testbed', as: null }, B: { pt: 'testbed2', as: null } }); });
   await p2.waitForTimeout(2500);
   await p2.screenshot({ path: OUTDIR('ui') + '/u_touch.png' });
+  // (a page of its own, so the menus above keep their focus)
+  const p3 = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  await p3.goto(url); await p3.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+  // Options: the intros switch flips, is saved, and is put back
+  await p3.click('[data-go="options"]'); await p3.waitForTimeout(200);
+  const io = [await p3.textContent('[data-o="intros"]')];
+  await p3.click('[data-o="intros"]'); io.push(await p3.textContent('[data-o="intros"]'), await p3.evaluate(() => JSON.parse(localStorage.getItem('hall-of-legends-vs')).settings.intros));
+  await p3.click('[data-o="intros"]'); io.push(await p3.evaluate(() => window.__game.settings.intros));
+  await p3.keyboard.press('Escape'); await p3.waitForTimeout(150);
+  console.log('intros option', /On/.test(io[0]) && /Off/.test(io[1]) && io[2] === false && io[3] === true ? 'ok' : 'BAD ' + JSON.stringify(io));
   console.log(errs.join('\n') || 'no errors');
   await b.close();
 })();

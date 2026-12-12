@@ -327,10 +327,8 @@ shipped (below).
 - **Checked** (`tests/browser/contact.js ordeal testbed2`, every strike swept over distance):
   - raw far-range gap at most 0.39 m (Summit Fist EX); j.A 0.35, Summit Fist C 0.34, j.6B 0.34, the rest
     0.30 or less;
-  - shown gap about 0 everywhere except a single distance of two spinning kicks: the light Ash Cyclone at
-    1.95 m (0.14 m) and the medium at 2.1 m (0.11 m), where the kicking foot meets the space under the
-    rival's raised guard hand on the first frame of contact. The neighbouring distances show 0. Two other single
-    rows (the heavy cyclone, 6C) showed 0.08-0.10 m in one run and under 0.02 m in the next.
+  - shown gap about 0 everywhere (at most 0.017 m on the cyclones). Before the fix below, one distance of two
+    spinning kicks showed a gap: the light Ash Cyclone at 1.95 m (0.14 m) and the medium at 2.1 m (0.11 m).
   - awakened (`AWAKE=1`): Hand of the Pyre far gap 0.19 m, shown 0.046 m; the pillar is an area hit;
   - impact screenshots (`tests/browser/ordshot.js`): Summit Fist at far range (fist into the face), 3B at far
     range (foot on the shin), the pillar, Hand of the Pyre (hand on the chest, the eruption at the hand), the
@@ -371,8 +369,8 @@ the text, because of universal rules:
 | Roman Cancel: 5C > 214C > RRC > dash > 5C > 2C > air | Connects, 238, "Red Roman Cancel" |
 | Air orb: j.236A+C > land > dash > c.B > 5C > 214A > 623C | Connects, 262 |
 | Vault: 421B > B > land > c.B > 5C > 214A > 623C | Connects, 319 (after the dive he lands just out of c.B range: f.B) |
-| Super: 5C > 214A > 623A > 236236A | Connects, 396. He is off the floor when the Summit Fist hits, so the super cancel gives the air version of that command, Ashfall Rain |
-| Advanced corner: 5C > 41236A+C > 6C > wall bounce > 5C > 214A > 214214B > 623C | Connects through the Summit Breaker (11 hits, 615). The Breaker's fourth hit breaks the wall (the universal wall break ends the combo with a Positive Bonus), so the closing 623C has nothing to follow |
+| Super: 5C > 214A > 623A > 236236A | Connects, 7 hits, 337, into Pyre Comet (a super cancelled out of a rising Summit Fist below 1 m is the ground super, from the floor) |
+| Advanced corner: 5C > 41236A+C > 6C > wall bounce > 5C > 214A > 214214B > 623C | Connects through the Summit Breaker (11 hits, 615). The route fills the wall gauge before the super (EX Kiln Palm 26, its Second Firing and bounce to 70, 5C 86, the cyclone to 100), so the Breaker's last hit breaks the wall (the combat spec's wall break ends the combo with a Positive Bonus) and the closing 623C has nothing to follow. A question for the owner: the wall's durability is the same for every fighter |
 | Cinematic: j.C > 5C > 214A > 236236C | Connects, 284, into Thousand Penances |
 
 ### Spec route fits (before he shipped)
@@ -394,7 +392,7 @@ The route test also checks that 5C > 6C is still the target combo.
 
 ## Validation (combat-spec section 12 and specification section 37)
 
-All automated, in the repository's `tests/` (`tests/browser/ordeal/`, 131 scenarios; `tests/browser/mech.js`, 55
+All automated, in the repository's `tests/` (`tests/browser/ordeal/`, 132 scenarios; `tests/browser/mech.js`, 55
 universal ones; Bulwark's 133 and Myriad's 137 rerun after every engine change):
 
 | Check | Result |
@@ -427,11 +425,25 @@ The normals' and specials' damage is the spec's 110 % applied to this game's ave
 Hollow Grasp 190 (17-21 %), Pyre Comet 5 × 55 (25-30 %), Ashfall Rain 5 × 58 (26-32 %), Summit Breaker
 5 × 63 (28-35 %), Thousand Penances 400 (38-43 %), Last Ordeal 515 (48-55 %).
 
+## Fixed after he shipped (owner request: fix what doesn't work; not balance)
+
+- **Charged Cinder Orb blockstun.** The charge levels' blockstun (level 2: 18 frames, level 3: 20) was in the
+  data but the engine kept the uncharged orb's (13): a charge level's `set` wrote the raw frame count over the
+  compiled one. Charge levels now compile what they set (blockstun, hitstun, hit-stop, recovery, attack level),
+  for every fighter (game.js `lvSet`). Checked: blocked, level 2 holds them 18 frames, level 3 20, uncharged 13.
+- **The super route** (5C > 214A > 623A > 236236A) gave Ashfall Rain, the air super, because he is off the floor
+  when the Summit Fist connects. A super cancelled out of a rising ground uppercut below 1 m (`UNI.riseSuperY`)
+  is now read as the ground super and starts from the floor (engine, every fighter): Pyre Comet, 7 hits, 337.
+  Commands that exist only in the air still come out in the air.
+- **Contact: the light and medium Ash Cyclone** at one distance each. The hips' lean into a long kick
+  (`hipsIn`) estimated the offset from how fast the gap closed; with the kick sliding under a raised hand and
+  then into the body the estimate overshot back and forth and gave up short. It now halves the range when that
+  happens (engine, every fighter; visual only). Shown gap 0.14 / 0.11 m → under 0.02 m.
+
 ## Not done, or done differently
 
 - **The spec's two-at-once projectile pressure** (an orb and a Falling Cinder out together) is refused by the
   owner's projectile rule, which is newer.
-- **The super route** gives Ashfall Rain, not Pyre Comet (above); **the advanced corner route** ends at the wall
-  break (above).
+- **The advanced corner route** ends at the wall break (above): the combat spec's wall rule, the same for every
+  fighter. Whether to make the wall last longer is the owner's call (it would change every fighter's corner).
 - **Sound**: synthesised effects only.
-- **Contact**: the two single distances of the light and medium Ash Cyclone (above) are the open items.

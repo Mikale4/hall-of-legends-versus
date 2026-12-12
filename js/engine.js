@@ -41,7 +41,8 @@
      techniques: [{ name, cmd, desc }] notes for the move list (kara cancels, ...).
      wrath: a health aura (game.js wrathAura; visual only). awakeStance: the stance once awakened (a 'vigil' move).
      move.bdK: the backdash's speed against the standard (1.1 = 110%). move.dashJump (share of a run's speed a jump
-     keeps), move.vxMax (a cap on carried speed), move.upCarry (share of a rise an air leap keeps).
+     keeps), move.vxMax (a cap on carried speed), move.upCarry (share of a rise an air leap keeps), move.airDrift
+     (air control: how fast a held direction steers the drift, per second; 3 by default, "moderate").
      oh: { max, delay, decay, combo } Overhealth; gauge: { name, max, restore, word } the Gauntlet gauge (game.js).
 
    A move (all times in frames):
@@ -58,8 +59,8 @@
      reach, yLo, yHi (hitbox: forward reach and height band, in metres from the
        feet), back (hits behind), both (both sides), rear (where the box starts behind
        the body, default 0.2 m; negative starts it ahead).
-     inv: { strike, throw, air, upper, proj: [from, to] } invulnerable frames (or inv: n
-       for frames 1-n, strike and throw; upper: air attacks and high-reaching hits).
+     inv: { strike, throw, air, upper, low, proj: [from, to] } invulnerable frames (or inv: n
+       for frames 1-n, strike and throw; upper: air attacks and high-reaching hits; low: lows).
        lowProfile: [from, to]. armor: { hits, from, to, lows (false: a low breaks
        through), dmg (damage taken ×, 1 by default: armour doesn't negate damage) }.
        Throws, command grabs, Overdrives, Bursts, armorBreak moves and the hit after
@@ -99,7 +100,9 @@
        fwin: [from, to]; fcon: true, only once it has hit or been blocked: a target combo), only: 'follow', stance, toStance, hold: { btn, max,
        lv2, at2 }, kara (frames its start-up can be cancelled into specials), karaInto:
        [ids] (which), karaPush (m/s forward the special inherits through its start-up),
-       airOnce (true, or a name shared by several moves: once a jump, until landing), blinkInv (seconds a blink
+       airOnce (true, or a name shared by several moves: once a jump, until landing), airAfter ('acancel' | 'rj' |
+       'rise' | 'follow', or a list: an air move allowed only in an airtime begun by a leap cancel, a rocket jump, a
+       rising special or a rising launcher's follow), blinkInv (seconds a blink
        leaves them invulnerable; 0.12 by default),
        swallow (a press whose move can't be done for want of a creature or resource is used up, with a
        pop-up saying why, rather than becoming another move), need: 'command' | 'recall' (a creature it can
@@ -126,7 +129,8 @@
        keepY } (a leap called off in the air), wave: id (a leap's landing hit, a sub-move: sub: true, no cmd),
        glide.stop (the glide stops on contact), type 'absorb' (absorb: { cut, perfect, perfK, gain, more, rcOk,
        rcPerfect }; held with holdAc, holdAc.btn the held button), fneed 'absorb' (a follow-up after an absorb), onAir (what a hit does
-       to a rival in the air, over onHit), perfSt
+       to a rival in the air, over onHit), onWall (what a combo hit, not the first, does when it sends them toward a wall
+       within onWall.within m, default 2; over onHit and onAir, under onCH), perfSt
        (its start-up out of a Perfect absorb), type 'meteor' (meteor: { up, aim, speed, lock, fall, h, yMax, zones, restore,
        rc }), falloff: [from, to, share] (a shot weaker with distance), onHit.wst (frames of wall stagger, once a combo), flash (superflash; on for supers),
        cine (a cinematic scene), wind, pose, alt (animation), fx, arc (slash
@@ -153,6 +157,7 @@ export const UNI = {
   shieldAc: 10, shieldRc: 16, shieldWin: 15, fdBs: 2, fdPush: 1.6,
   prox: 1.25, upgrade: 3, buffer: 9, homing: 24, chargeDust: 20,
   rcFreeze: 14, rcSlow: { red: 42, purple: 18, blue: 48, yellow: 0 }, rcRadius: 3.6,
+  riseSuperY: 1.0,     // a super cancelled out of a ground uppercut below this height is the ground super, from the floor
   burstSt: 10, burstAc: 4, burstRc: 34, burstRange: 2.3, superFlash: 24,
 };
 export const STRENGTH = { A: 1, B: 2, C: 3, E: 4 };

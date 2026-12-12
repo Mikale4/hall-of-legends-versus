@@ -151,12 +151,16 @@ The parser handles it like this:
 - If a kara target's motion is complete at that press, it waits up to 3 frames for the second button.
   - If the second button arrives, the kara cancel is done.
   - If it doesn't, the best ordinary reading comes out, 3 frames late. So a plain 632146B with 6 still held
-    is a 3-frame-later Skyfall Buster.
+    is a 3-frame-later Skyfall Buster. The spec asks for this ("do not consume super meter until the kara
+    recognition window has resolved"); the kara shortcut below is the way round it.
 - A kara Titan Buster (632146B~A) never becomes Skyfall Buster.
 - No Tension is spent until the reading is settled.
 - Kara range: the Buster grabs out to 2.0 m (centre to centre) normally and 2.3 m kara'd. A throw reaches
   1.4 m.
-- The optional dedicated kara macro from the specification is **not** implemented.
+- **The kara shortcut** (the spec's "optional dedicated kara shortcut through an assignable macro"): a Kara action
+  on the Controls screen, unbound until the player gives it a key or pad button. Held (or pressed with the button),
+  A, B or C plays as B and then that button one frame later, the kara input 6B~X, after the target's motion (every
+  one ends on 6). With it let go, nothing changes; for other fighters it does nothing.
 
 ### Steam Ram (spec: Hammer Fall) and charge
 
@@ -289,7 +293,7 @@ value changed, and the fight positions during holds are the published ones (see 
 
 ## Validation (combat-spec section 12 and specification section 29)
 
-All automated, in the session scratchpad (`v4/titan.js`, 133 scenarios; `v4/mech.js`, 48 universal ones):
+All automated, in the repository's `tests/` (`tests/browser/titan.js`, 137 scenarios; `tests/browser/mech.js`, 55 universal ones):
 
 | Check | Result |
 |---|---|
@@ -325,16 +329,23 @@ All automated, in the session scratchpad (`v4/titan.js`, 133 scenarios; `v4/mech
   is still running for about a third of a second after he recovers, and after a Roman Cancel. Checked in `titan.js` ("Earthshaker waits while Rampart Wave is
   out"). Nothing else about him changed.
 
+## Fixed later (owner request: fix what doesn't work or isn't there)
+
+- **The kara shortcut** is in (above). Checked: 632146 + Kara+A is the kara Buster (no Skyfall, no Tension), Kara
+  pressed in the same frame after the button still counts, 2366 + Kara+B is the kara Slide, and 632146B with the
+  key let go is Skyfall again.
+- **"The camera rotates around the fighters"** (the ultimate): the cinematic camera can now swing round the
+  fighters (a `yaw` on a scene's shot; the hall is built in the round, so it holds up from the side). The
+  Apocalyptic Titan Breaker's shot swings round from the first slam, over his shoulder on the second hold, across
+  for the launch and the flare, and back to the side for the crater.
+- **The CPU and the ultimate.** In about two rounds in three a CPU Bulwark now builds to it: no Tension on EX,
+  supers or Roman Cancels, and at a full bar it closes in for the grab, or times it to land as a knocked-down rival
+  stands up. If 8 seconds pass at a full bar without it, it spends freely again. In 8 CPU matches against Ordeal it
+  reached a full bar in 4, went for the ultimate 4 times and landed it twice (before: no attempt in 6). Only his
+  spending changed, none of his moves' numbers.
+
 ## Not done, or done differently
 
-- **No dedicated kara macro.** The specification calls it optional. Kara works through the normal inputs.
-- **Kara recognition costs 3 frames** for a plain special whose motion ends with 6 still held, but only when
-  that motion also completes a kara target.
-- **"The camera rotates around the fighters"** (ultimate): the game's camera is a side-on orthographic view,
-  so the shot changes height, zoom and tilt (including a wide sky shot) instead of orbiting.
 - **The cinematics are in-engine keyframed scenes** (positions, poses, effects, camera), not hand-animated.
 - **Sounds are synthesised** like the rest of the game.
-- **The CPU rarely lands the ultimate in a real match.** It is in the CPU's choices, but it needs a full 100
-  Tension at grab range; in the test matches it only appeared when forced (where it fired and connected).
-- **Balance against the owner's other characters** is untested: there are none yet. The CPU Bulwark beats the
-  test fighter, which says little.
+- **The kara reading delay** (above) is the spec's own rule; the shortcut avoids it.

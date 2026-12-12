@@ -241,16 +241,16 @@ His strikes, the roll, the understudy and the shows are unaffected.
 - **Intro**:
   1. The stage is empty.
   2. His broken nimbus drifts down out of nowhere and the air under it bends.
-  3. He steps out of the bend mid-bow.
-  4. He straightens, sets his monocle and says "Places, everyone."
-  5. His stance.
-  - [S] the empty stage, the halo, stepping out of a distortion, the welcoming theatre gesture; [A] the monocle in
-    place of the sunglasses. The spec's "looking the wrong way first" beat is left out (the fighters are frozen
-    facing each other during intros).
+  3. He steps out of the bend facing the wrong way, a hand over his eyes, peering one way and then the other.
+  4. He notices his rival ("Ah! There you are."), turns round and smiles.
+  5. He sets his monocle, bows them in ("Places, everyone.").
+  6. His stance.
+  - [S] the empty stage, the halo, stepping out of a distortion, looking the wrong way, noticing the rival, the
+    welcoming theatre gesture; [A] the monocle in place of the sunglasses.
 - **Victories** (one at random):
   - A deep bow under falling confetti and applause nobody else can hear ("Thank you, thank you.").
-  - He checks his pocket watch ("Right on time.") and leans back. [A] in place of conjuring a chair and talking the
-    fight over.
+  - He conjures a crimson-and-gilt armchair, sits, crosses his legs and talks the fight over ("Now. About that second
+    act…" / "The timing! The drama!").
   - "Was that the whole act?", a shrug, then he strolls off.
   - His understudy steps out beside him and they argue over who did it ("I had them first." / "…Fine. We both
     did."), then he laughs.
@@ -385,17 +385,17 @@ the route's "(+ TA)" says, motions are typed during the hitstop of the hit befor
 |---|---|
 | Light: 5A > 5A > 5B > TA | Connects, 4 hits, 100 |
 | Low: 2A > 2B > 3C | Connects, 3 hits, 101 |
-| Low into targeting: 2B > 3C (+ TA) > 22A | Connects, 2 hits, 82, then the watch. The cue fires but finds a rival already knocked down: only moves made to hit a rival on the floor do, and the cue is not one. The 22A follows safely |
+| Low into targeting: 2B > 3C (+ TA) > 22A | Connects, 3 hits, 112, then the watch. The cue is let go as 3C starts, so it lands in the sweep's start-up (a cue let go after the sweep lands finds a rival already down) |
 | Medium: 5B (+ TA) > dash > c.C > 2C | Connects, 4 hits, 163. The cue is let go 8 frames after 5B touches, so it lands as the run starts |
 | Launcher: c.C > 2C > jc > j.A > j.B > j.C > air throw | Connects, 6 hits, 250 |
 | Aerial targeting: 5B (+ TA) > c.C > 2C > jc > j.B (+ TA) > j.C > air throw | Connects, 8 hits, 292 |
 | Ground: c.C > 5B (+ TA) > 6B (+ TA) > 6C > PA | Connects, 7 hits, 244 (214C cancelled from 6C, then E) |
-| Corner: c.C > 2C (+ TA) > 6C (+ TA) > 214C > PA > wall splat | Connects to the PA, 6 hits, 256, with no wall splat. The engine has one (a hit with `onHit.ws`), but the spec's Showstopper lists strong wall damage, not a splat, so none was given to it: an open question for the owner |
+| Corner: c.C > 2C (+ TA) > 6C (+ TA) > 214C > PA > wall splat | Connects, 7 hits, 261, "Wall splat!". The Showstopper splats a rival it sends into a wall within 2 m, in a combo (not as the first hit) |
 | Metered: 5B (+ TA) > dash > c.C > 2C > TA > 236236C | Connects, 9 hits, 264 before the applause scene |
 | Full-screen: Typecast > Limelight > PA > PA > Thunderous Applause | Connects across the stage, 181 before the scene |
 | Roman Cancel: 6C (+ TA) > Red RC > dash > c.C > 2C > aerial | Connects, 7 hits, 276, "Red Roman Cancel" |
 | Resource-positive: c.C > 5B (+ TA) > 3C > partial recharge | Connects, 4 hits, 157, then 22A |
-| Ultimate conversion: heavy counter hit > PA > Perfect Timing > The Perfect Punchline | Connects, 5 hits, 159 before the scene. It needs 125 Tension in a match (Perfect Timing 25, the Punchline 100) |
+| Ultimate conversion: heavy counter hit > PA > Perfect Timing > The Perfect Punchline | Connects with training's refill, 5 hits, 159 before the scene. In a match it needs more than the 100 Tension the gauge holds: Perfect Timing spends 25 and the hits give back 20, so he reaches the Punchline with 95 and the spec's "ensure resource availability" refuses it. The functional route in a match (the spec: "identify a functional alternate route"): heavy counter hit > PA > PA > The Perfect Punchline, 100 Tension, checked without the refill |
 
 ### Spec route fits (before he shipped)
 
@@ -410,8 +410,8 @@ and nothing shipped has been retuned.
 
 ## Validation (combat-spec section 12 and specification section 39)
 
-All automated, in the repository's `tests/`: `tests/browser/heretic/`, 159 scenarios, and `tests/browser/mech.js`,
-55 universal ones. Bulwark's 133, Myriad's 137 and Ordeal's 131 are rerun after every engine change.
+All automated, in the repository's `tests/`: `tests/browser/heretic/`, 161 scenarios, and `tests/browser/mech.js`,
+55 universal ones. Bulwark's 133, Myriad's 137 and Ordeal's 132 are rerun after every engine change.
 
 | Check | Result |
 |---|---|
@@ -469,16 +469,21 @@ The spec's own values [S]: six cues; Composure 100 with drains 3 and 8 a second,
 Between Acts +50; the Understudy's 8 % (EX 4 %); 25 / 50 / 100 Tension; the supers' damage, the middle of the spec's
 shares (Thunderous Applause 315 of 28-35 %, The Perfect Punchline 465 of 43-50 %).
 
+## Fixed after he shipped (owner request: fix what doesn't work; not balance)
+
+- **The corner route's wall splat.** The spec's corner route ends "> PA > Wall Splat", and its route rules say to
+  adjust eligible hit reactions where a route can't connect. The Showstopper now splats a rival it sends into a wall
+  within 2 m, in a combo (data `onWall`, the same rule Halcyon's j.6C uses for its corner bounce). Mid-screen, and
+  as the first hit, it is as before. 7 hits, 261.
+- **The low confirm into targeting.** The cue in "3C (+ TA)" is let go as the sweep starts, so it lands in the
+  sweep's start-up; the test let go after the knockdown. 3 hits, 112. No data changed.
+- **The ultimate conversion** in a match: the spec's route can't reach 100 Tension for the Punchline (above); the
+  alternate route that does is now checked without the refill. No data changed.
+- **The intro** now has the "looking the wrong way" beat; **victory 2** is the conjured armchair.
+
 ## Not done, or done differently
 
 - **Typecast and a cue together**: the spec lets a cue strike while the curse orb is still flying. The owner's
   projectile rule, which is newer, makes the cue wait until the orb has resolved.
-- **Wall splat** (corner route): the route connects to the Showstopper but ends without a splat. The engine has a wall
-  splat (a hit with `onHit.ws`); the spec's Showstopper lists strong wall damage but no splat, so it wasn't given one.
-  Adding it would change a shipped move, so it waits for the owner.
-- **The low confirm into targeting**: the cue after 3C misses a rival already down. The route connects as far as the
-  sweep, and the 22A follows it.
-- **The ultimate conversion** needs 125 Tension in a match (it was tested with training's refill).
-- **Victory 2** is the pocket watch, not a conjured chair; **the intro** leaves out the "looking the wrong way" beat
-  (above).
+- **The spec's ultimate conversion as written** needs 105 Tension or more at once in a match (above).
 - **Sound**: synthesised effects only; no voice.

@@ -27,7 +27,8 @@
   });
   add('CPU Crucible: Quench Guard against a slow strike, then Retaliation', () => {
     // (the rival throws its 20-frame overhead whenever it's free and close)
-    const { errs, seen } = cpuRun(60 * 30, -1.2, 1.2, (A, B) => { if (!B.mv && B.mode === 'idle' && Math.abs(B.x - A.x) < 1.8) T.g.aiDo(B, '6B', 'neutral'); });
+    // (up to two minutes, stopping once both have come out: the CPU follows an absorb only some of the time)
+    const { errs, seen } = cpuRun(60 * 120, -1.2, 1.2, (A, B) => { if (!B.mv && B.mode === 'idle' && Math.abs(B.x - A.x) < 1.8) T.g.aiDo(B, '6B', 'neutral'); }, s => s.has('pb') && s.has('retal'));
     return { ok: !errs && seen.has('pb') && seen.has('retal'), info: [...seen].join(',') };
   });
   add('CPU Crucible: Quench Guard against shots on their way', () => {

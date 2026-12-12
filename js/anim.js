@@ -215,6 +215,12 @@ export const POSE = {
   monocle: P({ drop: 0.0, torso: d(-4), head: d(6, -6), uArmL: d(-30, 0, 10), fArmL: d(-80, -10), uArmR: d(-70, 0, 26), fArmR: d(-130, -10), handR: d(10), thighL: d(-6), shinL: d(4), thighR: d(4), shinR: d(2) }),
   strollB: P({ drop: 0.02, torso: d(-6, 6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(18), shinL: d(10), thighR: d(-26), shinR: d(14) }),
   shrug: P({ drop: 0.0, torso: d(-4), head: d(-6, 0, 12), uArmL: d(0, 0, 48), fArmL: d(-80), handL: d(0, 0, -20), uArmR: d(0, 0, -48), fArmR: d(-80), handR: d(70), thighL: d(-4), shinL: d(2), thighR: d(4), shinR: d(2) }),
+  // his entrance, looking the wrong way: a hand shading his eyes, peering one way, then the other
+  peer: P({ drop: 0.0, torso: d(-2, 12), head: d(-8, 28), uArmR: d(-118, 0, 12), fArmR: d(-104), handR: d(10), uArmL: d(14, 0, 30), fArmL: d(-92, -20), thighL: d(-6), shinL: d(4), thighR: d(4), shinR: d(2) }),
+  peer2: P({ drop: 0.0, torso: d(-2, -12), head: d(-8, -28), uArmR: d(-118, 0, 12), fArmR: d(-104), handR: d(10), uArmL: d(14, 0, 30), fArmL: d(-92, -20), thighL: d(-6), shinL: d(4), thighR: d(4), shinR: d(2) }),
+  // victory 2: in the conjured chair, legs crossed, talking the fight over (drop set to the seat by the show)
+  sitCross: P({ drop: 0.42, torso: d(-10), head: d(-6, 8), uArmL: d(-14, 0, 24), fArmL: d(-56), handL: d(10), uArmR: d(-30, 0, -14), fArmR: d(-84), handR: d(50), thighL: d(-88, 0, -4), shinL: d(88), thighR: d(-100, 0, 14), shinR: d(62) }),
+  sitTalk: P({ drop: 0.42, torso: d(-6, 6), head: d(-10, 14), uArmL: d(-14, 0, 24), fArmL: d(-56), handL: d(10), uArmR: d(-66, 0, -30), fArmR: d(-44), handR: d(70), thighL: d(-88, 0, -4), shinL: d(88), thighR: d(-100, 0, 14), shinR: d(62) }),
   // Halcyon: a Streak (flat and low, the lead hand cutting ahead, the other swept back), rising and diving ones
   streakDash: P({ drop: 0.32, fwd: 0.15, torso: d(50, 12), head: d(-40, -10), uArmL: d(-72, 0, 8), fArmL: d(-6), handL: d(0, 0, 10), uArmR: d(40, 0, -24), fArmR: d(-10), thighL: d(-70), shinL: d(64), thighR: d(30), shinR: d(40) }),
   streakRise: P({ torso: d(8, 20), head: d(-22, -10), uArmR: d(-150, 0, -6), fArmR: d(-6), uArmL: d(30, 0, 20), fArmL: d(-20), thighL: d(-84), shinL: d(96), thighR: d(10), shinR: d(30) }),

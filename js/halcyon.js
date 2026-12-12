@@ -84,8 +84,9 @@ export const HALCYON = {
   streak: { ss: 3, dr: 2, scale: 0.88, grav: 0.1, airN: 3, prrCd: 120 },
   noUniversal: ['airDust'],                                                      // j.E is a falling dart; 6E is his Dust (5E a dart)
   // spec section 5: walk 120%, back 110%, dash 130%, backdash 120%, air dash 125%, gravity a little lower, a fast jump;
-  // double jump, super jump, wall climb and wall jump, fast fall
-  move: { walk: 3.96, back: 2.86, dash: 'run', runV: 9.1, backdash: 'hop', bdK: 1.2, jump: 9.8, jumpX: 3.3, grav: 22, jumps: 2, airdash: 1, airBack: true, superJump: true,
+  // double jump, super jump, wall climb and wall jump, fast fall; air acceleration "above average": airDrift 4 against
+  // the engine's moderate 3 [P]
+  move: { walk: 3.96, back: 2.86, dash: 'run', runV: 9.1, backdash: 'hop', bdK: 1.2, jump: 9.8, jumpX: 3.3, grav: 22, jumps: 2, airdash: 1, airBack: true, superJump: true, airDrift: 4,
     airV: 10.6, pre: 3, wall: { climb: 30, cling: 24 }, ffall: true, gait: 'prowl', step: 0.95 },
   techniques: [
     { name: 'Wall climb', cmd: 'toward the wall (air)', desc: 'He takes hold and climbs (half a second), then clings while you hold toward it (0.4 s). Up: wall jump, away from it. Any air move from there; 236B from the wall is Wall Rebound. Once a jump' },
@@ -145,7 +146,10 @@ export const HALCYON = {
       onHit: { gb: true, state: 'down' }, ...NOFD, wind: 'hammerUp', hipsIn: 0.6, pose: 'hammerDown', by: 'armR', fx: 'jadeBurst', ai: ['ender'],
       desc: 'Down hard: in an air combo they bounce off the floor. Once a jump' },
     j6C: { name: 'Aerial Horizon', cmd: 'j.6C', st: 9, ac: 4, rc: 14, dmg: 48, lv: 3, reach: 1.3, yLo: -0.5, yHi: 1.3, wallDmg: 16, onHit: { launch: [5, 3], state: 'reel' }, onCH: { launch: [6, 3], wb: true, state: 'reel' },
-      hipsIn: 0.6, pose: 'airRound', by: 'legR', fx: 'jadeHit', ai: ['ender'], desc: 'Knocks them away; a counter hit bounces them off the wall' },
+      // "wall bounce on qualifying counter hit" (section 13), and the corner routes (sections 28-29) bounce it mid-combo:
+      // a counter hit anywhere, or a combo hit with them within 2 m of the wall it sends them to [A]
+      onWall: { wb: true, within: 2 },
+      hipsIn: 0.6, pose: 'airRound', by: 'legR', fx: 'jadeHit', ai: ['ender'], desc: 'Knocks them away; a counter hit, or a combo hit in the corner, bounces them off the wall' },
     jE: { name: 'Falling Feather', cmd: 'j.E', kind: 'command', ...DART, airMax: 2, ang: 35, speed: 12, st: 8, rc: 12, dmg: 14, float: 0.5, airHop: 1.0, landRc: 6, ai: ['zoning'],
       desc: 'A dart down at an angle' },
 

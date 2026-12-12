@@ -124,7 +124,7 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 | Scene props | Cinematics and shows can place, move and remove models (creatures, flocks, the great mouth, limb heads, `void`: a dark opening full of eyes) on their beats (`propAdd` / `propStep` / `propFree`, tagged) | [S] |
 | Transformation limbs | `stretch.head` puts a creature's head (wolf, serpent, maw, stag, crocodile, raven, claw: `js/beasts.js`) at the end of the stretched arm; `stretchLook` gives the arm its hide | [S] |
 | Combo-ender throws | A throw with `comboGrab` can be cancelled into from a normal that hit (same ground/air) and takes a rival out of hitstun. Only moves that ask for it (Myriad's air throws) | [S] |
-| Intros and victories | `intro: name` and `wins: [names]` in a character's data name shows in `SHOW` (game.js): keyframed scenes with props, poses and effects, the fighters frozen. The intro plays before round 1 of a match (not in Training); a random win plays when the match is won (otherwise the standard victory pose). `settings.intros = false` skips intros (no Options entry yet) | [S] |
+| Intros and victories | `intro: name` and `wins: [names]` in a character's data name shows in `SHOW` (game.js): keyframed scenes with props, poses and effects, the fighters frozen. The intro plays before round 1 of a match (not in Training); a random win plays when the match is won (otherwise the standard victory pose). `settings.intros = false` skips intros (Options → Intros) | [S] |
 | Creature contact and the Roman Cancel | A creature that connects (hit or block) while its summoner is still in the move that sent it makes that move count as having made contact (`viaHit`), so a Roman Cancel there is Red, as after any move that connected. Only the RC colour reads it: no cancel opens | [S] Red RC rule, owner-requested for Myriad's RC route |
 | Combo air-throw reach | A `comboGrab` air throw can carry `comboY: [below, above]`: its vertical reach on a rival caught in a combo (a neutral air throw keeps the ordinary reach). With `draw: frames` the rival is drawn onto the hands over that time; `catchLimb` stretches the arms to the rival meanwhile (contact rule), `catchPose` is the pose they reach from | [P], owner-requested for Myriad's anti-air route |
 | Landing | A fall that ends a hair above the floor (y > 0, falling) lands like any other; before, an air move could keep playing on the ground | Bug fix |
@@ -165,6 +165,20 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 | `rear` | Where a move's hitbox starts behind the body (default 0.2 m; negative starts it ahead): Anvil Fall lands only in front of him | Contact |
 | Install names | The HUD names an install by its own name. Halcyon's two installs had been shown as Caprice's ("The World Is a Stage") | Bug fix |
 | Moves without a command | A sub-move (a landing wave, an empowered version) no longer crashes the CPU's move check | Bug fix |
+| Air acceleration | `move.airDrift` (default 3): how fast a fighter steers in the air. Halcyon 4 ("above average"); Crucible keeps the default ("moderate") | [S] |
+| Air moves after a cancel | `airAfter` on an air move: it exists only after the named cancel or a rocket jump (`F.airFrom` tags how he got into the air): Crucible's air Forge Drive and Bellows Rise after a Slam cancel, the air Fist of Dominion after a rocket jump | [S] |
+| Low invulnerability | `inv.low: [from, to]`: lows miss in those frames (Crucible's 6B) | [S] |
+| Rising follow, dives | A rising follow-up faces the rival and aims just under their peak; a dive that hits someone in the air keeps diving (it was held up like a jump-in) | Bug fix |
+| A combo hit toward the wall (`onWall`) | What a combo hit (not the first) does when it sends the rival toward a wall within `onWall.within` m (default 2): over `onHit` and `onAir`, under `onCH`. Halcyon's j.6C bounces them off it, Caprice's Showstopper splats them (the spec routes) | [S] routes, [P] the 2 m |
+| The wall's last hit | The hit that fills a wall's gauge bounces or splats them as usual; the next wall bounce, splat or super breaks it (as the wall break row says; the filling hit had broken it at once) | Bug fix |
+| A dash cancel that can't happen | A dash cancel with no air dash left leaves the move as it was; it had left the fighter in an attack with no move, and the game stopped with an error | Bug fix |
+| A super out of a rising uppercut | A super cancelled out of a ground uppercut (`rise`) below `UNI.riseSuperY` (1 m) is the ground super, from the floor (Ordeal's Pyre Comet route had given the air super) | [S] route |
+| Charge levels set compiled values | A charge level's `set` (`hold.lv`) compiles what it sets: blockstun, hitstun, hit-stop, recovery and attack level (`lvSet`). Ordeal's charged Cinder Orbs had kept the uncharged blockstun | Bug fix |
+| The hips' lean into a long kick | `hipsIn` fitting halves the range when its estimate overshoots (a kick sliding under a raised hand, then into the body); visual only | Contact |
+| Cinematic camera swing | A scene's shot can carry `yaw` (radians, mirrored by facing): the camera swings round the fighters and eases back. Bulwark's ultimate ("the camera rotates around the fighters") | [S] |
+| Kara shortcut | An assignable Kara action (Controls; no default key or button): held, A, B or C plays as B and then that button a frame later, the kara input 6B~X. Only for a fighter with a kara move | [S] (ARMORED_TITAN: "an optional dedicated kara shortcut") |
+| CPU and a grab ultimate | A CPU with a grab ultimate (Bulwark's) builds to it in about two rounds in three: no Tension on anything else, at a full bar it closes in or times it to land as a knocked-down rival stands; 8 s at full without it and it spends freely again (`aiSave`) | [P] |
+| Intros option | Options → Intros: On / Off (saved). Off, round one starts straight away | [S] |
 
 ### Contact
 
@@ -240,19 +254,19 @@ the command list are computed from the same data, so the move list always matche
 | HUD, controls screen, generated move list, touch/pad maps | Done |
 | Training: input display, frame advantage | Done |
 | Dev fighter (`js/testbed.js`) | Done: exercises every feature; not in the roster |
-| First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 133/133 character checks, 55/55 universal checks, CPU matches clean |
-| Dedicated kara macro (optional in the Bulwark spec) | Not done |
-| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal, Caprice, Halcyon, Crucible and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Caprice 0.020 m, raw far gaps up to 0.29 m; Halcyon 0.044 m, raw far gaps up to 0.34 m; Crucible 0.027 m, raw far gaps up to 0.35 m; Ordeal's raw far gaps up to 0.39 m, shown ~0 except two single distances of his spinning kicks, 0.11-0.14 m), every grab, throw and catch checked on screenshots |
+| First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 137/137 character checks, 55/55 universal checks, CPU matches clean (the CPU now builds to and lands his ultimate) |
+| Dedicated kara macro (optional in the Bulwark spec) | Done: the Kara action on the Controls screen (unbound by default) |
+| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal, Caprice, Halcyon, Crucible and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Caprice 0.020 m, raw far gaps up to 0.29 m; Halcyon 0.044 m, raw far gaps up to 0.34 m; Crucible 0.027 m, raw far gaps up to 0.35 m; Ordeal's raw far gaps up to 0.39 m, shown ~0, his spinning kicks at most 0.017 m), every grab, throw and catch checked on screenshots |
 | Key binder (Controls screen, `js/binds.js`) | Done and published: 84/84 unit checks, 33/33 in-browser checks (`bind2.js`) |
 | Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); Caprice saunters (0.8 m steps at 3.25 m/s, about 4 a second; a run at 6.88 m/s); Halcyon prowls low (0.95 m steps at 3.88 m/s, about 4.1 a second; a sprint at 8.91 m/s, 7.2 steps a second); Crucible marches (1.2 m steps at 2.91 m/s, about 2.4 a second; a run at 7.2 m/s, 4.8 steps a second, kicking up dust); filmed forward, backward and facing left or running |
 | CPU against projectiles (owner report) | Done: CPU-vs-CPU (`tests/browser/aiproj.js`): projectiles that reached a CPU landed 88-97 % of the time at every difficulty before; after, Hard 26 %, Normal 30 %, Easy 72 % (most of what still lands is mid-combo or a guard crush); Bulwark's shockwave lands 2-5 times a match (was 5-14). Myriad's suite: a Hard CPU takes at most 1 of 10 stags, serpents or crows |
 | Projectile rule (owner, every fighter) | Done: 7 engine checks (`mech.js`: a second shot waits, hit/blocked/expired shots resolve, supers wait with Tension unspent, a volley is one move, assists don't count), Bulwark's Earthshaker waits on his Rampart Wave (`titan.js`), Myriad's creature checks (`myr.js`), CPU matches never have two out (`projsim.js`) |
 | Creature system, character resource, install, scene props | Done (Myriad): 126/126 character checks cover every creature, one at a time, command, recall, held summons, guard protection, expiry, no infinites, shields and RC against summons |
 | Second owner character: Myriad (spec ID BLACK_MENAGERIE), `docs/characters/myriad.md` | Done: 137/137 character checks; all 13 of the spec's combo routes connect (5 fixed at the owner's request); contact and creature audits clean; CPU matches, including a mirror, clean |
-| Third owner character: Ordeal (spec ID WRATHFUL_ASCETIC), `docs/characters/ordeal.md` | Done: 131/131 character checks (every move, the Vigil, the Last Ordeal, input conflicts, both facings, the projectile rule, all 18 of the spec's combo routes, the CPU); 80/80 input unit checks; validator clean; CPU matches clean |
-| Fourth owner character: Caprice (spec ID AZURE_HERETIC), `docs/characters/caprice.md` | Done: 159/159 character checks (every move, the targeting system and its input rules, both resources, the curse, the understudy, the shows, the supers' scenes, input conflicts, both facings, the projectile rule, all 13 of the spec's combo routes); validator clean; CPU matches clean |
-| Fifth owner character: Halcyon (spec ID EMERALD_CIRCUIT), `docs/characters/halcyon.md` | Done: 178/178 character checks (every move, the wall and fast fall, the Dash Charge and resets, Still Water, both installs and the finisher, the supers' scenes, input conflicts, both facings, the projectile rule, all 22 of the spec's combo routes, the CPU); validator clean; CPU matches clean |
-| Sixth owner character: Crucible (spec ID IRON_DOMINION), `docs/characters/crucible.md` | Done: 180/180 character checks (every move, the stocks, every Forge Drive strength and charge, the cancels and the rocket jump, Anvil Fall and its wave, Quench Guard and the Temper, Overhealth, the wall stagger, cooldowns, every EX, super and Heaven's Anvil, the HUD and training readout, both facings, the projectile rule, the spec's 26 combo routes (23 in full, 3 to a point), the CPU); validator clean; CPU matches clean |
+| Third owner character: Ordeal (spec ID WRATHFUL_ASCETIC), `docs/characters/ordeal.md` | Done: 132/132 character checks (every move, the Vigil, the Last Ordeal, input conflicts, both facings, the projectile rule, all 18 of the spec's combo routes, the CPU); 80/80 input unit checks; validator clean; CPU matches clean |
+| Fourth owner character: Caprice (spec ID AZURE_HERETIC), `docs/characters/caprice.md` | Done: 161/161 character checks (every move, the targeting system and its input rules, both resources, the curse, the understudy, the shows, the supers' scenes, input conflicts, both facings, the projectile rule, all 13 of the spec's combo routes); validator clean; CPU matches clean |
+| Fifth owner character: Halcyon (spec ID EMERALD_CIRCUIT), `docs/characters/halcyon.md` | Done: 184/184 character checks (every move, the wall and fast fall, the Dash Charge and resets, Still Water, both installs and the finisher, the supers' scenes, input conflicts, both facings, the projectile rule, all 22 of the spec's combo routes, in full since the fixes, the CPU); validator clean; CPU matches clean |
+| Sixth owner character: Crucible (spec ID IRON_DOMINION), `docs/characters/crucible.md` | Done: 184/184 character checks (every move, the stocks, every Forge Drive strength and charge, the cancels and the rocket jump, Anvil Fall and its wave, Quench Guard and the Temper, Overhealth, the wall stagger, cooldowns, every EX, super and Heaven's Anvil, the HUD and training readout, both facings, the projectile rule, the spec's 26 combo routes, all in full since the fixes, the CPU); validator clean; CPU matches clean |
 | Overhealth, the Temper gauge, commit cooldowns, rocket jump and leap cancel, absorb stance, wall stagger, aimed landing ultimate | Done (Crucible): temporary health from his offence, an absorb that fills a gauge for an empowered punch, cooldowns from the commit with HUD lamps, charge levels and a charge cancel, momentum kept out of a punch or a leap, a once-a-combo wall stagger, a steered landing with damage zones |
 | Wall, cooldowns, Streaks and resets, reflect stance, form installs | Done (Halcyon): wall climb, cling and jump, fast fall, per-move cooldowns, a one-charge Streak with earned resets and per-combo limits, a held reflect with a perfect window and follow-ups, installs with their own move table and a finisher |
 | Targeting system, impacts, decoy, mark, curse status | Done (Caprice): a second state machine beside the body's, negative-edge E, two resources (cues, Composure), impacts as projectiles, a decoy entity, a placed mark, a tracking curse, two installs that change the targeting |
@@ -268,7 +282,7 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
 - `mech.js`: scripted inputs through `window.T` (press, hold, motions, wait frames, reset), one check per
   mechanic, including frame advantage measured against `frameData()`.
 - `sim.js`: CPU against CPU, whole matches; counts which moves and events come up; fails on page errors.
-- `ui.js`: screenshots of every screen, including the touch layout.
+- `ui.js`: screenshots of every screen, including the touch layout; checks the Options screen's Intros switch.
 - `titan.js`: Bulwark's checks (A = Bulwark, B = the testbed): every move, both facings, kara, charge, armour,
   grab immunity, throw protection, Reverse Beat and RC limits, every combo route of his spec (a `route()`
   driver presses each part when the last one lands). Built from `titan.scen.js` plus the `mech.js` harness.
@@ -286,28 +300,28 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
 - `myr/`: Myriad's checks (137; A = Myriad, B = the second testbed), assembled by `myr/build.sh` from `head`,
   `extra`, `scen`, `extra2`, `extra3`, `combo`, `ai` and `tail` (add `rt` for the route-debugging helpers).
   `croute()` presses each part of a combo when the last one lands; `R` marks a route that must connect.
-- `ordeal/`: Ordeal's checks (131; A = Ordeal, B = the second testbed), assembled by `ordeal/build.sh` from `head`,
+- `ordeal/`: Ordeal's checks (132; A = Ordeal, B = the second testbed), assembled by `ordeal/build.sh` from `head`,
   `scen`, `moves`, `spec`, `rules`, `combo` and `tail`. `route(parts)` presses each part when the last one lands:
   `wN` waits, `hN` holds a direction, `r` waits until he can act, `fN` until he falls below that height, `wl` until
   he has landed and can act, `fa` until he can act in the air, `runN` dashes and runs, `B:id` makes the dummy act,
   `P:SEQ` types a command during the previous hit's hitstop; a trailing `!` doesn't wait for the hit.
 - `ordshot.js`: Ordeal's look and poses at chosen moments (impacts, the pillar, Hand of the Pyre, the Penances).
 - `ut/validate-ordeal.mjs`, `ut/fdtable-ordeal.mjs` (Node): his validator run and his frame table (markdown).
-- `heretic/`: Caprice's checks (159; A = Caprice, B = the second testbed), assembled by `heretic/build.sh` from `head`,
+- `heretic/`: Caprice's checks (161; A = Caprice, B = the second testbed), assembled by `heretic/build.sh` from `head`,
   `scen`, `moves`, `aim`, `spec`, `rules`, `combo` and `tail`. `E.hold` / `E.let` / `E.tap` / `E.settle` / `E.land`
   work the Spotlight; `route(parts)` adds to Ordeal's parts `E+` (press E), `E-` (let go and wait for the impact),
   `E-!` (let go, don't wait), `wE` (wait until the Spotlight has settled) and `wI` (wait until no impact is out).
   Every hit of his is recorded with the combo count (`__hl`), so a route shows which hits were cues.
-- `circuit/`: Halcyon's checks (178; A = Halcyon, B = the second testbed), assembled by `circuit/build.sh` from
+- `circuit/`: Halcyon's checks (184; A = Halcyon, B = the second testbed), assembled by `circuit/build.sh` from
   `head`, `scen`, `moves`, `charge`, `still`, `air`, `form`, `combo`, `valid`, `ai` and `tail`. A route's parts:
   moves and motions, `j9` and `dj` (jump, double jump), `RC` (Roman Cancel), `P:<seq>` (typed in the hitstop),
   `B:<id>` (the rival does a move), `W` (Jade Wings first), `thr` (wait until a Streak is through them and has
   turned), `ge` (until its glide has finished), `bf<N>` (until the rival comes down below N m), `run<N>`, `wl` and
   `fa` (until he is free on the floor or in the air). `cpuRun(n, xa, xb, each)` runs the CPU playing him for n
-  frames.
+  frames. `route(parts, x, { open: true })` stops without the closing wait (to look at the state the route left).
 - `halshot.js`: Halcyon's look and poses at chosen moments.
 - `ut/validate-halcyon.mjs`, `ut/fdtable-halcyon.mjs` (Node): his validator run and his frame table (markdown).
-- `forge/`: Crucible's checks (180; A = Crucible, B = the second testbed), assembled by `forge/build.sh` from `head`,
+- `forge/`: Crucible's checks (184; A = Crucible, B = the second testbed), assembled by `forge/build.sh` from `head`,
   `scen`, `moves` and `tail`, plus the parts named in `MORE` (`sys`, `sys2`, `sys3`, `sys4`, `combo`, `norm`, `ui`, `ai`).
   A route's parts add to Halcyon's `H236C:60` (a Forge Drive held that many frames), `ad` (an air dash) and `sj` (a
   super jump); reset options give him a Temper (`gauge`, `emp`), Overhealth (`oh`) and wall damage (`wall`).

@@ -48,21 +48,27 @@
   // section 30 (the corner)
   CR('wall 01 (the Forge Drive charged: a tap doesn’t wall-bounce, spec 17): 5B > c.C > [236B] > wall bounce > 5A > 2C > aerial', ['B', 'C', 'H236B:30', 'r', 'A', '2C', 'j9', 'A', 'B', 'C'], 6, [4.6, 5.5], null, hit('rpB', '2C'));
   // connects to the 623B; from there the j.E (aimed down) passes under them against the wall (crucible.md, "Combo routes")
-  CR('wall 02, to the 623B: CH 6C > 236C > wall bounce > 623B', ['6C!', 'w5', 'B:f5C', 'L', '236C', 'r', '623B', 'fa', 'E', 'C', '214A'], 4, [3.4, 5.8], null, hit('6C', 'rpC', 'upB') + " && __fl.includes('COUNTER!') && __fl.includes('Wall bounce!')");
+  CR('wall 02: CH 6C > 236C > wall bounce > 623B > j.E > j.C > j.214A', ['6C!', 'w5', 'B:f5C', 'L', '236C', 'r', '623B', 'fa', 'w8', 'E', 'C', '214A'], 7, [3.4, 5.8], null, hit('6C', 'rpC', 'upB', 'jBurst', 'jC', 'jSlamA') + " && __fl.includes('COUNTER!') && __fl.includes('Wall bounce!')");
   CR('wall 03: full charge 236C > wall > dash > c.C > 623B > j.6C', ['H236C:60', 'r', 'run6', 'C', '623B', 'fa', '6C'], 4, [3.4, 5.4], null, hit('rpC', 'cC', 'upB'));
   CR('Tempered wall: 236B > stagger > dash > c.C > 3C > 623B > j.B > j.C > j.214A', ['236B', 'r', 'run4', 'C', '3C', '623B', 'fa', 'B', 'C', '214A'], 6, [4.0, 5.6], { emp: true }, hit('rpBE', 'cC', '3C', 'upB') + " && __fl.includes('Wall stagger!')");
   // (the Fist of Dominion is a ground super: after the Red RC he lands, then it catches them off the slam's ground bounce)
   CR('Tempered metered: 236B > stagger > c.C > 623A+C > j.C > j.214A > red RC > 236236C', ['236B', 'r', 'run4', 'C', '623A+C', 'fa', 'C', '214A', 'RC', 'wl', '236236C'], 5, [4.0, 5.6], { emp: true }, hit('rpBE', 'upEX', 'jSlamA') + " && __fl.includes('Red Roman Cancel') && __fl.includes('Fist of Dominion')");
+  // (from a full bar with no refill: the hits before the EX gain nothing over the cap, and the RC leaves 48, so the super
+  // is refused, as the spec asks: "validate total meter availability before permitting a route containing multiple
+  // meter-dependent actions")
+  CR('Tempered metered, no refill: the 236236C is refused, 2 Tension short', ['236B', 'r', 'run4', 'C', '623A+C', 'fa', 'C', '214A', 'RC', 'wl', '236236C'], 5, [4.0, 5.6], { emp: true, fill: false }, hit('rpBE', 'upEX', 'jSlamA') + " && __fl.includes('Red Roman Cancel') && !T.log.includes('A:fist') && T.g.battle.tension.A < 50");
   CR('corner: j.C > c.C > 3C > ground bounce > 623B > j.B > j.6C > wall bounce > j.214A+C', ['j9', 'f1.4', 'C', 'wl', 'C', '3C', '623B', 'fa', 'B', '6C', '214A+C'], 6, [4.2, 6.2], null, hit('jC', 'cC', '3C', 'upB'));
   CR('wall break: Tempered 236C > stagger > 5B > c.C > 236236C > wall break', ['236C', 'r', 'run4', 'B', 'C', '236236C'], 4, [4.0, 5.6], { emp: true, wall: 90 }, hit('rpCE', '5B', 'cC') + " && __fl.includes('Wall stagger!') && __fl.includes('Positive Bonus')");
   // section 31
   // the jump keeps 75% of the punch's speed (spec 26), faster than they fly: j.B and j.C connect on the way and he
   // lands past them (crucible.md, "Combo routes")
-  CR('movement 01, to the j.C: 236A > jump cancel > j.B > j.C', ['236A', 'j9', 'B', 'C', 'wl', 'C', '623B'], 3, [-1.2, 1.2], null, hit('rpA', 'jB', 'jC') + " && __fl.includes('Rocket jump')");
+  // (the Rocket Punch is the approach: jump-cancelled in its travel from about 6 m, forward held to rein in the carry,
+  // j.B as the jump-in)
+  CR('movement 01: 236A > rocket jump > j.B > j.C > land > c.C > 623B', ['236A!', 'w14', 'j9', 'h6', 'w12', 'h5', 'f2.0', 'B', 'C', 'wl', 'C', '623B'], 4, [-3.0, 3.0], null, hit('jB', 'jC', 'cC', 'upB') + " && __fl.includes('Rocket jump')");
   CR('movement 02: 214B > slam cancel > air dash > j.C > 5B > c.C > 236A', ['214B!', 'w12', 'D', 'ad', 'w6', 'C', 'wl', 'B', 'C', '236A'], 4, [-2.4, 1.6], null, hit('jC', 'cC'));
   CR('movement 03: super jump > air dash > j.E > j.214A > 2B > c.C > 623B', ['sj', 'ad', 'w10', 'E', 'w6', '214A', 'wl', '2B', 'C', '623B'], 4, [-2.6, 0.8], null, hit('jBurst'));
   CR('movement 04: 623B > j.A > j.B > double jump > j.C > j.214A', ['623B', 'fa', 'A', 'B', 'dj', 'C', '214A'], 5, [-0.5, 0.5], null, hit('upB', 'jC'));
-  CR('movement 06, to the ground bounce: 236A > jump cancel > j.214A > ground bounce', ['236A', 'j9', '214A', 'r', '623B', 'fa', 'B+C'], 2, [-1.2, 1.2], null, hit('rpA', 'jSlamA') + " && __fl.includes('Ground bounce!')");
+  CR('movement 06: 236A > rocket jump > j.214A > ground bounce > 623B > air throw', ['236A', 'j9', '214A', 'r', '623B', 'fa', 'B+C'], 4, [-1.2, 1.2], null, hit('rpA', 'jSlamA', 'upB') + has('airThrow') + " && __fl.includes('Ground bounce!') && __fl.includes('Throw')");
   // section 32
   add('combo Quench counter: Quench Guard > absorb > Retaliation > Forge Drive', () => {
     const r = [];

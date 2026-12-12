@@ -80,7 +80,9 @@ Emerald Flash, Heavenly Rend, Low Flash, Earth Divider, Spirit Wave, Sky Crescen
    - **wall climb** (jump into the wall and hold toward it: he takes hold and climbs for up to 30 frames), **wall
      cling** (then holds still for up to 24 frames while you hold toward it), **wall jump** (up: off it, away from
      it), once a jump [S] the frames; any air move comes off the wall [S];
-   - **fast fall** (j.22, no button; once a jump) [S].
+   - **fast fall** (j.22, no button; once a jump) [S];
+   - air acceleration "above average": his air control (`move.airDrift`) 4 against the engine's moderate 3 [S] the
+     direction, [P] the value (added after he shipped).
 7. **Standing normals.** 5A Cybernetic Jab (4 f, rapid), 5B Circuit Kick (jump-cancelable on hit), c.C Emerald Fang
    (lifts; jump-cancelable on contact), f.C Horizon Break, 5E Feather Dart (a quick dart, 20 frames between),
    6E Descending Crescent (his Dust: an overhead heel; hold E to charge it into a launch). [S]
@@ -89,7 +91,8 @@ Emerald Flash, Heavenly Rend, Low Flash, Earth Divider, Spirit Wave, Sky Crescen
    Updraft), 3B Sliding Step (a long low slide, low profile). [S]
 9. **Jumping normals.** j.A, j.B Flying Crescent (jump- and air-dash-cancelable), j.C Descending Fang, j.2B Diving
    Talon (a dive kick: an overhead, once a jump, needs 1 m of height), j.2C Falling Comet (down hard: a ground bounce
-   in a combo), j.6C Aerial Horizon (knocks away; a counter hit bounces off the wall), j.E Falling Feather (a dart
+   in a combo), j.6C Aerial Horizon (knocks away; a counter hit, or a combo hit with them
+   within 2 m of the wall, bounces them off it: section 13's "qualifying" hit and the corner routes), j.E Falling Feather (a dart
    down at an angle, twice a jump). [S]
 10. **Command normals.** 6A Skyward Intercept (anti-air, upper body invulnerable 4-13), 6B Cybernetic Knee
     (advancing; chains into c.C and f.C), 6C Flashing Horizon (advancing heavy; a counter hit lifts them; wall
@@ -457,15 +460,15 @@ has risen with them). All 22 connect. The damage is counted up to the last hit b
 | Ground-to-air Streak: 5A > 5B > c.C > 623B > j.A > j.B > j.C > air throw | Connects, 8 hits, 221 (a reset on the way) |
 | Dive kick: j.2B > 2A > 5B > c.C > 214C | Connects, 6 hits, 154 |
 | Counter-hit conversion: CH 6C > 623A > 5B > 2C > aerial | Connects, 6 hits, 251 |
-| Corner: j.C > 5B > c.C > 214C > Red RC > 2C > j.B > j.C > j.6C > wall bounce > 623A | Connects, 8 hits, 246, "Red Roman Cancel". The wall bounce needs a counter hit (j.6C's own data, spec section 13); without it j.6C knocks them away and the air Streak still catches them |
+| Corner: j.C > 5B > c.C > 214C > Red RC > 2C > j.B > j.C > j.6C > wall bounce > 623A | Connects, 10 hits, 273, "Red Roman Cancel", "Wall bounce!". The rival starts in the corner (the jump-in lands in front of them; the old check had him crossing over into the corner himself) |
 | EX: 5A > 5B > c.C > 41236A+C > 2C > j.B > j.C > j.2C | Connects near the corner, 8 hits, 301 (Wheeling Crescent's wall bounce) |
 | Metered: 5B > c.C > 623A > 236236B | Connects, 8 hits, 240 before the scene |
 | Projectile super: 2A > 2B > 5B > 236B > 236236A | Connects, 12 hits, 421 |
-| Reset 01: 5B > c.C > 623B > j.A > j.B > j.C > DR > j.623A > j.B > j.C > air throw | Connects, 9 hits, 260. The closing air throw comes out but misses: after j.C they are 1.2 m away |
+| Reset 01: 5B > c.C > 623B > j.A > j.B > j.C > DR > j.623A > j.B > j.C > air throw | Connects, 10 hits and the air throw, 291. The reset Streak connects as its dash starts; letting it carry him in for three frames before the j.B keeps them in the throw's reach (cancelled at once, they end 1.2 m away) |
 | Reset 02: CH 623A > DR > c.C > 2C > jc > j.A > j.B > j.C > j.623B > j.B > j.2C | Connects, 9 hits, 288 |
 | Reset 03: perfect Still Water > the shot connects > DR > 623A > c.C > 2C ("Rising Current") > aerial | Connects, 5 hits, 209. The spec's "Rising Current" isn't a move name: 2C (Rising Wing) is used |
 | Reset 04: 236B > 623A > 2C > j.A > j.B > j.C > DR > j.623C > ground bounce > 5B > 214C | Connects, 13 hits, 265 |
-| Reset 05 (corner): j.C > 5B > c.C > 3C > 623B > j.A > j.B > j.C > DR > j.623A > Red RC | Connects up to the Red RC, 8 hits, 262. The rest (> j.B > j.6C > wall bounce > EX Streak > Phantom Execution) doesn't: after 3C > 623B they float 1.4 m above him, out of j.B's reach, and j.6C's wall bounce needs a counter hit. It would also need 125 Tension (RC 50, Phantom Streak 25, Phantom Execution 50) against a bar of 100, unless the combo builds the rest |
+| Reset 05 (corner): j.C > 5B > c.C > 3C > 623B > j.A > j.B > j.C > DR > j.623A > Red RC > j.B > j.6C > wall bounce > EX Swift Strike > Phantom Execution | Connects in full, 14 hits and the scene, with the training refill. After 3C > 623B they float 1.2 m above him: the double jump he still has takes him back up after the Red RC. The j.6C fills the wall and still bounces them (the wall now breaks on the next wall event). The EX Streak from the floor as they come down, Phantom Execution once it has turned round. It needs 125 Tension (RC 50, EX 25, super 50); without the refill he has 36 at the super (the hits before the RC land on a full bar) and it is refused: the spec's own rule ("Do not permit a route that requires more meter than the character can legally possess or generate") |
 | Jade Wings basic: 5A > 5B > 5C > 623A > 5B > 2C | Connects, 6 hits, 237 |
 | Jade Wings aerial: 2B > 2C > jc > j.B > j.C > j.623B > j.B > j.C > Kingfisher Plunge | Connects, 8 hits, 340 |
 | Jade Wings reset: 5B > 5C > 623B > j.A > j.B > j.C > DR > j.623C > ground bounce > 5B > 6C | Connects, 9 hits, 359 |
@@ -486,7 +489,7 @@ and nothing shipped has been retuned.
 
 ## Validation (combat-spec section 12 and specification section 43)
 
-All automated, in the repository's `tests/`: `tests/browser/circuit/`, 178 scenarios, and `tests/browser/mech.js`,
+All automated, in the repository's `tests/`: `tests/browser/circuit/`, 184 scenarios, and `tests/browser/mech.js`,
 55 universal ones. Bulwark's 133, Myriad's 137, Ordeal's 131 and Caprice's 159 are rerun after every engine change.
 
 | Check | Result |
@@ -533,20 +536,35 @@ Everything the spec doesn't give a number for:
 - The Last Plunge's curve (×0.625 nearly out to ×1 full);
 - the stars' 4-frame hitstop;
 - the CPU's habits;
-- the assist (three darts).
+- the assist (three darts);
+- (after he shipped) the air control's rate 4 ("above average"), and j.6C's corner bounce reaching 2 m from the wall.
 
 The spec's own values [S]: health 90 %, the movement percentages, one Dash Charge and its 180 frames, Still Water's 150
 frames, 30-frame stance (60 held) and 4-frame perfect window, two resets and three Streaks a combo (three and four in
 Jade Wings), the wall's 30 and 24 frames, Meditation's 60 frames, 480 and 420 frames for the installs, 25 / 50 / 100
 Tension, the supers' shares.
 
+## Fixed after it shipped (owner request: everything the spec says should work)
+
+- **j.6C's wall bounce** (spec section 13: "wall bounce on qualifying counter hit"; the corner routes bounce it
+  mid-combo): a counter hit anywhere, or a combo hit (not the first) with the rival within 2 m of the wall it sends
+  them to. A new move key, `onWall` (what a combo hit does toward a near wall), on the engine. [S] the routes, [A] the
+  reading of "qualifying", [P] the 2 m.
+- **The wall breaks on the next wall event, as documented**: the hit that fills the wall's gauge used to break it on
+  its own bounce; now that hit bounces or splats them, and the next wall bounce, splat or super breaks it. Engine-wide.
+- **A dash cancel he couldn't make** (an air move that hit, cancelled with 66 and no air dash left) left him in an
+  attack with no move, and the game stopped with an error. The move now carries on. Engine-wide; found tracing
+  Reset 05.
+- **Air acceleration "above average"**: his air control is now quicker than the moderate default (`move.airDrift` 4).
+- **The corner route and Reset 05** now start with the rival in the corner; **Reset 01**'s air throw lands; Reset 05
+  runs in full (see "Combo routes"). Every route in sections 28-30 now connects.
+
 ## Not done, or done differently
 
 - **The dragon** is a kingfisher of light, and the look is new (above).
 - **Projectile rule**: Falling Feather's second waits for the first; stars and darts don't overlap from a distance.
-- **Corner routes**: j.6C wall-bounces only on a counter hit (its data, from spec section 13), so the corner route's
-  bounce needs one; Reset 05 connects up to the Red RC only and would need 125 Tension in all.
-- **Reset 01's closing air throw** misses (they are out of reach after j.C); the nine hits before it connect.
+- **Reset 05's meter**: it needs 125 Tension; it runs in full with the training refill, and without it the super is
+  refused, as the spec asks.
 - **Mechanic 02** lists lights and mediums after a grounded Streak, but the routes go into c.C and 2C: the routes
   were followed.
 - **Sound**: synthesised effects only; no voice.

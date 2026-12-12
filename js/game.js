@@ -290,7 +290,7 @@ async function fly(obj, from, to, dur, arcH = 0, trail = null) {
 /* ================================================================ camera == */
 // An orthographic camera, low and side-on like a versus fighter: it tracks the two fighters and keeps the
 // floor above the meters and the fighters under the health bars. The menus get a still shot of two legends.
-const cam = { x: 0, y: 0.7, z: 0, w: 16, pitch: 0.42, shake: 0, cine: null, cineO: null, k: 4, extra: [] };
+const cam = { x: 0, y: 0.7, z: 0, w: 16, pitch: 0.42, yaw: 0, shake: 0, cine: null, cineO: null, k: 4, extra: [] };
 const camL = V3();
 function aspectNow() { return (canvas.clientWidth || 1) / (canvas.clientHeight || 1); }
 function overview() {
@@ -338,7 +338,8 @@ function hudFrac() {
 }
 function cineView(u) {
   const p = worldOf(u), a = aspectNow(), o = cam.cineO;
-  if (o) return { x: p.x + DIR(u) * (o.dx ?? 0.6), y: (o.y0 ?? 1.2) + p.y * (o.yk ?? 0.8), fy: p.y * (o.yk ?? 0.8), z: p.z, w: o.w * (a < 1 ? 0.85 : 1), pitch: o.pitch ?? 0.12 };
+  // (yaw: the shot swings round the fighters, radians; it eases there like the rest of the shot)
+  if (o) return { x: p.x + DIR(u) * (o.dx ?? 0.6), y: (o.y0 ?? 1.2) + p.y * (o.yk ?? 0.8), fy: p.y * (o.yk ?? 0.8), z: p.z, w: o.w * (a < 1 ? 0.85 : 1), pitch: o.pitch ?? 0.12, yaw: (o.yaw || 0) * DIR(u) };
   const w = a < 1 ? 3.6 : 4.6;
   return { x: p.x + DIR(u) * 0.5, y: 1.0 + p.y * 0.7, z: p.z, w, pitch: 0.1 };
 }
@@ -347,19 +348,20 @@ function camTarget() {
   if (battle && battle.duel && battle.duel.f.A && !battle.duel.out) return duelView();
   return overview();
 }
-function camSnap() { Object.assign(cam, camTarget()); }
+function camSnap() { Object.assign(cam, { yaw: 0 }, camTarget()); }
 function camUpdate(dt) {
   const v = camTarget(), k = 1 - Math.exp(-cam.k * dt);
   // a grab scene's shot rides with the grabber's height (fy) without lag; only the framing around it eases
   if (v.fy != null && cam.fy != null) cam.y += v.fy - cam.fy;
   cam.fy = v.fy ?? null;
   for (const key of ['x', 'y', 'z', 'w', 'pitch']) cam[key] += (v[key] - cam[key]) * k;
+  cam.yaw += ((v.yaw || 0) - cam.yaw) * k;
   const a = aspectNow();
   camera.left = -cam.w / 2; camera.right = cam.w / 2; camera.top = cam.w / 2 / a; camera.bottom = -camera.top; camera.updateProjectionMatrix();
   camL.set(cam.x, cam.y, cam.z);
   cam.shake = Math.max(0, cam.shake - dt * 2.4);
   if (cam.shake > 0) camL.add(new THREE.Vector3((rnd() - 0.5) * cam.shake * 0.6, (rnd() - 0.5) * cam.shake * 0.6, 0));
-  camera.position.set(camL.x, camL.y + Math.sin(cam.pitch) * 40, camL.z + Math.cos(cam.pitch) * 40);
+  camera.position.set(camL.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * 40, camL.y + Math.sin(cam.pitch) * 40, camL.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * 40);
   camera.lookAt(camL);
 }
 const shake = (s) => { cam.shake = Math.max(cam.shake, s * fxLevel()); };
@@ -845,7 +847,7 @@ function vsHud(dt) {
 // battle: the match on now. u and as are each side's legend and assist, ctrl who plays each side
 // ('p1', 'p2', 'cpu', 'dummy'); tension and burst carry from round to round; duel is the round being fought.
 let battle = null;
-const settings = { auto: false, speed: 1, sound: true, dummy: 'stand', dummyTech: false, tensionFill: true, trainHp: 'full', rounds: 2, timer: 99, cpu: 'normal', fx: 'full', secrets: true };
+const settings = { auto: false, speed: 1, sound: true, dummy: 'stand', dummyTech: false, tensionFill: true, trainHp: 'full', rounds: 2, timer: 99, cpu: 'normal', fx: 'full', secrets: true, intros: true };
 // screen shake and flashes: full, reduced or off (Options)
 const FX_LV = { full: 1, low: 0.4, off: 0 };
 function fxLevel() { return FX_LV[settings.fx] ?? 1; }
@@ -1300,7 +1302,7 @@ function sampleInputs() {
   const D = battle && battle.duel; if (!D || !D.f.A) return;
   for (const s of ['A', 'B']) {
     const F = D.f[s], human = isHuman(F) && !F.dummy, I = human ? IN[F.pl] || IN[1] : null;
-    if (!D.live || D.paused || D.ending || pauseOn) { if (I) I.q.length = 0; continue; }
+    if (!D.live || D.paused || D.ending || pauseOn) { if (I) { I.q.length = 0; I.later = []; } continue; }
     if (I) {
       F.hold.x = inX(I); F.hold.up = inUp(I); F.hold.down = inDown(I) && !F.hold.up;
     }
@@ -1311,6 +1313,7 @@ function sampleInputs() {
       if (F.mvk.ffall && downTap(F.ih, clock)) addPend(F, { kind: 'ffall', t: clock });   // j.22, no button: a fast fall
     }
     if (I) {
+      karaLater(I);
       while (I.q.length) { const q = I.q.shift(); const e = pushBtn(F.ih, clock, q.b, !!q.up); if (e) readEvent(F, e); }
       F.hold.btn = F.ih.held;
     }
@@ -1419,7 +1422,9 @@ function act(D, F, O, dts) {
   if (airborne(F)) {
     if (F.mvk.ffall && takeP(F, 'ffall') && !F.ffUsed) fastFall(F);
     if (F.mvk.wall && wallReach(F)) { wallStart(F); return; }
-    if (F.hold.x) F.vx += (F.hold.x * F.mvk.walk * 1.1 - F.vx) * Math.min(1, 3 * dts);
+    // air control (move.airDrift, per second: the specs' "air acceleration"; 3, the default, is moderate): held, the
+    // drift eases toward a little over walking speed that way (so holding forward reins in a rocket jump's carry too)
+    if (F.hold.x) F.vx += (F.hold.x * F.mvk.walk * 1.1 - F.vx) * Math.min(1, (F.mvk.airDrift ?? 3) * dts);
     if (F.mode !== 'air') setMode(F, 'air');
     F.fd = false;
     return;
@@ -1487,7 +1492,7 @@ function airTech(D, F, O) {
 }
 
 /* -------------------------------------------------------------- movement -- */
-function startJump(F, sup) { F.sup = !!sup && F.mvk.superJump !== false; F.jrun = F.mode === 'dash' && F.mvk.dashJump ? F.vx * F.mvk.dashJump : 0; F.vx *= 0.5; setMode(F, 'pre'); return true; }
+function startJump(F, sup) { F.airFrom = null; F.sup = !!sup && F.mvk.superJump !== false; F.jrun = F.mode === 'dash' && F.mvk.dashJump ? F.vx * F.mvk.dashJump : 0; F.vx *= 0.5; setMode(F, 'pre'); return true; }
 function launchJump(F) {
   const sj = F.sup;
   F.vy = F.mvk.jump * (sj ? 1.22 : 1); F.vx = Math.sign(F.hold.x) * F.mvk.jumpX * (sj ? 1.1 : 1); F.y = 0.001;
@@ -1729,7 +1734,7 @@ function airCancelDo(D, F, O, m) {
   const k = m.airCancel, cap = F.mvk.vxMax || 12;
   coolSet(F, m);
   F.vx = clamp(F.vx * (k.keep ?? 0.5), -cap, cap); F.vy = Math.max(-4, F.vy * (k.keepY ?? 0.5));
-  F.mv = null; resetString(F); resetAir(F);
+  F.mv = null; resetString(F); resetAir(F); F.airFrom = 'acancel';     // (airAfter: the air specials a Slam cancel allows)
   F.jumps = Math.min(Math.max(F.jumps, 0), F.mvk.jumps - 1); if (m.gnd) F.adash = F.mvk.airdash;
   setMode(F, 'air'); floater(F.u, 'Slam cancel', 'state', 0.15); sfx.whoosh();
   if (fxLevel() > 0) fx.ring(chest(F.u), 0xff9a3a, 0.9, 0.25);
@@ -1740,7 +1745,7 @@ function airCancelDo(D, F, O, m) {
 function rocketJump(D, F, O, m) {
   const k = m.travelJc, vx = m.gliding ? F.vx : m.gv ?? F.vx, cap = F.mvk.vxMax || 12;
   m.rj = true; coolSet(F, m);
-  jumpCancel(F, O);
+  jumpCancel(F, O); F.airFrom = 'rj';                                    // (airAfter: its designated aerial super)
   F.vx = clamp(vx * (k.keep ?? 0.75), -cap, cap);
   floater(F.u, 'Rocket jump', 'state st-launch', 0.15);
   if (fxLevel() > 0) { fx.burst(V3().set(F.x, 0.2, DUEL_Z), [0xff9a3a, 0xffd08a, 0xffffff], 12, 2.2, 0.06, 0.3); fx.dust(V3().set(F.x, 0, DUEL_Z), 10); }
@@ -1963,8 +1968,11 @@ function resetAir(F) { F.astr.clear(); }
 /* ------------------------------------------------------------- commands -- */
 // can this move be done right now? ctx: 'neutral', 'cancel' (out of the move under way), 'pre' (before a
 // jump leaves the ground) or 'guard' (in blockstun)
+// a super cancelled out of a rising special begun on the floor, early in the rise (the genre's uppercut into a super):
+// it is read as on the ground, and doMove puts him back on the floor for it
+const riseSuper = (F, m, ctx) => ctx === 'cancel' && m.kind === 'super' && F.mode === 'atk' && F.mv && F.mv.rise && !F.mv.air && airborne(F) && F.y < UNI.riseSuperY;
 function canDo(D, F, O, m, c, ctx, p) {
-  const air = airborne(F) && ctx !== 'pre';
+  const air = airborne(F) && ctx !== 'pre' && !riseSuper(F, m, ctx);
   if (m.only === 'follow' && !(ctx === 'cancel' && followOk(F, m))) return false;
   if (m.only === 'shield' && !(F.shOk > 0)) return false;
   if (m.only !== 'follow' && m.only !== 'shield' && m.only) return false;
@@ -1973,6 +1981,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.airOnce && air && F.aonce.has(m.airOnce === true ? m.id : m.airOnce)) return false;   // once a jump (till they land)
   if (m.airMax && air && ((F.airN || {})[m.airKey || m.id] || 0) >= m.airMax) return false;   // n times a jump
   if (m.minY && air && F.y < m.minY) return false;                              // an air move that needs some height
+  if (m.airAfter && !(air && F.airFrom && [].concat(m.airAfter).includes(F.airFrom))) return false;   // only in an airtime begun that way
   if (m.lowHp && F.u.hp > F.u.max * m.lowHp + 1e-6) return false;               // only at low health (an ultimate's unlock)
   if (m.awake && !F.awake) return false;                                        // only once awakened (a hidden state)
   if (m.type === 'vigil' && (!settings.secrets || F.awake || F.vigil)) return false;   // the hidden ritual: once a round, when secrets are on
@@ -2137,6 +2146,7 @@ function noteRoot(F) { if (F.mode === 'atk' && F.mv && (clock - F.rootT > SIM + 
 let useN = 0;                            // each use of a move, for the repeat penalty
 function doMove(D, F, O, m, p, ctx) {
   const prev = F.mode === 'atk' ? F.mv : null;
+  if (riseSuper(F, m, ctx) && !(m.cmds || []).some(c => c.air)) { F.y = 0; F.vy = 0; F.vx = 0; fx.dust(V3().set(F.x, 0, DUEL_Z), 6); }
   if (F.emp && m.empower && F.C.moves[m.empower]) m = F.C.moves[m.empower];   // Overcharged: the move becomes its empowered one
   if (ctx === 'cancel') noteRoot(F);
   // cancelled out of a glide (a Streak): it ends here as it would have at its last frame, not carrying its speed on
@@ -2202,7 +2212,8 @@ function tryCancel(D, F, O) {
   if (cn.jc && !m.shielded && (cn.jc === 'contact' ? con : m.hit) && m.phase !== 'st') {
     const p = takeP(F, 'jump'); if (p || F.hold.up) { jumpCancel(F, O); return; }
   }
-  if (cn.dc && con && hasP(F, 'dash')) { const p = takeP(F, 'dash'); F.mv = null; dashStart(F, p.dx); }
+  // (a dash it can't make, no air dash left, leaves the move as it was)
+  if (cn.dc && con && hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (!dashStart(F, p.dx)) F.mv = m0; }
 }
 // the system: Psych Burst and Roman Cancel, before anything else
 function sysStep(D, F, O) {
@@ -2298,8 +2309,13 @@ function moveStep(D, F, O, dts) {
   // a rising launcher takes you up after them (a multi-hit one once its last hit has landed)
   if (F.mv === m && m.follow === true && m.hit && !m.followed && m.t >= m.hitT + 0.05 && (m.tick || 0) >= (m.hits || 1) - 1 && m.got === m.tick) {
     m.followed = true;
-    F.vy = Math.max(7, O.vy * 0.97); F.y = Math.max(F.y, 0.001); F.vx = O.vx + (Math.sign(O.x - F.x) || F.dir) * clamp((Math.abs(O.x - F.x) - 0.8) * 3, 0.4, 3);
+    // "launched into the air alongside him": up at their speed, or faster when they were already above him (a juggle), so
+    // that the top of his rise is just under the top of theirs
+    const gO = (O.mvk.grav || 22) * 0.92 * (O.gs || 1), gF = F.mvk.grav || 22, topO = O.y + Math.max(0, O.vy) ** 2 / (2 * gO);
+    F.vy = Math.max(7, O.vy * 0.97, Math.sqrt(Math.max(0, 2 * gF * (topO - 0.4 - F.y)))); F.y = Math.max(F.y, 0.001); F.vx = O.vx + (Math.sign(O.x - F.x) || F.dir) * clamp((Math.abs(O.x - F.x) - 0.8) * 3, 0.4, 3);
+    if (Math.abs(O.x - F.x) > 0.05) F.dir = Math.sign(O.x - F.x);       // (he goes up facing them, even off a hit just behind him)
     F.jumps = F.mvk.jumps - 1; F.adash = F.mvk.airdash; resetAir(F); F.mv = null; resetString(F);
+    F.airFrom = m.airTag || (m.rise ? 'rise' : 'follow');            // (airAfter: a confirm from the rising hit)
     setMode(F, 'air');
   }
 }
@@ -2314,9 +2330,19 @@ function holdLevel(F, m) {
   const n = holdLvAt(F, m); m.chgLv = n;
   if (n < 2) return;
   const L = m.hold.lv[n - 2];
-  Object.assign(m, L.set || {}); if (F.awake && L.awake) Object.assign(m, L.awake);
-  if (L.set && L.set.rc != null) m.rc = fr(L.set.rc);                     // (a level's recovery is in frames, like the data's)
+  lvSet(m, L.set); if (F.awake && L.awake) lvSet(m, L.awake);
   floater(F.u, L.name || 'Level ' + n, 'state st-launch', 0.2);
+}
+// a charge level's settings, read as the move's own data is (engine.js compiles those): its frames are frames, and
+// blockstun, hitstun, hitstop and the attack level take the places the engine reads them from
+function lvSet(m, S) {
+  if (!S) return;
+  Object.assign(m, S);
+  if (S.rc != null) m.rc = fr(S.rc);
+  if (S.blockstun != null) m.blockstunF = S.blockstun;
+  if (S.hitstun != null) m.hitstunF = S.hitstun;
+  if (S.hitstop != null) m.hitstopF = S.hitstop;
+  if (S.lv != null) m.L = LEVELS[Math.max(0, Math.min(4, S.lv))];
 }
 // a glide (data glide: { dx, from, to }: metres forward over those frames; a negative dx goes back): the body slides
 // across the floor, through the rival while ghostW frames last, and stops at the wall
@@ -2513,7 +2539,7 @@ function activate(D, F, O, m) {
   if (m.leap) m.diving = true;                            // active until it lands
   if (m.airHop && airborne(F)) F.vy = Math.max(F.vy, m.airHop);
   if (m.karaV && !airborne(F) && m.type === 'grab') F.vx = 0;
-  if (m.rise) { F.vy = m.rise; F.vx = F.dir * (m.vx || 0.6); F.y = Math.max(F.y, 0.001); }
+  if (m.rise) { F.vy = m.rise; F.vx = F.dir * (m.vx || 0.6); F.y = Math.max(F.y, 0.001); F.airFrom = m.airTag || 'rise'; }
   if (m.hop) { F.vx = -F.dir * m.hop[0]; F.vy = m.hop[1]; F.y = Math.max(F.y, 0.001); }
   if (m.fx === 'gust') { fx.ring(worldOf(u), 0xd8f4ff, 1.6, 0.4); fx.rise(worldOf(u), [0xd8f4ff, 0xffffff], 22, 3); sfx.magic(); }
   if (m.fx === 'flame') { fx.ring(worldOf(u), 0xff7a2a, 1.8, 0.4); fx.burst(chest(u), [0xff7a2a, 0xffc04a, 0xfff0b0], 26, 3.4); sfx.magic(); }
@@ -2725,13 +2751,15 @@ const SCENE = {
     { t: 0.98, y: 0, dx: 0.9, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 1, fx: 'crater', cam: { w: 9, y0: 1.3, yk: 1 } },
     { t: 1.4, end: true },
   ],
+  // (the spec: "the camera rotates around the fighters": the shot swings round them (yaw) from the first slam
+  // to the sky and back for the crater)
   apocalypse: [
     { t: 0, y: 0, dx: 0, ox: 0.95, oy: 0, rot: 0, pose: 'hug', fx: 'grip', cam: { w: 7.5, y0: 1.6, yk: 1 } },
-    { t: 0.34, y: 0, dx: 0, ox: 0.2, oy: 2.05, rot: -2.9, pose: 'hoist', fx: 'steam', cam: { w: 8, y0: 2.1, yk: 1 } },
-    { t: 0.56, y: 0, dx: 0.2, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 0.35, fx: 'slam', cam: { w: 7.5, y0: 1.4, yk: 1 } },
-    { t: 0.86, y: 0, dx: 0.2, ox: 0.85, oy: 0.35, rot: -1.2, pose: 'hug', fx: 'steam', cam: { w: 7.5, y0: 1.5, yk: 1, pitch: 0.4 } },
-    { t: 1.36, y: 8.6, dx: 0.5, ox: 0.4, oy: 1.1, rot: -2.4, pose: 'hoist', fx: 'launch', cam: { w: 9, y0: 2.0, yk: 1, pitch: 0.05 } },
-    { t: 1.7, y: 9.2, dx: 0.6, ox: 0.3, oy: 1.4, rot: -2.9, pose: 'hoist', fx: 'flare', cam: { w: 15, y0: 2.0, yk: 1, pitch: 0.3 } },
+    { t: 0.34, y: 0, dx: 0, ox: 0.2, oy: 2.05, rot: -2.9, pose: 'hoist', fx: 'steam', cam: { w: 8, y0: 2.1, yk: 1, yaw: 0.3 } },
+    { t: 0.56, y: 0, dx: 0.2, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 0.35, fx: 'slam', cam: { w: 7.5, y0: 1.4, yk: 1, yaw: 0.55 } },
+    { t: 0.86, y: 0, dx: 0.2, ox: 0.85, oy: 0.35, rot: -1.2, pose: 'hug', fx: 'steam', cam: { w: 7.5, y0: 1.5, yk: 1, pitch: 0.4, yaw: 0.6 } },
+    { t: 1.36, y: 8.6, dx: 0.5, ox: 0.4, oy: 1.1, rot: -2.4, pose: 'hoist', fx: 'launch', cam: { w: 9, y0: 2.0, yk: 1, pitch: 0.05, yaw: 0.05 } },
+    { t: 1.7, y: 9.2, dx: 0.6, ox: 0.3, oy: 1.4, rot: -2.9, pose: 'hoist', fx: 'flare', cam: { w: 15, y0: 2.0, yk: 1, pitch: 0.3, yaw: -0.5 } },
     { t: 2.08, y: 0, dx: 1.0, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 0.65, fx: 'crater', cam: { w: 10, y0: 1.3, yk: 1, pitch: 0.17 } },
     { t: 2.75, end: true },
   ],
@@ -2903,6 +2931,9 @@ SCENE.dominion = [
   { t: 1.45, pose: 'crucible', fx: 'domSettle', cam: { w: 9, y0: 1.5, yk: 1 } },
   { t: 1.75, end: true },
 ];
+// in the air (the rocket jump's designated aerial super, a confirm off a Bellows Rise hit): the same from where it caught
+// them, both coming down to the floor as he drives them into the barrier
+SCENE.dominionAir = SCENE.dominion.map(k => { const { y, ...r } = k; return k.t === 1.1 ? { ...r, y: 0 } : r; });
 // Rising Catastrophe (strike-started): up through them in a column of orange light, high above the stage; blow after
 // blow there (the gauntlet, the left palm's burst, an uppercut); he is over them, then down with them into the ground
 SCENE.catastrophe = [
@@ -3402,6 +3433,15 @@ function fitHips(F, O, m, c, only) {
     const k = Math.max(0.2, (c.gap - probe.gap) / dv);
     c = at(clamp(v0 + c.gap / k, 0, mx));
   }
+  // the gap need not close evenly with the offset (a kick sliding under a raised hand, then into the body), so
+  // the estimate can overshoot back and forth: then halve the range instead (the gap closes as the hips go in)
+  if (Math.abs(c.gap) > 0.02) {
+    let lo = 0, hi = mx; const cl = at(lo);
+    if (cl.gap <= 0.02) return cl;
+    const ch = at(hi); if (ch.gap >= -0.02) return ch;
+    for (let i = 0; i < 12 && hi - lo > 0.002; i++) { const v = (lo + hi) / 2, cv = at(v); if (cv.gap > 0) lo = v; else hi = v; c = cv; if (Math.abs(cv.gap) <= 0.02) break; }
+    if (Math.abs(c.gap) > 0.02) c = at(lo);
+  }
   return c;
 }
 // the middle of a hand (or the end of a forearm, for a rig without hands), in its joint's frame
@@ -3536,6 +3576,7 @@ function resolveHit(D, F, O, m, from) {
   }
   if (invNow(O, 'strike') || ((m.type === 'shot' || m.type === 'impact') && invNow(O, 'proj')) || (m.air && invNow(O, 'air'))) return 'miss';
   if (invNow(O, 'upper') && (m.air || (!m.beast && F && airborne(F) && F.y > 0.4) || (m.yLo ?? 0.15) >= 0.9) && m.type !== 'grab') return 'miss';
+  if (invNow(O, 'low') && m.low && m.type !== 'grab' && m.kind !== 'super') return 'miss';     // a move that steps over lows (Crucible's 6B; not a super's)
   D.quiet = 0;
   const cm = O.mode === 'atk' && O.mv && O.mv.type === 'counter' && O.ctr > 0 ? O.mv : null;
   if (cm && m.kind !== 'cover' && m.kind !== 'assist' && (!(m.type === 'shot' || m.type === 'drop' || m.type === 'quake' || m.type === 'impact') || cm.proj)) { counterHit(D, O, F, m); return 'countered'; }
@@ -3660,7 +3701,7 @@ function landHit(D, F, O, m, from = m.from || F.u, ch = false) {
   O.gs = 1 + Math.min(0.7, 0.035 * c.n);                            // and the rival falls faster
   const away = Math.sign(O.x - (m.ox ?? F.x)) || F.dir;
   if (otg) { floater(O.u, 'OTG', 'state st-down', 0.15); fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xc18cff, 1.2, 0.3); }
-  if (F.mv === m && airborne(F) && m.air && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling
+  if (F.mv === m && airborne(F) && m.air && !m.diving && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling (and a dive keeps diving)
   if (m.state) return applyState(D, F, O, m.state, m.name, from, c, decay, away, m);
   if (m.fin) return finisher(D, F, O, m, from, c, decay, away);
   if ((m.spike || (m.spikeAir && airborne(O))) && (airborne(O) || otg)) return spikeHit(D, O, c);
@@ -3726,15 +3767,21 @@ function landHitV2(D, F, O, m, from, ch) {
   O.gs = 1 + Math.min(0.8, 0.07 * ct + 0.012 * c.n) + (c.ssG || 0);   // (each extra Streak adds weight)
   const away = Math.sign(O.x - (m.ox ?? F.x)) || F.dir;
   const last = !(m.hits > 1) || m.tick >= m.hits - 1;
-  const R = last ? { ...(m.onHit || {}), ...((m.onAir && airborne(O) && m.onAir) || {}), ...((ch && m.onCH) || {}) } : {};   // (onAir: on a rival in the air)
+  // (onAir: on a rival in the air; onWall: a combo hit, not the first, that sends them toward a wall within onWall.within m)
+  const nearW = m.onWall && c.n >= 2 && Math.sign(O.x) === away && Math.abs(O.x) > STAGE_X - (m.onWall.within ?? 2);
+  const R = last ? { ...(m.onHit || {}), ...((m.onAir && airborne(O) && m.onAir) || {}), ...(nearW ? m.onWall : {}), ...((ch && m.onCH) || {}) } : {};
   if (last) c.wstNext = R.wst && !c.wst ? fr(R.wst) : 0;                     // a wall stagger waits for the wall this sends them to
-  if (F.mv && F.mv.id === m.id && airborne(F) && m.air && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling
+  if (F.mv && F.mv.id === m.id && airborne(F) && m.air && !F.mv.diving && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling (and a dive keeps diving)
   if (m.homing && last) F.homing = fr(UNI.homing);
   // walls: hits near one fill its gauge; a full wall breaks on the next wall bounce, splat or Overdrive
+  // (the hit that fills it still bounces or splats them off it: the next wall bounce, splat or super breaks it)
   const ws = Math.sign(O.x) || 1;
+  O.wallHold = null;
   if (Math.abs(O.x) > STAGE_X - 1.3) {
-    D.wallG[ws] = Math.min(100, D.wallG[ws] + (m.wallDmg ?? 4 + 0.12 * (m.dmg || 0)));
-    if (D.wallG[ws] >= 100 && m.kind === 'super' && last) return wallBreak(D, O, F);
+    const was = D.wallG[ws];
+    D.wallG[ws] = Math.min(100, was + (m.wallDmg ?? 4 + 0.12 * (m.dmg || 0)));
+    if (was >= 100 && m.kind === 'super' && last) return wallBreak(D, O, F);
+    if (was < 100 && D.wallG[ws] >= 100) O.wallHold = ws;
   }
   if (otg) {
     floater(O.u, 'OTG', 'state st-down', 0.15); fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xc18cff, 1.2, 0.3);
@@ -3845,8 +3892,9 @@ function spikeHit(D, O, c) {
 }
 function wallHit(D, F, O) {
   // F is the one flying into the wall, O the attacker
-  const c = D.combo[O.side], ws = Math.sign(F.x) || 1;
-  if (D.wallG[ws] >= 100 && c) return wallBreak(D, F, O);
+  const c = D.combo[O.side], ws = Math.sign(F.x) || 1, held = F.wallHold === ws;
+  F.wallHold = null;
+  if (D.wallG[ws] >= 100 && c && !held) return wallBreak(D, F, O);
   if (c && c.wstNext && !c.wst) return wallStagger(D, F, O, c);
   const splat = F.wsp;
   F.reel = false; F.wsp = false;
@@ -3899,7 +3947,7 @@ function physics(D, F, O, dts) {
   if (!airborne(F) && ['idle', 'walk', 'crouch', 'guard', 'stun', 'getup'].includes(F.mode) && Math.abs(O.x - F.x) > 0.08) F.dir = Math.sign(O.x - F.x);
 }
 function land(D, F, O) {
-  F.y = 0; F.jumps = F.mvk.jumps || 1; F.adash = F.mvk.air || 0; F.upUsed = false; resetAir(F); F.aonce.clear();
+  F.y = 0; F.jumps = F.mvk.jumps || 1; F.adash = F.mvk.air || 0; F.upUsed = false; resetAir(F); F.aonce.clear(); F.airFrom = null;
   F.wallUsed = false; F.wjUsed = false; F.ffUsed = false; F.airN = {}; F.wallLeft = null;
   fx.dust(V3().set(F.x, 0, DUEL_Z), 4);
   if (F.mode === 'tumble') {
@@ -5200,18 +5248,39 @@ function propAdd(D, model, o = {}) {
     const obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
     obj.add(yaw); yaw.add(pitch); pitch.add(root); scene.add(obj);
     v = { obj, yaw, pitch, cs: [], panel: { root, face, edge, col } };
+  } else if (model === 'chair') {                                                      // Caprice's conjured armchair: crimson velvet, gilt frame
+    const root = chairModel(), obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
+    obj.add(yaw); yaw.add(pitch); pitch.add(root); scene.add(obj);
+    v = { obj, yaw, pitch, cs: [], chair: root };
   } else v = beastModel({ model });
-  const p = { v, t: 0, life: o.life ?? 9, x: o.x ?? 0, y: o.y ?? 0, z: o.z ?? 0, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g || 0,
+  const p = { v, t: 0, yawA: o.yawA, life: o.life ?? 9, x: o.x ?? 0, y: o.y ?? 0, z: o.z ?? 0, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g || 0,
     dir: o.dir ?? 1, scale: o.scale ?? 1, pitch: o.pitch || 0, roll: o.roll || 0, open: o.open ?? 0.2, run: o.run ?? 0, flap: o.flap ?? 1, rise: o.rise ?? 1,
     upd: o.upd || null, tag: o.tag || null };
   (D.props || (D.props = [])).push(p); propPlace(p);
   return p;
 }
 const PANEL_GEO = new THREE.PlaneGeometry(1.0, 0.62), PANEL_EDGE = new THREE.EdgesGeometry(PANEL_GEO);
+// an armchair (local +z is the way it faces; the seat's top 0.56 m up): boxes on shared geometry and materials
+let CHAIR = null;
+function chairModel() {
+  if (!CHAIR) {
+    const box = new THREE.BoxGeometry(1, 1, 1), M = c => new THREE.MeshLambertMaterial({ color: c });
+    CHAIR = { box, gold: M(0xe8be4a), velvet: M(0xa8182c), dark: M(0x5a1020) };
+  }
+  const root = new THREE.Group(), add = (mat, sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(CHAIR.box, mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); root.add(m); };
+  for (const x of [-0.26, 0.26]) for (const z of [-0.22, 0.22]) add(CHAIR.gold, 0.07, 0.4, 0.07, x, 0.2, z);       // legs
+  add(CHAIR.dark, 0.64, 0.1, 0.58, 0, 0.43, 0);                                                       // the seat frame
+  add(CHAIR.velvet, 0.58, 0.08, 0.54, 0, 0.52, 0.01);                                                 // the cushion
+  add(CHAIR.gold, 0.7, 0.92, 0.08, 0, 0.92, -0.3);                                                    // the back's gilt frame
+  add(CHAIR.velvet, 0.56, 0.74, 0.06, 0, 0.92, -0.26);                                                // the back's velvet
+  add(CHAIR.gold, 0.18, 0.12, 0.08, 0, 1.43, -0.3);                                                   // a crest on top
+  for (const x of [-0.33, 0.33]) { add(CHAIR.gold, 0.08, 0.08, 0.56, x, 0.76, -0.02); add(CHAIR.gold, 0.06, 0.24, 0.06, x, 0.6, 0.22); }   // arms
+  return root;
+}
 function propPlace(p) {
   const v = p.v; if (!v) return;
   v.obj.position.set(p.x, p.y, DUEL_Z + BZ + p.z); v.obj.scale.setScalar(p.scale);
-  v.yaw.rotation.y = v.panel ? p.yawA || 0 : v.mouth || v.void ? 0 : p.dir > 0 ? Math.PI / 2 : -Math.PI / 2; v.pitch.rotation.set(p.pitch, 0, p.roll);
+  v.yaw.rotation.y = p.yawA ?? (v.panel || v.mouth || v.void ? 0 : p.dir > 0 ? Math.PI / 2 : -Math.PI / 2); v.pitch.rotation.set(p.pitch, 0, p.roll);
   if (v.panel) {
     if (p.flash > 0) p.flash -= 1 / 60;
     v.panel.face.material.opacity = (p.flash > 0 ? 0.8 : 0.3) * p.open; v.panel.edge.material.opacity = 0.95 * p.open;
@@ -5436,19 +5505,23 @@ Object.assign(SHOW, {
   },
 });
 // Caprice: his broken nimbus drifts down out of nowhere and the air under it bends; he steps out of the bend mid-bow,
-// straightens and sets his monocle. His victories: a bow to an audience nobody else can hear; a glance at his watch
-// ("right on time"); a shrug and a stroll off; an argument with his own understudy
+// straightens and sets his monocle. His victories: a bow to an audience nobody else can hear; a conjured armchair to
+// talk the fight over from; a shrug and a stroll off; an argument with his own understudy
 Object.assign(SHOW, {
   capIntro(D, F) {
-    const u = F.u, x0 = F.x;
+    const u = F.u, x0 = F.x, y0 = u.yawT;
     u.body.visible = false;
     const halo = (y, n) => () => { if (fxLevel() > 0) { fx.ring(V3().set(x0, y, DUEL_Z), 0xffd870, 0.5, 0.35); fx.burst(V3().set(x0, y, DUEL_Z), STAGE_GOLD, n, 0.4, 0.04, 0.4, 0); } };
-    return showRun(D, F, 2.8, [
+    return showRun(D, F, 3.6, [
       [0, halo(3.6, 6)], [0.25, halo(3.1, 6)], [0.5, halo(2.7, 8)], [0.75, halo(2.4, 8)],
       [0.95, () => { if (fxLevel() > 0) { const c = V3().set(x0, 1.1, DUEL_Z); fx.ring(c, 0x8ad8ff, 1.8, 0.5); fx.ring(c, 0xfff6d8, 1.1, 0.4); fx.burst(c, [0xfff6d8, 0x8ad8ff, 0xffd870], 26, 2.2, 0.06, 0.5, 0); } sfx.magic(); }],
-      [1.1, () => { u.body.visible = true; u.poser.set(POSE.bowLow, 0.01); setFace(u, 'calm', 'smile'); }],
-      [1.75, () => { u.poser.set(POSE.monocle, 0.3); sfx.ui(); }],
-      [2.25, () => { floater(u, 'Places, everyone.', 'state st-launch', 0.2); rest(u, 0.4); }],
+      // he steps out facing the wrong way, a hand over his eyes, peering about; then he notices them and turns round
+      [1.1, () => { u.body.visible = true; u.yawT = y0 + Math.PI; u.g.rotation.y = u.yawT; u.poser.set(POSE.peer, 0.01); setFace(u, 'calm', 'flat'); }],
+      [1.45, () => u.poser.set(POSE.peer2, 0.25)],
+      [1.8, () => { u.yawT = y0; u.poser.set(POSE.oneFinger, 0.2); setFace(u, 'calm', 'smile'); floater(u, 'Ah! There you are.', 'state st-down', 0.2); }],
+      [2.25, () => { u.poser.set(POSE.monocle, 0.3); sfx.ui(); }],
+      [2.7, () => { u.poser.set(POSE.bowLow, 0.3); floater(u, 'Places, everyone.', 'state st-launch', 0.2); }],
+      [3.2, () => rest(u, 0.4)],
     ]);
   },
   capBow(D, F) {
@@ -5457,11 +5530,17 @@ Object.assign(SHOW, {
     return showRun(D, F, 2.4, [[0.1, confetti(30)], [0.3, () => sfx.hit(false)], [0.5, () => sfx.hit(false)], [0.7, () => sfx.hit(false)], [0.8, confetti(20)],
       [1.4, () => { u.poser.set(POSE.monocle, 0.3); floater(u, 'Thank you, thank you.', 'state st-launch', 0.2); }]]);
   },
-  capWatch(D, F) {
-    const u = F.u;
-    u.poser.set(POSE.windWatch, 0.35);
-    return showRun(D, F, 2.2, [[0.5, () => { sfx.ui(); const h = palmOf(u, 'L') || chest(u); if (fxLevel() > 0) fx.burst(h, STAGE_GOLD, 6, 0.5, 0.04, 0.3, 0); }],
-      [0.9, () => floater(u, 'Right on time.', 'state st-launch', 0.2)], [1.5, () => u.poser.set(POSE.leanBack, 0.4)]]);
+  // victory 2: he conjures an armchair, sits, crosses his legs and talks the fight over
+  capChair(D, F) {
+    const u = F.u, s = F.dir, x0 = u.g.position.x, yaw = u.g.rotation.y;
+    u.poser.set(POSE.oneFinger, 0.25); setFace(u, 'calm', 'smile');
+    return showRun(D, F, 2.8, [
+      [0.05, () => { sfx.magic(); if (fxLevel() > 0) { const c = V3().set(x0 - s * 0.1, 0.6, DUEL_Z); fx.ring(c, 0xffd870, 1.0, 0.35); fx.burst(c, STAGE_GOLD, 16, 1.2, 0.05, 0.4, 0); } }],
+      [0.15, () => showProp(D, F, 'chair', { x: x0 - s * 0.1, y: 0, z: 0, yawA: yaw, scale: 0.01 }, p => { p.scale = Math.max(0.01, easeOut(Math.min(1, p.t / 0.3))); })],
+      [0.6, () => u.poser.set(POSE.sitCross, 0.3)],
+      [1.1, () => { u.poser.set(POSE.sitTalk, 0.25); floater(u, 'Now. About that second act…', 'state st-launch', 0.2); }],
+      [1.8, () => { u.poser.set(POSE.sitCross, 0.3); floater(u, 'The timing! The drama!', 'state st-launch', 0.2); }],
+    ]);
   },
   capShrug(D, F) {
     const u = F.u, s = F.dir, x0 = u.g.position.x;
@@ -6184,7 +6263,19 @@ function aiFits(D, F, O, m, ctx) {
   const air = airborne(F), near = isNear(F, O);
   const c = m.cmds.find(c => !!c.air === air && (!c.prox || (c.prox === 'c') === near)) || m.cmds.find(c => !!c.air === air);
   if (m.status === 'curse' && O.curse > 1) return false;                     // Typecast: not on a rival still cursed
+  if (m.cost && !m.ultimate && aiSave(F, battle.tension[F.side])) return false;   // building to the ultimate
   return !!c && canDo(D, F, O, m, c, ctx, null);
+}
+// A CPU with a grab ultimate (Bulwark's) builds to it in about two rounds in three: it spends no Tension on anything
+// else (no EX, super or Roman Cancel), and at a full bar it closes in for the grab (aiNeutral). If 8 seconds
+// pass at a full bar without it, the plan is dropped for the round. Spent freely, the whole bar at grab range hardly
+// ever came together. (An ultimate with a health condition, Ordeal's, isn't planned for.)
+function aiSave(F, ten) {
+  const A = F.ai;
+  if (A.ult === undefined) { A.ult = Object.values(F.C.moves).find(m => m.ultimate && m.type === 'grab' && !m.lowHp) || null; A.save = !!A.ult && rnd() < 0.65; A.full = 0; }
+  if (!A.save) return null;
+  if (ten >= 100) { if (!A.full) A.full = clock; if (clock - A.full > 8) { A.save = false; return null; } } else A.full = 0;
+  return A.ult;
 }
 // would it reach them from here (extra: metres a kara cancel adds)
 function inReach(F, O, m, extra = 0) {
@@ -6239,6 +6330,12 @@ function aiStep(D, F, O, dts) {
   else { if (A.walk <= 0) F.hold.x = 0; if (A.downT <= 0) F.hold.down = false; }
   if (A.fdT > 0 && A.blockT > 0) { if (!held(F, 'D')) F.hold.btn.D = clock; } else delete F.hold.btn.D;
   F.hold.up = false;
+  // a timed meaty (aiNeutral): it goes when the clock says, whatever it was waiting on
+  if (A.oki && clock >= A.oki.at && !D.paused) {
+    const o = A.oki; A.oki = null;
+    if (['idle', 'walk', 'crouch'].includes(F.mode) && ['getup', 'idle', 'walk', 'crouch'].includes(O.mode)) return aiDo(F, o.id, 'neutral');
+  }
+  if (A.oki && !['down', 'getup'].includes(O.mode) && clock > A.oki.at + 0.2) A.oki = null;
   if (A.t > 0 || D.paused) return;
   // mid-combo, or carrying out a movement special with follow-ups (a glide, a vault): it decides at once
   const fast = F.mode === 'atk' && F.mv && (F.mv.hit || F.mv.blk || (F.mv.type === 'move' && Array.isArray(F.mv.follow)));
@@ -6374,7 +6471,7 @@ function think(D, F, O) {
     const th = aiThreat(D, F, O);
     if (th && th.t < 0.5 && !th.unblock) aiBlock(F, 0.25, th.low, th.x); else aiBlock(F, 0.2, om ? !!om.low : F.ai.low, F.ai.bx);
     if (ten >= 40 && rnd() < 0.3) aiFD(F, 0.35);
-    if (ten >= TENSION.rc && rnd() < 0.025 * F.lv.def) return aiDo(F, '#rc');
+    if (ten >= TENSION.rc && rnd() < 0.025 * F.lv.def && !aiSave(F, ten)) return aiDo(F, '#rc');
     if (C.shield && ten >= TENSION.shieldBs && rnd() < 0.04 * F.lv.def) return aiDo(F, 'shield', 'guard');
     return;
   }
@@ -6465,7 +6562,7 @@ function aiCombo(D, F, O, dist, fwd, K) {
   if (m.homing && m.hit && F.homing > 0) return aiJump(F, fwd);                 // a Dust hit: the homing jump
   if (m.blk && !m.hit) {
     const fd = frameData(m);
-    if (fd.onBlock != null && fd.onBlock < -9 && ten >= TENSION.rc + 20 && rnd() < 0.12) return aiDo(F, '#rc');
+    if (fd.onBlock != null && fd.onBlock < -9 && ten >= TENSION.rc + 20 && rnd() < 0.12 && !aiSave(F, ten)) return aiDo(F, '#rc');
     if (rnd() < 0.55) return;
     const nx = aiPick(D, F, O, air ? K.air : K.all, 'cancel', x => NORMALS.includes(x.kind) && (STRENGTH[x.btn] || 1) > (STRENGTH[m.btn] || 1));
     if (nx) aiDo(F, nx.id, 'cancel');
@@ -6485,7 +6582,7 @@ function aiCombo(D, F, O, dist, fwd, K) {
   if (sp) return aiDo(F, sp.id, 'cancel');
   if (air && m.cancel.jc && F.jumps > 0 && rnd() < 0.6) return aiJump(F, fwd);
   // nothing left to cancel into: a Red Roman Cancel keeps the combo going (think() picks it up from there)
-  if (!air && m.hit && n >= 3 && (m.phase === 'rc' || m.special) && ten >= TENSION.rc + 10 && !(m.onHit && (m.onHit.kd || m.onHit.launch)) && rnd() < 0.07 * (F.lv.def || 1)) return aiDo(F, '#rc');
+  if (!air && m.hit && n >= 3 && (m.phase === 'rc' || m.special) && ten >= TENSION.rc + 10 && !aiSave(F, ten) && !(m.onHit && (m.onHit.kd || m.onHit.launch)) && rnd() < 0.07 * (F.lv.def || 1)) return aiDo(F, '#rc');
 }
 // footsies: keep the tactic's distance, poke, zone, mix up, throw, jump in
 function aiNeutral(D, F, O, dist, fwd, K) {
@@ -6508,6 +6605,17 @@ function aiNeutral(D, F, O, dist, fwd, K) {
   if (K.buff.length && dist > 3 && rnd() < (F.u.d.resource && F.res <= 2 ? 0.35 : 0.06)) { const b = aiPick(D, F, O, K.buff, 'neutral'); if (b) return aiDo(F, b.id, 'neutral'); }
   if (dist > 3 && K.zoning.length && (T === 'keep' ? r < 0.6 : r < 0.18)) { const z = aiPick(D, F, O, K.zoning, 'neutral'); if (z) return aiDo(F, z.id, 'neutral'); }
   const grappler = (F.u.d.ai || {}).style === 'grapple';
+  // building to a grab ultimate (aiSave), with the bar full: take it when they're in reach, else close in
+  const ten = battle.tension[F.side], ug = aiSave(F, ten);
+  if (ug && ten >= 100 && (O.mode === 'getup' || (O.mode === 'down' && O.kd === 'hard')) && dist < (ug.reach || 1.15) + 0.8) {
+    // they're down: a meaty one, timed so the grab comes out the moment they're up and can be touched again
+    if (!F.ai.oki) F.ai.oki = { at: clock + (O.mode === 'down' ? O.dur - O.mt + 0.32 : Math.max(0, O.inv)) - ug.st + fr(1), id: ug.id };
+    return aiWalk(F, dist > (ug.reach || 1.15) - 0.15 ? fwd : 0, 0.1);
+  }
+  if (ug && ten >= 100 && !HURT.includes(O.mode) && O.mode !== 'getup' && O.mode !== 'down' && !airborne(O)) {
+    if (inReach(F, O, ug) && aiFits(D, F, O, ug, 'neutral') && rnd() < 0.8) return aiDo(F, ug.id, 'neutral');
+    if (!inReach(F, O, ug) && rnd() < 0.6) return dist > 2.2 && F.mvk.dash !== 'none' ? aiDash(F, fwd) : aiWalk(F, fwd, 0.25);
+  }
   if (r < (grappler ? 0.3 : 0.14) * P.aggr && !HURT.includes(O.mode) && O.mode !== 'getup') {
     // a full bar and a grounded rival in reach: sometimes the ultimate grab (aiPick checks reach, meter and legality)
     const ult = rnd() < 0.35 * P.aggr && aiPick(D, F, O, K.mixup, 'neutral', x => x.ultimate && x.type === 'grab');
@@ -6620,7 +6728,7 @@ function dummyStep(D, F, O, dts) {
 // H = Burst, P = pause; player 2 the arrows, then , . / = A B C, ; = D, ' = E, M = Assist, [ = RC, ] = Burst,
 // or the number pad. In a one-player mode both players' keys drive player 1. Esc always pauses. The touch
 // pad is always player 1; game pads go one per player in Versus.
-const mkIn = () => ({ k: { L: false, R: false, U: false, D: false }, t: { x: 0, up: false, down: false }, g: { x: 0, up: false, down: false }, src: {}, q: [] });
+const mkIn = () => ({ k: { L: false, R: false, U: false, D: false }, t: { x: 0, up: false, down: false }, g: { x: 0, up: false, down: false }, src: {}, q: [], later: [] });
 const IN = { 1: mkIn(), 2: mkIn(), pads: [] };
 const MACRO = { rc: ['A', 'B', 'C'], burst: ['A', 'D'] };
 // the binding set, and the lookup from a key to { pl, act } built from it (rebuilt by rebind())
@@ -6645,7 +6753,7 @@ function rebind() {
 function refreshHints() {
   const el = $('#keys'); if (!el) return;
   const k = a => kbdOf(1, a), opt = (a, t) => (BIND.key[1][a].some(Boolean) ? `<span>${k(a)} ${t}</span>` : '');
-  el.innerHTML = `<span>${dirsKbd(1)} move · ${k('up')} jump</span><span>${k('A')}${k('B')}${k('C')} A B C</span><span>${k('D')} D shield</span><span>${k('E')} E dust</span>${opt('S', 'assist')}${opt('rc', 'RC')}${opt('burst', 'burst')}<span><kbd>Esc</kbd> pause</span>`;
+  el.innerHTML = `<span>${dirsKbd(1)} move · ${k('up')} jump</span><span>${k('A')}${k('B')}${k('C')} A B C</span><span>${k('D')} D shield</span><span>${k('E')} E dust</span>${opt('S', 'assist')}${opt('rc', 'RC')}${opt('burst', 'burst')}${opt('kara', 'kara')}<span><kbd>Esc</kbd> pause</span>`;
 }
 const versus = () => !!(battle && battle.mode === 'vs');
 // which player a key belongs to right now (0: neither)
@@ -6664,12 +6772,36 @@ const inUp = I => I.k.U || I.t.up || I.g.up, inDown = I => I.k.D || I.t.down || 
 const btnDown = (I, b) => Object.values(I.src).some(S => S.has(b));
 function inBtn(pl, src, b, on) {
   const I = IN[pl];
+  if (b === 'kara') return karaKey(pl, I, src, on);
   for (const x of MACRO[b] || [b]) {
     const was = btnDown(I, x), S = I.src[src] || (I.src[src] = new Set());
     if (on) S.add(x); else S.delete(x);
     const now = btnDown(I, x);
-    if (was !== now && (!now || plLive(pl))) I.q.push({ b: x, up: !now });
+    if (was !== now && (!now || plLive(pl))) {
+      const k = I.later.find(l => l.b === x && !l.up && l.key);
+      if (now && !MACRO[b] && karaOn(pl, I) && 'ABC'.includes(x)) karaSplit(I, x);
+      else if (!now && k) k.rel = true;                                     // let go before the shortcut's press came out
+      else I.q.push({ b: x, up: !now });
+    }
   }
+}
+// The kara shortcut (Bulwark; his spec asks for "an optional dedicated kara shortcut through an assignable macro"):
+// held, a press of A, B or C is played as B and then that button one frame later, the kara input 6B~X, after the
+// target's motion (every one ends on 6). Pressed in the same frame as the button, it still counts. For a fighter with
+// no kara move, or with the key unbound, nothing changes.
+const karaOn = (pl, I) => btnDown(I, 'kara') && !!(fOf(pl) && fOf(pl).C.kara);
+function karaSplit(I, x) { I.q.push({ b: 'B' }); I.later.push({ b: 'B', up: true, n: 1 }, { b: x, n: 1, key: true }); }
+function karaKey(pl, I, src, on) {
+  const S = I.src[src] || (I.src[src] = new Set()); if (on) S.add('kara'); else S.delete('kara');
+  if (!on || !karaOn(pl, I)) return;
+  let i = -1; for (let j = I.q.length - 1; j >= 0; j--) if (!I.q[j].up && 'ABC'.includes(I.q[j].b)) { i = j; break; }   // the button came first, this frame
+  if (i >= 0) { const x = I.q[i].b; I.q.splice(i, 1); karaSplit(I, x); }
+}
+// the shortcut's held-back presses, a frame after the B (sampleInputs)
+function karaLater(I) {
+  if (!I.later.length) return;
+  const go = I.later.filter(l => l.n-- <= 0); I.later = I.later.filter(l => !go.includes(l));
+  for (const l of go) { I.q.push({ b: l.b, up: !!l.up }); if (l.rel) I.q.push({ b: l.b, up: true }); }
 }
 // for tests and scripts: a tap of a button (or a shortcut), pressed now and let go a few frames later
 function inPress(pl, b, ms = 50) {
@@ -6680,7 +6812,7 @@ function inPress(pl, b, ms = 50) {
 function clearInput() {
   for (const pl of [1, 2]) {
     const I = IN[pl]; for (const k in I.k) I.k[k] = false;
-    I.src = {}; I.q.length = 0; I.t = { x: 0, up: false, down: false };
+    I.src = {}; I.q.length = 0; I.later = []; I.t = { x: 0, up: false, down: false };
   }
 }
 function duelKeyDown(e) {
@@ -7376,11 +7508,12 @@ function moveTags(m, C) {
   if (m.hits > 1) t.push(`${m.hits} hits`);
   if (oh.launch) t.push(oh.launch[1] >= 9 ? 'Launches' : oh.launch[1] > 0 ? 'Lifts' : 'Spikes');
   if (oh.kd) t.push(oh.kd === 'hard' ? 'Hard knockdown' : 'Knockdown');
-  if (oh.gb) t.push('Ground bounce'); if (oh.wb) t.push('Wall bounce'); if (oh.ws) t.push('Wall splat'); if (oh.crumple) t.push('Crumple');
+  if (oh.gb) t.push('Ground bounce'); if (oh.wb) t.push('Wall bounce'); else if (m.onWall && m.onWall.wb) t.push('Wall bounce in the corner (in a combo)'); if (oh.ws) t.push('Wall splat'); else if (m.onWall && m.onWall.ws) t.push('Wall splat in the corner (in a combo)'); if (oh.crumple) t.push('Crumple');
   if (oh.state) t.push('→ ' + ONHIT[oh.state]);
   if (isOtg(m)) t.push('OTG');
   if (m.invW) { const w = m.invW; if (w.strike) t.push(`Invincible ${w.strike[0]}–${w.strike[1]}f`); else if (w.air) t.push(`Air-invincible ${w.air[0]}–${w.air[1]}f`); if (w.throw && !w.strike) t.push('Throw-invincible'); if (w.proj) t.push('Projectile-invincible'); }
   if (m.invW && m.invW.upper) t.push(`Upper-body invincible ${m.invW.upper[0]}–${m.invW.upper[1]}f`);
+  if (m.invW && m.invW.low) t.push(`Beats lows ${m.invW.low[0]}–${m.invW.low[1]}f`);
   if (m.armorW) t.push((m.armorW.hits > 1 ? `${m.armorW.hits}-hit armour` : 'Armour') + ` ${m.armorW.from}–${m.armorW.to}f` + (m.armorW.lows === false ? ' (not against lows)' : ''));
   if (m.kara) t.push(`Kara cancel: its first ${m.kara}f cancel into specials`);
   if (m.lowProfile) t.push('Low profile');
@@ -7393,6 +7526,7 @@ function moveTags(m, C) {
   if (m.streak) t.push('Passes through · ends facing the rival');
   if (m.cool) t.push(`Cooldown ${m.cool}f` + (m.coolFree ? ' · ignores it' : ''));
   if (m.wallOnly) t.push('From the wall');
+  if (m.airAfter) { const w = { acancel: 'a Slam cancel', rj: 'a rocket jump', rise: 'a rising hit', follow: 'a launcher' }; t.push('Only in the air after ' + [].concat(m.airAfter).map(k => w[k] || k).join(' or ')); }
   if (m.airMax) t.push(m.airMax === 2 ? 'Twice a jump' : `${m.airMax} times a jump`);
   if (m.formStart) t.push(`Install · ${Math.round(m.formStart.dur / 60)} s` + (m.formStart.noProj ? ' · no projectiles' : ''));
   if (m.formEnd) t.push('Spends what is left: damage grows with the time remaining');   // the install's own moves sit under its heading
@@ -7468,7 +7602,8 @@ function keyRows(pl) {
     [['A', 'B', 'C'], '<b>A</b> light · <b>B</b> medium · <b>C</b> heavy'],
     [['D'], '<b>D</b>: Shield (tap) · Faultless Defense (hold with back)'],
     [['E'], '<b>E</b>: Dust (hold to charge) · down+E sweep'],
-    [['S'], 'Assist'], [['rc'], 'Roman Cancel (or A+B+C)'], [['burst'], 'Psych Burst (or A+D)'], [['pause'], 'Pause (<kbd>Esc</kbd> always pauses)'],
+    [['S'], 'Assist'], [['rc'], 'Roman Cancel (or A+B+C)'], [['burst'], 'Psych Burst (or A+D)'],
+    [['kara'], 'Kara shortcut (Bulwark): hold it and press A, B or C after a special\'s motion for 6B~ that button. Set a key for it on the Controls screen'], [['pause'], 'Pause (<kbd>Esc</kbd> always pauses)'],
   ];
   return rows.map(([as, t]) => {
     const more = as.flatMap(a => BIND.key[pl][a].filter(Boolean).slice(1)).map(c => `<kbd>${esc(kname(c))}</kbd>`);
@@ -7478,7 +7613,7 @@ function keyRows(pl) {
 const padSame = () => BK.PAD_ACTS.every(a => BIND.pad[1][a] === BIND.pad[2][a]);
 function padRows(pl) {
   const n = a => esc(BK.padName(BIND.pad[pl][a]) || '–');
-  return `<tr><th>Stick / D-pad</th><td>Move, jump, guard</td></tr><tr><th>${n('A')} · ${n('B')} · ${n('C')}</th><td>A · B · C</td></tr><tr><th>${n('D')} · ${n('E')}</th><td>D · E</td></tr><tr><th>${n('S')}</th><td>Assist</td></tr><tr><th>${n('rc')} · ${n('burst')}</th><td>Roman Cancel · Burst</td></tr><tr><th>Start</th><td>Pause</td></tr>`;
+  return `<tr><th>Stick / D-pad</th><td>Move, jump, guard</td></tr><tr><th>${n('A')} · ${n('B')} · ${n('C')}</th><td>A · B · C</td></tr><tr><th>${n('D')} · ${n('E')}</th><td>D · E</td></tr><tr><th>${n('S')}</th><td>Assist</td></tr><tr><th>${n('rc')} · ${n('burst')}</th><td>Roman Cancel · Burst</td></tr><tr><th>${n('kara')}</th><td>Kara shortcut (Bulwark)</td></tr><tr><th>Start</th><td>Pause</td></tr>`;
 }
 function openControls() {
   const el = $('#controls'), back = document.activeElement;
@@ -7539,6 +7674,7 @@ function openOptions() {
       <button type="button" data-o="auto">Auto: <b>${settings.auto ? 'On' : 'Off'}</b><span>The CPU plays player 1 for you</span></button>
       <button type="button" data-o="speed">Watch speed: <b>${settings.speed}×</b><span>CPU against CPU</span></button>
       <button type="button" data-o="sound">Sound: <b>${settings.sound ? 'On' : 'Off'}</b></button>
+      <button type="button" data-o="intros">Intros: <b>${settings.intros !== false ? 'On' : 'Off'}</b><span>${settings.intros !== false ? 'Each fighter makes an entrance before round one' : 'Straight to the fight'}</span></button>
       <button type="button" data-o="secrets">Hidden techniques: <b>${settings.secrets ? 'On' : 'Off'}</b><span>${settings.secrets ? 'Secret rituals can be performed' : 'Off for competitive play'}</span></button>
       <button type="button" data-o="fx">Screen shake and flashes: <b>${{ full: 'Full', low: 'Reduced', off: 'Off' }[settings.fx]}</b></button>
       <button type="button" data-o="keys">Controls<span>Change your keys and pad buttons</span></button></div></div>`;
@@ -7552,6 +7688,7 @@ function openOptions() {
       if (o === 'auto') settings.auto = !settings.auto;
       if (o === 'speed') settings.speed = settings.speed >= 3 ? 1 : settings.speed + 1;
       if (o === 'sound') settings.sound = !settings.sound;
+      if (o === 'intros') settings.intros = settings.intros === false;
       if (o === 'secrets') settings.secrets = !settings.secrets;
       if (o === 'fx') { const ks = Object.keys(FX_LV); settings.fx = ks[(ks.indexOf(settings.fx) + 1) % ks.length]; }
       syncControls(); save(); draw(); el.querySelector(`[data-o="${o}"]`).focus();
@@ -7770,7 +7907,7 @@ function load(data) {
   settings.auto = !!s.auto; settings.speed = [1, 2, 3].includes(s.speed) ? s.speed : 1; settings.sound = s.sound !== false;
   settings.dummy = DUMMY[s.dummy] ? s.dummy : 'stand'; settings.dummyTech = !!s.dummyTech; settings.tensionFill = s.tensionFill !== false; settings.trainHp = s.trainHp === 'low' ? 'low' : 'full';
   settings.rounds = [1, 2, 3].includes(s.rounds) ? s.rounds : 2; settings.timer = TIMERS.includes(s.timer) ? s.timer : 99;
-  settings.cpu = CPU[s.cpu] ? s.cpu : 'normal'; settings.fx = FX_LV[s.fx] != null ? s.fx : 'full'; settings.secrets = s.secrets !== false;
+  settings.cpu = CPU[s.cpu] ? s.cpu : 'normal'; settings.fx = FX_LV[s.fx] != null ? s.fx : 'full'; settings.secrets = s.secrets !== false; settings.intros = s.intros !== false;
   BIND = BK.sanitize(d.binds); KMAP = BK.keyMap(BIND);
 }
 
@@ -7865,7 +8002,7 @@ async function start(data) {
 window.__game = { units, get battle() { return battle; }, get screen() { return screen; }, sel, settings, openTitle, openSelect, startMatch, togglePause, syncControls, IN, inPress, inBtn, KEYS, simulate, getUnit, CPU, aiDo, addPend, aiBtn, frameData, validate, get clock() { return clock; }, get hitstop() { return hitstop; },
   show: (n, sd) => SHOW[n] ? SHOW[n](battle.duel, battle.duel.f[sd]) : null,
   gap: () => { const D = battle && battle.duel; return D && D.f.A ? bodyGap(D.f.A.u, D.f.B.u) : null; }, palmOf, gripOf, bodyGap, applyStretch, BY,
-  get camera() { return camera; }, ents: () => (battle && battle.duel && battle.duel.ents) || [], clearBeasts: () => { const D = battle && battle.duel; if (D && D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; } }, beastsFor, gateWhy,
+  get camera() { return camera; }, get cam() { return cam; }, ents: () => (battle && battle.duel && battle.duel.ents) || [], clearBeasts: () => { const D = battle && battle.duel; if (D && D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; } }, beastsFor, gateWhy,
   // Halcyon's systems: the wall, the install, resets (tests/browser/circuit)
   circ: { wallStart: F => wallStart(F), formEnd: F => formEnd(battle.duel, F), dashReset: (F, why) => dashReset(battle.duel, F, why), partsShow, streakLim,
     combo: F => liveCombo(battle.duel, F, battle.duel.f[foe(F.side)]), WALL_DEF, STAGE_X },

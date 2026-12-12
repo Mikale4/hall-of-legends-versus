@@ -109,6 +109,7 @@ const only = process.argv[3];
         if (parts[i + 1] && parts[i + 1].startsWith('P:')) { let n = 0; while (!(T.A().mv && (T.A().mv.hit || T.A().mv.blk)) && n < 60) { T.step(1); n++; } continue; }
         if (parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|bf[\d.]+|B:.*)$/.test(q))) landed();
       }
+      if (o.open) return '';                // (o.open: stop where the route ends, for a check to carry on from there)
       T.dir(5); T.step(150);
       return T.log.join() + ' n=' + T.maxN + ' dmg ' + hpLost() + ' [' + __hl.join('>') + '] ' + __fl.join('|');
     };

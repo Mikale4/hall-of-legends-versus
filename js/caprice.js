@@ -47,7 +47,7 @@ export const CAPRICE = {
   quote: 'Places, everyone. You’re on.',
   bio: 'He was thrown out of the conservatory, then the theatre, then the church, each time for laughing at the wrong moment. He kept the baton, the tailcoat and the joke. Now the whole world is the stage, and he decides when the lights come up.',
   ai: { style: 'zone' },
-  intro: 'capIntro', wins: ['capBow', 'capWatch', 'capShrug', 'capDouble'],      // spec section 31 (game.js SHOW)
+  intro: 'capIntro', wins: ['capBow', 'capChair', 'capShrug', 'capDouble'],      // spec section 31 (game.js SHOW)
   finShow: { punchline: 'capBow' },
   resource: { name: 'Cues', max: 6, start: 6, regen: 0, pips: true, warn: 1 },  // spec section 9 (Arcane Charges)
   aim: { cue: 'cue', prec: 'showstopper', dismiss: [1, 2, 4] },                  // spec sections 9-12 (game.js AIM_DEF)
@@ -68,7 +68,9 @@ export const CAPRICE = {
     cue: { name: 'Cue', cmd: ['E', 'j.E'], only: 'aim', kind: 'special', type: 'impact', st: 6, ac: 3, rc: 16, dmg: 30, lv: 2, r: 0.38, cues: 1, comp: 6,
       noList: false, desc: 'Released E while targeting: an impact where the Spotlight rests. 1 cue, 6 Composure. 16 frames before the next' },
     showstopper: { name: 'Showstopper', cmd: 'E', only: 'aimP', kind: 'special', type: 'impact', prec: true, st: 6, ac: 3, rc: 22, dmg: 45, lv: 3, r: 0.45, cues: 1, comp: 14,
-      stabGuard: 60, wallDmg: 14, hitstun: 26, desc: 'Released E in the Limelight: a heavier impact. 1 cue, 14 Composure. Fully steady on a block: it wears their guard down hard' },
+      stabGuard: 60, wallDmg: 14, hitstun: 26,
+      onWall: { ws: true, within: 2 },          // the spec's corner route ends "> PA > Wall Splat": a combo hit with the wall behind them splats them
+      desc: 'Released E in the Limelight: a heavier impact. 1 cue, 14 Composure. Fully steady on a block: it wears their guard down hard; in a combo near the wall it splats them' },
     lightsUp: { name: 'Lights Up', cmd: ['2E', '4E'], only: 'aim', kind: 'special', type: 'move', st: 1, ac: 1, rc: 0, desc: 'Ends targeting. No cue' },
 
     /* ---------------------------------------------------------- standing -- */

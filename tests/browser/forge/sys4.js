@@ -54,3 +54,23 @@
     T.reset(-1, 1, { dummy: 'guard' }); drive('C'); T.step(60); const blk = fl('Block'), dmg = hpLost(), fd = T.g.frameData ? 1 : 0;
     return { ok: blk && T.A().C.moves.rpC.rc >= 28 / 60 - 1e-6, info: `blocked ${blk}, chip ${dmg}, recovery ${Math.round(T.A().C.moves.rpC.rc * 60)} f ` + __fl.join('|') };
   });
+  // ---- fixes: the knee over lows, the air specials after a Slam cancel, the aerial super
+  add('6B Conquering Knee beats lows: a low into the knee misses and the knee hits; a mid in its place hits him', () => {
+    const go = (b) => { T.reset(-0.5, 0.5); press('6B'); T.g.aiDo(T.B(), b, 'neutral'); T.step(50); return { lost: hpLostA(), knee: __hl.some(h => h.startsWith('6B')) }; };
+    const lo = go('2A'), mid = go('5A');
+    return { ok: lo.lost === 0 && lo.knee && mid.lost > 0, info: `vs 2A: lost ${lo.lost}, knee ${lo.knee}; vs 5A: lost ${mid.lost} (move list: ${T.A().C.moves['6B'].invW.low})` };
+  });
+  add('Air Forge Drive and air Bellows Rise: only after a Slam cancel, and on their own cooldowns', () => {
+    T.reset(-3.4, 3.4); T.dir(9); T.step(10); T.dir(5); T.step(4); press('236B'); T.step(4); const plain = T.log.join(); free(); T.step(40);
+    const slam = (cmd) => { T.reset(-3.4, 3.4); press('214C'); until(() => T.A().y > 0.6, 30); press('D'); T.step(2); const x0 = T.A().x; press(cmd); T.step(30); return { log: T.log.join(), dx: T.A().x - x0 }; };
+    const d = slam('236B'), cRp = cd('rp'), u = slam('623B'), cUp = cd('up');
+    return { ok: !/jrp/.test(plain) && /A:jrpB/.test(d.log) && d.dx > 2 && cRp > 0 && /A:jupB/.test(u.log) && cUp > 0,
+      info: `plain jump: ${plain}; after the cancel: ${d.log} (+${d.dx.toFixed(2)} m, cooldown ${cRp}) / ${u.log} (cooldown ${cUp})` };
+  });
+  add('Air Fist of Dominion: after a rocket jump, or off a Bellows Rise that hit; never from a plain jump', () => {
+    T.reset(-1, 1); T.dir(9); T.step(10); T.dir(5); T.step(4); press('236236C'); T.step(10); const plain = T.log.join(); free(); T.step(60);
+    T.reset(-3.4, 3.4); press('236A'); until(() => T.A().mv && T.A().mv.gliding, 30); T.dir(9); until(() => T.A().y > 0.05, 10); T.dir(5); T.step(2); press('236236C'); T.step(6); const rj = T.log.join(); sceneRun(); free(); T.step(60);
+    T.reset(-0.5, 0.5); press('623B'); until(() => T.A().mode === 'air' && !T.A().mv, 60); press('236236C'); const r = sceneRun(); const after = { y: T.A().y, dmg: hpLost() };
+    return { ok: !/jFist/.test(plain) && /A:jFist/.test(rj) && r.sc && r.sc.id === 'jFist' && after.y === 0 && after.dmg > 300 && !r.cine,
+      info: `plain: ${plain}; rocket jump: ${rj}; off the rise: ${JSON.stringify(r)} ${JSON.stringify(after)} [${__hl.join('>')}]` };
+  });

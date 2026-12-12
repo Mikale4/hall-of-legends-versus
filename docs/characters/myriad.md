@@ -435,9 +435,13 @@ exception).
   so the full run takes about 5 seconds), Every Living Thing 500 raw. In a combo they still scale from where the
   combo was.
 
+## Fixed later (owner request: fix what doesn't work)
+
+- **The intros can be turned off**: Options, "Intros" (on by default, saved with the other settings). Off, round one
+  starts straight away for every fighter. Checked by `tests/browser/ui.js` ("intros option ok").
+
 ## Not done, or done differently
 
 - **The cinematics, intro and victories are in-engine keyframed scenes**, not hand-animated.
 - **Sounds are synthesised** like the rest of the game; no recorded animal calls.
-- **The intro can't be turned off yet** (there is a setting key, `intros`, but no option on the Options screen).
 - **Balance against the owner's other fighters** is untested, as for Bulwark.

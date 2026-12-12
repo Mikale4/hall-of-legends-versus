@@ -21,7 +21,9 @@
   CR('air orb: j.236A+C>land>dash>c.B>5C>214A>623C', ['j9', 'w14', '236A+C', 'wl', 'run6', 'B', 'C', 'P:214A', 'P:623C'], 6, [-2.4, 0.8], { ten: 100 }, has('jOrbEX', 'cycA', 'summitC'));
   CR('vault: 421B>B>land>5B>5C>214A>623C', ['421B!', 'w12', 'B', 'wl', 'B', 'C', 'P:214A', 'P:623C'], 6, [-2.0, 0.6], null, has('vaultB', 'vDive', 'cycA', 'summitC'));
   // the super cancel comes off the rising Summit Fist, so 236236A gives the air version of that command (Ashfall Rain)
-  CR('super: 5C>214A>623A>236236A (in the air: Ashfall Rain)', ['C', 'P:214A', 'P:623A', 'P:236236A'], 7, null, { ten: 100 }, has('summitA', 'ashfall'));
+  // (a super cancelled out of the uppercut early in its rise is the ground one, from the floor: Pyre Comet, as the route
+  // names it; it used to give the air super, Ashfall Rain)
+  CR('super: 5C>214A>623A>236236A (Pyre Comet out of the uppercut)', ['C', 'P:214A', 'P:623A', 'P:236236A'], 7, null, { ten: 100 }, has('summitA', 'pyre') + " && !T.log.includes('A:ashfall')");
   // through the Summit Breaker; its fourth hit breaks the wall (the universal wall break ends the combo with a
   // Positive Bonus), so the closing 623C has nothing to follow
   CR('advanced corner: 5C>41236A+C>6C>wall bounce>5C>214A>214214B (wall break)', ['C', 'P:41236A+C', '6C', 'r', 'w10', 'C', 'P:214A', 'P:214214B', 'wl', '623C'], 10, [4.4, 5.4], { ten: 100 }, "&& __fl.includes('Wall bounce!') && __fl.includes('Positive Bonus')" + has('kilnEX', 'firingEX', 'breaker'));

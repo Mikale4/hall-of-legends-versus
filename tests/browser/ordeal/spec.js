@@ -19,6 +19,12 @@
     const a = lv(2), b = lv(13 + 22), c = lv(13 + 45);
     return { ok: a.s && b.s && c.s && (a.s.lv || 1) === 1 && b.s.lv === 2 && b.s.hits === 2 && c.s.lv === 3 && c.s.hits === 3 && c.hp > b.hp && b.hp > a.hp, info: JSON.stringify([a, b, c]) };
   });
+  // (the levels' blockstun was in the data but read from the wrong place: a fix after he shipped)
+  add('Charged Cinder Orb, blocked: level 2 keeps them 18 frames, level 3 20 (an uncharged one its level’s 13)', () => {
+    const bs = n => { T.reset(-2.6, 1.5, { dummy: 'guard' }); press('236A', true); T.step(n); T.up('A'); let mx = 0; for (let k = 0; k < 160; k++) { T.step(1); mx = Math.max(mx, T.B().bs); } return Math.round(mx * 60) - 1; };
+    const a = bs(2), b = bs(13 + 22), c = bs(13 + 45);
+    return { ok: a === 13 && b === 18 && c === 20 && hpLost() < 60, info: `blockstun ${a} / ${b} / ${c} frames` };
+  });
   add('Charged Cinder Orb goes by itself at 60 frames', () => { T.reset(-2.6, 1.5); press('236A', true); T.step(75); const s = shotOf(); T.up('A'); return { ok: !!s && s.lv === 3, info: JSON.stringify(s) + ' ' + T.log.join() }; });
   add('Falling Cinder: once a jump, needs height', () => {
     T.reset(-2.6, 1.5); air(1.7, 3); T.motion('236', 'A', 1); T.step(10); const first = !!shotOf();

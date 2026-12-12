@@ -22,7 +22,7 @@ const only = process.argv[3];
       reset(xa = -0.6, xb = 0.6, o = {}) {
         const D = T.D();
         g.settings.dummy = o.dummy || 'stand'; g.settings.dummyTech = !!o.tech; g.settings.tensionFill = o.fill !== false;
-        T.dir(5); for (const b of 'ABCDE') g.inBtn(1, 'T' + b, b, false); g.inBtn(1, 'Trc', 'rc', false);
+        T.dir(5); for (const b of 'ABCDE') g.inBtn(1, 'T' + b, b, false); g.inBtn(1, 'Trc', 'rc', false); g.inBtn(1, 'Tkara', 'kara', false);
         T.step(24);
         // no shot left over from the last check (the projectile rule would see it)
         for (const q of D.projs) if (q.obj.parent) q.obj.parent.remove(q.obj); D.projs.length = 0;
@@ -124,6 +124,11 @@ const only = process.argv[3];
   add('632146B alone = Skyfall (after the kara window)', () => { T.reset(-1, 1, { fill: false }); T.motion('632146', 'B'); T.dir(5); T.step(20); const t = T.g.battle.tension.A; T.step(100); return { ok: firstIs('skyfall') && t <= 55, info: T.log.join() + ' ten ' + t.toFixed(1) }; });
   for (const [name, seq, b1, b2, id] of [['236B~A', '236', 'B', 'A', 'fistF'], ['2146B~A', '2146', 'B', 'A', 'fistB'], ['2146B~C', '2146', 'B', 'C', 'breach'], ['6236B~C', '6236', 'B', 'C', 'knuckle'], ['2366B~B', '2366', 'B', 'B', 'slide']])
     add('kara ' + name, new Function(`T.reset(-1.2, 1.2); T.motion('${seq}', '${b1}'); ${b2 === b1 ? "T.step(0);" : ''} T.down('${b2}'); T.step(3); T.up('${b2}'); T.dir(5); T.step(90); return { ok: T.log.includes('A:${id}') && __fl.includes('Kara'), info: T.log.join() + ' ' + __fl.join('|') };`));
+  // the kara shortcut (an assignable key; the spec's "optional dedicated kara shortcut"): held, A B or C plays as 6B~ that button
+  add('Kara shortcut: 632146 + (kara held) A = Kara Buster, never Skyfall, no Tension', () => { T.reset(-0.9, 0.9, { fill: false }); T.g.inBtn(1, 'Tkara', 'kara', true); T.motion('632146', 'A'); T.g.inBtn(1, 'Tkara', 'kara', false); const t = T.g.battle.tension.A; T.dir(5); T.step(150); return { ok: T.log.includes('A:buster') && !T.log.includes('A:skyfall') && __fl.includes('Kara') && t >= 99, info: T.log.join() + ' ' + __fl.join('|') + ' ten ' + t.toFixed(1) }; });
+  add('Kara shortcut pressed in the same frame as the button (after it) still counts', () => { T.reset(-1.2, 1.2); for (const n of '236') { T.dir(+n); T.step(2); } T.down('A'); T.g.inBtn(1, 'Tkara', 'kara', true); T.step(3); T.up('A'); T.g.inBtn(1, 'Tkara', 'kara', false); T.dir(5); T.step(90); return { ok: T.log.includes('A:fistF') && __fl.includes('Kara'), info: T.log.join() + ' ' + __fl.join('|') }; });
+  add('Kara shortcut with B: 2366 + (kara) B = Kara Slide', () => { T.reset(-1.2, 1.2); T.g.inBtn(1, 'Tkara', 'kara', true); T.motion('2366', 'B'); T.g.inBtn(1, 'Tkara', 'kara', false); T.dir(5); T.step(90); return { ok: T.log.includes('A:slide') && __fl.includes('Kara'), info: T.log.join() + ' ' + __fl.join('|') }; });
+  add('Kara shortcut let go: 632146B is Skyfall again', () => { T.reset(-1, 1, { fill: false }); T.g.inBtn(1, 'Tkara', 'kara', true); T.g.inBtn(1, 'Tkara', 'kara', false); T.motion('632146', 'B'); T.dir(5); T.step(120); return { ok: firstIs('skyfall'), info: T.log.join() }; });
   // EX safety
   add('214B+C without Tension: Breach, never a throw', () => { T.reset(-0.6, 0.6, { fill: false, ten: 0 }); T.motion('214', 'B+C'); T.dir(5); T.step(80); return { ok: firstIs('breach') && !T.log.some(x => /hrow/.test(x)), info: T.log.join() + ' ' + __fl.join('|') }; });
   add('214B+C with Tension: Breach EX', () => { T.reset(-0.6, 0.6, { fill: false }); T.motion('214', 'B+C'); T.dir(5); T.step(80); return { ok: firstIs('breachEX'), info: T.log.join() + ' ten ' + T.g.battle.tension.A.toFixed(0) }; });

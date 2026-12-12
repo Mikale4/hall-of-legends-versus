@@ -52,6 +52,12 @@ const drive = (name, cmd, btn, o, emp) => ({
   cancel: { chain: false, sp: false, su: true }, ...NOFD, wind: 'forgeDraw', pose: 'forgeDrive', by: 'armR', fx: emp ? 'forgeHitE' : 'forgeHit', shake: 0.15,
   ai: ['approach', 'ender', 'poke'], desc: o.desc,
 });
+// in the air (spec 19 and Mechanic 02: "Aerial Rocket Punch where eligible"): only after a Slam cancel, no charge and no
+// rocket jump; it flies nearly level (no gravity on the way) and leaves him falling. Forge Drive's cooldown [A]
+const jdrive = (name, cmd, btn, o, emp) => {
+  const { hold, travelJc, ...m } = drive(name, cmd, btn, o, emp);
+  return { ...m, airAfter: 'acancel', float: 0, yLo: 0.3, glide: { ...m.glide, dy: -0.3 }, landRc: 14, ai: ['combo'] };
+};
 // the empowered versions: 1.3× the damage, 1.25× the travel, more hitstun and guard damage, Overhealth 7%, and the
 // wall stagger (36 frames, once a combo) on a wall hit
 const E = (s, k = {}) => ({ ...s, ...k });
@@ -126,7 +132,7 @@ export const CRUCIBLE = {
   hideParts: ['grateB'], empParts: { on: ['grateB'], off: ['grateO'] },
   // spec section 7: walk 90%, back 80%, dash 105%, backdash 90%, air dash 105%, gravity a little above, jump start-up a
   // little slower; double jump, air dash, super jump; momentum: a dash's jump keeps 70% (section 26), carried speed
-  // capped, an air leap keeps half a rise
+  // capped, an air leap keeps half a rise; air acceleration "moderate": the engine's default air drift (move.airDrift 3)
   move: { walk: 2.97, back: 2.08, dash: 'run', runV: 7.35, dashV: 12.6, backdash: 'hop', bdK: 0.9, jump: 9.6, jumpX: 3.1, grav: 25.5, pre: 5, jumps: 2, airdash: 1, airBack: true,
     superJump: true, airV: 8.9, dashJump: 0.7, vxMax: 10, upCarry: 0.5, heavy: true, gait: 'march', step: 1.2 },
   techniques: [
@@ -168,7 +174,9 @@ export const CRUCIBLE = {
     /* ----------------------------------------------------------- command -- */
     '6A': { name: 'Sky Breaker', cmd: '6A', st: 10, ac: 4, rc: 18, dmg: 48, lv: 2, reach: 1.0, yLo: 0.9, yHi: 3.0, inv: { upper: [4, 14] }, onHit: { launch: [1.2, 6.5], state: 'lift' },
       wind: 'crouch', hipsIn: 0.65, pose: 'ascPalm', by: 'armR', ai: ['antiair'] },
-    '6B': { name: 'Conquering Knee', cmd: '6B', st: 13, ac: 3, rc: 15, dmg: 46, reach: 0.95, yLo: 0.6, yHi: 1.6, lunge: 0.9,
+    // ("can challenge selected low attacks": the knee is up over lows from frame 5 through its active frames [P]; a
+    // super's low still hits)
+    '6B': { name: 'Conquering Knee', cmd: '6B', st: 13, ac: 3, rc: 15, dmg: 46, reach: 0.95, yLo: 0.6, yHi: 1.6, lunge: 0.9, inv: { low: [5, 16] },
       cancel: { chain: ['cC', 'fC'], sp: true, su: true }, wind: 'crouch', hipsIn: 0.62, pose: 'kneeUp', by: 'legR', ai: ['approach'] },
     '6C': { name: 'Overwhelming Force', cmd: '6C', st: 18, ac: 5, rc: 28, dmg: 87, lv: 4, reach: 1.35, yLo: 0.7, yHi: 1.9, lunge: 1.4, wallDmg: 22, bigCH: true, chainIn: false,
       onCH: { launch: [2.4, 6], wb: true, state: 'reel' }, cancel: { chain: false, sp: true, su: true }, wind: 'breakerWind', hipsIn: 0.7, pose: 'breakerFist', by: 'armR', fx: 'forgeHit',
@@ -207,6 +215,12 @@ export const CRUCIBLE = {
     rpAE: drive('Tempered Forge Drive (short)', null, 'A', RPE.A, true),
     rpBE: drive('Tempered Forge Drive', null, 'B', RPE.B, true),
     rpCE: drive('Tempered Forge Drive (long)', null, 'C', RPE.C, true),
+    jrpA: jdrive('Air Forge Drive (short)', 'j.236A', 'A', { ...RP.A, emp: 'jrpAE', desc: 'After a Slam cancel: across the air behind the gauntlet, nearly level. No charge. Forge Drive’s cooldown' }),
+    jrpB: jdrive('Air Forge Drive', 'j.236B', 'B', { ...RP.B, emp: 'jrpBE', desc: 'Further across the air' }),
+    jrpC: jdrive('Air Forge Drive (long)', 'j.236C', 'C', { ...RP.C, emp: 'jrpCE', desc: 'The longest, off the wall' }),
+    jrpAE: jdrive('Tempered Air Forge Drive (short)', null, 'A', RPE.A, true),
+    jrpBE: jdrive('Tempered Air Forge Drive', null, 'B', RPE.B, true),
+    jrpCE: jdrive('Tempered Air Forge Drive (long)', null, 'C', RPE.C, true),
 
     /* --------------------------------------------- Anvil Fall (spec 19) -- */
     slamA: anvil('Anvil Fall (short)', '214A', { st: 20, dmg: 55, hitstun: 26, leap: { at: 6, vx: 3.0, vy: 6.5 }, dive: [2.4, -9], landRc: 10, wave: 'waveA', desc: 'A low leap, a quick landing. Overhead coming down; if it misses, the landing wave hits (mid). D in the air calls it off. 3 s cooldown' }),
@@ -224,6 +238,14 @@ export const CRUCIBLE = {
       desc: 'Higher; the upper body is protected at first: the anti-air' },
     upC: { name: 'Bellows Rise (heavy)', cmd: '623C', ...RISE, reach: 0.95, st: 9, ac: 12, rc: 24, hits: 2, carry: true, dmg: 48, yHi: 3.1, rise: 11, vx: 1.2, landRc: 20, wallDmg: 20, bigCH: true,
       onHit: { launch: [1.6, 10.5], state: 'launch' }, desc: 'The highest, two hits; a long recovery on a miss' },
+    // in the air (spec 19 and Mechanic 02: "Rising Uppercut where eligible"): only after a Slam cancel; Bellows Rise's
+    // cooldown [A]
+    jupA: { name: 'Air Bellows Rise (light)', cmd: 'j.623A', ...RISE, airAfter: 'acancel', reach: 0.95, st: 6, ac: 8, rc: 16, dmg: 70, yLo: 1.0, yHi: 2.7, rise: 6.5, vx: 0.8, landRc: 10, onHit: { launch: [1.2, 8], state: 'launch' },
+      desc: 'After a Slam cancel: up again with the gauntlet. A hit takes him up after them' },
+    jupB: { name: 'Air Bellows Rise', cmd: 'j.623B', ...RISE, airAfter: 'acancel', st: 7, ac: 10, rc: 20, dmg: 80, yLo: 1.0, yHi: 2.9, inv: { upper: [3, 12] }, rise: 9, vx: 1.0, landRc: 14, onHit: { launch: [1.4, 9.5], state: 'launch' },
+      desc: 'Higher, the upper body protected at first' },
+    jupC: { name: 'Air Bellows Rise (heavy)', cmd: 'j.623C', ...RISE, airAfter: 'acancel', reach: 0.95, st: 9, ac: 12, rc: 24, hits: 2, carry: true, dmg: 48, yLo: 1.3, yHi: 3.1, rise: 11, vx: 1.2, landRc: 20, wallDmg: 20, bigCH: true,
+      onHit: { launch: [1.6, 10.5], state: 'launch' }, desc: 'The highest, two hits' },
 
     /* -------------------------------------------- Quench Guard (spec 21) -- */
     pb: { name: 'Quench Guard', cmd: '214D', type: 'absorb', st: 6, ac: 20, rc: 20, holdAc: { max: 90, btn: 'D', rcK: 0 }, cool: 180, coolKey: 'pb', coolAt: 'commit',
@@ -277,6 +299,13 @@ export const CRUCIBLE = {
       trailCol: TRAIL_E, noRC: true, scene: 'dominion', sceneDmg: 300, sceneRc: 20, sceneEndPose: 'crucible', scaleOnce: true, wallDmg: 40, ohGain: 0.06,
       sceneOnHit: { kd: 'hard', state: 'down' }, ...NOFD, wind: 'forgeDraw', pose: 'forgeDrive', by: 'armR', fx: 'forgeHitE', ai: ['ender'],
       desc: 'He plants his feet and goes: if the punch lands, the whole gauntlet goes into them and across the stage into a barrier of light' },
+    // in the air (Mechanic 01's "designated aerial super" after a rocket jump; section 24: "can confirm from Rising
+    // Uppercut"): only in an airtime that began with one of those; it flies nearly level and the scene ends on the floor [A]
+    jFist: { name: 'Air Fist of Dominion', cmd: 'j.236236C', kind: 'super', airAfter: ['rj', 'rise'], st: 10, ac: 14, rc: 34, dmg: 50, lv: 4, reach: 1.2, yLo: 0.2, yHi: 2.0, float: 0,
+      glide: { dx: 4.8, dy: -0.4, from: 10, to: 23, stop: true }, landRc: 20,
+      trailCol: TRAIL_E, noRC: true, scene: 'dominionAir', sceneDmg: 300, sceneRc: 20, sceneEndPose: 'crucible', scaleOnce: true, wallDmg: 40, ohGain: 0.06,
+      sceneOnHit: { kd: 'hard', state: 'down' }, ...NOFD, wind: 'forgeDraw', pose: 'forgeDrive', by: 'armR', fx: 'forgeHitE', ai: ['ender'],
+      desc: 'After a rocket jump, or off a Bellows Rise that hit: the same punch from the air, and the same ride into the barrier' },
     will: { name: 'Unbreakable Will', cmd: ['214214D', '214214A'], kind: 'super', type: 'form', st: 10, ac: 2, rc: 16, ...NOFD, cancel: { chain: false, sp: false, su: false },
       formStart: { kind: 'will', name: 'Unbreakable Will', dur: 480, cdRate: 1.5, ohMax: 0.25, ohDecayK: 0.5, absorbK: 1.5, emp: true, restore: ['rp'], col: TEMPER,
         boost: { ids: ['cC', 'fC', '6C', '4C'], dmg: 1.1 }, endWord: 'Will spent' },

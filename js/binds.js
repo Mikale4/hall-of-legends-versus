@@ -13,22 +13,23 @@ export const HOLD = { up: 'U', down: 'D', left: 'L', right: 'R' };   // directio
 export const ACTS = [
   ['up', 'Up'], ['down', 'Down'], ['left', 'Left'], ['right', 'Right'],
   ['A', 'A', 'Light'], ['B', 'B', 'Medium'], ['C', 'C', 'Heavy'], ['D', 'D', 'Shield / FD'], ['E', 'E', 'Dust'],
-  ['S', 'Assist'], ['rc', 'Roman Cancel', 'A+B+C'], ['burst', 'Burst', 'A+D'], ['pause', 'Pause'],
+  ['S', 'Assist'], ['rc', 'Roman Cancel', 'A+B+C'], ['burst', 'Burst', 'A+D'], ['kara', 'Kara', 'Hold, then A B C: 6B~'], ['pause', 'Pause'],
 ].map(([id, name, sub]) => ({ id, name, sub: sub || '', dir: DIRS.includes(id) }));
 export const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
-export const PAD_ACTS = ['A', 'B', 'C', 'D', 'E', 'S', 'rc', 'burst'];
+export const PAD_ACTS = ['A', 'B', 'C', 'D', 'E', 'S', 'rc', 'burst', 'kara'];
 export const NEED = ['up', 'down', 'left', 'right', 'A', 'B', 'C', 'D', 'E'];   // a player can't fight without these
 export const SLOTS = 2;
 
 const KEY_DEFAULT = {
   1: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], A: ['KeyJ'], B: ['KeyK'], C: ['KeyL'], D: ['KeyI'], E: ['KeyO'],
-    S: ['KeyU'], rc: ['Space'], burst: ['KeyH'], pause: ['KeyP'] },
+    S: ['KeyU'], rc: ['Space'], burst: ['KeyH'], kara: [], pause: ['KeyP'] },
   2: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], A: ['Comma', 'Numpad1'], B: ['Period', 'Numpad2'],
     C: ['Slash', 'Numpad3'], D: ['Semicolon', 'Numpad4'], E: ['Quote', 'Numpad5'], S: ['KeyM', 'Numpad6'], rc: ['BracketLeft', 'Numpad0'],
-    burst: ['BracketRight', 'NumpadAdd'], pause: [] },
+    burst: ['BracketRight', 'NumpadAdd'], kara: [], pause: [] },
 };
-// X = A, Y = B, B = C, A = D, RB = E, LB = Assist, RT = Roman Cancel, LT = Burst (Start is always pause)
-const PAD_DEFAULT = { A: 2, B: 3, C: 1, D: 0, E: 5, S: 4, rc: 7, burst: 6 };
+// X = A, Y = B, B = C, A = D, RB = E, LB = Assist, RT = Roman Cancel, LT = Burst (Start is always pause); the kara
+// shortcut (Bulwark's, optional in his spec) has no key or button until the player gives it one
+const PAD_DEFAULT = { A: 2, B: 3, C: 1, D: 0, E: 5, S: 4, rc: 7, burst: 6, kara: null };
 export const PAD_OK = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11];       // Start (9) pauses; 12-15 are the d-pad
 const PAD_NAME = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'Back', 9: 'Start', 10: 'L3', 11: 'R3' };
 

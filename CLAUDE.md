@@ -72,8 +72,8 @@ Playwright scripts in `tests/browser/` against a test copy (rebuilt by `tests/mk
 testbed. `window.__game` exposes the internals, `simulate(sec)` runs the clock without drawing,
 `window.__onFloat` reports every pop-up text and `window.__onResolve` every hit's outcome. After any engine change: input unit tests, `mech.js` (all must pass, frame advantage
 must equal the data), a few `sim.js` matches with no page errors. Each owner character also gets its
-own scenario file (Bulwark: `titan.js`, 133 checks; Myriad: `myr/`, 137; Ordeal: `ordeal/`, 131; Caprice: `heretic/`, 159;
-Halcyon: `circuit/`, 178; Crucible: `forge/`, 180, built with `MORE="sys sys2 sys3 sys4 combo norm ui ai"`); rerun those
+own scenario file (Bulwark: `titan.js`, 137 checks; Myriad: `myr/`, 137; Ordeal: `ordeal/`, 132; Caprice: `heretic/`, 161;
+Halcyon: `circuit/`, 184; Crucible: `forge/`, 184, built with `MORE="sys sys2 sys3 sys4 combo norm ui ai"`); rerun those
 too. After an AI
 change: `aiproj.js` (CPU against CPU, how projectiles are answered).
 
@@ -202,10 +202,13 @@ Build in order, one at a time, each through the full checklist, contact audit an
 The three wrestler specs and the energy martial artist's, counter powerhouse's, technical martial artist's and rock
 vocalist's give health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control adaptation).
 
-**No balance changes (owner, standing):** don't retune any fighter's numbers (damage, frames, reach, speed,
-health, movement) until the owner's group has tested the full roster. Contact fixes must be visual only.
-New characters take the spec's numbers; where a spec gives none, pick a starting value, list it as untuned,
-and leave it.
+**No balance changes (owner, standing):** don't retune any fighter's numbers for fairness (is a fighter or a move too
+strong or too weak: damage, frames, reach, speed, health, movement) until the owner's group has tested the full roster.
+Contact fixes must be visual only. New characters take the spec's numbers; where a spec gives none, pick a starting
+value, list it as untuned, and leave it.
+**Fixes are not balance (owner, clarified):** a genuine bug, or anything a spec says should work and doesn't (a move
+property, a route, a mechanic, a value the engine ignores), is to be fixed, on any fighter. Each character doc's "Not
+done" list is a to-do list, not a place to park things.
 Exception (owner, after Myriad shipped): the owner asked for Myriad's open issues to be fixed (the spec
 combo routes that didn't connect, the multi-hit supers landing below the spec's damage ranges, 2A > 2B reading as
 22B), and set the projectile rule above for every fighter. Those changes are owner-requested; they are recorded in

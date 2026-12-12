@@ -81,7 +81,8 @@ of Dominion, Unbreakable Will, Rising Catastrophe.
    an overhead, a ground bounce, once a jump), j.6C Sky Dominion (sideways, a wall bounce), j.E Aerial Kinetic Burst
    (down at an angle, twice a jump). [S]
 10. **Command normals.** 6A Sky Breaker (anti-air, upper body invulnerable 4-14), 6B Conquering Knee (advancing;
-    chains into c.C and f.C), 6C Overwhelming Force (advancing heavy; a counter hit lifts them off a wall in reach),
+    over lows from frame 5 through its active frames, so it beats a low that isn't a super's: "can challenge
+    selected low attacks" [S], the window [P]; chains into c.C and f.C), 6C Overwhelming Force (advancing heavy; a counter hit lifts them off a wall in reach),
     4B Retaliating Elbow (steps back as it hits), 4C Breaker's Fist (slow, crushes the guard; a counter hit
     crumples), 3C Ground Fracture (into the floor at their feet: a ground bounce). [S]
 11. **Proximity normals.** c.C and f.C (close inside 1.25 m). [S]
@@ -93,11 +94,16 @@ of Dominion, Unbreakable Will, Rising Catastrophe.
       (Charge 2, then Full charge; thresholds by strength); a charged one bounces them off the wall; D while charging
       calls it off (no hitbox, half the cooldown, the Temper kept). Jump during the travel: the rocket jump (75 % of
       its speed kept, once a punch). 2 s cooldown from the commit. Tempered, it becomes the Tempered Forge Drive.
+      Air Forge Drive j.236A / B / C, only after a Slam cancel ("Rocket Punch where eligible"): no charge and no
+      rocket jump, nearly level across the air, the same cooldown; it leaves him falling. [S] the follow-up, [A] when
+      it is eligible.
     - Anvil Fall 214A / 214B / 214C (j.214A / B / C in the air): a leap that comes down gauntlet first, an overhead;
       it lands only in front of him. If the descent misses, the landing wave hits (mid, both sides). D in the air
       calls it off (half the momentum kept; then a double jump, air dash or air attack). 3 s cooldown from the leap.
     - Bellows Rise 623A / 623B / 623C: up with the gauntlet; a hit takes him up after them, free to act in the air.
-      623B's upper body is protected at first; 623C hits twice. 2.5 s cooldown.
+      623B's upper body is protected at first; 623C hits twice. 2.5 s cooldown. The hit takes him up alongside them,
+      facing them (his rise tops out just under theirs, also off a juggle). Air Bellows Rise j.623A / B / C, only
+      after a Slam cancel ("Rising Uppercut where eligible"), the same cooldown. [S] the follow-up, [A] when.
     - Quench Guard 214D (held up to 1.5 s): see "Quench Guard and the Temper". Retaliation (C) after it took a hit.
     - Kinetic Volley 236E (two stocks), Ground Zero 22C (a ring round him, both sides), Dominion Step 22B (a step in;
       any ground normal, a throw or the grab out of it), Gravitational Crush 632146B (a command grab with a scene).
@@ -109,7 +115,9 @@ of Dominion, Unbreakable Will, Rising Catastrophe.
     through their cooldowns and start them again. Without the Tension each does its plain version. [S]
 16. **Supers** (50 Tension):
     - Fist of Dominion 236236C: if the punch lands, the whole gauntlet goes into them and across the stage into a
-      barrier of light (300 in the scene).
+      barrier of light (300 in the scene). In the air, j.236236C: after a rocket jump (its "designated aerial
+      super") or off a Bellows Rise that hit ("can confirm from Rising Uppercut"); the same scene, ending on the
+      floor. [S] when, [A] the air version's scene.
     - Unbreakable Will 214214D (or 214214A, the spec's alternate): 8 s (480 frames). Tempered at once and Forge Drive
       back, cooldowns ×1.5 faster, Overhealth up to 25 % and slower to wear away, ×1.5 Temper from Quench Guard, the
       heavy gauntlet normals ×1.1. Its end takes back Overhealth over 20 %. [S] the duration and effects; [P] the ×1.5,
@@ -253,7 +261,7 @@ on where he lands. Forge Drive's advantage depends on how far it carried them.
 | Earth Sweep | `2E` | 12 | 4 | 24 | -11 | — | 64 | low |  |
 | Advancing Low Strike | `3B` | 10 | 5 | 18 | -11 | -8 | 41 | low |  |
 | Sky Breaker | `6A` | 10 | 4 | 18 | -8 | — | 48 | mid | upper inv f4-14 |
-| Conquering Knee | `6B` | 13 | 3 | 15 | -6 | -3 | 46 | mid |  |
+| Conquering Knee | `6B` | 13 | 3 | 15 | -6 | -3 | 46 | mid | low inv f5-16 |
 | Overwhelming Force | `6C` | 18 | 5 | 28 | -14 | -11 | 87 | mid |  |
 | Retaliating Elbow | `4B` | 9 | 3 | 14 | -5 | -2 | 37 | mid |  |
 | Breaker’s Fist | `4C` | 22 | 4 | 32 | -17 | -14 | 115 | mid |  |
@@ -273,6 +281,9 @@ on where he lands. Forge Drive's advantage depends on how far it carried them.
 | Tempered Forge Drive (short) | — | 12 | 10 | 18 | — | — | 78 | mid | Tempered (spends the Temper); as 236A, travels 2.75 m; Overhealth 7%; wall stagger 36f |
 | Tempered Forge Drive | — | 14 | 13 | 22 | — | — | 91 | mid | Tempered (spends the Temper); as 236B, travels 3.75 m; Overhealth 7%; wall stagger 36f |
 | Tempered Forge Drive (long) | — | 17 | 16 | 28 | — | — | 104 | mid | Tempered (spends the Temper); as 236C, travels 4.5 m; Overhealth 7%; wall stagger 36f |
+| Air Forge Drive (short) | `j.236A` | 12 | 10 | 18 | — | — | 60 | mid | travels 2.2 m; cooldown 120f; Overhealth 3% |
+| Air Forge Drive | `j.236B` | 14 | 13 | 22 | — | — | 70 | mid | travels 3 m; cooldown 120f; Overhealth 3% |
+| Air Forge Drive (long) | `j.236C` | 17 | 16 | 28 | — | — | 80 | mid | travels 3.6 m; cooldown 120f; Overhealth 3% |
 | Anvil Fall (short) | `214A` | 20 | 2 | 2 | — | — | 55 | high | leap at f6; +10f landing; cooldown 180f; Overhealth 4% |
 | Anvil Fall | `214B` | 25 | 2 | 2 | — | — | 65 | high | leap at f7; +14f landing; cooldown 180f; Overhealth 4% |
 | Anvil Fall (long) | `214C` | 29 | 2 | 2 | — | — | 75 | high | leap at f8; +20f landing; cooldown 180f; Overhealth 4% |
@@ -283,6 +294,9 @@ on where he lands. Forge Drive's advantage depends on how far it carried them.
 | Bellows Rise (light) | `623A` | 6 | 8 | 16 | — | — | 70 | mid | rises; +10f landing; cooldown 150f; Overhealth 3% |
 | Bellows Rise | `623B` | 7 | 10 | 20 | — | — | 80 | mid | upper inv f3-12; rises; +14f landing; cooldown 150f; Overhealth 3% |
 | Bellows Rise (heavy) | `623C` | 9 | 12 | 24 | — | — | 2×48 | mid | 2 hits; rises; +20f landing; cooldown 150f; Overhealth 3% |
+| Air Bellows Rise (light) | `j.623A` | 6 | 8 | 16 | — | — | 70 | mid | rises; +10f landing; cooldown 150f; Overhealth 3% |
+| Air Bellows Rise | `j.623B` | 7 | 10 | 20 | — | — | 80 | mid | upper inv f3-12; rises; +14f landing; cooldown 150f; Overhealth 3% |
+| Air Bellows Rise (heavy) | `j.623C` | 9 | 12 | 24 | — | — | 2×48 | mid | 2 hits; rises; +20f landing; cooldown 150f; Overhealth 3% |
 | Quench Guard | `214D` | 6 | 20 | 20 | — | — | — | — | hold D: up to 90f; takes 30% from the front; Perfect f6-10; cooldown 180f |
 | Retaliation | `C` | 8 | 4 | 18 | -5 | +9 | 60 | mid | follow-up |
 | Kinetic Volley | `236E` | 11 | 2 | 20 | -8 | -1 | 13 | mid | 2 kinetic stocks; shot, 4 hits, weaker with distance |
@@ -299,6 +313,7 @@ on where he lands. Forge Drive's advantage depends on how far it carried them.
 | Earth Shatter | `22A+C` | 12 | 12 | 26 | — | — | 3×32 | mid | 3 hits; 25 Tension; Overhealth 5%; area: hits both sides |
 | Overclocked Systems | `421A+C` | 14 | 2 | 20 | — | — | — | — | 25 Tension; cooldowns halved, 2 stocks back |
 | Fist of Dominion | `236236C` | 12 | 14 | 34 | — | scene | 50 | mid | 50 Tension; travels 4.8 m; Overhealth 6%; no RC; cinematic on hit (300) |
+| Air Fist of Dominion | `j.236236C` | 10 | 14 | 34 | — | scene | 50 | mid | 50 Tension; travels 4.8 m; Overhealth 6%; no RC; cinematic on hit (300) |
 | Unbreakable Will | `214214D` / `214214A` | 10 | 2 | 16 | — | — | — | — | 50 Tension; 8 s install |
 | Rising Catastrophe | `236236B` | 6 | 10 | 30 | — | scene | 40 | mid | invulnerable f1-9; 50 Tension; rises; +24f landing; Overhealth 5%; no RC; cinematic on hit (270) |
 | Heaven’s Anvil | `214214C` | 20 | 2 | 40 | — | — | — | — | 100 Tension; aim 120f; zones 0.9 m 450, 1.9 m 285, 3 m 130 |
@@ -328,6 +343,18 @@ Recorded in `docs/engine-plan.md`; any later fighter can use them. The keys are 
 - **The aimed landing ultimate** (`type: 'meteor'`): up out of reach, a ring steered by the stick, a lock by button,
   a drop that can't stall, damage zones (the strongest one hits), what the landing restores, a finisher victory.
 - **Shots that weaken with distance** (`falloff`), and stock colours (`resource.col`).
+- **Air specials gated by how the airtime began** (`airAfter: 'acancel' | 'rj' | 'rise' | 'follow'` or a list):
+  the Slam cancel, the rocket jump, a rising special and a rising launcher's follow each mark the airtime; landing or
+  a new jump clears it. The move list says "Only in the air after ...".
+- **`inv.low`**: invulnerable to lows in those frames (not to a super's low, nor a grab). The move list says
+  "Beats lows".
+- **`move.airDrift`**: the air control's rate (the specs' "air acceleration"). The engine already had one for
+  everybody (held, the drift eases toward a little over walking speed at 3 a second); that default is "moderate".
+- **The rising follow** (`follow: true`, only Bellows Rise): he now turns to face them and rises to just under the
+  top of their arc ("launched into the air alongside him"). Before, off a juggle he stayed well below them, and off a
+  hit just behind him he went up facing the other way.
+- **A dive keeps diving** (every fighter): the "air-to-air hits hold you up" lift no longer applies to a diving move,
+  so an air Anvil Fall that meets them in the air drives on to the floor rather than floating.
 - **`rear`** (on a move): where the hitbox starts behind the body (default 0.2 m; negative starts it ahead). Anvil
   Fall's descent lands only in front of him.
 - **The HUD names an install by its own name** (`F.form.name`). Before, Halcyon's two installs were shown under his
@@ -369,6 +396,13 @@ untuned starting values, set while he was built (nothing shipped was retuned).
 | j.C, 214A+C | 0.07 | below 0 |
 | the rest | 0.05 or less | 0.027 or less |
 
+- **The air moves added after release** (same tool; it now marks the airtime an `airAfter` move needs): the Air Forge
+  Drives 0.15 / 0.07 / 0.12 m raw at their far end, shown 0.012 m or less; the Air Fist of Dominion 0.02 m raw, an
+  overlap shown; 6B 0.00 m. The Air Bellows Rises first reached a standing rival below him 0.8 m from the arm (the
+  hitbox started at his feet): an uppercut from the air now hits only from 1.0 m up (1.3 m for j.623C, whose longer
+  start-up lets him sink), so a standing rival below is not hit; against a rival in the air (`BAIR=1.6`) all three
+  read 0.00 m raw.
+
 Anvil Fall (long) reads up to 0.95 m raw at middle range (2.4 m) and 0 m at its far end; the snap to the impact pose
 closes it (shown -0.12 m). Ground Zero and Earth Shatter are area hits: the drawn ring is the hitbox.
 
@@ -394,8 +428,8 @@ dust. Not a giant's stomp (he is fast for his size, as the spec says), not a spr
 ## Combo routes (specification sections 29-32)
 
 Tested in `tests/browser/forge/combo.js`: a driver presses each part as a player would (motions typed during the
-hitstop of the hit before, links after recovery, a held Forge Drive held for its frames). 23 of the 26 combos connect
-in full; three connect up to a point, as below. The command grab setup (section 29) is pressure, not a combo: Dominion
+hitstop of the hit before, links after recovery, a held Forge Drive held for its frames). All 26 combos connect
+in full (three connected only up to a point when he shipped; fixed, as below). The command grab setup (section 29) is pressure, not a combo: Dominion
 Step into Gravitational Crush is checked. Movement 05 is a mix-up (an Anvil cancel, a late j.C or an empty
 landing into a throw), not a combo: the Anvil cancel into an air normal is checked, and the throw after it is an
 ordinary throw. Damage is counted up to the last hit before any scene;
@@ -414,30 +448,28 @@ ordinary throw. Damage is counted up to the last hit before any scene;
 | Burst confirm: 2B > 5B > 5E > 236A | Connects, 6 hits, 155 |
 | Counter hit: CH 6C > 623C > j.B > j.C > j.214A | Connects, 6 hits, 321 |
 | Wall 01: 5B > c.C > 236B > wall bounce > 5A > 2C > aerial | Connects, 8 hits, 331. The 236B is held to Charge 2: a tap doesn't wall-bounce (spec section 17: only a charged one does) |
-| Wall 02: CH 6C > 236C > wall bounce > 623B > j.E > j.C > Seismic Slam | **Connects to the 623B**, 3 hits, 259. Against the wall the j.E (aimed down at 35°, spec section 15) passes under them |
+| Wall 02: CH 6C > 236C > wall bounce > 623B > j.E > j.C > Seismic Slam | Connects, 8 hits, 353. (Fixed: the bounce takes them over him, the 623B catches them just behind, and he used to rise facing the wall, so the j.E went into it.) The j.E waits a few frames, till he is level with them |
 | Wall 03: full charge 236C > wall > dash > c.C > 623B > j.6C | Connects, 4 hits, 326 |
 | Tempered wall: Tempered 236B > stagger > dash > c.C > 3C > 623B > j.B > j.C > j.214A | Connects, 7 hits, 361, "Wall stagger!", Overhealth 133 |
-| Tempered metered: Tempered 236B > stagger > c.C > 623A+C > j.C > j.214A > Red RC > 236236C | Connects, 8 hits, 395 before the scene. Fist of Dominion is a ground super: after the Red RC he lands, and it catches them off the slam's ground bounce. It needs 125 Tension (25 + 50 + 50) against a bar of 100 unless the combo builds the rest (spec: "validate total meter") |
+| Tempered metered: Tempered 236B > stagger > c.C > 623A+C > j.C > j.214A > Red RC > 236236C | Connects, 8 hits, 395 before the scene, with Training's Tension refill. It costs 125 (25 + 50 + 50): from a full bar without the refill, the hits before the EX gain nothing over the cap and the Red RC leaves 48, so the super is refused 2 short, which is what the spec asks for after this route ("validate total meter availability before permitting a route containing multiple meter-dependent actions"). Not a bug |
 | Corner: j.C > c.C > 3C > ground bounce > 623B > j.B > j.6C > wall bounce > j.214A+C | Connects, 7 hits, 403 |
 | Wall break: Tempered 236C > stagger > 5B > c.C > 236236C > wall break | Connects, 4 hits, 302 before the scene, then the wall break (Positive Bonus) |
-| Movement 01: 236A > jump cancel > j.B > j.C > land > c.C > 623B | **Connects to the j.C**, 3 hits, 157. The jump keeps 75 % of the punch's speed (spec section 26), faster than they fly: j.B and j.C connect on the way and he lands past them |
+| Movement 01: 236A > jump cancel > j.B > j.C > land > c.C > 623B | Connects, 4 hits, 235. The spec doesn't have the punch hit: it is the approach, jump-cancelled in its travel from about 6 m, forward held to rein in the carry, and j.B is the jump-in. (Played off a punch that hit, the 75 % carry takes him past them) |
 | Movement 02: 214B > Anvil cancel > air dash > j.C > 5B > c.C > 236A | Connects, 4 hits, 221 |
 | Movement 03: super jump > air dash > j.E > j.214A > 2B > c.C > 623B | Connects, 6 hits, 231 |
 | Movement 04: 623B > j.A > j.B > double jump > j.C > j.214A | Connects, 5 hits, 245 |
-| Movement 06: 236A > jump cancel > j.214A > ground bounce > 623B > air throw | **Connects to the ground bounce**, 2 hits, 115. The 623B after the Air Anvil Fall's landing whiffs |
+| Movement 06: 236A > jump cancel > j.214A > ground bounce > 623B > air throw | Connects, 4 hits and the throw, 277. (Fixed: the Air Anvil Fall that met them in the air floated afterwards, the air-to-air lift, and landed too late for the 623B) |
 | Quench counter: Quench Guard > absorb > Retaliation > 236A | Connects |
 | Perfect Quench > Tempered > Tempered Forge Drive > wall stagger > heavy follow-up (c.C) | Connects, 2 hits, 160 |
 | Defensive reversal: 623A+C > Red RC > j.B > j.C > j.214A | Connects, 4 hits, 159 |
 | Install: Unbreakable Will > Tempered 236B > stagger > c.C > 623B > j.E > j.214A | Connects, 6 hits, 280 |
 
 Spec section 32's projectile approach (Quench Guard takes a shot, Tempered, then a charged drive) and bait and punish
-(a charge called off, then 623B against the jump) are each checked as their parts (`forge/sys*.js`). The three
-partial routes would need a change of numbers (the rocket jump's 75 %, the j.E's angle, the landing or the bounce),
-which waits for the owner's group.
+(a charge called off, then 623B against the jump) are each checked as their parts (`forge/sys*.js`). Every route now connects.
 
 ## Validation (combat-spec section 12 and specification section 45)
 
-All automated, in the repository's `tests/`: `tests/browser/forge/`, 180 scenarios, and `tests/browser/mech.js`,
+All automated, in the repository's `tests/`: `tests/browser/forge/`, 184 scenarios, and `tests/browser/mech.js`,
 55 universal ones. Bulwark's 133, Myriad's 137, Ordeal's 131, Caprice's 159 and Halcyon's 178 are rerun after every
 engine change.
 
@@ -461,7 +493,7 @@ engine change.
 | Input priority (section 41): every command, the Tempered drives, 6E against 5E, 214214D/A against 214D | Pass |
 | Both facings: Forge Drive, Anvil Fall, the ultimate's ring | Pass |
 | Projectile rule: a second burst waits for the first | Pass |
-| The spec's 26 combo routes | Pass (three partial, as noted above) |
+| The spec's 26 combo routes | Pass (all 26 in full) |
 | No infinites: cooldowns, one rocket jump a punch, one Anvil cancel a leap, one wall stagger a combo, the 75 % Overhealth falloff, the aim's 2 s, the engine's bounce limits | Pass (each a check above) |
 | HUD: Overhealth (cyan), the Temper gauge, the four lamps, the gold pips, the ultimate's aim, the install's name; the training readout | Pass |
 | Validator (`tests/unit/validate-crucible.mjs`): errors | None |
@@ -479,7 +511,9 @@ Everything the spec doesn't give a number for:
 - the gravity (25.5), the 5 pre-jump frames, the carried-speed cap (10 m/s), the 1.1 m throw range;
 - the Forge Drive distances, the charge thresholds' frames within the spec's bands, the knockback;
 - the Anvil Fall leaps and dives, the waves' damage and reach, the landing recoveries;
-- the Bellows Rise heights and reach;
+- the Bellows Rise heights and reach; the follow's top 0.4 m under theirs;
+- 6B's low-invulnerable frames (5-16); the air Forge Drive's slight drop (0.3 m over the travel) and 14-frame
+  landing; the air Bellows Rise's hitbox from 1.0 m (1.3 m for j.623C); the air Fist of Dominion's 10-frame start-up;
 - Overhealth from Ground Zero (2 %), the grab (3 %), the supers (5-6 %), Heaven's Anvil's middle and outer zones
   (5 %, 2 %), and the 75 % per further award in a combo;
 - the stocks' 20-frame pause; the bursts' falloff;
@@ -495,14 +529,19 @@ stocks and 45 frames, Quench Guard's 90 frames, 70 % and 5-frame perfect window,
 jump's 75 % and the dash jump's 70 %, the charge bands (15-34, 35-60 frames), Unbreakable Will's 480 frames,
 25 / 50 / 100 Tension.
 
+## Fixed after it shipped (owner request: "fix the things that don't work yet")
+
+- 6B now beats lows (it was listed as not done).
+- The air Forge Drive and air Bellows Rise after a Slam cancel, and the air Fist of Dominion after a rocket jump or a
+  Bellows Rise hit, now exist (the spec's "where eligible" follow-ups and "designated aerial super").
+- Wall 02, movement 01 and movement 06 now connect (above): the rising follow faces them and rises alongside them;
+  a dive keeps diving after an air-to-air hit; movement 01 is played as the spec writes it (the punch is the
+  approach).
+- The Tempered metered route's shortfall is the spec's own meter rule, not a bug (above).
+- The spec's "air acceleration: moderate" is the engine's default air drift; it is now a per-fighter setting.
+
 ## Not done, or done differently
 
 - **The look and the names** are new (above).
-- **6B "can challenge selected low attacks"**: not given (no move in the engine beats lows yet without a low-profile
-  or invulnerability window the spec doesn't define). It moves forward, hits mid and chains into the heavies.
-- **The rocket jump's "designated aerial super"** and the Anvil cancel's "Rocket Punch / Rising Uppercut where
-  eligible": he has no air Forge Drive, no air Bellows Rise and no air super, so none is eligible. The other
-  follow-ups (air normals, the air burst, the air dash, Anvil Fall; double jump after the Anvil cancel) work.
-- **Partial routes**: wall 02, movement 01 and movement 06 connect up to a point (above).
 - **Projectile rule**: the kinetic bursts go one at a time on screen (each is short-lived).
 - **Sound**: synthesised effects only; no voice.

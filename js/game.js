@@ -630,6 +630,30 @@ function trainUI() {
     const rf = T.reflLast && D.simT - T.reflLast.t < 3 ? `${T.reflLast.perfect ? 'Perfect reflect' : 'Reflect'} on frame ${T.reflLast.frame}` : '';
     ci = `<div class="cmb">${parts.map(esc).join(' · ')}</div>${rs || rf ? `<div class="cmb">${[rs, rf].filter(Boolean).map(esc).join(' · ')}</div>` : ''}`;
   }
+  // the cyber bruiser (spec IRON_DOMINION section 39): health and Overhealth (and the wait before it decays), the Temper,
+  // the stocks, the cooldowns; his speed, a Forge Drive's charge level, what this combo still allows against the
+  // wall and floor, the cancels open now; the last absorb, charge or slam cancel, rocket jump, Overhealth award
+  let fg = '';
+  if (FA.u.d.oh) {
+    const u = FA.u, G = FA.u.d.gauge || {}, c = D.combo.A, live = c && (HURT.includes(D.f.B.mode) || D.f.B.u.state), m = FA.mv, p1 = [], p2 = [];
+    p1.push(`Health ${Math.ceil(u.hp)} · Overhealth ${Math.round(u.shield)}/${ohCap(FA)}${u.shield > 0 ? FA.ohT > 0 ? ` (decays in ${Math.ceil(FA.ohT * 60 - 1e-6)}f)` : ' (decaying)' : ''}`);
+    p1.push(FA.emp ? G.on || 'Tempered' : `${G.name} ${Math.floor(FA.gauge || 0)}/${G.max || 100}`);
+    p1.push(`${RA.name} ${FA.res}/${RA.max}`);
+    p1.push((FA.u.d.lamps || []).map(l => `${l.s} ${(FA.cd[l.key] || 0) > 0 ? Math.ceil(FA.cd[l.key] * 60 - 1e-6) + 'f' : 'ready'}`).join(' '));
+    if (FA.inst > 0 && FA.form) p1.push(`${FA.form.name} ${FA.inst.toFixed(1)}s`);
+    p2.push(`vx ${FA.vx.toFixed(1)} vy ${FA.vy.toFixed(1)}`);
+    if (m && m.hold && m.coolKey === 'rp') p2.push(`Charge ${m.chgLv > 1 ? (m.hold.lv[m.chgLv - 2] || {}).name || 'level ' + m.chgLv : 'tap'}`);
+    p2.push(`Wall stagger ${live && c.wst ? 'used' : 'ready'} · wall bounce ${live && (c.wb || c.wall) ? 'used' : 'ready'} · ground bounce ${live && c.gb ? 'used' : 'ready'}`);
+    if (m && m.v2 && !m.sysMove && m.phase !== 'st' && (m.hit || m.blk)) {
+      const cn = m.cancel || {}, op = [cn.chain && 'normal', cn.sp && (m.hit || cn.sp === 'always' || !cn.hitOnly) && 'special', cn.su && 'super', cn.jc && m.hit && 'jump'].filter(Boolean);
+      p2.push(`Cancels: ${op.length ? op.join(', ') : 'none'}`);
+    }
+    const ev = [['absorb', e => `${e.perfect ? 'Perfect absorb' : 'Absorb'} (${e.cls}) +${Math.round(e.gain)}`], ['hcancel', () => 'Charge cancel'], ['acancel', () => 'Slam cancel'],
+      ['rjump', e => `Rocket jump vx ${e.vx.toFixed(1)}`], ['oh', e => `Overhealth +${Math.round(e.add)}${e.n > 1 ? ` (combo award ${e.n})` : ''}`]]
+      .map(([k, f]) => T[k] && D.simT - T[k].t < 2 ? f(T[k]) : '').filter(Boolean);
+    if (T.gate && D.simT - T.gate.t < 1.5) ev.push(T.gate.why);
+    fg = `<div class="cmb">${p1.map(esc).join(' · ')}</div><div class="cmb">${p2.map(esc).join(' · ')}</div>${ev.length ? `<div class="cmb">${ev.map(esc).join(' · ')}</div>` : ''}`;
+  }
   // an ultimate held back for low health, and a hidden ritual: whether they can be done now
   const ux = [];
   for (const m of (FA.C && FA.C.list) || []) {
@@ -638,7 +662,7 @@ function trainUI() {
   }
   if (T.sceneLow && D.simT - T.sceneLow.t < 5) ux.push('Low-health ending');
   const uxl = ux.length ? `<div class="cmb">${ux.map(esc).join(' · ')}</div>` : '';
-  const html = adv + cb + sm + am + ci + uxl + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
+  const html = adv + cb + sm + am + ci + fg + uxl + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
 }
 const floats = [];
@@ -685,18 +709,21 @@ function hudOpen(D) {
     const as = sl ? `<span class="as" title="${esc(nameOf(sl.u))}: ${esc(sl.u.d.assist.name)}"><img alt="" src="${portraits[sl.u.key] || ''}"><i class="cdw"></i>${key != null ? `<b class="ak">${esc(key)}</b>` : ''}</span><span class="an"><b>${esc(nameOf(sl.u))}</b> ${esc(sl.u.d.assist.name)}</span>` : '<span class="an">No assist</span>';
     return `<div class="dp ${s === 'A' ? 'ally' : 'foe'}"><img class="pt" alt="" src="${portraits[u.key] || ''}">
       <div class="dm"><div class="dn"><b>${esc(nameOf(u))}</b><span class="tac">${ctrlTag(F)}</span><span class="stt"></span></div>
-      <div class="dh"><i class="trail"></i><i class="fill"></i><i class="sh"></i></div>
+      <div class="dh"><i class="trail"></i><i class="fill"></i><i class="sh"></i>${u.d.oh ? '<i class="oh"></i>' : ''}</div>
       <div class="dg" title="Guard"><i></i></div>
       <div class="dc">${pips}${as}</div></div></div>`;
   };
   $('#duel').innerHTML = side('A') + `<div id="timer"><b>${isFinite(D.time) ? Math.ceil(D.time) : '∞'}</b><span>${battle.training ? 'Training' : D.final ? 'Final round' : 'Round ' + battle.round}</span></div>` + side('B');
   // Tension (the 50 mark is a Roman Cancel or an Overdrive), the Burst gauge, a character's own gauge,
   // and the two walls' gauges between
+  // a gauge that makes the next ability stronger (Crucible's Temper) and lamps for the abilities on cooldowns
+  const gl = d => !d.gauge && !d.lamps ? '' : `<div class="row">${d.gauge ? `<div class="rs tmp" title="${esc(d.gauge.tip || d.gauge.name)}"><span>${esc(d.gauge.name)}</span><b><i></i></b></div>` : ''}${d.lamps
+    ? `<div class="rs cdl">${d.lamps.map(l => `<em data-k="${esc(l.key)}" title="${esc(l.name)}"><span>${esc(l.s)}</span></em>`).join('')}</div>` : ''}</div>`;
   const meter = s => {
     const r = D.f[s].u.d.resource;
     return `<div class="sp ${s === 'A' ? 'ally' : 'foe'}" id="sp${s}"><div class="lab"><span class="what">Tension</span><b class="val">0</b><span class="art">RC · OD 50</span><span class="pb">Positive Bonus</span></div><div class="bar"><i class="fill"></i><i class="cost" style="--c:50%"></i><s></s></div>
-      <div class="row"><div class="bu" title="Psych Burst: A+D once full"><i></i><span>Burst</span></div>${r ? (r.diamond ? `<div class="rs dia" title="${esc(r.name)}"><span>${esc(r.name)}</span><em></em>${r.cdShow ? `<span class="rf" title="${esc(r.cdShow.name)}"></span>` : ''}<u title="Install"><i></i></u></div>` : r.pips ? `<div class="rs pips" title="${esc(r.name)}"><span>${esc(r.name)}</span><b>${'<i></i>'.repeat(r.max)}</b><u title="Install"><i></i></u></div>`
-      : `<div class="rs" title="${esc(r.name)}"><span>${esc(r.name)}</span><b><i></i></b></div>`) : ''}</div>${D.f[s].aim ? '<div class="row"><div class="rs cmp" title="Composure: targeting drains it, cues cost it; it comes back while the Spotlight is down"><span>Composure</span><b><i></i></b></div></div>' : ''}</div>`;
+      <div class="row"><div class="bu" title="Psych Burst: A+D once full"><i></i><span>Burst</span></div>${r ? (r.diamond ? `<div class="rs dia" title="${esc(r.name)}"><span>${esc(r.name)}</span><em></em>${r.cdShow ? `<span class="rf" title="${esc(r.cdShow.name)}"></span>` : ''}<u title="Install"><i></i></u></div>` : r.pips ? `<div class="rs pips${r.col ? ' ' + r.col : ''}" title="${esc(r.name)}"><span>${esc(r.name)}</span><b>${'<i></i>'.repeat(r.max)}</b><u title="Install"><i></i></u></div>`
+      : `<div class="rs" title="${esc(r.name)}"><span>${esc(r.name)}</span><b><i></i></b></div>`) : ''}</div>${gl(D.f[s].u.d)}${D.f[s].aim ? '<div class="row"><div class="rs cmp" title="Composure: targeting drains it, cues cost it; it comes back while the Spotlight is down"><span>Composure</span><b><i></i></b></div></div>' : ''}</div>`;
   };
   $('#top').innerHTML = meter('A') + '<div class="mid"><div class="wallg" title="Wall gauges: full, the next wall hit breaks it"><b class="wl"><i></i></b><span>Wall</span><b class="wr"><i></i></b></div></div>' + meter('B');
   for (const s of ['A', 'B']) D.f[s].trail = hpOf(D.f[s].u);
@@ -729,6 +756,30 @@ function meterUI() {
       if (rf) { const k = R.cdShow.key, left = (F.cd && F.cd[k]) || 0, mx = (F.cdMax && F.cdMax[k]) || 1; rf.style.setProperty('--k', (100 * (1 - clamp(left / mx, 0, 1))).toFixed(0) + '%'); rf.classList.toggle('ready', left <= 0); }
       const ib = el.querySelector('.rs.dia u'); ib.classList.toggle('on', F.inst > 0); if (F.inst > 0) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
     } else { const rs = el.querySelector('.rs i'); if (rs) rs.style.width = clamp(100 * F.res / (R.max || 100), 0, 100).toFixed(1) + '%'; }
+    // the Temper gauge: orange, turning blue as it fills; bright blue and named once he is Tempered
+    const G = F.u.d.gauge, tg = G && el.querySelector('.rs.tmp');
+    if (tg) {
+      const k = F.emp ? 1 : clamp((F.gauge || 0) / (G.max || 100), 0, 1), gi = tg.querySelector('i'), sp = tg.querySelector('span'), nm = F.emp ? G.on || G.name : G.name;
+      // (orange, the blue spreading back from its leading edge and glowing as it fills)
+      gi.style.width = (100 * k).toFixed(1) + '%';
+      gi.style.background = F.emp ? '' : `linear-gradient(${s === 'A' ? 90 : 270}deg, #ff9a3a ${(100 - 70 * k).toFixed(0)}%, ${mixHex(0xffd08a, 0x58c8ff, k)} 100%)`;
+      gi.style.boxShadow = F.emp ? '' : `0 0 ${(8 * k).toFixed(1)}px rgba(88,200,255,${(0.8 * k).toFixed(2)})`;
+      tg.classList.toggle('on', !!F.emp); if (sp.textContent !== nm) sp.textContent = nm;
+    }
+    // ability lamps: lit when ready, white while the ability runs, a ring filling back on a cooldown, a flash when it's back
+    const LP = F.u.d.lamps, cl = LP && el.querySelector('.rs.cdl');
+    if (cl) {
+      const was = F.lampWas || (F.lampWas = {}), done = F.lampDone || (F.lampDone = {});
+      for (const l of LP) {
+        const e = cl.querySelector(`em[data-k="${l.key}"]`); if (!e) continue;
+        const left = Math.max(0, (F.cd && F.cd[l.key]) || 0), mx = (F.cdMax && F.cdMax[l.key]) || 1, act = !!F.mv && F.mode === 'atk' && (F.mv.coolKey || F.mv.id) === l.key && F.mv.phase !== 'rc';
+        if ((was[l.key] || 0) > 0 && left <= 0) done[l.key] = clock;
+        was[l.key] = left;
+        e.classList.toggle('act', act); e.classList.toggle('cd', left > 0 && !act); e.classList.toggle('done', clock - (done[l.key] ?? -9) < 0.4);
+        e.style.setProperty('--k', (100 * (1 - clamp(left / mx, 0, 1))).toFixed(0) + '%');
+        const tip = `${l.name}: ${act ? 'in use' : left > 0 ? `${Math.ceil(left * 60 - 1e-6)}f` : 'ready'}`; if (e.title !== tip) e.title = tip;
+      }
+    }
     // Composure: grey while it waits to come back, gold while the Spotlight is up, slower drain shown by a glow
     const cm = F.aim && el.querySelector('.rs.cmp');
     if (cm) {
@@ -744,7 +795,9 @@ function meterUI() {
 function hudState(F) {
   const t = [];
   if (F.aim && F.aim.st !== 'off') t.push(F.aim.st === 'prec' ? 'Limelight' : F.aim.st === 'exit' ? 'Lights up' : 'Spotlight');
-  if (F.inst > 0 && F.instKind) t.push(`${F.instKind === 'method' ? 'Method Acting' : 'The World Is a Stage'} ${Math.ceil(F.inst)}s`);
+  if (F.inst > 0 && F.instKind) t.push(`${F.instKind === 'form' ? (F.form && F.form.name) || 'Install' : F.instKind === 'method' ? 'Method Acting' : 'The World Is a Stage'} ${Math.ceil(F.inst)}s`);
+  // a player-aimed landing (Heaven's Anvil): the aim left, then the commitment
+  const M = F.met; if (M && M.st === 'aim') t.push(`Aim ${Math.max(0, fr(M.k.aim) - M.t).toFixed(1)}s`); else if (M && (M.st === 'lock' || M.st === 'fall')) t.push('Locked: incoming');
   if (F.curse > 0) t.push(`Typecast ${Math.ceil(F.curse)}s`);
   return t.join(' · ');
 }
@@ -756,7 +809,15 @@ function vsHud(dt) {
     const k = hpOf(u); F.trail = Math.max(k, F.trail - dt * 0.35 * (D.paused ? 0.4 : 1));
     p.querySelector('.fill').style.width = (k * 100).toFixed(1) + '%';
     p.querySelector('.trail').style.width = (F.trail * 100).toFixed(1) + '%';
-    p.querySelector('.sh').style.width = Math.min(100, 100 * u.shield / u.max).toFixed(1) + '%';
+    // Overhealth (spec IRON_DOMINION 39): a cyan extension of the bar, from the end of his health (back over it when
+    // the bar is too full to hold it), pulsing when earned; other shields are the white strip under the bar
+    const ohe = u.d.oh && p.querySelector('.oh'), shk = clamp(u.shield / u.max, 0, 1);
+    p.querySelector('.sh').style.width = ohe ? '0%' : (100 * shk).toFixed(1) + '%';
+    if (ohe) {
+      ohe.style.width = (100 * shk).toFixed(1) + '%'; ohe.style.setProperty('--o', (100 * Math.min(k, 1 - shk)).toFixed(1) + '%');
+      if (u.shield > (F.ohSeen || 0) + 0.5) { ohe.classList.remove('gain'); void ohe.offsetWidth; ohe.classList.add('gain'); }
+      F.ohSeen = u.shield;
+    }
     p.classList.toggle('low', k < 0.25 && k > 0);
     const g = p.querySelector('.dg'); g.firstChild.style.width = F.gg.toFixed(0) + '%'; g.classList.toggle('low', F.gg < 35);
     const sl = D.slots[s][0], e = p.querySelector('.as');
@@ -791,6 +852,8 @@ function fxLevel() { return FX_LV[settings.fx] ?? 1; }
 const foe = s => (s === 'A' ? 'B' : 'A');
 const living = s => (battle && battle.u && battle.u[s] && battle.u[s].alive ? [battle.u[s]] : []);
 function hpOf(u) { return u.hp / u.max; }
+// a colour between two (0xRRGGBB), k from 0 to 1, as CSS
+function mixHex(a, b, k) { const c = i => Math.round(((a >> i) & 255) * (1 - k) + ((b >> i) & 255) * k); return `rgb(${c(16)},${c(8)},${c(0)})`; }
 // damage: Attack against Defence, prorated down the combo, scaled by what kind of hit it is (DUEL_CUT).
 // No crits, no random spread: the same combo always does the same damage.
 const DMG = 1.65;
@@ -1829,6 +1892,7 @@ function meteorImpact(D, F, O, m) {
     const z = k.zones[zi], L = LEVELS[z.lv ?? 4];
     r = resolve(D, F, O, { ...m, dmg: z.dmg, lv: z.lv ?? 4, L, hitstunF: z.hitstun ?? L.ht + 10, hitstopF: z.hitstop ?? m.hitstopF, onHit: z.onHit, onCH: null, ox: x, hits: 1, tick: 0, zone: zi, ohGain: 0, wallDmg: z.wallDmg ?? m.wallDmg, push: z.push ?? m.push, chip: z.chip ?? m.chip });
     if (r === 'hit') { m.hit = true; ohGain(D, F, m, z.oh, D.combo[F.side]); } else if (r === 'blocked') m.blk = true;
+    if (r === 'hit' && m.finWin && !O.u.alive) D.finisher = { side: F.side, id: m.id };   // won by it: its own victory (finShow)
   }
   for (const n of k.restore || []) F.cd[n] = 0;                          // once a use: every cooldown, the stocks, the Overcharge
   const R = F.u.d.resource; if (R) { F.res = R.max; F.resT = 0; F.resFlash = clock; }
@@ -5475,6 +5539,76 @@ Object.assign(SHOW, {
     ]);
   },
 });
+// Crucible (spec IRON_DOMINION section 37): heavy steps before he's in view, then he walks in; he lifts the gauntlet
+// and looks it over, closes it (an orange pulse runs up it), looks across at them, says it, and sets. His victories: a
+// slow walk up to the fallen rival, the fist raised, a word on adversity, and he turns away; arms folded, looking down
+// at them; the gauntlet raised, blue energy round it, clenched, gone. Won by Heaven's Anvil (finShow): he rises out of
+// the crater through the dust
+function forgePulse(u, cols, n = 10) {
+  if (fxLevel() === 0) return;
+  const h = palmOf(u, 'R'), c = chest(u); if (!h) return;
+  for (let i = 0; i < n; i++) { const p = c.clone().lerp(h, i / (n - 1)); setTimeout(() => fx.spawn(p, { v: V3().set(0, 0.6, 0), col: cols[i % cols.length], size: 0.1, life: 0.3, g: 0, drag: 2 }), i * 28); }
+}
+Object.assign(SHOW, {
+  crucibleIntro(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x, xs = clamp(x0 - s * 3.2, -STAGE_X, STAGE_X);
+    u.g.position.x = xs; u.body.visible = false; setFace(u, 'stern', 'flat');
+    const thud = () => { sfx.step(); sfx.thud(); shake(0.06); };
+    const step = i => () => { u.poser.set(i & 1 ? POSE.treadR : POSE.treadL, 0.3); thud(); if (fxLevel() > 0) fx.dust(V3().set(u.g.position.x, 0, DUEL_Z), 7, 0x7a6a58); };
+    return showRun(D, F, 3.2, [
+      [0, thud], [0.3, thud],                                                    // the stage empty; the footsteps first
+      [0.55, () => { u.body.visible = true; step(0)(); tween(1.25, k => { u.g.position.x = lerp(xs, x0, k); }); }],
+      [0.87, step(1)], [1.18, step(2)], [1.5, step(3)],
+      [1.8, () => { u.g.position.x = x0; u.poser.set(POSE.overclock, 0.35); }],    // the gauntlet up, looked over
+      [2.2, () => { u.poser.set(POSE.introClench, 0.12); sfx.grip(); sfx.steam(); forgePulse(u, [0xff9a3a, 0xffd08a, 0xffffff]); }],
+      [2.5, () => { rest(u, 0.3); floater(u, 'Strength is forged. Show me yours.', 'state st-down', 0.2); }],
+    ]);
+  },
+  // he walks up to them with the fist raised; a word on adversity; he turns his back
+  crucibleAdversity(D, F) {
+    const u = F.u, s = F.dir, O = D.f[F.side === 'A' ? 'B' : 'A'], x0 = u.g.position.x;
+    const x1 = clamp(O.x - s * 1.7, -STAGE_X, STAGE_X), go = Math.abs(x1 - x0) > 0.3 && Math.sign(x1 - x0) === s;
+    const step = i => () => { u.poser.set(i & 1 ? POSE.treadR : POSE.treadL, 0.32); sfx.step(); };
+    return showRun(D, F, 3.0, go ? [
+      [0, () => { step(0)(); tween(0.9, k => { u.g.position.x = lerp(x0, x1, k); }); }], [0.45, step(1)],
+      [0.95, () => u.poser.set(POSE.willRaise, 0.35)],
+      [1.3, () => floater(u, 'Every fire leaves the iron harder.', 'state st-down', 0.2)],
+      [2.3, () => { u.yawT = Math.PI - s * 0.4; u.poser.set(POSE.treadL, 0.4); }],
+    ] : [
+      [0, () => u.poser.set(POSE.willRaise, 0.4)],
+      [0.5, () => floater(u, 'Every fire leaves the iron harder.', 'state st-down', 0.2)],
+      [1.8, () => { u.yawT = Math.PI - s * 0.4; u.poser.set(POSE.treadL, 0.4); }],
+    ]);
+  },
+  // arms folded, looking down at them
+  crucibleFolded(D, F) {
+    const u = F.u;
+    u.poser.set(POSE.crossArms, 0.4); setFace(u, 'stern', 'flat');
+    return showRun(D, F, 2.4, [[0.2, () => { if (fxLevel() > 0) fx.dust(V3().set(F.x, 0, DUEL_Z), 10, 0x7a6a58); }], [0.9, () => floater(u, 'Stay down. Get stronger.', 'state st-down', 0.2)]]);
+  },
+  // the gauntlet raised, the blue round it, clenched; it goes; back to his stance
+  crucibleCharge(D, F) {
+    const u = F.u, glow = () => { const h = palmOf(u, 'R'); if (h && fxLevel() > 0) { fx.ring(h, 0x58c8ff, 0.9, 0.3); fx.rise(h, [0x58c8ff, 0xe0f6ff], 8, 0.9, 0.1); } };
+    u.poser.set(POSE.willRaise, 0.4);
+    return showRun(D, F, 2.6, [
+      [0.35, () => { glow(); sfx.magic(); }], [0.65, glow], [0.95, glow],
+      [1.2, () => { u.poser.set(POSE.introClench, 0.12); sfx.grip(); forgePulse(u, [0x58c8ff, 0xe0f6ff, 0xffffff]); }],
+      [1.6, () => { const h = palmOf(u, 'R'); if (h && fxLevel() > 0) fx.burst(h, [0x58c8ff, 0xffffff], 12, 1.4, 0.04, 0.3, 0); sfx.steam(); }],
+      [1.9, () => { rest(u, 0.4); floater(u, 'The hammer doesn’t ask the iron.', 'state st-down', 0.2); }],
+    ]);
+  },
+  // won by Heaven's Anvil: he comes up out of the crater, the dust and smoke round him; the last word
+  crucibleCrater(D, F) {
+    const u = F.u, x0 = F.x, at = V3().set(x0, 0.03, DUEL_Z);
+    u.poser.set(POSE.earthPunch, 0.01);
+    const smoke = n => () => { if (fxLevel() > 0) { fx.rise(V3().set(x0, 0, DUEL_Z), [0x4a4038, 0x6a5a48, 0x2a2420], n, 1.4, 0.9); fx.dust(at, n, 0x7a6a58); } };
+    return showRun(D, F, 3.0, [
+      [0, () => { fx.ring(at, 0x2a2420, 3.0, 1.4); fx.ring(at, 0xff9a3a, 2.2, 0.6); smoke(20)(); }],
+      [0.5, smoke(14)], [1.0, () => { u.poser.set(u.stance, 1.1); smoke(10)(); }], [1.5, smoke(6)],
+      [2.0, () => { floater(u, 'Everything falls to the anvil.', 'state st-down', 0.2); sfx.thud(); }],
+    ]);
+  },
+});
 async function playIntros(D) {
   await Promise.all(['A', 'B'].map(sd => { const F = D.f[sd], n = F.u.d.intro; return n && SHOW[n] ? SHOW[n](D, F) : null; }));
 }
@@ -6080,7 +6214,8 @@ function inReach(F, O, m, extra = 0) {
     return dist > 0.3 && dist < Math.abs(m.glide.dx) + (m.reach || 1) && dy <= Math.max(0, gy) + (m.yHi ?? 1.85) + 0.1 && dy + hurtTop(O) >= Math.min(0, gy) + (m.yLo ?? 0.15) - 0.1;
   }
   if (m.leap) {
-    const d = m.leap.vx * 2 * m.leap.vy / (F.mvk.grav || 24);
+    // (a leap that dives from its apex, data dive [vx, vy]: up to the top, then straight down the dive's line)
+    const g = F.mvk.grav || 24, ta = m.leap.vy / g, d = m.dive ? m.leap.vx * ta + m.dive[0] * (m.leap.vy * ta / 2) / Math.abs(m.dive[1]) : m.leap.vx * 2 * m.leap.vy / g;
     return d > 0 ? Math.abs(dist - d) < 0.9 && !airborne(O) : dist < 1.8;
   }
   if (dist > (m.reach || 1.15) + 0.3 + wide + (m.lunge || 0) * 0.85 + (m.rise ? 0.3 : 0)) return false;
@@ -6255,6 +6390,14 @@ function think(D, F, O) {
       if (tArr > refl.st && tArr < refl.st + refl.ac * 0.9 && rnd() < 0.75 * F.lv.def) return aiDo(F, refl.id, 'neutral');
     }
   }
+  // an absorb stance (Quench Guard): into a strike still winding up, or a shot on its way, timed so the stance is up when
+  // it lands (then aiCombo's follow-up: Retaliation)
+  const abs = !air && F.C.list.find(x => x.type === 'absorb' && !x.only && x.kind !== 'ex' && aiFits(D, F, O, x, 'neutral'));
+  if (abs && rnd() < 0.45 * F.lv.def) {
+    const th = aiThreat(D, F, O), near = om && om.phase === 'st' && dist < (om.reach || 1.2) + (om.lunge || 0) + 0.6 && absorbable(null, om, O, F);
+    const tHit = near ? om.st - om.t : th && !th.unblock && !th.spot && !th.ground ? th.t : null;
+    if (tHit != null && tHit > abs.st - 0.01 && tHit < abs.st + abs.ac * 0.8) return aiDo(F, abs.id, 'neutral');
+  }
   // a projectile on its way: guard it, jump it or get out of its way
   if (aiAnswer(D, F, O, aiThreat(D, F, O), fwd, air, ten)) return;
   if (incoming && !air) {
@@ -6304,6 +6447,13 @@ function aiCombo(D, F, O, dist, fwd, K) {
     if (m.aiGo == null) m.aiGo = rnd() < 0.7;                                     // decided once: most end in one
     const opts = m.aiGo ? m.follow.map(id => F.C.moves[id]).filter(x => x && folReach(F, O, x) && aiFits(D, F, O, x, 'cancel')) : [];
     if (opts.length) return aiDo(F, opts[Math.floor(rnd() * opts.length)].id, 'cancel');
+    return;
+  }
+  // an absorb stance that took something: its follow-up (Retaliation) when it would reach, decided once
+  if (m.type === 'absorb' && m.absorbed && Array.isArray(m.follow)) {
+    if (m.aiGo == null) m.aiGo = rnd() < 0.5 + 0.4 * Math.min(1, F.lv.def || 1);
+    const f = m.aiGo && m.follow.map(id => F.C.moves[id]).find(x => x && inReach(F, O, x) && aiFits(D, F, O, x, 'cancel'));
+    if (f) return aiDo(F, f.id, 'cancel');
     return;
   }
   if (!(m.hit || m.blk) || m.phase === 'st') return;
@@ -6419,6 +6569,17 @@ function aiSetup(D, F, O, dist, K) {
     if (ten >= 50 && r < 0.025) return go('transcend');
     if (F.res < 1 && (dist > 3.4 ? r < 0.05 : O.mode === 'down' && r < 0.3)) return go('meditate');   // far away, or while they're down
     if (F.res < 1 && ten >= 25 && r < 0.02) return go('overclock');
+    return false;
+  }
+  // the cyber bruiser: Heaven's Anvil while they're down or far off (he aims it himself), Unbreakable Will when there's
+  // room (most often on a knockdown), Overclock when his abilities are cooling down or his stocks are low
+  if (F.u.d.oh) {
+    if (airborne(F) || F.inst > 0) return false;
+    if (ten >= 100 && (O.mode === 'down' || dist > 3.5) && r < (O.mode === 'down' ? 0.3 : 0.03)) return go('anvil');
+    if (dist < 2.6 && O.mode !== 'down') return false;
+    if (ten >= 100 && r < (O.mode === 'down' ? 0.3 : 0.03)) return go('will');
+    const cooling = ['rp', 'slam', 'up'].filter(k => (F.cd[k] || 0) > 0.5).length;
+    if (ten >= 25 && (cooling >= 2 || F.res <= 1) && r < 0.05) return go('overclock');
     return false;
   }
   if (!A || dist < 3 || airborne(F)) return false;
@@ -7186,6 +7347,12 @@ function moveTags(m, C) {
   if (m.capture) t.push('Hit-grab');
   if (m.quake) t.push('Ground shockwave · knocks down anyone on the ground, full screen');
   if (m.type === 'reflect') t.push('Reflects projectiles');
+  // the cyber bruiser's systems: an absorb stance, charge levels, Overhealth, the Tempered versions, the aimed landing
+  if (m.type === 'absorb') t.push('Absorbs strikes and projectiles from the front (not throws)');
+  if (m.hold && m.hold.lv && m.hold.lv.length) t.push(`Hold ${m.hold.btn}: ${m.hold.lv.map(L => L.name).filter(Boolean).join(', ')}`);
+  if (m.ohGain) t.push('Overhealth on hit');
+  if (m.empower && C.moves[m.empower]) t.push('With a full Temper: ' + C.moves[m.empower].name);
+  if (m.type === 'meteor') t.push('Aimed landing: left and right move the ring, A / B / C drop it, E brings it back');
   if (m.proj === 'barrier') t.push(`Advancing barrier · ${(m.multi && m.multi.hits) || 1} hits · eats projectiles`);
   if (m.leap) t.push(m.leap.vx < 0 ? 'Jumps back' : 'Jumps forward');
   if (m.type === 'summon' && C.beasts && C.beasts[m.beast]) {

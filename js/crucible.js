@@ -109,6 +109,8 @@ export const CRUCIBLE = {
   strengths: 'The highest damage, Overhealth from his abilities, absorbs hits for a stronger punch, huge wall carry, a big ultimate that refills everything',
   weaknesses: 'His best tools are on cooldowns, slow heavy normals, missed punches and leaps are punished hard, little at full screen',
   quote: 'The hammer doesn’t ask the iron.',
+  intro: 'crucibleIntro', wins: ['crucibleAdversity', 'crucibleFolded', 'crucibleCharge'],   // spec section 37 (game.js SHOW)
+  finShow: { anvil: 'crucibleCrater' },                                            // won by Heaven's Anvil
   bio: 'A foundry marshal who lost his right arm in the furnace collapse he walked back into three times. The arm they built him was meant to lift girders. He found other uses for it, and a following that calls him the Forge.',
   ai: { style: 'rush' },
   size: { h: 1.18, w: 1.15 },
@@ -116,10 +118,11 @@ export const CRUCIBLE = {
   // in one combo is worth 75% of the last: proposed), the Temper gauge (the Gauntlet gauge: 100, Forge Drive's
   // cooldown back when it fills), the kinetic stocks (4, one back every 45 frames, a 20-frame pause after a spend)
   oh: { max: 0.2, delay: 180, decay: 0.02, combo: 0.75 },
-  gauge: { name: 'Temper', max: 100, restore: ['rp'], word: 'Tempered!' },
-  resource: { name: 'Kinetic', max: 4, start: 4, regen: 45, pause: 20, pips: true },
-  // the HUD's ability lamps (game.js cdHud: each cooldown fills back up) and the Tempered gauntlet (grateB in place of grateO)
-  cdHud: [{ key: 'rp', name: 'Forge Drive' }, { key: 'slam', name: 'Anvil Fall' }, { key: 'pb', name: 'Quench Guard' }, { key: 'up', name: 'Bellows Rise' }],
+  gauge: { name: 'Temper', on: 'Tempered', max: 100, restore: ['rp'], word: 'Tempered!', tip: 'Temper: absorbed attacks fill it; full, the next Forge Drive is Tempered' },
+  resource: { name: 'Kinetic', max: 4, start: 4, regen: 45, pause: 20, pips: true, col: 'gold' },
+  // the HUD's ability lamps (game.js meterUI, spec 39: ready, in use, cooling down with the time left, back) and the
+  // Tempered gauntlet (grateB in place of grateO)
+  lamps: [{ key: 'rp', name: 'Forge Drive', s: 'FD' }, { key: 'slam', name: 'Anvil Fall', s: 'AF' }, { key: 'pb', name: 'Quench Guard', s: 'QG' }, { key: 'up', name: 'Bellows Rise', s: 'BR' }],
   hideParts: ['grateB'], empParts: { on: ['grateB'], off: ['grateO'] },
   // spec section 7: walk 90%, back 80%, dash 105%, backdash 90%, air dash 105%, gravity a little above, jump start-up a
   // little slower; double jump, air dash, super jump; momentum: a dash's jump keeps 70% (section 26), carried speed
@@ -292,7 +295,7 @@ export const CRUCIBLE = {
           { r: 1.9, dmg: 285, lv: 4, oh: 0.05, wallDmg: 30, onHit: { launch: [6, 5], kd: 'soft', state: 'reel' } },
           { r: 3.0, dmg: 130, lv: 3, oh: 0.02, wallDmg: 10, push: 1.2, hitstun: 20 },
         ] },
-      ...NOFD, cancel: { chain: false, sp: false, su: false }, wind: 'introClench', pose: 'anvilDrop', ai: ['ender'],
+      finWin: true, ...NOFD, cancel: { chain: false, sp: false, su: false }, wind: 'introClench', pose: 'anvilDrop', ai: ['setup'],
       desc: 'Up off the top of the stage; a ring marks where he’ll land. Left and right move it; A drops at once, B a moment later, C the standard drop; E brings it back. Two seconds, then it drops by itself. The strongest zone they stand in hits. Landing gives back every cooldown, every stock and the Temper' },
   },
   chase: [{ on: 'reel', name: 'Pursuing Drive', mult: 0.66, hits: 1, to: 'down', move: 'driveChase' }],

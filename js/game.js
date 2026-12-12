@@ -249,6 +249,24 @@ function steamAt(u, n = 8, part) {
   }
 }
 
+// the ascetic's Smouldering Wrath (spec section 23, visual only): above half health a flicker in the eyes; at half
+// and below dark wisps and crimson sparks rise off him; at a quarter it burns and the ash marks on his forearms glow;
+// awakened, it burns at its fullest whatever his health
+function wrathAura(u, dt) {
+  const k = u.hp / u.max, lv = u.awake ? 3 : k <= 0.25 ? 2 : k <= 0.5 ? 1 : 0, P = u.rig.parts;
+  for (const n of ['marksL', 'marksR']) if (P[n]) P[n].visible = lv >= 2;
+  if (fxLevel() === 0 || !u.g.visible) return;
+  if (rnd() < dt * (lv ? 3 + lv * 4 : 0.6)) { const h = worldOf(u, 'head'); h.y += 0.1; fx.spawn(h.add(V3().set((rnd() - 0.5) * 0.2, 0, 0.1)), { v: V3().set(0, 0.4, 0), col: 0xff3040, size: 0.04, life: 0.3, g: -0.5, drag: 3 }); }
+  if (!lv) return;
+  const n = lv === 1 ? 6 : lv === 2 ? 16 : 26;
+  if (rnd() < dt * n) {
+    const at = worldOf(u, ['torso', 'hips', 'uArmL', 'uArmR', 'head'][(rnd() * 5) | 0]);
+    const c = rnd() < 0.45 ? 0x1a0c22 : rnd() < 0.6 ? 0x7a2ad0 : 0xff3040;
+    fx.spawn(at.add(V3().set((rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.4, (rnd() - 0.5) * 0.4)), { v: V3().set((rnd() - 0.5) * 0.4, 1.0 + rnd() * 1.2 * lv, (rnd() - 0.5) * 0.3), col: c, size: 0.04 + 0.012 * lv, life: 0.45 + 0.15 * lv, g: -0.6, drag: 1.5 });
+  }
+  if (lv >= 2 && rnd() < dt * 4) { const a = worldOf(u, rnd() < 0.5 ? 'fArmL' : 'fArmR'); fx.spawn(a, { v: V3().set((rnd() - 0.5) * 1.5, rnd() * 1.5, 0), col: 0xff5040, size: 0.035, life: 0.2, g: 0, drag: 4 }); }
+}
+
 // projectiles: a small voxel object flown along a path, the promise settling on arrival
 const projGeo = {};
 function voxObj(key, draw, s = 0.024) {
@@ -503,6 +521,7 @@ function unitUpdate(u, dt) {
       const b = Math.sin(clock * 7 + u.phase); add.thighL = [b * 0.2, 0, 0]; add.thighR = [-b * 0.2, 0, 0]; add.uArmL = [b * 0.15, 0, 0];
     }
     if (u.d.steam && u.alive && u.g.visible && rnd() < dt * (u.busy ? 0.4 : 1.4)) steamAt(u, 2);
+    if (u.d.wrath && u.alive) wrathAura(u, dt);
     // a cape swings back as they walk and run (capeSwing: less for a long, heavy one)
     if (u.rig.parts.cape) add.cape = [0.08 + Math.sin(clock * 1.7 + u.phase) * 0.05 + (u.gw || 0) * (0.18 + 0.32 * (u.gr || 0)) * (u.d.capeSwing ?? 1), 0, 0];
     if (u.rig.parts.scarf) add.scarf = [Math.sin(clock * 3 + u.phase) * 0.12, Math.sin(clock * 2.1 + u.phase) * 0.2, 0];
@@ -572,7 +591,15 @@ function trainUI() {
   // a summoner: creatures out, stocks, the install, guard protections given, and why the last press was refused
   const FA = D.f.A, BS = FA.C && FA.C.beasts && Object.keys(FA.C.beasts).length;
   const sm = BS ? `<div class="cmb">Creatures out ${beastsPending(D, FA)} · ${esc((FA.u.d.resource || {}).name || 'Stocks')} ${FA.res}/${(FA.u.d.resource || {}).max}${FA.inst > 0 ? ` · Install ${FA.inst.toFixed(1)}s` : ''}${T.gprot ? ` · Guard protection ×${T.gprot}` : ''}${T.gate && D.simT - T.gate.t < 1.5 ? ` · ${esc(T.gate.why)}` : ''}</div>` : '';
-  const html = adv + cb + sm + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
+  // an ultimate held back for low health, and a hidden ritual: whether they can be done now
+  const ux = [];
+  for (const m of (FA.C && FA.C.list) || []) {
+    if (m.ultimate && m.lowHp) { const hpOk = FA.u.hp <= FA.u.max * m.lowHp + 1e-6, tOk = battle.tension.A >= m.cost - 1e-6; ux.push(`${m.name}: ${hpOk && tOk ? 'ready' : [!hpOk && `≤${Math.round(m.lowHp * 100)}% health`, !tOk && `${m.cost} Tension`].filter(Boolean).join(' + ')}`); }
+    if (m.type === 'vigil') ux.push(FA.awake ? (FA.u.d.awakeName || 'Awakened') : !settings.secrets ? `${m.name.split(' ')[0]}: off (hidden techniques)` : T.vigil ? `${m.name.split(' ')[0]}: ${T.vigil.state}` : `${m.name.split(' ')[0]}: not tried`);
+  }
+  if (T.sceneLow && D.simT - T.sceneLow.t < 5) ux.push('Low-health ending');
+  const uxl = ux.length ? `<div class="cmb">${ux.map(esc).join(' · ')}</div>` : '';
+  const html = adv + cb + sm + uxl + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
 }
 const floats = [];
@@ -618,7 +645,7 @@ function hudOpen(D) {
     const key = F.pl ? (F.pl === 1 && document.body.classList.contains('touch') ? 'Assist' : akey(F.pl)) : null;
     const as = sl ? `<span class="as" title="${esc(nameOf(sl.u))}: ${esc(sl.u.d.assist.name)}"><img alt="" src="${portraits[sl.u.key] || ''}"><i class="cdw"></i>${key != null ? `<b class="ak">${esc(key)}</b>` : ''}</span><span class="an"><b>${esc(nameOf(sl.u))}</b> ${esc(sl.u.d.assist.name)}</span>` : '<span class="an">No assist</span>';
     return `<div class="dp ${s === 'A' ? 'ally' : 'foe'}"><img class="pt" alt="" src="${portraits[u.key] || ''}">
-      <div class="dm"><div class="dn"><b>${esc(nameOf(u))}</b><span class="tac">${ctrlTag(F)}</span></div>
+      <div class="dm"><div class="dn"><b>${esc(nameOf(u))}</b><span class="tac">${ctrlTag(F)}</span><span class="stt"></span></div>
       <div class="dh"><i class="trail"></i><i class="fill"></i><i class="sh"></i></div>
       <div class="dg" title="Guard"><i></i></div>
       <div class="dc">${pips}${as}</div></div></div>`;
@@ -676,6 +703,10 @@ function vsHud(dt) {
       e.classList.toggle('chase', sl.cd <= 0 && !!D.combo[s] && !!chaseOf(D, s, sl.u, stateOf(D.f[foe(s)])));
     }
     const tc = p.querySelector('.tac'), want = ctrlTag(F); if (tc.textContent !== want) tc.textContent = want;
+    // a fighter's own state by the name: a ritual counting down, then what it gave (the Vigil, Awakened)
+    const st = p.querySelector('.stt'), vm = F.mode === 'atk' && F.mv && F.mv.type === 'vigil' && F.mv.phase === 'ac' ? F.mv : null;
+    const sv = vm ? `${vm.name.split(' ')[0]} ${Math.max(0, Math.ceil(vm.st + vm.ac - vm.t))}s` : F.awake ? (u.d.awakeName || 'Awakened') : '';
+    if (st && st.textContent !== sv) { st.textContent = sv; st.classList.toggle('awk', !vm && !!sv); }
   }
   meterUI();
   const t = el.querySelector('#timer b');
@@ -690,7 +721,7 @@ function vsHud(dt) {
 // battle: the match on now. u and as are each side's legend and assist, ctrl who plays each side
 // ('p1', 'p2', 'cpu', 'dummy'); tension and burst carry from round to round; duel is the round being fought.
 let battle = null;
-const settings = { auto: false, speed: 1, sound: true, dummy: 'stand', dummyTech: false, tensionFill: true, rounds: 2, timer: 99, cpu: 'normal', fx: 'full' };
+const settings = { auto: false, speed: 1, sound: true, dummy: 'stand', dummyTech: false, tensionFill: true, trainHp: 'full', rounds: 2, timer: 99, cpu: 'normal', fx: 'full', secrets: true };
 // screen shake and flashes: full, reduced or off (Options)
 const FX_LV = { full: 1, low: 0.4, off: 0 };
 function fxLevel() { return FX_LV[settings.fx] ?? 1; }
@@ -725,7 +756,7 @@ function damage(a, t, mult, c, kind) {
 function dealt(a, t, dmg, c, chip) {
   let left = dmg;
   if (t.shield > 0) { const s = Math.min(t.shield, left); t.shield -= s; left -= s; }
-  t.hp = Math.max(battle && battle.training ? 1 : 0, t.hp - left);
+  t.hp = Math.max((battle && battle.training) || t.keep1 ? 1 : 0, t.hp - left);   // keep1: a scene's blow before its last
   a.dmg += dmg; if (c && !chip) { c.n++; c.dmg += dmg; }
   if (battle && battle.dealt && a.side) battle.dealt[a.side] += dmg;
   floater(t, String(dmg), chip ? 'dmg chip' : 'dmg', (rnd() - 0.5) * 0.3);
@@ -881,6 +912,7 @@ const MOVES = {
     return ok && t.alive;
   },
   async kickUp(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.kick, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
+  async summitChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.summit, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   async palmChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.palmLow, POSE.palmUp, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true }) > 0 || true; },
   async chop(a, T, sk, c) { const t = T[0]; await approach(a, t, 1.0); await swing(a, POSE.raise, POSE.chop, 0.14, 0.07); return blow(a, t, sk.mult, c, 'strike', { heavy: true, tilt: 1.3 }) > 0; },
   async whirl(a, T, sk, c) {
@@ -1193,6 +1225,7 @@ function fighterStep(D, F, O, dt) {
 // the moment a fighter can act again (frame advantage in training)
 function freed(F) { F.freeAt = battle && battle.duel ? battle.duel.simT : 0; }
 function act(D, F, O, dts) {
+  if (F.vst) vigilStones(D, F, dts);
   const m = F.mode, hurt = HURT.includes(m);
   if (m === 'thrown') { thrownStep(D, F, O); return; }
   if (sysStep(D, F, O)) return;
@@ -1360,8 +1393,8 @@ function dashStart(F, dx, focus) {
     setMode(F, 'bdash', fr(mv.bd.dur)); sfx.whoosh(); if (mv.heavy) { sfx.step(); fx.dust(V3().set(F.x, 0, DUEL_Z), 8); }
     return true;
   }
-  if (bd === 'hop') { F.vx = -F.dir * 5.6; F.vy = 3.2; F.y = 0.001; F.inv = 0.12; setMode(F, 'bdash', 0.26); sfx.whoosh(); return true; }
-  if (bd === 'flip') { F.vx = -F.dir * 6.8; F.vy = 6.4; F.y = 0.001; F.inv = 0.2; setMode(F, 'bdash', 0.34); sfx.whoosh(); return true; }
+  if (bd === 'hop') { F.vx = -F.dir * 5.6 * (mv.bdK || 1); F.vy = 3.2; F.y = 0.001; F.inv = 0.12; setMode(F, 'bdash', 0.26); sfx.whoosh(); return true; }
+  if (bd === 'flip') { F.vx = -F.dir * 6.8 * (mv.bdK || 1); F.vy = 6.4; F.y = 0.001; F.inv = 0.2; setMode(F, 'bdash', 0.34); sfx.whoosh(); return true; }
   if (bd === 'blink') { vanish(F, -F.dir * 2.6); F.inv = 0.28; F.vx = 0; setMode(F, 'bdash', 0.22); return true; }
   return false;
 }
@@ -1379,6 +1412,10 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.stance && m.stance !== F.stance) return false;
   if (!!c.air !== air) return false;
   if (m.airOnce && air && F.aonce.has(m.airOnce === true ? m.id : m.airOnce)) return false;   // once a jump (till they land)
+  if (m.minY && air && F.y < m.minY) return false;                              // an air move that needs some height
+  if (m.lowHp && F.u.hp > F.u.max * m.lowHp + 1e-6) return false;               // only at low health (an ultimate's unlock)
+  if (m.awake && !F.awake) return false;                                        // only once awakened (a hidden state)
+  if (m.type === 'vigil' && (!settings.secrets || F.awake || F.vigil)) return false;   // the hidden ritual: once a round, when secrets are on
   if (c.prox) { const near = isNear(F, O); if ((c.prox === 'c') !== near) return false; }
   if (m.kind === 'shield' && p && [1, 4, 7].includes(p.num)) return false;        // back + D is Faultless Defense
   if (m.cost > battle.tension[F.side] + 1e-6) return false;
@@ -1403,6 +1440,10 @@ function cancelOk(D, F, O, cur, m, p) {
   if (p && cur.ev && cur.phase === 'st' && cur.t <= fr(UNI.upgrade) && p.t >= cur.ev.t - 1e-9 && p.t - cur.ev.t <= SIM + 1e-6 && m.score > cur.score && m.id !== cur.id) return true;
   if (karaWin(cur) && cur.karaInto.includes(m.id)) return true;
   if (m.only === 'follow') return followOk(F, m);
+  // a move that isn't only a follow-up but is listed as one (the vault's air shots): in the follow-up window
+  if (Array.isArray(cur.follow) && cur.follow.includes(m.id)) return followOk(F, m);
+  // a sequence command (A>4A>6>B>C) cancels the normals it was typed through, start-up or recovery, hit or not
+  if (m.seqCancel && NORMALS.includes(cur.kind) && m.cmds.some(c => c.motion && c.motion.type === 'btnseq')) return true;
   const listed = v => !Array.isArray(v) || v.includes(m.id);            // a cancel table: only the moves it names
   if (m.kind === 'super') return !!cn.su && listed(cn.su) && (con || cn.su === 'always');
   if (m.special || m.type === 'grab') return !!cn.sp && listed(cn.sp) && (con || cn.sp === 'always');
@@ -1413,6 +1454,7 @@ function cancelOk(D, F, O, cur, m, p) {
 }
 function followOk(F, m) {
   const cur = F.mv; if (!cur || !cur.follow || !cur.follow.includes(m.id)) return false;
+  if (cur.fcon && !(cur.hit || cur.blk)) return false;                       // a target combo: only on contact
   if (cur.fwin) return frameIn(cur, cur.fwin);
   return cur.phase !== 'st';
 }
@@ -1551,7 +1593,17 @@ function doMove(D, F, O, m, p, ctx) {
   if (m.only === 'shield') F.shOk = 0;
   if (F.mode === 'walk' && !airborne(F)) F.vx = 0;                      // a walk stops dead; a dash's momentum carries
   begin(F, x);
+  if (x.fall && airborne(F)) fallStart(F, O, x);
   if (m.flash) superFlash(D, F, m);
+}
+// a move that drops out of the air (data fall: [vx, vy]; fallTo: 'behind' lands it just behind the rival)
+function fallStart(F, O, m) {
+  const [vx, vy] = m.fall, g = F.mvk.grav || 22;
+  F.vy = vy; F.y = Math.max(F.y, 0.001);
+  if (m.fallTo === 'behind') {
+    const t = (vy + Math.sqrt(vy * vy + 2 * g * F.y)) / g, x = clamp(O.x + (Math.sign(O.x - F.x) || F.dir) * 0.95, -STAGE_X, STAGE_X);
+    F.vx = (x - F.x) / Math.max(0.05, t);
+  } else F.vx = F.dir * vx;
 }
 // the cancels out of the move under way
 function tryCancel(D, F, O) {
@@ -1595,7 +1647,10 @@ function moveStep(D, F, O, dts) {
   if (m.burst && m.phase !== 'rc') { F.vy = Math.max(0, F.vy); if (airborne(F)) F.vy = 0.2; F.vx *= 0.8; }
   if (m.type === 'brake') F.vx *= Math.exp(-(m.brake || 11) * dts);
   if (m.stopOnHit && (m.hit || m.blk) && m.lunge && !airborne(F)) F.vx *= Math.exp(-18 * dts);
+  if (m.glide && !m.grabbed && !m.sc) glideStep(F, m);
   if (m.phase === 'st') {
+    if (m.onLand && airborne(F)) m.t = Math.min(m.t, m.st - fr(1));              // a landing attack waits for the floor
+    if (m.type === 'vigil' && !(held(F, 'D') && held(F, 'E') && F.hold.down)) { floater(u, 'Ritual abandoned', 'miss', 0.2); endMove(F); setMode(F, 'crouch'); return; }
     if (lunge) F.vx = F.dir * m.lunge / (m.st + m.ac);
     else if (m.karaV && !m.leap && !airborne(F)) F.vx = F.dir * m.karaV;          // a kara cancel's momentum, through the start-up
     if (m.leap && !m.leapt && m.t >= fr(m.leap.at) - EPS) {
@@ -1608,9 +1663,11 @@ function moveStep(D, F, O, dts) {
       if (held(F, m.hold.btn) && (m.chg || 0) < fr(m.hold.max)) {
         m.chg = (m.chg || 0) + dts; m.t = m.st - fr(1);
         if (!m.glow && m.chg >= fr(m.hold.lv2 || m.hold.max)) { m.glow = true; fx.burst(chest(u), [0xfff0b0, 0xffffff], 10, 1.5, 0.05, 0.3, -1); fx.ring(chest(u), 0xfff0b0, 1.1, 0.3); }
+        if (m.hold.lv) { const n = holdLvAt(F, m); if (n > (m.lvShown || 1)) { m.lvShown = n; const c = m.hold.col || 0xc070ff; fx.burst(chest(u), [c, 0xff3040, 0xffffff], 10 + 6 * n, 1.6, 0.05, 0.3, -1); fx.ring(chest(u), c, 0.8 + 0.3 * n, 0.3); sfx.magic(); } }
         return;
       }
       if ((m.chg || 0) >= fr(m.hold.lv2 || m.hold.max) && m.onCharged) { Object.assign(m, m.onCharged); m.charged = true; floater(u, 'Charged', 'state st-launch', 0.2); }
+      if (m.hold.lv) holdLevel(F, m);
       m.charged = true;
     }
     if (m.t >= m.st - EPS) activate(D, F, O, m);
@@ -1618,6 +1675,7 @@ function moveStep(D, F, O, dts) {
   if (m.phase === 'ac') {
     if (lunge) F.vx = F.dir * m.lunge / (m.st + m.ac);
     if (m.grabbed) { throwStep(D, F, O, m, dts); return; }
+    if (m.type === 'vigil' && vigilStep(D, F, O, m)) return;
     if (m.throwing && !m.grabbed && !m.missed) { if (throwTry(D, F, O, m)) return; }
     if (m.melee) {
       const n = m.hits || 1, k = Math.max(0, Math.min(n - 1, Math.floor((m.t - m.st + EPS) / (m.ac / n))));
@@ -1627,6 +1685,7 @@ function moveStep(D, F, O, dts) {
     if (m.diving && !airborne(F)) m.t = m.st + m.ac;
     if (F.mode === 'atk' && F.mv === m && m.t >= m.st + m.ac - EPS && !(m.diving && airborne(F))) {
       m.phase = 'rc'; if (!airborne(F)) F.vx = 0;
+      if (m.type === 'vigil') vigilDone(D, F, O, m);
       if (m.throwing && !m.grabbed) { m.missed = true; floater(u, 'Whiff', 'miss', 0.2); }
       later(0.25, () => u.alive && setFace(u, 'open', 'flat'));
     }
@@ -1642,15 +1701,118 @@ function moveStep(D, F, O, dts) {
     setMode(F, 'air');
   }
 }
+// a held move with charge levels (data hold.lv: [{ at: frames, set: {...}, name }], highest reached wins; the
+// awakened reach them sooner by hold.awakeK, and add a level's awake: {...})
+function holdLvAt(F, m) {
+  const k = F.awake && m.hold.awakeK ? m.hold.awakeK : 1, c = m.chg || 0;
+  let n = 1; m.hold.lv.forEach((L, i) => { if (c >= fr(L.at * k) - 1e-9) n = i + 2; });
+  return n;
+}
+function holdLevel(F, m) {
+  const n = holdLvAt(F, m); m.chgLv = n;
+  if (n < 2) return;
+  const L = m.hold.lv[n - 2];
+  Object.assign(m, L.set || {}); if (F.awake && L.awake) Object.assign(m, L.awake);
+  floater(F.u, L.name || 'Level ' + n, 'state st-launch', 0.2);
+}
+// a glide (data glide: { dx, from, to }: metres forward over those frames; a negative dx goes back): the body slides
+// across the floor, through the rival while ghostW frames last, and stops at the wall
+function glideStep(F, m) {
+  const g = m.glide, f = frameOf(m);
+  if (f >= g.from && f <= g.to) { F.vx = F.dir * g.dx / fr(g.to - g.from + 1); m.gliding = true; if (rnd() < 0.8) glideTrail(F, m); }
+  else if (m.gliding && f > g.to) { m.gliding = false; F.vx = 0; }
+}
+function glideTrail(F, m) {
+  const c = m.trailCol || [0x1a1020, 0x4a1a5a, 0x8a2a3a];
+  fx.spawn(V3().set(F.x + (rnd() - 0.5) * 0.3, F.y + 0.3 + rnd() * 1.5, DUEL_Z), { v: V3().set(-F.dir * 1.5, 0.4, 0), col: c[(rnd() * c.length) | 0], size: 0.09, life: 0.35, g: -0.5, drag: 2 });
+}
+const ghosting = F => F.mode === 'atk' && F.mv && F.mv.ghostW && frameIn(F.mv, F.mv.ghostW);
+// A hidden ritual (data type 'vigil'; the ascetic's Vigil of Seven Stones, spec section 21): hold 2+D+E through the
+// start-up (let go and it's abandoned), then he sits for the active frames, open to anything: a hit ends it, and so
+// does pressing D again. If it runs its course he is awakened for the rest of the round (F.awake: moves with
+// awake: true, faster charges, the awakened stance and aura). Once a round; Options can turn hidden techniques off
+function vigilBegin(D, F, O, m) {
+  m.dUp = false; F.vst = { t: 0, on: true };
+  const ch = F.u.rig.parts.chain; if (ch) ch.visible = false;
+  fx.ring(worldOf(F.u), 0x6a2a8a, 1.4, 0.5); sfx.magic();
+  floater(F.u, 'Vigil of Seven Stones', 'state st-launch', 0.4);
+  if (D.train) D.train.vigil = { t: D.simT, state: 'begun' };
+}
+function vigilStep(D, F, O, m) {
+  if (!held(F, 'D')) m.dUp = true;
+  else if (m.dUp) {                                                       // D again: he stands, the ritual broken
+    floater(F.u, 'Ritual broken', 'miss', 0.2); if (D.train) D.train.vigil = { t: D.simT, state: 'broken' };
+    m.t = m.st + m.ac; m.phase = 'rc'; m.rc = fr(20); return true;
+  }
+  return false;
+}
+function vigilDone(D, F, O, m) {
+  F.awake = true; F.vigil = true; const u = F.u; u.awake = true;
+  if (u.d.awakeStance && STANCE[u.d.awakeStance]) { u.stance0 = u.stance0 || u.stance; u.stance = STANCE[u.d.awakeStance]; }
+  if (u.rig.parts.emblem) u.rig.parts.emblem.visible = true;
+  if (F.vst) F.vst.snap = 0;
+  const c = chest(u);
+  fx.burst(c, [0x7a2ad0, 0xff3040, 0x1a0c22, 0xffffff], 70, 6, 0.12, 1.0); fx.ring(worldOf(u), 0xb050ff, 4, 0.6); fx.ring(worldOf(u), 0xff3040, 2.6, 0.45);
+  fx.rise(worldOf(u), [0x7a2ad0, 0xff3040, 0x1a0c22], 40, 4.5, 1.6);
+  sfx.boom(); sfx.art(); shake(0.5); hitstop = Math.max(hitstop, fr(14));
+  floater(u, 'Awakened', 'state big burstf', 0.7);
+  if (D.train) D.train.vigil = { t: D.simT, state: 'awakened' };
+}
+// the seven stones of his chain rise and circle him while he sits, and snap back when it ends, however it ends
+const STONE_GEO = new THREE.BoxGeometry(0.16, 0.16, 0.06), STONE_MAT = new THREE.MeshLambertMaterial({ color: 0x6e675c });
+function vigilStones(D, F, dts) {
+  const V = F.vst, m = F.mv, on = F.mode === 'atk' && m && m.type === 'vigil' && m.phase === 'ac';
+  if (!V.mesh) { V.mesh = []; for (let i = 0; i < 7; i++) { const o = new THREE.Mesh(STONE_GEO, STONE_MAT); o.scale.setScalar(i === 3 ? 1.35 : 1); scene.add(o); V.mesh.push(o); } }
+  V.t += dts;
+  if (!on && V.snap == null) V.snap = 0;
+  const neck = worldOf(F.u, 'torso'); neck.y += 0.55;
+  if (V.snap != null) V.snap += dts;
+  const lift = Math.min(1, V.t / 1.2), back = V.snap != null ? Math.min(1, V.snap / 0.18) : 0;
+  V.mesh.forEach((o, i) => {
+    const a = i / 7 * TAU + V.t * 0.9, r = 0.95 + Math.sin(V.t * 1.3 + i) * 0.08, y = 0.4 + lift * (1.1 + Math.sin(V.t * 2 + i * 0.9) * 0.15);
+    const x = F.x + Math.cos(a) * r * lift, z = DUEL_Z + Math.sin(a) * r * lift;
+    o.position.set(lerp(x, neck.x, back), lerp(y, neck.y, back), lerp(z, neck.z, back)); o.rotation.set(V.t * 1.7 + i, V.t * 2.3, 0);
+    if (fxLevel() > 0 && rnd() < 0.08) fx.spawn(o.position, { col: rnd() < 0.5 ? 0x7a2ad0 : 0x3a2a40, size: 0.05, life: 0.4, g: -0.4, drag: 2 });
+  });
+  if (back >= 1) { for (const o of V.mesh) scene.remove(o); F.vst = null; const ch = F.u.rig.parts.chain; if (ch) ch.visible = true; sfx.clank(); }
+}
 function endMove(F) {
   const m = F.mv; F.mv = null; freed(F);
+  // a held turn ends with the move, unless the move just won the round with its own victory to come (finWin)
+  const fin = battle && battle.duel && battle.duel.finisher;
+  if (F.yawHold != null && !(fin && fin.side === F.side)) { F.yawHold = null; const e = F.u.rig.parts.emblem; if (e && !F.awake) e.visible = false; }
   if (!airborne(F)) resetString(F);
   // rising and diving specials leave you falling until you land
   if (airborne(F)) setMode(F, m && (m.rise || m.diving || m.hop || m.special || m.burst) ? 'fall' : 'air');
   else setMode(F, 'idle');
 }
+// a move's own effect as it goes active (data fx): Ordeal's embers, kiln bursts, eruptions and pillar
+// the striking hand where the strike puts it (the pose has only just been set: snap to it, as a contact does)
+const strikeHand = (F, m, fitted) => { if (!fitted) F.u.poser.finish(); return palmOf(F.u, m.by === 'armL' ? 'L' : 'R') || chest(F.u); };
+const MFX = {
+  emberHit(D, F, O, m) { if (fxLevel() === 0) return; const h = strikeHand(F, m); fx.burst(h, [0xff3040, 0x7a2ad0, 0x1a0c22], 10, 1.6, 0.05, 0.3, 0); },
+  kiln(D, F, O, m) {
+    const at = V3().set(F.x + F.dir * (m.reach || 1.2) * 0.85, F.y + 1.25 * (F.hh || 1), DUEL_Z);
+    fx.burst(at, [0x7a2ad0, 0xff3040, 0x1a0c22, 0xffb0a0], 22, 3.4, 0.08, 0.45); fx.ring(at, 0x9a2ad0, 1.6, 0.3); sfx.magic();
+  },
+  kilnBig(D, F, O, m) {
+    const at = V3().set(F.x + F.dir * (m.reach || 1.2) * 0.85, F.y + 1.25 * (F.hh || 1), DUEL_Z);
+    fx.burst(at, [0x7a2ad0, 0xff3040, 0x1a0c22, 0xffd0c0], 36, 4.6, 0.1, 0.55); fx.ring(at, 0xff3040, 2.4, 0.35); fx.ring(at, 0x9a2ad0, 1.4, 0.25); sfx.boom(); shake(0.25);
+  },
+  eruption(D, F, O, m, fitted) {
+    const h = strikeHand(F, m, fitted);
+    fx.burst(h, [0xff3040, 0x7a2ad0, 0x1a0c22, 0xffd0c0, 0xffffff], 44, 5.2, 0.1, 0.6, 0); fx.ring(h, 0xff3040, 2.6, 0.4); sfx.boom(); shake(0.3);
+  },
+  pillar(D, F, O, m) {
+    // the columns stand out to the move's reach on both sides (it is an area hit: the drawn pillar is what touches them)
+    const r = m.reach || 1.6;
+    for (const k of [-0.95, -0.6, -0.2, 0.2, 0.6, 0.95]) fx.rise(V3().set(F.x + k * r, 0, DUEL_Z), [0xff3040, 0x7a2ad0, 0x1a0c22, 0xffd0c0], 14, 7, 0.35);
+    fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0xff3040, 2.6, 0.5); fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0x7a2ad0, 1.6, 0.4); fx.dust(V3().set(F.x, 0, DUEL_Z), 24, 0x6c6864); sfx.boom();
+  },
+};
 function activate(D, F, O, m) {
   m.phase = 'ac'; const u = F.u, t = m.type || 'hit';
+  if (m.onLand) { m.air = false; F.vx = 0; fx.dust(V3().set(F.x, 0, DUEL_Z), 10); }   // it landed: a ground attack now (a low is a low)
   u.poser.set(P_(m.pose) || u.stance, 0.05, true); setFace(u, 'stern', 'shout');
   if (m.diving && m.dive) { F.vx = F.dir * m.dive[0]; F.vy = m.dive[1]; m.ac = 2; }
   if (m.leap) m.diving = true;                            // active until it lands
@@ -1662,6 +1824,7 @@ function activate(D, F, O, m) {
   if (m.fx === 'flame') { fx.ring(worldOf(u), 0xff7a2a, 1.8, 0.4); fx.burst(chest(u), [0xff7a2a, 0xffc04a, 0xfff0b0], 26, 3.4); sfx.magic(); }
   if (m.fx === 'blast') { const at = V3().set(F.x + F.dir * (m.reach || 1.3) * 0.85, F.y + 1.3 * (F.hh || 1), DUEL_Z); fx.burst(at, [0xff7a2a, 0xffc04a, 0xfff0b0, 0x6a6a6a], 34, 5, 0.1, 0.6); fx.ring(at, 0xffa040, 2.6, 0.35); sfx.boom(); shake(0.35); steamAt(u, 10); }
   if (m.fx === 'vent') { steamAt(u, 12); sfx.steam(); }
+  if (MFX[m.fx]) MFX[m.fx](D, F, O, m);
   if (m.fin === 'pillar') { fx.rise(V3().set(F.x + F.dir * 1.1, 0, DUEL_Z), [0xd8b4ff, 0xffffff, 0x9a5cf0], 26, 4); sfx.magic(); }
   if (m.fin === 'pound') { fx.ring(V3().set(F.x + F.dir * 0.9, 0.05, DUEL_Z), 0xd8c8a8, 1.8, 0.35); fx.dust(V3().set(F.x + F.dir * 0.9, 0, DUEL_Z), 16); shake(0.15); }
   if (m.shake) shake(m.shake);
@@ -1682,6 +1845,8 @@ function activate(D, F, O, m) {
   else if (t === 'command') beastCommand(D, F);
   else if (t === 'recall') beastRecall(D, F);
   else if (t === 'blink') { blinkStrike(F, O, m); m.melee = !!m.dmg; if (m.dmg) sfx.slash(); }
+  else if (t === 'move') { if (m.onAct) m.onAct(D, F, O, m); }           // movement only (a vault, a glide): no hitbox
+  else if (t === 'vigil') vigilBegin(D, F, O, m);
   else { m.melee = true; sfx.slash(); }
 }
 function blinkStrike(F, O, m) {
@@ -1706,7 +1871,8 @@ function doRC(D, F, O) {
   if (battle.tension[F.side] < TENSION.rc || HURT.includes(F.mode) || F.mode === 'getup' || F.mode === 'roll' || !F.u.alive) return false;
   const root = clock - F.rootT <= SIM + fr(1) && F.root ? F.root : F.mode === 'atk' ? F.mv : null;
   if (root && (root.sysMove || root.burst || (root.kind === 'super' && root.phase !== 'rc'))) return false;
-  if (root && (root.noRC === true || (root.noRC && (root.grabbed || root.done)))) return false;
+  if (root && (root.noRC === true || (root.noRC && root.noRC !== 'fail' && (root.grabbed || root.done)))) return false;
+  if (root && root.noRC === 'fail' && !root.hit) return false;          // a reversal or grab that failed has no way out
   let type = 'blue';
   if (F.mode === 'guard' && F.bs > 0) type = 'yellow';
   else if (root && root.kind !== 'land') type = root.hit || root.blk || root.viaHit ? 'red' : 'purple';
@@ -1766,7 +1932,7 @@ function throwTry(D, F, O, m) {
   // the reach runs to the rival's body: a wider body (theirs or the thrower's) is reached sooner
   const wide = ((O.hw || HW) - HW) + ((F.hw || HW) - HW);
   const dx = (O.x - F.x) * F.dir, reach = (grab ? (m.reach || UNI.throwRange) : (m.range || UNI.throwRange)) + wide, dy = O.y - F.y;
-  const caught = m.comboGrab && (O.mode === 'tumble' || O.mode === 'stun');  // a grab that takes them out of a combo
+  const caught = (m.comboGrab && (O.mode === 'tumble' || O.mode === 'stun')) || (m.grabStates && m.grabStates.includes(O.mode));  // a grab that takes them out of a combo (grabStates: only the states it names)
   const win = (caught && m.comboY) || m.grabY;                                // comboY: its reach up and down in a combo
   const yOk = win ? dy >= win[0] && dy <= win[1] : Math.abs(dy) < (airT ? 1.2 : 0.3);
   if (!(dx >= -0.3 && dx <= reach + 0.15 && yOk && (airT ? airborne(O) : !airborne(O)))) return false;
@@ -1893,9 +2059,61 @@ SCENE.everyLiving = [
   { t: 3.75, pose: 'adjust' },
   { t: 4.1, end: true },
 ];
+// Ordeal (WRATHFUL_ASCETIC). Hollow Grasp: out of the glide his hand closes on their head, lifts them, and drives them
+// into the floor in a burst of ash and violet
+SCENE.grasp = [
+  { t: 0, y: 0, dx: 0, ox: 0.8, oy: 0.1, rot: 0, pose: 'reachOut', at: 'head', one: true, fx: 'seize', cam: { w: 7, y0: 1.5, yk: 1 } },
+  { t: 0.24, y: 0.3, dx: 0.15, ox: 0.7, oy: 0.45, rot: -0.25, pose: 'ascPalm', at: 'head', one: true, fx: 'gather' },
+  { t: 0.44, y: 0, dx: 0.45, ox: 0.95, oy: 0, rot: -1.5, pose: 'pillarFist', at: 'head', one: true, hit: 1, fx: 'ashBurst', cam: { w: 8, y0: 1.1, yk: 1 } },
+  { t: 0.8, end: true },
+];
+// (each share is rounded on its own: the shares below are chosen so the rounded blows add up to the data's sceneDmg)
+// Thousand Penances (strike-started): blow after blow, each with a burst; up they go, he goes after them and brings
+// them down with everything; smoke rises off him as he settles
+const PENANCE_BLOWS = [
+  { t: 0, y: 0, dx: 0, ox: 0.95, oy: 0, rot: 0, pose: 'kilnPalm', free: true, fx: 'penStrike', cam: { w: 7, y0: 1.4, yk: 1 } },
+  { t: 0.16, ox: 0.95, pose: 'swiftFist', free: true, hit: 0.07, fx: 'penStrike' },
+  { t: 0.3, ox: 1.0, pose: 'crushPalm', free: true, hit: 0.07, fx: 'penStrike' },
+  { t: 0.44, ox: 1.0, rot: -0.15, pose: 'bodyBlow', free: true, hit: 0.07, fx: 'penStrike', cam: { w: 6.5, y0: 1.2, yk: 1, dx: 0.5 } },
+  { t: 0.56, ox: 1.05, pose: 'roundhouse', free: true, hit: 0.07, fx: 'penStrike' },
+  { t: 0.68, ox: 1.05, pose: 'destroyer', free: true, hit: 0.07, fx: 'penStrike' },
+  { t: 0.86, ox: 0.7, oy: 0.6, rot: -0.4, pose: 'summit', free: true, hit: 0.1, fx: 'penLaunch', cam: { w: 9, y0: 2.4, yk: 1, pitch: 0.12 } },
+  { t: 1.12, y: 0, ox: 0.8, oy: 3.4, rot: -1.4, pose: 'crouch', free: true, fx: 'gather' },
+  { t: 1.32, y: 3.0, dx: 0.5, ox: 0.6, oy: 0.6, rot: -1.9, pose: 'vaultTuck', free: true, fx: 'penRush', cam: { w: 9, y0: 3.0, yk: 1 } },
+  { t: 1.48, y: 3.4, dx: 0.7, ox: 0.75, oy: 0.2, rot: -2.2, pose: 'airStraight', free: true, hit: 0.1, fx: 'penStrike' },
+];
+SCENE.penances = [...PENANCE_BLOWS,
+  { t: 1.7, y: 0, dx: 1.0, ox: 1.1, oy: 0, rot: -1.6, pose: 'avalanche', free: true, hit: 166 / 370, fx: 'penCrash', cam: { w: 8, y0: 1.2, yk: 1 } },
+  { t: 2.15, pose: 'ascetic', fx: 'penSmoke' },
+  { t: 2.5, end: true },
+];
+// at a quarter health or less: one more blow in the air, the camera swings round, and the last one splits the floor
+SCENE.penancesLow = [...PENANCE_BLOWS,
+  { t: 1.6, y: 3.6, dx: 0.85, ox: 0.8, oy: 0.3, rot: -2.4, pose: 'crescent2', free: true, fx: 'penStrike', cam: { w: 8, y0: 3.4, yk: 1, dx: -0.8, pitch: 0.28 } },
+  { t: 1.82, y: 4.2, dx: 0.95, ox: 0.7, oy: -0.4, rot: -2.6, pose: 'axeUp', free: true, fx: 'gather', cam: { w: 10, y0: 3.0, yk: 1, dx: 0.6, pitch: 0.36 } },
+  { t: 2.06, y: 0, dx: 1.2, ox: 1.1, oy: 0, rot: -1.6, pose: 'pillarFist', free: true, hit: 166 / 370, fx: 'penCrashLow', cam: { w: 11, y0: 1.4, yk: 1, pitch: 0.22 } },
+  { t: 2.6, pose: 'ascetic', fx: 'penSmoke' },
+  { t: 3.0, end: true },
+];
+// Last Ordeal (the ultimate): his hand on their head, and the world drains to ash; blow after blow lands, each one a
+// crimson flash that shows them for an instant, faster and faster; a red-white burst; the ash lifts: they are down and
+// he stands with his back to us, the broken ring burning on his back
+SCENE.lastOrdeal = [
+  { t: 0, y: 0, dx: 0, ox: 0.8, oy: 0, rot: 0, pose: 'reachOut', at: 'head', one: true, fx: 'lastSeize', cam: { w: 6.5, y0: 1.6, yk: 1 } },
+  { t: 0.3, ox: 0.8, oy: 0, rot: 0, pose: 'reachOut', free: true, fx: 'ashVeil', cam: { w: 7.5, y0: 1.4, yk: 1, dx: 0.4 } },
+  ...[['destroyer', 0.62, -0.1, 0], ['crescent2', 0.84, 0.1, 0], ['risingFist', 1.02, -0.3, 0.3], ['bodyBlow', 1.17, 0.15, 0.1], ['kilnPalm', 1.3, -0.2, 0],
+    ['roundhouse', 1.41, 0.2, 0], ['crushPalm', 1.5, -0.25, 0], ['axeDown', 1.58, 0.1, 0.2], ['swiftFist', 1.65, -0.3, 0], ['secondFiring', 1.71, 0.2, 0],
+    ['destroyer', 1.76, -0.3, 0], ['kilnPalm', 1.8, 0.2, 0]]
+    .map(([pose, t, rot, oy], i) => ({ t, ox: 0.9 + (i % 3) * 0.05, oy, rot, pose, free: true, hit: 20 / 515, fx: 'ashHit' })),
+  { t: 2.05, ox: 1.3, oy: 0, rot: -1.55, pose: 'breakerFist', free: true, hit: 275 / 515, fx: 'ashFinal', cam: { w: 9, y0: 1.4, yk: 1, dx: 0.6 } },
+  { t: 2.45, pose: 'emblemBack', yaw: 'back', fx: 'ashLift', cam: { w: 5.5, y0: 1.5, yk: 1, dx: -0.2, pitch: 0.06 } },
+  { t: 3.1, end: true },
+];
 function sceneStart(D, F, O, m) {
-  const K = SCENE[m.scene];
-  m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K };
+  // a scene with a low-health version (data sceneLow, lowAt: the health share, 0.25 by default; lowMul: its damage)
+  const low = !!(m.sceneLow && SCENE[m.sceneLow] && F.u.hp <= F.u.max * (m.lowAt || 0.25) + 1e-6), K = SCENE[low ? m.sceneLow : m.scene];
+  m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K, low };
+  if (low && D.train) D.train.sceneLow = { t: D.simT, id: m.id };
   D.cine = true; F.inv = 99; O.vx = O.vy = 0;
   cam.cine = F.u; cam.cineO = K[0].cam || null; cam.k = 6;
   if (m.kind === 'super') document.body.classList.add('cine');
@@ -1905,7 +2123,7 @@ function sceneEnd(D, F, O, m) {
   D.cine = false; F.inv = 0; O.rotT = null;
   F.u.body.visible = true; propsClear(D);
   if (cam.cine === F.u) { cam.cine = null; cam.cineO = null; cam.k = 4; }
-  document.body.classList.remove('cine');
+  document.body.classList.remove('cine', 'ashen', 'ashhit', 'ashwhite');
   m.sc = null; m.grabbed = false; m.done = true;
 }
 function sceneStep(D, F, O, m, dts) {
@@ -1925,6 +2143,7 @@ function sceneStep(D, F, O, m, dts) {
     if (k.pose) F.u.poser.set(P_(k.pose) || POSE.raise, k.t ? 0.1 : 0.05, true);
     if (k.cam) cam.cineO = k.cam;
     if (k.hide != null) F.u.body.visible = !k.hide;
+    if (k.yaw != null) F.yawHold = k.yaw === 'back' ? Math.PI - F.dir * 0.3 : k.yaw;      // 'back': his back to the camera
     sceneFx(D, F, O, k.fx);
     if (k.hit && S.held) sceneHit(D, F, O, m, k);
   }
@@ -1944,9 +2163,11 @@ function sceneHit(D, F, O, m, k) {
   const S = m.sc, last = !K_REST(S);
   if (last) { S.held = false; O.y = 0; O.rotT = null; O.u.body.rotation.x = -1.5; }
   // the scene's own damage (sceneDmg: a strike that started it did its own); what it restores comes once, at the end
-  const x = { ...m, dmg: (m.sceneDmg ?? m.dmg) * k.hit, phase: 'ac', ox: F.x, hits: 1, tick: 0, kind: 'special', cine: null, res: last ? (m.sceneRes || m.res) : null,
+  const x = { ...m, dmg: (m.sceneDmg ?? m.dmg) * k.hit * (S.low ? m.lowMul || 1 : 1), phase: 'ac', ox: F.x, hits: 1, tick: 0, kind: 'special', cine: null, res: last ? (m.sceneRes || m.res) : null,
     onHit: last ? (m.sceneOnHit || m.onHit || { kd: 'hard', state: 'down' }) : {} };
-  landHitV2(D, F, O, x, F.u, false);
+  // a scene plays out whole: only its last blow can knock them out
+  O.u.keep1 = !last; landHitV2(D, F, O, x, F.u, false); O.u.keep1 = false;
+  if (last && m.finWin && !O.u.alive) D.finisher = { side: F.side, id: m.id };   // a finishing scene: its own victory (data finShow)
   if (!last && O.u.alive) { setMode(O, 'thrown'); O.vx = O.vy = 0; }
   if (last && O.u.alive && Math.abs(O.x) > STAGE_X - 1.2) {
     // in the corner the slam leaves a gap: they don't wake up in his arms
@@ -2187,7 +2408,8 @@ function applyStretch(u) {
 // included), so what's measured is exactly the frame the hit-stop holds.
 const contacts = [];
 function contact(D, F, O, m) {
-  if (!F.u || !O.u || F.u === O.u || m.type === 'shot' || m.type === 'drop' || m.type === 'quake' || m.type === 'grab') return;
+  // an area hit (move data area: true) is carried by its drawn field, which covers the hitbox: no limb to put on them
+  if (!F.u || !O.u || F.u === O.u || m.type === 'shot' || m.type === 'drop' || m.type === 'quake' || m.type === 'grab' || m.area) return;
   F.u.poser.finish();
   contacts.push({ D, F, O, m });
 }
@@ -2263,6 +2485,8 @@ function touch(D, F, O, m) {
     lean(O, -0.6); lean(F, 0.4);
     left -= need; g = gapOf();
   }
+  // a move's effect on contact (data fxHit), once: at the limb as it is drawn touching them
+  if (m.fxHit && MFX[m.fxHit] && !m.fxHitDone) { m.fxHitDone = true; MFX[m.fxHit](D, F, O, m, true); }
 }
 // Fit the hips' forward offset (the pose's `fwd`) so the strike just reaches: between none and the move's
 // `hipsIn` (or the pose's own fwd, if larger). Visual only: the fight's positions and boxes don't move.
@@ -2375,6 +2599,7 @@ function palmOf(u, n) {
 // where a held body is held: the waist, or the chest
 function gripOf(u, at) {
   const t = worldOf(u, 'torso');
+  if (at === 'head' && u.rig.parts.head) return worldOf(u, 'head');
   return at === 'chest' && u.rig.parts.head ? t.lerp(worldOf(u, 'head'), 0.5) : t;
 }
 // put O on F's hands. Both hands, when they're close enough to wrap round a body; else the nearer hand, on
@@ -2455,7 +2680,8 @@ function captureAt(D, F, O, m) {
 function tryHit(D, F, O, m) {
   const dr = m.back ? -F.dir : F.dir;
   const a = m.both ? F.x - m.reach : F.x + (dr > 0 ? -0.2 : -m.reach), b = m.both ? F.x + m.reach : F.x + (dr > 0 ? m.reach : 0.2);
-  const y0 = F.y + (m.yLo ?? 0.15), y1 = F.y + (m.yHi ?? 1.85);
+  const hy = m.hitY && m.hitY[Math.min(m.tick || 0, m.hitY.length - 1)];          // a hit of its own height (data hitY: [[lo, hi], ...] by hit)
+  const y0 = F.y + (hy ? hy[0] : m.yLo ?? 0.15), y1 = F.y + (hy ? hy[1] : m.yHi ?? 1.85);
   if (D.acts.length && hitAssists(D, F.side, a, b, y0, y1) && !m.hit && !m.blk) m.blk = true;   // an assist in the way takes it
   if (D.ents.length) hitBeasts(D, F, a, b, y0, y1, m);                                               // a rival's creature in the way wears down
   const [h0, h1] = hurtSpan(O);
@@ -2818,7 +3044,8 @@ function wallBreak(D, F, O) {
 function physics(D, F, O, dts) {
   if (F.mode === 'adash' || F.mode === 'splat' || F.mode === 'thrown' || (F.mv && F.mv.sc)) F.vy = 0;
   else if (airborne(F) || (F.y > 0 && F.vy < 0)) {        // (a fall that ends a hair above the floor still lands)
-    F.vy -= (F.mvk.grav || 22) * dts * (F.mode === 'tumble' ? 0.92 * F.gs : 1);
+    const fl = F.mode === 'atk' && F.mv && F.mv.float != null && F.mv.phase !== 'rc' ? F.mv.float : 1;   // a move that hangs in the air
+    F.vy -= (F.mvk.grav || 22) * dts * (F.mode === 'tumble' ? 0.92 * F.gs : fl);
     F.y += F.vy * dts;
     if (F.y <= 0) land(D, F, O);
   }
@@ -2848,6 +3075,7 @@ function land(D, F, O) {
   F.vy = 0;
   if (F.mode === 'atk' || F.mode === 'fall') {
     const m = F.mv;
+    if (F.mode === 'atk' && m && m.onLand && m.phase === 'st') { F.vx = 0; return; }    // it strikes now it's down
     if (F.mode === 'fall' || (m && (m.air || m.diving || m.rise || m.hop))) {
       // a little landing recovery, longer after a special
       const lag = m && m.landRc != null ? fr(m.landRc) : F.mode === 'fall' || (m && m.special) ? 0.2 : 0.05;
@@ -2928,7 +3156,9 @@ function settleScene(D) {
 }
 function separate(D) {
   if (D.cine) return;
-  const A = D.f.A, B = D.f.B, gap = ((A.hw || HW) + (B.hw || HW)) * 0.92, dx = B.x - A.x;
+  const A = D.f.A, B = D.f.B;
+  if (ghosting(A) || ghosting(B)) { for (const F of [A, B]) F.x = clamp(F.x, -STAGE_X, STAGE_X); return; }   // a glide passes through
+  const gap = ((A.hw || HW) + (B.hw || HW)) * 0.92, dx = B.x - A.x;
   for (const F of [A, B]) F.x = clamp(F.x, -STAGE_X, STAGE_X);
   if (Math.abs(dx) >= gap || Math.abs(A.y - B.y) > 1.3 || A.mode === 'down' || B.mode === 'down') return;
   const s = dx === 0 ? (A.dir || 1) : Math.sign(dx);
@@ -2951,24 +3181,36 @@ const PROJ = {
     return g;
   },
   quake: () => new THREE.Group(),
+  // the ascetic's sphere of dark energy: a violet core in a black shell, crimson sparks; bigger with each charge level
+  cinder: () => { const g = new THREE.Group(), c = ORB(0x7a2ad0), sh = ORB(0x1a0c22); sh.scale.setScalar(1.35); g.add(sh); g.add(c); return g; },
+  cinderBig: () => { const g = new THREE.Group(), c = ORB(0xa040ff), sh = ORB(0x2a0a18), r = ORB(0xff3040); sh.scale.setScalar(1.5); r.scale.setScalar(1.15); g.add(sh); g.add(r); g.add(c); g.scale.setScalar(2.4); return g; },
 };
 const BARRIER_GEO = [new THREE.BoxGeometry(0.42, 3.3, 1.3), new THREE.BoxGeometry(0.14, 3.1, 0.9)];
 function shoot(D, F, m) {
   const n = m.n || 1;
   for (let i = 0; i < n; i++) {
-    if (!i) fireOne(D, F, m); else later(i * (m.gap || 0.1), () => { if (battle && battle.duel === D && D.live && !D.paused && F.u.alive) fireOne(D, F, m); });
+    if (!i) fireOne(D, F, m, 0); else later(i * (m.gap || 0.1), () => { if (battle && battle.duel === D && D.live && !D.paused && F.u.alive) fireOne(D, F, m, i); });
   }
 }
-function fireOne(D, F, m) {
+function fireOne(D, F, m, i = 0) {
   const kind = m.proj || 'arrow', obj = PROJ[kind](), dir = m.odir ?? F.dir, ox = m.ox ?? F.x, oy = m.oy ?? F.y;
   if (kind === 'pistol') { sfx.shot(); fx.burst(V3().set(ox + dir * 0.7, oy + 1.25, DUEL_Z), [0xffe08a, 0xffffff, 0x8a8a8a], 12, 2.4); shake(0.08); }
   else if (kind === 'arrow' || kind === 'javelin') sfx.bow(); else if (kind === 'kunai' || kind === 'axe') sfx.whoosh(); else if (kind === 'wave') { sfx.hit(true); shake(0.12); }
   else if (kind === 'barrier') { sfx.art(); sfx.boom(); shake(0.25); } else sfx.magic();
   scene.add(obj);
   const wave = kind === 'wave', arc = kind === 'javelin' || kind === 'axe', bar = kind === 'barrier';
-  D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + 1.15, vx: dir * (m.speed || 15), vy: m.vy0 ?? (arc ? 3 : 0), g: arc ? 6 : 0, life: m.life || 1.6,
-    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : null,
-    multi: m.multi || null, n: 0, cd: 0 });
+  // an aimed shot (data ang: degrees below level, or angs: one per shot of a volley) flies down at that angle
+  const ang = (m.angs ? m.angs[i % m.angs.length] : m.ang) || 0, sp = m.speed || 15, ca = Math.cos(ang * Math.PI / 180), sa = Math.sin(ang * Math.PI / 180);
+  if (m.size) obj.scale.multiplyScalar(m.size);
+  if (kind === 'cinder' || kind === 'cinderBig') { sfx.magic(); sfx.hit(true); fx.burst(V3().set(ox + dir * 0.6, oy + 1.15, DUEL_Z), [0x7a2ad0, 0xff3040, 0x1a0c22], 14, 2.6); }
+  D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + (m.oyAt ?? 1.15), vx: dir * sp * ca, vy: ang ? -sp * sa : m.vy0 ?? (arc ? 3 : 0), g: arc ? 6 : 0, life: m.life || 1.6,
+    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : null,
+    multi: m.multi || null, n: 0, cd: 0, dur: m.dur || 1, boom: !!m.boom });
+}
+// a shot that meets the floor (data boom): it bursts there
+function shotBoom(p) {
+  const at = V3().set(p.x, 0.1, DUEL_Z);
+  fx.burst(at, [0x7a2ad0, 0xff3040, 0x1a0c22, 0xffffff], 18, 3.2, 0.08, 0.45); fx.ring(at, 0xb050ff, 1.2, 0.3); fx.dust(at, 8, 0x3a2a3a); sfx.boom(); shake(0.08);
 }
 // a ground shockwave (Earthshaker): runs along the floor from where the body landed. It can't be blocked,
 // passes under anyone in the air or on the floor, does no damage, and knocks down whoever it reaches
@@ -2980,7 +3222,9 @@ function quakeOut(D, F, m) {
 }
 function projStep(D, dt) {
   for (let i = D.projs.length - 1; i >= 0; i--) {
-    const p = D.projs[i], O = D.f[foe(p.F.side)];
+    // a hit can clear every shot as it lands (a wall break, a scene starting): the ones not yet stepped are gone
+    const p = D.projs[i]; if (!p) continue;
+    const O = D.f[foe(p.F.side)];
     if (!p.obj.parent) { D.projs.splice(i, 1); continue; }
     p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.cd -= dt;
     p.obj.position.set(p.x, p.y, DUEL_Z);
@@ -3011,13 +3255,18 @@ function projStep(D, dt) {
         continue;
       }
     }
-    // two shots that meet cancel out; a barrier eats what it meets and keeps going; a ground wave passes under both
-    const clash = !p.ground && D.projs.find(q => q !== p && !q.ground && q.F.side !== p.F.side && Math.abs(q.x - p.x) < (p.kind === 'barrier' || q.kind === 'barrier' ? 0.55 : 0.35) && Math.abs(q.y - p.y) < (p.kind === 'barrier' || q.kind === 'barrier' ? 1.8 : 0.5));
+    // two shots that meet wear each other down by their durability (data dur, 1 by default): the weaker is gone,
+    // the stronger keeps going with what is left; a barrier eats what it meets; a ground wave passes under both
+    const clash = !p.ground && D.projs.find(q => q !== p && !q.ground && q.life > 0 && q.F.side !== p.F.side && Math.abs(q.x - p.x) < (p.kind === 'barrier' || q.kind === 'barrier' ? 0.55 : 0.35) && Math.abs(q.y - p.y) < (p.kind === 'barrier' || q.kind === 'barrier' ? 1.8 : 0.5));
     if (clash) {
       fx.burst(clash.obj.position, [0xffffff, 0xfff0b0], 10, 2);
       if (p.kind === 'barrier' && clash.kind !== 'barrier') { scene.remove(clash.obj); clash.life = -1; continue; }
       if (clash.kind === 'barrier' && p.kind !== 'barrier') { scene.remove(p.obj); D.projs.splice(i, 1); continue; }
-      scene.remove(p.obj); scene.remove(clash.obj); clash.life = -1; D.projs.splice(i, 1); continue;
+      const a = p.dur || 1, b = clash.dur || 1, k = Math.min(a, b);
+      p.dur = a - k; clash.dur = b - k;
+      if (D.train) D.train.clash = { t: D.simT, left: { [p.F.side]: p.dur, [clash.F.side]: clash.dur } };
+      if (clash.dur <= 0) { scene.remove(clash.obj); clash.life = -1; } else floater(clash.F.u, 'Overpowers', 'state', 0.15);
+      if (p.dur <= 0) { scene.remove(p.obj); D.projs.splice(i, 1); continue; } else floater(p.F.u, 'Overpowers', 'state', 0.15);
     }
     // a shot that meets a rival's creature wears it down (by two for a barrier or an Overdrive's shot)
     if (D.ents.length && !p.ground) {
@@ -3037,18 +3286,19 @@ function projStep(D, dt) {
     let hit;
     if (p.ground) hit = O.u.alive && Math.abs(p.x - O.x) < reachX && !airborne(O) && !['down', 'getup', 'roll', 'thrown'].includes(O.mode);
     else if (p.kind === 'barrier') hit = O.u.alive && Math.abs(p.x - O.x) < reachX && O.y < 3.3 && p.cd <= 0;
-    else hit = O.u.alive && Math.abs(p.x - O.x) < reachX && p.y > O.y - 0.3 && p.y < O.y + hurtTop(O) && (p.kind !== 'wave' || O.y < 0.45);
+    else hit = O.u.alive && Math.abs(p.x - O.x) < reachX && p.y > O.y - 0.3 && p.y < O.y + hurtTop(O) && (p.kind !== 'wave' || O.y < 0.45) && (!p.multi || p.cd <= 0);
     let gone = p.life <= 0 || Math.abs(p.x) > WALL_X || p.y < -0.1;
+    if (p.boom && p.y < -0.1) shotBoom(p);
     const sa = !hit && !p.ground && D.acts.find(A => A.side !== p.F.side && A.phase !== 'in' && !A.struck && Math.abs(p.x - A.x) < 0.45 + wideB && p.y > A.y - (wideB ? 2 : 0.3) && p.y < A.y + 1.9);
     if (sa) { assistStruck(D, sa, p.F.side); gone = !p.multi; }
     if (hit) {
       const r = resolve(D, p.F, O, { ...p.m, ox: p.x - Math.sign(p.vx), tick: p.n, hits: p.multi ? p.multi.hits : p.m.hits });
       if (r !== 'miss') {
-        if (p.multi) { p.n++; p.cd = fr(p.multi.gap || 10); if (p.n >= p.multi.hits) gone = true; } else gone = true;
+        if (p.multi) { p.n++; p.cd = fr(p.multi.gap || 10); if (p.n >= p.multi.hits) gone = true; else if (p.multi.stick) p.vx = Math.sign(p.vx) * Math.min(Math.abs(p.vx), p.multi.stick); } else gone = true;
         if (p.F.mv === p.m && r === 'hit') { p.m.hit = true; p.m.hitT = p.m.t; }
       }
     }
-    if (gone) { scene.remove(p.obj); D.projs.splice(i, 1); }
+    if (gone) { scene.remove(p.obj); const j = D.projs.indexOf(p); if (j >= 0) D.projs.splice(j, 1); }   // (the list may have been cleared by its hit)
   }
 }
 function dropAt(D, F, O, m) {
@@ -3059,7 +3309,7 @@ function dropAt(D, F, O, m) {
 }
 function dropStep(D, dt) {
   for (let i = D.drops.length - 1; i >= 0; i--) {
-    const d = D.drops[i]; d.t -= dt; if (d.t > 0) continue;
+    const d = D.drops[i]; if (!d) continue; d.t -= dt; if (d.t > 0) continue;
     D.drops.splice(i, 1);
     const O = D.f[foe(d.F.side)], m = d.m, base = V3().set(d.x, 0, DUEL_Z);
     if (m.fx === 'arrows') {
@@ -3085,7 +3335,8 @@ function placeTrap(D, F, m) {
 }
 function trapStep(D, dt) {
   for (let i = D.traps.length - 1; i >= 0; i--) {
-    const t = D.traps[i], O = D.f[foe(t.F.side)]; t.life -= dt;
+    const t = D.traps[i]; if (!t) continue;
+    const O = D.f[foe(t.F.side)]; t.life -= dt;
     let gone = t.life <= 0;
     if (!gone && O.u.alive && O.y < 0.1 && Math.abs(O.x - t.x) < 0.45 && O.inv <= 0 && !['down', 'getup', 'roll'].includes(O.mode)) {
       fx.burst(V3().set(t.x, 0.2, DUEL_Z), [0x7ae070, 0xffffff], 16, 3); sfx.hit(true);
@@ -3299,7 +3550,7 @@ function beastTouch(D, e, O) {
 // one step of every creature: its path, its hit, what it meets
 function beastStep(D, dt) {
   for (let i = D.ents.length - 1; i >= 0; i--) {
-    const e = D.ents[i];
+    const e = D.ents[i]; if (!e) continue;
     if (e.st === 'gone') { beastFree(e); D.ents.splice(i, 1); continue; }
     if (e.frz > 0) { e.frz -= dt; continue; }
     beastMove(D, e, dt);
@@ -3645,6 +3896,68 @@ const SHOW = {
     return showRun(D, F, 2.0, [[0.1, () => sfx.magic()], [1.45, () => u.poser.set(POSE.still, 0.35)]]);
   },
 };
+// Ordeal: out of drifting dust he walks in, stops, raises his head, his eyes light; he clenches a fist and a burst
+// of violet throws the dust off him; his stance
+function dustDrift(x, n, life = 2.6) {
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < n; i++) fx.spawn(V3().set(x + (rnd() - 0.5) * 6, 0.1 + rnd() * 2.2, DUEL_Z + (rnd() - 0.5) * 3),
+    { v: V3().set(0.3 + rnd() * 0.4, (rnd() - 0.4) * 0.15, (rnd() - 0.5) * 0.2), col: rnd() < 0.5 ? 0x8a7a66 : 0xa89a86, size: 0.06 + rnd() * 0.07, life: life * (0.7 + rnd() * 0.5), g: 0, drag: 0.1, shrink: false });
+}
+Object.assign(SHOW, {
+  ordealIntro(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x, xs = x0 - s * 2.6;
+    u.g.position.x = xs; u.poser.set(POSE.treadL, 0.01); setFace(u, 'shut', 'flat');
+    const step = (i) => () => { u.poser.set(i & 1 ? POSE.treadR : POSE.treadL, 0.28); sfx.step(); if (fxLevel() > 0) fx.dust(V3().set(u.g.position.x, 0, DUEL_Z), 6, 0x8a7a66); };
+    return showRun(D, F, 3.0, [
+      [0, () => { dustDrift(x0, 70); tween(1.3, k => { u.g.position.x = lerp(xs, x0, k); }); step(0)(); }],
+      [0.33, step(1)], [0.66, step(2)], [0.99, step(3)],
+      [1.32, () => { u.g.position.x = x0; u.poser.set(POSE.bowed, 0.3); dustDrift(x0, 30, 1.6); }],
+      [1.8, () => { u.poser.set(POSE.emblemBack, 0.3); setFace(u, 'stern', 'flat'); eyesFlare(u); sfx.magic(); }],
+      [2.15, () => { u.poser.set(POSE.introClench, 0.18); const h = palmOf(u, 'R') || chest(u); if (fxLevel() > 0) fx.burst(h, WRATH, 12, 1.2, 0.05, 0.4, -1); sfx.grip(); }],
+      [2.45, () => {
+        const at = V3().set(x0, 0.6, DUEL_Z);
+        fx.burst(at, WRATH.concat([0x1a0c22]), 40, 4.5, 0.08, 0.6, 0); fx.ring(V3().set(x0, 0.05, DUEL_Z), 0x9a2ad0, 3.2, 0.5); fx.dust(V3().set(x0, 0, DUEL_Z), 34, 0x8a7a66);
+        sfx.boom(); shake(0.15);
+      }],
+      [2.7, () => rest(u, 0.3)],
+    ]);
+  },
+  // he turns his back on them, arms folded; the wind in his mane; a word on strength
+  ordealTurn(D, F) {
+    const u = F.u, s = F.dir;
+    u.yawT = Math.PI - s * 0.55; u.poser.set(POSE.crossArms, 0.35);
+    return showRun(D, F, 2.2, [
+      [0.2, () => dustDrift(F.x, 30, 1.8)],
+      [0.6, () => floater(u, 'Strength is paid for in pain.', 'state st-down', 0.2)],
+    ]);
+  },
+  // his fist held out, the dark coming off his knuckles; he lowers it and walks away
+  ordealFist(D, F) {
+    const u = F.u, s = F.dir, x0 = u.g.position.x;
+    u.poser.set(POSE.fistOut, 0.25);
+    const smoke = () => { const h = palmOf(u, 'R'); if (h && fxLevel() > 0) fx.rise(h, [0x1a0c22, 0x3a1448, 0x7a2ad0], 6, 0.8, 0.08); };
+    return showRun(D, F, 2.4, [
+      [0.15, smoke], [0.45, smoke], [0.75, smoke], [1.05, smoke],
+      [1.3, () => { u.poser.set(POSE.emblemBack, 0.3); }],
+      [1.6, () => { u.yawT = s > 0 ? -Math.PI / 2 : Math.PI / 2; u.poser.set(POSE.treadL, 0.25); tween(0.8, k => { u.g.position.x = x0 - s * 1.2 * k; }); }],
+      [1.9, () => { u.poser.set(POSE.treadR, 0.25); sfx.step(); }], [2.2, () => { u.poser.set(POSE.treadL, 0.25); sfx.step(); }],
+    ]);
+  },
+  // he sits and meditates; the aura round him slows and goes still
+  ordealMeditate(D, F) {
+    const u = F.u;
+    u.poser.set(POSE.meditate, 0.6); setFace(u, 'shut', 'flat');
+    const breath = n => () => { if (fxLevel() > 0) fx.rise(worldOf(u), [0x3a1448, 0x7a2ad0, 0xff3040], n, 0.9, 0.5); };
+    return showRun(D, F, 2.4, [[0.3, breath(14)], [0.8, breath(9)], [1.3, breath(5)], [1.8, breath(2)]]);
+  },
+  // the ultimate's own victory: the finishing pose held, his back to us, the emblem burning, the smoke thinning
+  ordealEmblem(D, F) {
+    const u = F.u, s = F.dir, e = u.rig.parts.emblem;
+    u.yawT = Math.PI - s * 0.3; u.poser.set(POSE.emblemBack, 0.2); if (e) e.visible = true;
+    const smoke = n => () => { if (fxLevel() > 0) fx.rise(worldOf(u), [0x1a1418, 0x2a2430, 0x4a4048], n, 0.9, 0.6); };
+    return showRun(D, F, 2.0, [[0.1, smoke(16)], [0.6, smoke(10)], [1.1, smoke(5)], [1.6, smoke(2)]]);
+  },
+});
 async function playIntros(D) {
   await Promise.all(['A', 'B'].map(sd => { const F = D.f[sd], n = F.u.d.intro; return n && SHOW[n] ? SHOW[n](D, F) : null; }));
 }
@@ -3739,7 +4052,65 @@ const PFX = {
     fx.burst(at, CRIMSON.concat(INK), 70, 7, 0.14, 1.1, 0); fx.ring(at, 0xff3040, 4.5, 0.6); fx.ring(at, 0x141219, 3.0, 0.5);
     fx.rise(V3().set(O.x, 0, DUEL_Z), INK, 30, 3, 1.4); sfx.boom(); sfx.thud(); shake(0.8);
   },
+  // Ordeal's beats (SCENE.grasp, penances, penancesLow, lastOrdeal)
+  seize(D, F, O) { fx.burst(worldOf(O.u, 'head'), WRATH.concat(INK.slice(0, 1)), 18, 2.2, 0.06, 0.45, 0); eyesFlare(F.u); sfx.grip(); },
+  gather(D, F, O) { const h = palmOf(F.u, 'R') || chest(F.u); fx.burst(h, WRATH, 16, 1.2, 0.05, 0.4, -1); sfx.magic(); },
+  ashBurst(D, F, O) {
+    const at = V3().set(O.x, 0.05, DUEL_Z);
+    fx.burst(at, WRATH.concat(ASHES), 40, 5, 0.09, 0.7, 6); fx.ring(at, 0x9a2ad0, 2.8, 0.45); fx.ring(at, 0xff3040, 1.6, 0.3);
+    fx.dust(at, 26, 0x8e8a86); sfx.thud(); sfx.boom(); shake(0.5);
+  },
+  penStrike(D, F, O) { const at = chest(O.u); fx.burst(at, WRATH, 16, 3.2, 0.06, 0.35, 0); fx.ring(at, 0xff3040, 0.9, 0.18); sfx.hit(true); shake(0.12); },
+  penLaunch(D, F, O) { const at = chest(O.u); fx.burst(at, WRATH.concat([0xffd0c0]), 26, 4.4, 0.08, 0.5, 0); fx.rise(V3().set(O.x, 0, DUEL_Z), WRATH, 16, 4); sfx.boom(); shake(0.3); },
+  penRush(D, F, O) { fx.burst(chest(F.u), INK.concat(WRATH.slice(0, 1)), 18, 1.6, 0.07, 0.4, -1); sfx.whoosh(); },
+  penCrash(D, F, O) {
+    const at = V3().set(O.x, 0.05, DUEL_Z);
+    fx.burst(at, WRATH.concat([0xffd0c0, 0x8e8a86]), 50, 6.5, 0.1, 0.8, 8); fx.ring(at, 0xff3040, 3.6, 0.55); fx.ring(at, 0x9a2ad0, 2.2, 0.4);
+    fx.dust(at, 34, 0x6c6864); sfx.thud(); sfx.boom(); shake(0.7);
+  },
+  penCrashLow(D, F, O) {
+    PFX.penCrash(D, F, O);
+    const at = V3().set(O.x, 0.05, DUEL_Z);
+    fx.burst(at, [0xffffff, 0xffd0c0, 0xff3040], 40, 8, 0.12, 0.9, 6); fx.ring(at, 0xffffff, 5.2, 0.7);
+    for (const dx of [-1.6, -0.8, 0.8, 1.6]) fx.rise(V3().set(O.x + dx, 0, DUEL_Z), WRATH.concat([0x1a0c22]), 12, 5, 0.3);
+    sfx.boom(); shake(0.95); flashBody('wbflash', 0.12);
+  },
+  penSmoke(D, F, O) { fx.rise(worldOf(F.u), [0x2a2430, 0x4a4048, 0x6a2030], 26, 1.4, 0.6); sfx.steam(); },
+  lastSeize(D, F, O) { eyesFlare(F.u); fx.burst(chest(F.u), INK.concat([0x9a1e2e]), 30, 2.4, 0.09, 0.6, -1); sfx.art(); shake(0.15); },
+  // the world drains to ash (index.html: body.ashen); each blow a crimson flash and a crack across the screen
+  ashVeil(D, F, O) { document.body.classList.add('ashen'); sfx.whoosh(); },
+  ashHit(D, F, O) {
+    const b = document.body.classList; b.add('ashhit'); ashCrack();
+    later(0.07, () => b.remove('ashhit'));
+    fx.burst(chest(O.u), [0xff3040, 0xffffff], 10, 3, 0.06, 0.25, 0); sfx.hit(true); shake(0.14);
+  },
+  ashFinal(D, F, O) {
+    const b = document.body.classList; b.remove('ashhit'); b.add('ashwhite'); ashCrack();
+    later(0.28, () => b.remove('ashwhite'));
+    const at = chest(O.u);
+    fx.burst(at, [0xffffff, 0xffd0c0, 0xff3040, 0x9a1e2e], 70, 8, 0.13, 1.0, 0); fx.ring(at, 0xffffff, 5, 0.6); fx.ring(at, 0xff3040, 3.2, 0.5);
+    sfx.boom(); sfx.thud(); shake(0.9);
+  },
+  // the ash lifts: smoke drifting off him, the emblem burning on his back
+  ashLift(D, F, O) {
+    document.body.classList.remove('ashen', 'ashhit', 'ashwhite');
+    const e = F.u.rig.parts.emblem; if (e) e.visible = true;
+    fx.rise(worldOf(F.u), [0x1a1418, 0x2a2430, 0x4a4048, 0x6a2030], 34, 1.2, 0.7); sfx.magic();
+  },
 };
+const WRATH = [0x3a1448, 0x7a2ad0, 0xff3040, 0x9a1e2e], ASHES = [0x8e8a86, 0xc8c2ba, 0x4a4642];
+function eyesFlare(u) { const h = worldOf(u, 'head'); h.y += 0.08; fx.burst(h, [0xff3040, 0xffb0a0], 10, 0.8, 0.04, 0.3, 0); }
+function flashBody(cls, s) { if (fxLevel() === 0) return; document.body.classList.add(cls); later(s, () => document.body.classList.remove(cls)); }
+// a crimson crack across the screen, a new shape for each blow (index.html #veil svg)
+function ashCrack() {
+  const svg = document.getElementById('ashcrack'); if (!svg) return;
+  const cx = 30 + rnd() * 40, cy = 30 + rnd() * 40; let d = '';
+  for (let i = 0, n = 4 + ((rnd() * 3) | 0); i < n; i++) {
+    let a = rnd() * TAU, x = cx, y = cy; d += `M${x.toFixed(1)} ${y.toFixed(1)}`;
+    for (let k = 0; k < 6; k++) { a += (rnd() - 0.5) * 0.9; x += Math.cos(a) * (6 + rnd() * 8); y += Math.sin(a) * (6 + rnd() * 8); d += `L${x.toFixed(1)} ${y.toFixed(1)}`; }
+  }
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="#ff3040" stroke-width="0.7" stroke-linejoin="bevel"/><path d="${d}" fill="none" stroke="#fff0e8" stroke-width="0.2"/>`;
+}
 
 // Open Collection (an install): the time runs only out of cinematics; a dark aura with eyes in it; when it ends,
 // the stocks are clamped to what he may hold
@@ -3829,7 +4200,7 @@ function chaseOf(D, side, u, st) {
   if (!st) return null;
   const cap = u.d.chases || 1;
   if ((D.count[side][u.key] || 0) >= cap) return null;
-  for (const [i, ch] of u.d.chase.entries()) if (ch.on === st && !D.used[side][u.key + '#' + i]) return { ch, i };
+  for (const [i, ch] of (u.d.chase || []).entries()) if (ch.on === st && !D.used[side][u.key + '#' + i]) return { ch, i };
   return null;
 }
 function chaseReady(D, side) {
@@ -3977,7 +4348,8 @@ function aiKit(C) {
   for (const m of C.list) {
     if (m.type === 'buff' && m.ai && m.ai.includes('buff')) { K.buff.push(m); continue; }
     if (m.need) { K[m.need === 'command' ? 'command' : 'recall'].push(m); continue; }
-    if (m.only || m.kind === 'shield' || ['buff', 'counter', 'trap', 'reflect', 'brake'].includes(m.type)) continue;
+    // never picked: follow-ups (their parent picks them), shields, stances, and a ritual (the Vigil: 25 s sitting still)
+    if (m.only || m.kind === 'shield' || ['buff', 'counter', 'trap', 'reflect', 'brake', 'vigil'].includes(m.type)) continue;
     const oh = m.onHit || {}, tags = new Set(m.ai || []);
     if (!m.ai) {
       if (m.type === 'shot') tags.add('zoning');
@@ -3994,6 +4366,15 @@ function aiKit(C) {
     if (isOtg(m) && !m.air) K.otg.push(m);
   }
   return (C.ai = K);
+}
+// would a follow-up out of a movement special reach: a dive by where it comes down, a landing move by how close he
+// comes down, a shot from a distance, the rest as usual
+function folReach(F, O, x) {
+  const d = (O.x - F.x) * F.dir, r = x.reach || 1;
+  if (x.type === 'shot') return Math.abs(d) > 1.8;
+  if (x.onLand) return (F.vy || 0) < 0 && d > -0.3 && d < r + 0.5;
+  if (x.diving && x.dive) { const land = x.dive[0] * Math.max(0, F.y) / Math.abs(x.dive[1]); return Math.abs(d - land) < r * 0.8; }
+  return inReach(F, O, x);
 }
 // can it be done now, by the rules a press would meet
 function aiFits(D, F, O, m, ctx) {
@@ -4024,6 +4405,7 @@ function inReach(F, O, m, extra = 0) {
     if (m.grabAir) return airborne(O) && dist <= r + 0.4 && O.y - F.y < (m.rise ? 4 : 2.2) && (!HURT.includes(O.mode) || (m.comboGrab && O.mode === 'tumble'));
     return dist <= r + 0.1 && !!m.airThrow === airborne(O) && !HURT.includes(O.mode) && O.mode !== 'down';
   }
+  if (m.glide && m.type === 'move') return dist > 0.9 && dist < m.glide.dx + 0.8 && !airborne(O);   // a glide: when it carries him to them
   if (m.leap) {
     const d = m.leap.vx * 2 * m.leap.vy / (F.mvk.grav || 24);
     return d > 0 ? Math.abs(dist - d) < 0.9 && !airborne(O) : dist < 1.8;
@@ -4047,7 +4429,8 @@ function aiStep(D, F, O, dts) {
   if (A.fdT > 0 && A.blockT > 0) { if (!held(F, 'D')) F.hold.btn.D = clock; } else delete F.hold.btn.D;
   F.hold.up = false;
   if (A.t > 0 || D.paused) return;
-  const fast = F.mode === 'atk' && F.mv && (F.mv.hit || F.mv.blk);
+  // mid-combo, or carrying out a movement special with follow-ups (a glide, a vault): it decides at once
+  const fast = F.mode === 'atk' && F.mv && (F.mv.hit || F.mv.blk || (F.mv.type === 'move' && Array.isArray(F.mv.follow)));
   A.t = fast ? 0.025 + rnd() * 0.03 : F.lv.react[0] + rnd() * F.lv.react[1];
   think(D, F, O);
 }
@@ -4143,6 +4526,12 @@ function aiAnswer(D, F, O, th, fwd, air, ten) {
   if (!ok) return false;
   if (th.t > 0.7) { if (air) return false; aiBlock(F, 0.1, th.low, th.x); return true; }   // on its way: don't dash or attack into it
   if (air) { if (!th.unblock) aiBlock(F, th.t + 0.25, false, th.x); return !th.unblock; }
+  // a glide that ghosts through shots (data glide with inv.proj): through it, towards whoever sent it, timed so the
+  // shot arrives while he is a shadow
+  if (!th.spot && rnd() < P.evade * 1.5) {
+    const g = F.C.list.find(m => m.glide && m.type === 'move' && m.invW && m.invW.proj && th.t > m.invW.proj[0] / 60 + 0.02 && th.t < m.invW.proj[1] / 60 - 0.04 && aiFits(D, F, O, m, 'neutral'));
+    if (g) { aiDo(F, g.id, 'neutral'); return true; }
+  }
   if (th.unblock) {
     if (th.jump || !th.spot) { if (th.t < 0.55) aiJump(F, 0); else aiBlock(F, 0.1, false, th.x); return true; }
     if (F.mvk.dash !== 'none') { aiDash(F, -(Math.sign(th.x - F.x) || fwd)); return true; }
@@ -4233,6 +4622,13 @@ function aiCombo(D, F, O, dist, fwd, K) {
   if (m.phase === 'st' && Array.isArray(m.follow) && !m.hit && !m.blk) {
     const b = m.follow.map(id => F.C.moves[id]).find(x => x && x.type === 'brake');
     if (b && dist < 2.2 && dist > 0.9 && rnd() < 0.4 && aiFits(D, F, O, b, 'cancel')) return aiDo(F, b.id, 'cancel');
+  }
+  // a movement special with follow-ups (a glide, a vault): one of them, once it would reach from where he is
+  if (m.type === 'move' && Array.isArray(m.follow) && !m.hit && !m.blk) {
+    if (m.aiGo == null) m.aiGo = rnd() < 0.7;                                     // decided once: most end in one
+    const opts = m.aiGo ? m.follow.map(id => F.C.moves[id]).filter(x => x && folReach(F, O, x) && aiFits(D, F, O, x, 'cancel')) : [];
+    if (opts.length) return aiDo(F, opts[Math.floor(rnd() * opts.length)].id, 'cancel');
+    return;
   }
   if (!(m.hit || m.blk) || m.phase === 'st') return;
   const c = D.combo[F.side], n = c ? c.n : 0, ten = battle.tension[F.side], air = airborne(F);
@@ -4493,7 +4889,7 @@ function syncF(F) {
   const sl = stretchOf(F); u.stretch = sl > 0 ? { limb: F.mv.stretch.limb || 'R', len: sl, head: F.mv.stretch.head, open: biteOf(F.mv) } : null;   // (the limb: 'L', 'R' or 'LR')
   u.swarmS = swarmOf(F);
   if (u.state) return;
-  if (u.alive || F.mode !== 'down') u.yawT = F.dir > 0 ? Math.PI / 2 - 0.28 : -Math.PI / 2 + 0.28;
+  if (u.alive || F.mode !== 'down') u.yawT = F.yawHold ?? (F.dir > 0 ? Math.PI / 2 - 0.28 : -Math.PI / 2 + 0.28);
   // lying down while floored, tipping back while tumbling, folding while crumpling
   const lie = F.mode === 'down', tum = F.mode === 'tumble', cr = F.mode === 'crumple';
   if (F.mode === 'thrown' && F.rotT != null) {             // held in a grab's scene: tilted as the scene says
@@ -4572,6 +4968,9 @@ function finishRound(D) {
 function applyBuffs(D, s) { const F = D.f[s]; F.u.buf = { dmg: 1, dmgIn: 1, dr: 0, pow: 1 }; F.spd = 1; }
 // a fresh round: full health, the start positions, assists back off the stage
 function newRound(final) {
+  const prev = battle.duel;                                     // what the last round left behind (a ritual's stones)
+  document.body.classList.remove('ashen', 'ashhit', 'ashwhite');
+  if (prev && prev.f) for (const F of Object.values(prev.f)) if (F && F.vst && F.vst.mesh) { for (const o of F.vst.mesh) scene.remove(o); F.vst = null; }
   const D = { time: battle.training || !settings.timer ? Infinity : settings.timer, live: false, paused: true, ending: null, endT: 0, final, f: {}, projs: [], drops: [], traps: [], acts: [], ents: [],
     combo: { A: null, B: null }, used: { A: {}, B: {} }, count: { A: {}, B: {} }, end: null, quiet: 0, slots: {}, simT: 0, wallG: { '-1': 0, 1: 0 },
     train: battle.training ? { log: [], lastT: clock, adv: null, last: null } : null };
@@ -4579,6 +4978,7 @@ function newRound(final) {
   for (const [s, x] of [['A', -1.9], ['B', 1.9]]) {
     const u = battle.u[s], a = battle.as[s], ctrl = battle.ctrl[s];
     u.alive = true; u.hp = u.max; u.shield = 0; u.burn = null; u.daze = 0; u.state = null;
+    if (u.stance0) { u.stance = u.stance0; u.stance0 = null; } u.awake = false; if (u.rig.parts.emblem) u.rig.parts.emblem.visible = false; if (u.rig.parts.chain) u.rig.parts.chain.visible = true;
     resetLook(u); placeUnit(u, s, x); rest(u, 0.1);
     D.f[s] = makeF(u, ctrl, ctrl === 'cpu' || ctrl === 'dummy' ? cpuTactic(u) : 'manual', x);
     D.slots[s] = a ? [{ u: a, i: 0, cd: 0, max: AST.cd }] : [];
@@ -4629,13 +5029,18 @@ async function runMatch(id) {
     else if (!(battle.wins.A + 1 >= need && battle.wins.B + 1 >= need)) { battle.wins.A++; battle.wins.B++; }
     for (const s of ['A', 'B']) $('#duel').querySelectorAll(`.dp.${s === 'A' ? 'ally' : 'foe'} .pips i`).forEach((p, i) => p.classList.toggle('on', i < battle.wins[s]));
     const w = win && battle.u[win];
-    for (const s of ['A', 'B']) { const F = D.f[s]; F.mv = null; F.hold.x = 0; }
+    for (const s of ['A', 'B']) { const F = D.f[s]; if (F.mv && F.mv.sc) sceneEnd(D, F, D.f[s === 'A' ? 'B' : 'A'], F.mv); F.mv = null; F.hold.x = 0; }
+    document.body.classList.remove('ashen', 'ashhit', 'ashwhite');
     let show = null;
+    // a round won by a finishing scene (data finWin) plays that scene's own victory (finShow), after a moment's silence
+    const fin = w && D.finisher && D.finisher.side === win && w.d.finShow && w.d.finShow[D.finisher.id];
     if (w) {
       const F = D.f[win], ws = w.d.wins && w.d.wins.filter(n => SHOW[n]);
-      if (ws && ws.length && F && w.alive) show = SHOW[ws[Math.floor(rnd() * ws.length)]](D, F); else w.poser.set(POSE.victory, 0.4);
-      setFace(w, 'happy', 'smile');
+      if (fin && SHOW[fin] && F && w.alive) show = SHOW[fin](D, F);
+      else if (ws && ws.length && F && w.alive) show = SHOW[ws[Math.floor(rnd() * ws.length)]](D, F); else w.poser.set(POSE.victory, 0.4);
+      if (!fin) setFace(w, 'happy', 'smile');
     }
+    if (fin) { await wait(1.2); if (!battle || battle.id !== id) return; }
     const perfect = w && w.hp >= w.max;
     const txt = !win ? (how === 'ko' ? 'Double K.O.' : 'Draw') : `${nameOf(w)} wins`;
     banner(perfect ? 'Perfect' : txt, perfect ? txt : how === 'time' && win ? 'More health left on the clock' : '', win ? (win === 'A' ? 'ally' : 'foe') : '', 1700);
@@ -4828,7 +5233,7 @@ function selHead() {
 function kitInfo(k, asAssist) {
   const d = ROSTER[k];
   if (asAssist) return `<div class="ki"><div class="kh">${esc(nameOf(units[k]))} as an assist</div><p><b>${esc(d.assist.name)}</b> ${esc(d.assist.desc)}</p>
-    <div class="kh">Chase</div><p>${d.chase.map(x => `${chip(x.on)}<i>→</i>${chip(x.to)} ${esc(x.name)}`).join('<br>')}</p></div>`;
+    <div class="kh">Chase</div><p>${(d.chase || []).map(x => `${chip(x.on)}<i>→</i>${chip(x.to)} ${esc(x.name)}`).join('<br>')}</p></div>`;
   const C = units[k].C, sp = C.list.filter(m => (m.kind === 'special' || m.kind === 'super' || m.type === 'grab') && !m.only).sort(byCmd).slice(0, 7);
   return `<div class="ki">
     <div class="ks"><span>HP <b>${d.hp}</b></span>${d.defMod && d.defMod !== 1 ? `<span>Damage taken <b>×${d.defMod}</b></span>` : ''}${d.archetype ? `<span>${esc(d.archetype)}</span>` : ''}</div>
@@ -4851,6 +5256,7 @@ function traitsOf(d) {
 function cmdHTML(c) {
   let s = c.air ? 'j.' : c.prox === 'c' ? 'close ' : c.prox === 'f' ? 'far ' : '';
   const mo = c.motion;
+  if (mo && mo.type === 'btnseq') return esc(mo.steps.map(t => (t.dir ? GLYPH[t.dir] : '') + (t.b || '')).join(' › '));
   if (mo) s += mo.type === 'charge' ? `[${GLYPH[mo.from]}]${GLYPH[mo.to]}` : mo.type === 'spin' ? (mo.turns > 1 ? '720° ' : '360° ') : mo.name.split('').map(n => GLYPH[n]).join('');
   else if (c.dir && c.dir !== 5) s += GLYPH[c.dir];
   s += c.hold ? `[${c.btns[0]}]` : c.rel ? `release ${c.btns[0]}` : c.btns.join('+');
@@ -5002,6 +5408,7 @@ function renderPause() {
     ${tr ? `<button type="button" data-p="dummy">Dummy: <b>${DUMMY[settings.dummy || 'stand']}</b></button>
       <button type="button" data-p="tech">Dummy techs: <b>${settings.dummyTech ? 'On' : 'Off'}</b><span>Air tech, quick rise, throw tech</span></button>
       <button type="button" data-p="tfill">Tension: <b>${settings.tensionFill !== false ? 'Refills' : 'Normal'}</b></button>
+      <button type="button" data-p="thp">Your health: <b>${settings.trainHp === 'low' ? '25%' : 'Full'}</b><span>Refills to this; 25% opens low-health moves</span></button>
       <button type="button" data-p="reset">Reset positions</button>` : ''}
     ${mode === 'cpu' || tr ? `<button type="button" data-p="auto">Auto: <b>${settings.auto ? 'On' : 'Off'}</b><span>The CPU plays you</span></button>` : ''}
     ${mode === 'watch' ? `<button type="button" data-p="speed">Speed: <b>${settings.speed}×</b></button>` : ''}
@@ -5023,6 +5430,7 @@ function renderPause() {
     if (p === 'dummy') { const ks = Object.keys(DUMMY); settings.dummy = ks[(ks.indexOf(settings.dummy || 'stand') + 1) % ks.length]; save(); }
     if (p === 'tech') { settings.dummyTech = !settings.dummyTech; save(); }
     if (p === 'tfill') { settings.tensionFill = settings.tensionFill === false; save(); }
+    if (p === 'thp') { settings.trainHp = settings.trainHp === 'low' ? 'full' : 'low'; save(); }
     if (p === 'reset') { trainingPlace(); return togglePause(false); }
     if (p === 'restart') return startMatch(battle.cfg);
     if (p === 'select') return openSelect(battle.mode, true);
@@ -5095,7 +5503,7 @@ function fdText(m) {
 function movesHTML(k) {
   const d = ROSTER[k], C = units[k].C;
   const row = m => ({ in: m.cmds.map(cmdHTML).join(' / '), name: m.name, tags: moveTags(m, { ...C, res: d.resource && d.resource.name }), fd: fdText(m) });
-  const tbl = ms => `<table class="mt"><tbody>${ms.sort(byCmd).map(row).map(r => `<tr><th><kbd>${r.in}</kbd></th><td><b>${esc(r.name)}</b>${r.tags.length ? `<span>${r.tags.map(esc).join(' · ')}</span>` : ''}<span class="fd">${esc(r.fd)}</span></td></tr>`).join('')}</tbody></table>`;
+  const tbl = ms => `<table class="mt"><tbody>${ms.filter(m => !m.noList).sort(byCmd).map(row).map(r => `<tr><th><kbd>${r.in}</kbd></th><td><b>${esc(r.name)}</b>${r.tags.length ? `<span>${r.tags.map(esc).join(' · ')}</span>` : ''}<span class="fd">${esc(r.fd)}</span></td></tr>`).join('')}</tbody></table>`;
   const L = C.list, ground = L.filter(m => ['normal', 'command'].includes(m.kind) && !m.air && !m.only && !m.need), crit = L.filter(m => m.need), air = L.filter(m => ['normal', 'command'].includes(m.kind) && m.air);
   const uni = L.filter(m => ['throw', 'dust', 'shield'].includes(m.kind) || m.only === 'shield');
   const sp = L.filter(m => (['special', 'ex'].includes(m.kind) && m.only !== 'shield') || (m.type === 'buff' && m.kind !== 'super')), su = L.filter(m => m.kind === 'super');
@@ -5112,7 +5520,7 @@ function movesHTML(k) {
         <tr><th><kbd>A+D</kbd></th><td><b>Psych Burst</b><span>Full Burst gauge · breaks a combo; Gold Burst in neutral fills Tension</span></td></tr>
         <tr><th><kbd>${GLYPH[4]}+D</kbd></th><td><b>Faultless Defense</b><span>Hold while guarding · no chip, more pushback, blocks anything in the air · drains Tension</span></td></tr></tbody></table>
       <h4>As an assist</h4><p><b>${esc(d.assist.name)}</b> ${esc(d.assist.desc)}</p>
-      <h4>Chase <span>${d.chases > 1 ? `${d.chases} times a combo` : 'once a combo'}</span></h4><p>${d.chase.map(x => `${chip(x.on)}<i>→</i>${chip(x.to)} <b>${esc(x.name)}</b>`).join('<br>')}</p></section></div>`;
+      <h4>Chase <span>${d.chases > 1 ? `${d.chases} times a combo` : 'once a combo'}</span></h4><p>${(d.chase || []).map(x => `${chip(x.on)}<i>→</i>${chip(x.to)} <b>${esc(x.name)}</b>`).join('<br>')}</p></section></div>`;
 }
 function openMoves(k) {
   if (!KEYS.length) return;
@@ -5214,6 +5622,7 @@ function openOptions() {
       <button type="button" data-o="auto">Auto: <b>${settings.auto ? 'On' : 'Off'}</b><span>The CPU plays player 1 for you</span></button>
       <button type="button" data-o="speed">Watch speed: <b>${settings.speed}×</b><span>CPU against CPU</span></button>
       <button type="button" data-o="sound">Sound: <b>${settings.sound ? 'On' : 'Off'}</b></button>
+      <button type="button" data-o="secrets">Hidden techniques: <b>${settings.secrets ? 'On' : 'Off'}</b><span>${settings.secrets ? 'Secret rituals can be performed' : 'Off for competitive play'}</span></button>
       <button type="button" data-o="fx">Screen shake and flashes: <b>${{ full: 'Full', low: 'Reduced', off: 'Off' }[settings.fx]}</b></button>
       <button type="button" data-o="keys">Controls<span>Change your keys and pad buttons</span></button></div></div>`;
     el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
@@ -5226,6 +5635,7 @@ function openOptions() {
       if (o === 'auto') settings.auto = !settings.auto;
       if (o === 'speed') settings.speed = settings.speed >= 3 ? 1 : settings.speed + 1;
       if (o === 'sound') settings.sound = !settings.sound;
+      if (o === 'secrets') settings.secrets = !settings.secrets;
       if (o === 'fx') { const ks = Object.keys(FX_LV); settings.fx = ks[(ks.indexOf(settings.fx) + 1) % ks.length]; }
       syncControls(); save(); draw(); el.querySelector(`[data-o="${o}"]`).focus();
     });
@@ -5355,7 +5765,9 @@ function trainingStep(D, h) {
   for (const s of ['A', 'B']) {
     const F = D.f[s], u = F.u;
     F.calm = HURT.includes(F.mode) || F.mode === 'getup' || F.mode === 'roll' || F.bs > 0 ? 0 : (F.calm || 0) + h;
-    if (F.calm > 0.1 && u.hp < u.max) { u.hp = u.max; u.burn = null; }
+    // your health refills to full, or (training option) to a quarter, to practise what needs low health
+    const top = s === 'A' && settings.trainHp === 'low' ? Math.floor(u.max * 0.25) : u.max;
+    if (F.calm > 0.1 && u.hp !== top && (u.hp < top || top < u.max)) { u.hp = top; u.burn = null; }
     if (settings.tensionFill !== false) battle.tension[s] = 100;
     battle.burst[s] = 100;
   }
@@ -5438,9 +5850,9 @@ function load(data) {
   if (!d || !d.settings) return;
   const s = d.settings;
   settings.auto = !!s.auto; settings.speed = [1, 2, 3].includes(s.speed) ? s.speed : 1; settings.sound = s.sound !== false;
-  settings.dummy = DUMMY[s.dummy] ? s.dummy : 'stand'; settings.dummyTech = !!s.dummyTech; settings.tensionFill = s.tensionFill !== false;
+  settings.dummy = DUMMY[s.dummy] ? s.dummy : 'stand'; settings.dummyTech = !!s.dummyTech; settings.tensionFill = s.tensionFill !== false; settings.trainHp = s.trainHp === 'low' ? 'low' : 'full';
   settings.rounds = [1, 2, 3].includes(s.rounds) ? s.rounds : 2; settings.timer = TIMERS.includes(s.timer) ? s.timer : 99;
-  settings.cpu = CPU[s.cpu] ? s.cpu : 'normal'; settings.fx = FX_LV[s.fx] != null ? s.fx : 'full';
+  settings.cpu = CPU[s.cpu] ? s.cpu : 'normal'; settings.fx = FX_LV[s.fx] != null ? s.fx : 'full'; settings.secrets = s.secrets !== false;
   BIND = BK.sanitize(d.binds); KMAP = BK.keyMap(BIND);
 }
 

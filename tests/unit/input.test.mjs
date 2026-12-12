@@ -26,6 +26,17 @@ ok(M('214B', [[0, 2], [3, 1], [6, 4]], [[8, 'B']]), '214B');
 ok(M('623C', [[0, 6], [3, 2], [6, 3]], [[8, 'C']]), '623C');
 ok(M('623C', [[0, 3], [3, 2], [6, 3]], [[8, 'C']]), '623C crouch shortcut 323');
 ok(!M('623C', [[0, 2], [3, 3], [6, 6]], [[8, 'C']]), '236 is not 623');
+// forward-walk correction: walking forward into 236 is the fireball; a quick 6 first, or ending on 3, is the uppercut
+ok(!M('623C', [[0, 6], [12, 2], [14, 3], [16, 6]], [[18, 'C']]), 'walk forward into 236: not 623');
+ok(M('236C', [[0, 6], [12, 2], [14, 3], [16, 6]], [[18, 'C']]), 'walk forward into 236: 236');
+ok(M('623C', [[0, 6], [12, 2], [14, 3]], [[16, 'C']]), 'walk forward into 623 (ends on 3): 623');
+ok(M('623C', [[0, 6], [3, 2], [5, 3], [7, 6]], [[9, 'C']]), 'quick 6236: still 623');
+// and from down-forward (a 236 rolled out of a 3B): 3-2-3-6 is the fireball; the 3-2-3 shortcut and 6-3-2-3-6 are not
+ok(!M('623C', [[0, 3], [6, 5], [10, 2], [12, 3], [14, 6]], [[16, 'C']]), '3B then 236: not 623');
+ok(M('236C', [[0, 3], [6, 5], [10, 2], [12, 3], [14, 6]], [[16, 'C']]), '3B then 236: 236');
+ok(!M('623C', [[0, 3], [4, 2], [6, 3], [8, 6]], [[10, 'C']]), '3236 rolled: not 623');
+ok(M('623C', [[0, 3], [3, 2], [5, 3]], [[7, 'C']]), '323 shortcut pressed on 3: 623');
+ok(M('623C', [[0, 6], [2, 3], [4, 2], [6, 3], [8, 6]], [[10, 'C']]), '63236: still 623');
 ok(M('41236C', [[0, 4], [3, 1], [6, 2], [9, 3], [12, 6]], [[13, 'C']]), '41236C');
 ok(M('632146C', [[0, 6], [3, 3], [6, 2], [9, 1], [12, 4], [15, 5], [17, 6]], [[18, 'C']]), '632146C');
 ok(M('236A', [[0, 6], [3, 3], [6, 2], [9, 1], [12, 4], [15, 5], [17, 6]], [[18, 'A']]) === false, '632146 does not read as 236 (no 3 after 2)');
@@ -55,6 +66,26 @@ ok(M('A+B+C', [], [[0, 'A'], [1, 'B'], [2, 'C']]), 'A+B+C');
 ok(M('236]C[', [[0, 2], [3, 3], [6, 6]], [[-20, 'C'], [8, '-C']]), 'release command');
 ok(!M('236C', [[0, 2], [3, 3], [6, 6]], [[-20, 'C'], [8, '-C']]), 'release does not fire a press command');
 ok(M('5[C]', [], [[0, 'C']]), 'hold command fires on press');
+// 222: three taps down; it outranks 22, and two taps are not 222
+ok(M('222C', [[0, 2], [3, 5], [6, 2], [9, 5], [12, 2]], [[13, 'C']]), '222C');
+ok(!M('222C', [[0, 2], [3, 5], [6, 2]], [[7, 'C']]), '22C is not 222C');
+ok(M('22C', [[0, 2], [3, 5], [6, 2], [9, 5], [12, 2]], [[13, 'C']]), '222C also spells 22C (score decides)');
+ok(I.parseCmd('222C').score > I.parseCmd('22C').score, '222 outranks 22');
+// button sequences (the ascetic's ultimate): every step, in order, within the window
+const SQ = 'A>4A>6>B>C';
+ok(M(SQ, [[8, 4], [14, 6]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']]), 'A>4A>6>B>C');
+ok(M(SQ, [[8, 4], [14, 6], [17, 5]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']]), 'the 6 step may be let go before B');
+ok(!M(SQ, [[8, 4], [14, 5]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']]), 'without the 6 it is not the sequence');
+ok(!M(SQ, [[14, 6]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']]), 'a plain A where 4A belongs is not the sequence');
+ok(!M(SQ, [[8, 4], [14, 6]], [[10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']]), 'the first A missing');
+ok(!M(SQ, [[8, 4], [14, 6]], [[10, 'A'], [12, '-A'], [18, 'A'], [19, '-A'], [26, 'C']]), 'a jab chain (A, 4A, A, C) is not the sequence');
+ok(!M(SQ, [[48, 4], [54, 6]], [[0, 'A'], [3, '-A'], [50, 'A'], [52, '-A'], [58, 'B'], [60, '-B'], [66, 'C']]), 'too slow: outside the 60-frame window');
+ok(M(SQ, [[8, 4], [14, 6]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']], -1), 'the sequence facing left');
+ok(M('A>4A>6B>C', [[8, 4], [14, 6]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']]), 'the short form A>4A>6B>C');
+ok(!M('A>4A>6B>C', [[8, 4], [14, 6], [17, 5]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'C']]), '6B means B pressed with 6 held');
+ok(!M(SQ, [[8, 4], [14, 6]], [[0, 'A'], [3, '-A'], [10, 'A'], [12, '-A'], [18, 'B'], [20, '-B'], [26, 'B']]), 'the wrong last button');
+{ const q = I.parseCmd('A>4A>6>B>C/40'); ok(q.motion.type === 'btnseq' && q.motion.win === 40 && q.btns[0] === 'C' && q.motion.steps.length === 5, 'parse a sequence and its window'); }
+{ let bad = false; try { I.parseCmd('A>6'); } catch (e) { bad = true; } ok(bad, 'a sequence must end with a button'); }
 // parse
 const p = I.parseCmd('j.2C'); ok(p.air && p.dir === 2 && p.btns[0] === 'C', 'parse j.2C');
 const q = I.parseCmd('c.5C'); ok(q.prox === 'c' && q.dir === 5, 'parse c.5C');

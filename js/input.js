@@ -15,6 +15,9 @@
      B+C 4B+C j.B+C A+C A+B+C              simultaneous buttons (chords)
      5[C]                                  press and hold (the engine reads the release)
      236]C[                                fires on the release
+     A>4A>6>B>C                            a sequence of presses and directions, one after another (a
+                                           sequential-input ultimate): each step a button (with the direction
+                                           held at that press, if written) or a direction alone
 
    Leniency: a motion's steps need not be adjacent; the button may come a few
    frames after the last direction; each motion has a whole-motion window.
@@ -26,6 +29,7 @@ export const fr = n => n / FPS;                 // frames to seconds
 export const BUTTONS = ['A', 'B', 'C', 'D', 'E'];
 export const SIM = fr(3);                       // presses this close together are one chord
 export const GAP = fr(8);                       // the button may come this long after the motion's last step
+export const WALK = fr(8);                      // a forward held this long before a 623 is a walk (see MOTIONS[623])
 export const CROSS = fr(8);                     // cross-up protection after the sides switch
 export const KEEP = 2.5;                        // seconds of history kept
 
@@ -34,7 +38,11 @@ const S = s => new Set(String(s).split('').map(Number));
 export const MOTIONS = {
   236: { seq: ['21', '3', '69'], win: 15, score: 40 },
   214: { seq: ['23', '1', '47'], win: 15, score: 40 },
-  623: { seq: ['639', '21', '3'], win: 15, score: 50 },
+  // walk: forward-walk correction. Walking forward (6 held WALK frames or more) into 236 with the stick back on 6 at
+  // the press also reads as 6-2-3; that is the fireball, not this. A quick 6 first (6236) is still the uppercut.
+  // The same from down-forward: a 236 rolled from a 3 (after a 3B, say) reads as 3-2-3; with the stick on 6 at the
+  // press and no forward before that 3, it is the fireball too. 3-2-3 pressed on 3 (the shortcut) and 6-3-2-3-6 stay 623
+  623: { seq: ['639', '21', '3'], win: 15, score: 50, walk: true },
   421: { seq: ['417', '23', '1'], win: 15, score: 50 },
   41236: { seq: ['47', '12', '23', '69'], win: 22, score: 60 },
   63214: { seq: ['69', '32', '21', '47'], win: 22, score: 60 },
@@ -45,11 +53,15 @@ export const MOTIONS = {
   214214: { seq: ['23', '1', '47', '23', '1', '47'], win: 32, score: 70 },
   // fresh: the first tap must be its own; a down held for a normal (2A, release, 2B) is not the start of a 22
   22: { seq: ['123', '456789', '123'], win: 15, score: 30, fresh: true },
+  // three taps down: outranks 22 (a third tap that completes it is read as 222, never as 22)
+  222: { seq: ['123', '456789', '123', '456789', '123'], win: 24, score: 34, fresh: true },
   66: { seq: ['6', '124578', '6'], win: 14, score: 20 },
   44: { seq: ['4', '235689', '4'], win: 14, score: 20 },
 };
 for (const m of Object.values(MOTIONS)) m.sets = m.seq.map(S);
 export const SPIN = { 360: { win: 30, turns: 1, score: 80 }, 720: { win: 54, turns: 2, score: 90 } };
+// a sequence of separate presses (A>4A>6>B>C): the whole sequence within this many frames
+export const BSEQ = { win: 60, score: 120 };
 export const CHARGE = { need: 30, rel: 10, score: 45 };    // frames held (a move may ask for its own), frames from release to the other way;
                                                           // a charge outranks 236/214 (the spec's priority: charge motions over standard specials)
 
@@ -85,7 +97,7 @@ function lastIdx(D, tEnd) { let i = D.length - 1; while (i > 0 && D[i].t > tEnd)
 const endOf = (D, i, tEnd) => (i + 1 < D.length && D[i + 1].t <= tEnd ? D[i + 1].t : tEnd);
 // a sequence of steps, in order, within the window; the last one held within GAP of tEnd. With `fresh`, no button
 // was pressed while the first step was held (that step went to a normal, not to this motion)
-function seqMatch(h, sets, f, tEnd, win, gap = GAP, fresh = false) {
+function seqMatch(h, sets, f, tEnd, win, gap = GAP, fresh = false, walk = false) {
   const D = h.dirs, t0 = tEnd - win;
   let i = lastIdx(D, tEnd), k = sets.length - 1;
   for (; i >= 0; i--) { if (endOf(D, i, tEnd) < tEnd - gap) return false; if (sets[k].has(numOf(D[i], f))) break; }
@@ -97,6 +109,11 @@ function seqMatch(h, sets, f, tEnd, win, gap = GAP, fresh = false) {
   if (fresh) {
     const a = D[i + 1].t, b = endOf(D, i + 1, tEnd);
     if (h.ev.some(x => !x.up && x.t >= a - 1e-9 && x.t < b - 1e-9)) return false;
+  }
+  if (walk && numOf(D[lastIdx(D, tEnd)], f) === 6) {
+    const first = numOf(D[i + 1], f);
+    if (first === 6 && endOf(D, i + 1, tEnd) - D[i + 1].t >= WALK - 1e-9) return false;
+    if (first === 3 && !(i >= 0 && [6, 9].includes(numOf(D[i], f)) && endOf(D, i, tEnd) >= t0)) return false;
   }
   return true;
 }
@@ -137,6 +154,7 @@ const CMD_RE = /^(\[[1-9]\][1-9]|[0-9]*)(\[[A-E]\]|\][A-E]\[|[A-E](?:\+[A-E])*)$
 // a command string to its parts. Throws on a string it can't read (the validator reports it)
 export function parseCmd(raw) {
   let r = String(raw).replace(/\s+/g, '');
+  if (r.includes('>')) return parseSeq(raw, r);
   const o = { raw, air: false, prox: null, dir: null, motion: null, btns: [], hold: false, rel: false, score: 0 };
   if (r.startsWith('j.')) { o.air = true; r = r.slice(2); }
   else if (/^[cf]\./.test(r)) { o.prox = r[0]; r = r.slice(2); }
@@ -150,18 +168,71 @@ export function parseCmd(raw) {
   else if (d[0] === '[') { o.motion = { type: 'charge', from: d[1], to: d[3], name: d }; o.score = CHARGE.score; }
   else if (d.length === 1) o.dir = +d;
   else if (SPIN[d]) { o.motion = { type: 'spin', name: d, ...SPIN[d] }; o.score = SPIN[d].score; }
-  else if (MOTIONS[d]) { o.motion = { type: 'seq', name: d, sets: MOTIONS[d].sets, win: MOTIONS[d].win, fresh: !!MOTIONS[d].fresh }; o.score = MOTIONS[d].score; }
+  else if (MOTIONS[d]) { o.motion = { type: 'seq', name: d, sets: MOTIONS[d].sets, win: MOTIONS[d].win, fresh: !!MOTIONS[d].fresh, walk: !!MOTIONS[d].walk }; o.score = MOTIONS[d].score; }
   else { o.motion = { type: 'seq', name: d, sets: d.split('').map(S), win: 8 + 5 * d.length }; o.score = 10 * d.length; }
   o.score += 5 * (o.btns.length - 1);
   return o;
+}
+// a sequence of presses: 'A>4A>6>B>C' (each step a button with an optional direction, or a direction alone; the
+// last step a button). 'A>4A>6>B>C/50' sets its window in frames
+const SEQ_STEP = /^([1-9]?)([A-E]?)$/;
+function parseSeq(raw, r) {
+  let win = BSEQ.win;
+  const w = r.match(/\/(\d+)$/); if (w) { win = +w[1]; r = r.slice(0, w.index); }
+  const steps = r.split('>').map(t => {
+    const m = t.match(SEQ_STEP);
+    if (!m || (!m[1] && !m[2])) throw new Error(`can't read the step "${t}" of "${raw}"`);
+    return { dir: m[1] ? +m[1] : null, b: m[2] || null };
+  });
+  if (steps.length < 2 || !steps[steps.length - 1].b) throw new Error(`a sequence must end with a button: "${raw}"`);
+  const last = steps[steps.length - 1];
+  return { raw, air: false, prox: null, dir: null, hold: false, rel: false, btns: [last.b], score: BSEQ.score + 5 * steps.length,
+    motion: { type: 'btnseq', name: r, steps, win } };
+}
+// a step's direction: back and forward take their upper diagonals (as directional normals do), down all three
+const SEQ_DIR = { 4: S('47'), 6: S('69'), 2: S('123'), 8: S('789'), 5: S('5'), 1: S('1'), 3: S('3'), 7: S('7'), 9: S('9') };
+// the steps, latest first, each strictly before the next, all within the window. A button step is a press of that
+// button (with its direction held then); a direction step is that direction held at some moment between its
+// neighbours. The last step is the press that ends it (at tEnd)
+function btnSeqMatch(h, steps, f, tEnd, win) {
+  const t0 = tEnd - win - 1e-9, D = h.dirs;
+  let cur = tEnd + 1e-9;
+  for (let k = steps.length - 1; k >= 0; k--) {
+    const st = steps[k], set = st.dir ? SEQ_DIR[st.dir] : null;
+    if (st.b) {
+      let hit = null;
+      for (let i = h.ev.length - 1; i >= 0; i--) {
+        const e = h.ev[i];
+        if (e.t > cur) continue;
+        if (e.t < t0) break;
+        if (e.up || e.b !== st.b) continue;
+        if (k === steps.length - 1 && Math.abs(e.t - tEnd) > 1e-9) return false;     // the last step is this press
+        if (set && !set.has(numOf(dirAt(h, e.t), f))) continue;
+        hit = e; break;
+      }
+      if (!hit) return false;
+      cur = hit.t - 1e-9;
+    } else {
+      // the latest moment at or before cur the direction was held
+      let i = lastIdx(D, cur), tau = null;
+      for (; i >= 0; i--) {
+        if (endOf(D, i, cur) < t0) break;
+        if (set.has(numOf(D[i], f))) { tau = Math.min(cur, endOf(D, i, cur)); break; }
+      }
+      if (tau == null || tau < t0) return false;
+      cur = tau - 1e-9;
+    }
+  }
+  return true;
 }
 // the directions a charge's from/to digits stand for
 const CHG = { 4: '147', 6: '369', 2: '123', 8: '789', 1: '1', 3: '3', 7: '7', 9: '9' };
 export function motionMatch(h, mo, f, t) {
   if (!mo) return true;
-  if (mo.type === 'seq') return seqMatch(h, mo.sets, f, t, fr(mo.win), GAP, !!mo.fresh);
+  if (mo.type === 'seq') return seqMatch(h, mo.sets, f, t, fr(mo.win), GAP, !!mo.fresh, !!mo.walk);
   if (mo.type === 'charge') return chargeMatch(h, S(CHG[mo.from]), S(CHG[mo.to]), f, t, mo.need ? fr(mo.need) : undefined);
   if (mo.type === 'spin') return spinMatch(h, f, t, fr(mo.win), mo.turns);
+  if (mo.type === 'btnseq') return btnSeqMatch(h, mo.steps, f, t, fr(mo.win));
   return false;
 }
 // did this button event (a press, or a release for ]X[ commands) complete the command?

@@ -69,6 +69,18 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 - Priority (most specific first) [S]: universal system mechanics (Burst, RC) → follow-ups of the current
   move → ultimates → EX → supers → specials (longer motions first: 720 > 360 > 632146 > 236236 > 41236 > 623 > 236 >
   charge > 22) → throws → Shield → dash → command normals → proximity normals → normals.
+- Button sequences [S] (WRATHFUL_ASCETIC's ultimate): `A>4A>6>B>C` is a run of separate steps, each a press (with
+  the direction held then, if written) or a direction alone, all within 60 frames by default (`/50` sets it); the
+  last step is the press that ends it. They score above every motion. 222 (three taps down) outranks 22. A full
+  circle and a half from back (`6321463214`) is written as a numpad sequence.
+- Forward-walk correction [S] (WRATHFUL_ASCETIC section 34; every fighter, `MOTIONS[623].walk`): walking forward
+  (6 held `WALK` = 8 frames or more) into 236 with the stick back on 6 at the press also reads as 6-2-3: it is the
+  fireball, not the uppercut. The same from down-forward: a 236 rolled from a 3 (after a 3B) reads as 3-2-3; with
+  the stick on 6 at the press and no forward just before that 3, it is the fireball. A quick 6236, a walk into
+  623 ending on 3, the 3-2-3 shortcut pressed on 3 and 6-3-2-3-6 all stay 623.
+- Target combos below motions [S] (WRATHFUL_ASCETIC section 34: target combos rank 13th, after every motion): a
+  target combo continuation carries `prio: -650`, so a motion special typed during the hitstop of a target combo's
+  first hit (5C, then 41236C) is the special; the plain button after it is still the target combo.
 
 ## 4. Universal mechanics
 
@@ -118,6 +130,12 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 | Landing | A fall that ends a hair above the floor (y > 0, falling) lands like any other; before, an air move could keep playing on the ground | Bug fix |
 | Fresh 22 | A 22 motion needs a fresh first down: a down held for a normal that was then released (2A, 2B) is not the start of a 22. Other motions unchanged | [A] owner-requested (2A > 2B read as 22B) |
 | CPU against projectiles | The CPU reads everything of the rival's that hits on its own and is coming at it: shots, creatures (by path: flying, crawling, charging, diving, burrowing, erupting under it), ground shockwaves, drops, and a projectile or summon move still winding up. It estimates when each arrives and how it must be met (guarded low or high, not guardable, jumpable, a spot to step out of), decides once per projectile (Easy 50 %, Normal 80 %, Hard 95 %), and keeps the decision: it guards at the right height and away from where the thing comes from, jumps what runs along the floor (always, for what can't be guarded), steps out of an eruption, and doesn't dash or attack into something about a second away. A held creature is read once it's let go (`aiThreat`, `aiAnswer` in game.js) | [P] owner report: CPUs let projectiles hit at every difficulty |
+| Move data for WRATHFUL_ASCETIC | Documented at the top of `js/engine.js`: `glide` (slides through the rival while `ghostW` lasts, stops at the wall), `fall` / `fallTo: 'behind'`, `onLand`, `float`, `minY`, `lowHp`, `awake`, `prio`, `seqCancel`, `hitY` (each hit's own height band), `grabStates`, `sceneLow` / `lowAt` / `lowMul`, `noRC: 'fail'`, `type: 'move'` and `'vigil'`, aimed shots (`ang`, `angs`), shot durability (`dur`), `boom`, `size`, `oyAt`, `multi.stick`, charge levels (`hold.lv`, `awakeK`), `fcon` (a target combo only on contact), `fxHit`, `area`. First used by Ordeal (`docs/characters/ordeal.md`) | [S], [P] numbers |
+| Hidden ritual (`type: 'vigil'`) | A held command (2+D+E for 60 frames) starts a long sitting (vulnerable); a hit or D ends it ("Ritual broken"), letting go early abandons it; untouched to the end, the fighter is awakened for the round (`awake` moves open, an aura, the HUD tag). Once a round; off with Options → Hidden techniques | [S] |
+| Health aura (`wrath`) | A character can carry an aura that grows as health falls (Ordeal's ash markings and smoke); visual only | [S] |
+| Scenes play out | A cinematic's blows before its last can't knock out (`keep1`): only its last blow ends the round, so the whole scene is seen. A finishing scene with `finWin` plays its own victory (`finShow`) | [A] |
+| Training health | Options in training: Your health Full / 25 % (refills to that; 25 % opens low-health moves) | [S] |
+| Projectile loop | A hit that clears every shot as it lands (a wall break, a scene starting) emptied the list the shot loop was walking; the loop then read an empty slot and stopped the match with an error (seen in a CPU match). The shot, drop, trap and creature loops skip emptied slots and remove by identity | Bug fix |
 
 ### Contact
 
@@ -185,7 +203,7 @@ the command list are computed from the same data, so the move list always matche
 | Phase | Status |
 |---|---|
 | Spec saved, docs | Done |
-| Input parser (`js/input.js`) | Done: 54/54 unit tests |
+| Input parser (`js/input.js`) | Done: 80/80 unit tests |
 | Move data compiler, levels, universal moves, validator (`js/engine.js`) | Done |
 | game.js integration (controls, mechanics) | Done: 55/55 scripted mechanic tests |
 | Frame accounting | Done: measured frame advantage equals the data's on block and on hit (12/12 checks) |
@@ -195,14 +213,15 @@ the command list are computed from the same data, so the move list always matche
 | Dev fighter (`js/testbed.js`) | Done: exercises every feature; not in the roster |
 | First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 133/133 character checks, 55/55 universal checks, CPU matches clean |
 | Dedicated kara macro (optional in the Bulwark spec) | Not done |
-| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m), every grab, throw and catch checked on screenshots |
+| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Ordeal's raw far gaps up to 0.39 m, shown ~0 except two single distances of his spinning kicks, 0.11-0.14 m), every grab, throw and catch checked on screenshots |
 | Key binder (Controls screen, `js/binds.js`) | Done and published: 84/84 unit checks, 33/33 in-browser checks (`bind2.js`) |
-| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); filmed forward, backward and facing left or running |
+| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); filmed forward, backward and facing left or running |
 | CPU against projectiles (owner report) | Done: CPU-vs-CPU (`tests/browser/aiproj.js`): projectiles that reached a CPU landed 88-97 % of the time at every difficulty before; after, Hard 26 %, Normal 30 %, Easy 72 % (most of what still lands is mid-combo or a guard crush); Bulwark's shockwave lands 2-5 times a match (was 5-14). Myriad's suite: a Hard CPU takes at most 1 of 10 stags, serpents or crows |
 | Projectile rule (owner, every fighter) | Done: 7 engine checks (`mech.js`: a second shot waits, hit/blocked/expired shots resolve, supers wait with Tension unspent, a volley is one move, assists don't count), Bulwark's Earthshaker waits on his Rampart Wave (`titan.js`), Myriad's creature checks (`myr.js`), CPU matches never have two out (`projsim.js`) |
 | Creature system, character resource, install, scene props | Done (Myriad): 126/126 character checks cover every creature, one at a time, command, recall, held summons, guard protection, expiry, no infinites, shields and RC against summons |
 | Second owner character: Myriad (spec ID BLACK_MENAGERIE), `docs/characters/myriad.md` | Done: 137/137 character checks; all 13 of the spec's combo routes connect (5 fixed at the owner's request); contact and creature audits clean; CPU matches, including a mirror, clean |
-| Intros and victories | Done for Myriad (an intro and three victories); other characters keep the standard victory pose until they get their own |
+| Third owner character: Ordeal (spec ID WRATHFUL_ASCETIC), `docs/characters/ordeal.md` | Done: 131/131 character checks (every move, the Vigil, the Last Ordeal, input conflicts, both facings, the projectile rule, all 18 of the spec's combo routes, the CPU); 80/80 input unit checks; validator clean; CPU matches clean |
+| Intros and victories | Done for Myriad and Ordeal (an intro and three victories each; Ordeal's Last Ordeal has its own); other characters keep the standard victory pose until they get their own |
 
 ## 7. Testing
 
@@ -232,13 +251,21 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
 - `myr/`: Myriad's checks (137; A = Myriad, B = the second testbed), assembled by `myr/build.sh` from `head`,
   `extra`, `scen`, `extra2`, `extra3`, `combo`, `ai` and `tail` (add `rt` for the route-debugging helpers).
   `croute()` presses each part of a combo when the last one lands; `R` marks a route that must connect.
+- `ordeal/`: Ordeal's checks (131; A = Ordeal, B = the second testbed), assembled by `ordeal/build.sh` from `head`,
+  `scen`, `moves`, `spec`, `rules`, `combo` and `tail`. `route(parts)` presses each part when the last one lands:
+  `wN` waits, `hN` holds a direction, `r` waits until he can act, `fN` until he falls below that height, `wl` until
+  he has landed and can act, `fa` until he can act in the air, `runN` dashes and runs, `B:id` makes the dummy act,
+  `P:SEQ` types a command during the previous hit's hitstop; a trailing `!` doesn't wait for the hit.
+- `ordshot.js`: Ordeal's look and poses at chosen moments (impacts, the pillar, Hand of the Pyre, the Penances).
+- `ut/validate-ordeal.mjs`, `ut/fdtable-ordeal.mjs` (Node): his validator run and his frame table (markdown).
 - `aiproj.js`: CPU against CPU (`PA`, `PB` pick the fighters, `LV` the difficulties): every projectile that
   reaches a CPU, its outcome and what the CPU was doing; ordinary strikes alongside for comparison.
 - `beastct.js`: the creature contact audit: every creature at several distances; raw gap at impact and shown gap
   after the lean (flags anything over 0.05 m).
 - `showfilm.js`: films a character's intro (frame by frame, with `__hold`) and each victory (`__game.show(name, side)`).
 - `contact.js` options: `ONLY=<regex>` audits only matching moves; `BAIR=<height>` puts the dummy in the air (for
-  anti-airs and catches).
+  anti-airs and catches); `AWAKE=1` awakens the fighter (moves only an awakened fighter has). Air moves start
+  above their `minY`; each run waits for the last one's knockdown to end; `area` hits are listed, not measured.
 - `walkfilm.js <fighter> [f|b|fl|dash]`: films a fighter walking (forward, backward, facing left) or dashing,
   frame by frame, with the distance, speed and steps taken; the gait check for every new character.
 - `ut/binds.test.mjs` (Node): the binding rules (defaults, moves, refusals, reset, sanitising saved data).

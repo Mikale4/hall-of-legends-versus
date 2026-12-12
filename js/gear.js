@@ -476,6 +476,89 @@ function myriadGear(M, r) {
   }
 }
 
+// Ordeal (WRATHFUL_ASCETIC): bare to the waist, a fur mantle of dark grey-brown, a mane and beard of ash white, ash
+// markings on the forearms (that burn crimson at low health), a hide sash with an iron buckle and a rope over it,
+// charcoal-indigo trousers torn at the shin, wrapped ankles, bare feet. Round his neck an iron chain strung with seven
+// river stones, the middle one the biggest (it comes off and circles him in the ritual). On his back, shown only when
+// he has awakened, a broken ring crossed by a falling stroke, burning crimson.
+const ASH = 0x8e8a86, ASH_D = 0x6c6864, HIDE = 0x5a4232, HIDE_D = 0x3e2c20, ROPE = 0xa88a5a, ROPE_D = 0x7a6240, TROU = 0x2c2e3c, CHAIN = 0x4a4c52, STONE = 0x6a6660, STONE_D = 0x4c4844, WRAP = 0xc8bca4, EMBER = 0xff3040;
+function ordealGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, skin = r.skin, skinD = shade(skin, 0.82), skinL = tint(skin, 0.12);
+  // the eyes burn: every coloured eye voxel in every expression turns to a crimson glow
+  const eyeSet = new Set([r.eyeC, shade(r.eyeC, 0.5), tint(r.eyeC, 0.4), 0xffffff]);
+  for (const k in P.eyes.variants) { const g = P.eyes.variants[k], up = []; g.each((x, y, z, v) => { if (eyeSet.has(v)) up.push([x, y, z, v === 0xffffff ? glow(0xffb0a0) : glow(EMBER)]); }); for (const [x, y, z, c] of up) g.set(x, y, z, c); }
+  // the muscle: a line under the pectorals, the centre line, three rows of the abdomen, shadow under the arms
+  const chestY = Math.round(Wt + (top - Wt) * 0.62);
+  tor.paint((x, y, z) => z >= 1 && outer(tor, x, y, z) && y >= Wt && y < top, (x, y, z) => {
+    const ax = Math.abs(x);
+    if (y === chestY && ax >= 1 && ax <= r.chestX - 2) return skinD;
+    if (y > chestY && ax <= 1 && x === 0) return skinD;
+    if (y < chestY - 1 && x === 0) return skinD;
+    if (y < chestY - 1 && ax <= 2 && (y - Wt) % 3 === 0) return skinD;
+    if (y > chestY && ax >= 2 && ax <= 4 && y < top - 1) return skinL;
+    return null;
+  });
+  // the fur mantle over the shoulders
+  furMantle(M, r, 0x4e4640);
+  // ash markings on the forearms; a second set, glowing, that the game shows at low health
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX, fa = P['fArm' + n].grid, R = b.foR;
+    const mk = M.part('marks' + n, 'fArm' + n, [ax, r.E, 0]);
+    for (let y = Math.round(r.Wr + 2); y <= r.E - 2; y++) for (const [a0, step] of [[0.3, 0.9], [2.1, 1.1], [4.0, 0.8]]) {
+      const t = a0 + (y - r.Wr) * 0.35 * step, x = Math.round(ax + Math.cos(t) * R), z = Math.round(Math.sin(t) * R);
+      if (fa.get(x, y, z) >= 0) fa.set(x, y, z, (y & 1) ? ASH : ASH_D);
+      mk.set(Math.round(ax + Math.cos(t) * (R + 0.6)), y, Math.round(Math.sin(t) * (R + 0.6)), glow(EMBER));
+    }
+    // a worn binding at each wrist, frayed
+    fa.disc(ax, 0, R + 0.5, r.Wr + 0.5, r.Wr + 2.5, (x, y, z) => (H(x, y, z) < 0.25 ? shade(WRAP, 0.8) : WRAP));
+  }
+  // the hide sash, two rows deep with an iron buckle, a tail hanging at the left hip; a twisted rope above it
+  for (let y = Wt - 3; y <= Wt - 1; y++) hips.paint((x, yy, z) => yy === y && outer(hips, x, yy, z), (x, yy, z) => (z > 1 && Math.abs(x) <= 1 ? (yy === Wt - 2 && x === 0 ? STEEL_D : IRON) : H(x, yy, z) < 0.2 ? HIDE_D : HIDE));
+  const rz = r.frontOf(hips, 0, Wt - 1);
+  for (let a = 0; a < 64; a++) { const t = a / 64 * TAU, x = Math.round(Math.sin(t) * (b.wW + 1.3)), z = Math.round(Math.cos(t) * (b.dW + 1.3)); hips.set(x, Wt, z, (a & 3) < 2 ? ROPE : ROPE_D); }
+  const tail = M.part('sashTail', 'hips', [b.hipW, Wt - 2, rz != null ? rz - 2 : 2]);
+  for (let i = 0; i < 12; i++) for (let w = 0; w <= 1; w++) tail.set(Math.round(b.hipW + 1 + i * 0.12), Wt - 3 - i, (rz != null ? rz - 2 : 2) + w - Math.round(i * 0.15), i > 9 ? HIDE_D : H(i, w, 0) < 0.2 ? HIDE_D : HIDE);
+  // trousers torn at mid-shin, the ankles wrapped, bare feet: the boots are rebuilt as skin
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, cx = s * b.legX, sh = P['shin' + n].grid, bt = Math.round(3 + (r.K - 3) * 0.5) + 1;
+    carve(sh, (x, y) => y <= bt);
+    for (let y = 3; y <= bt; y++) {
+      const t = (y - 3) / (bt - 3), R = b.anR + (b.caR - b.anR) * Math.min(1, t * 1.2);
+      sh.disc(cx, 0, R, y, y, (x, yy, z) => {
+        const tear = bt - 2 + Math.round((H(x, 7, z) - 0.5) * 3);
+        if (yy >= tear) return noise(TROU, x, yy, z, 0.2);
+        if (yy <= 6 && yy >= 4) return (yy & 1) ? WRAP : shade(WRAP, 0.86);
+        return z < 0 ? skinD : skin;
+      });
+    }
+    sh.disc(cx, 0, b.caR + 0.6, bt - 1, bt - 1, (x, y, z) => (H(x, y, z) < 0.45 ? -1 : shade(TROU, 0.85)));     // the ragged hem
+    const ft = P['foot' + n]; if (ft) { const g = ft.grid, up = []; g.each((x, y, z) => up.push([x, y, z])); for (const [x, y, z] of up) g.set(x, y, z, y === 0 ? shade(skin, 0.7) : z >= 5 && y === 1 ? skinD : skin); }
+  }
+  // the chain of stones: an iron chain hanging from the neck in a loop, seven stones on it, the middle one bigger
+  const ch = M.part('chain', 'torso', [0, top, 0]);
+  const pts = [];
+  for (let a = 0; a <= 80; a++) {
+    const t = a / 80 * TAU, front = Math.cos(t) > 0, x = Math.sin(t) * (r.chestX - 0.8);
+    const sag = front ? Math.cos(t) * (top - chestY + 2) : 0, y = top + 1 - sag, z = Math.cos(t) * (b.dC + 0.8) + (front ? 1.2 : -0.6);
+    const zf = front ? Math.max(z, (r.frontOf(tor, Math.round(x), Math.round(y)) ?? z - 1) + 1) : z;
+    pts.push([x, y, zf, t]);
+    ch.set(Math.round(x), Math.round(y), Math.round(zf), (a & 1) ? CHAIN : tint(CHAIN, 0.25));
+  }
+  for (let i = 0; i < 7; i++) {
+    const t = (i - 3) * 0.34, [x, y, z] = pts.reduce((m, p) => Math.abs(p[3] - (t + TAU) % TAU) < Math.abs(m[3] - (t + TAU) % TAU) ? p : m, pts[0]);
+    const big = i === 3, rad = big ? 2.0 : 1.3;
+    ch.ell(x, y - (big ? 1.4 : 0.8), z + 0.6, rad, rad, 0.9, (xx, yy, zz) => (H(xx, yy, zz) < 0.3 ? STONE_D : STONE));
+    if (big) ch.set(Math.round(x), Math.round(y - 1.4), Math.round(z + 1.6), STONE_D);
+  }
+  // the emblem on his back: a broken ring and a stroke falling through it, crimson; hidden until he awakens
+  const cy = Math.round(Wt + (top - Wt) * 0.42), zAt = (x, y) => (r.backOf(tor, x, y) ?? -4) - 1, em = M.part('emblem', 'torso', [0, cy, zAt(0, cy)]);
+  for (let a = 0; a < 64; a++) {
+    const t = a / 64 * TAU; if (t > 0.3 && t < 1.0) continue;                                   // the break in the ring, up and to one side
+    for (const rr of [4.4, 5.2]) { const x = Math.round(Math.sin(t) * rr), y = Math.round(cy + Math.cos(t) * rr); em.set(x, y, zAt(x, y), glow(rr > 5 ? 0xb01828 : EMBER)); }
+  }
+  for (let y = cy - 8; y <= cy + 7; y++) { const x = Math.round((cy + 7 - y) * 0.2 - 1.5); for (const dx of [0, 1]) em.set(x + dx, y, zAt(x + dx, y) - 0.5, glow(y <= cy - 7 ? 0xffd0c0 : dx ? 0xb01828 : 0xff6050)); }
+}
+
 /* ------------------------------------------------------------------ the cast -- */
 // each fighter's look: the PEOPLE description, then what goes on top
 export const LOOKS = {
@@ -501,6 +584,8 @@ export const LOOKS = {
     gear: (M, r) => bulwarkGear(M, r) },
   myriad: { L: { big: true, h: 2, girth: 0.92, skin: 0, hair: 'grey', style: 'ponytail', beard: true, eye: 0xd89a20, shirt: COAT, legs: 0x1c1b22, boots: 0x111014, sleeve: COAT, tunic: false },
     gear: (M, r) => myriadGear(M, r) },
+  ordeal: { L: { big: true, girth: 1.12, skin: 0x7a4430, hair: 0xd6d2cc, style: 'mane', beard: true, eye: 0xd8202e, shirt: 0x7a4430, sleeve: 0x7a4430, legs: TROU, boots: 0x7a4430, tunic: false },
+    gear: (M, r) => ordealGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };

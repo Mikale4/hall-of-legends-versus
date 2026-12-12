@@ -106,6 +106,7 @@ body.duel #duel { display: grid; }
 .dp .dm { min-width: 0; }
 .dp .dn { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .dp.foe .dn { flex-direction: row-reverse; }
+.dp .dn span.stt { color: #c9a8ff; } .dp .dn span.stt.awk { color: #ff5a6a; text-shadow: 0 0 8px rgba(255,48,64,.6); } .dp .dn span.stt:empty { display: none; }
 .dp .dn b { font: 800 22px/1 var(--title); text-shadow: 0 2px 0 rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dp .dn span { font-size: 13px; font-weight: 800; color: var(--sp); text-transform: uppercase; letter-spacing: .06em; flex: none; }
 .dp .dh { position: relative; height: 20px; margin-top: 6px; border-radius: 3px; background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.3); overflow: hidden; transform: skewX(-14deg); }
@@ -198,6 +199,15 @@ body.duel #duel { display: grid; }
 .lb { position: absolute; left: 0; right: 0; height: 0; background: #070504; transition: height .28s ease; pointer-events: none; }
 .lb.t { top: 0; } .lb.b { bottom: 0; }
 body.cine .lb { height: 11vh; }
+/* Ordeal's ultimate: the world drains to ash; each blow a crimson flash that shows them for an instant */
+#veil { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease; background: radial-gradient(ellipse at 50% 55%, #efe9e1 0%, #c9c0b5 55%, #7d746a 100%); }
+#veil svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: drop-shadow(0 0 2px #ff3040); }
+body.ashen #veil { opacity: 1; }
+body.ashen.ashhit #veil { opacity: .22; transition: none; background: #3a0610; }
+body.ashen.ashhit #veil svg, body.ashwhite #veil svg { opacity: 1; }
+body.ashen.ashhit #view { filter: grayscale(1) contrast(3) brightness(.85); }
+body.ashwhite #veil { opacity: 1; transition: none; background: radial-gradient(ellipse at 50% 55%, #ffffff 0%, #ffd6cc 40%, #d0202e 100%); }
+@media (prefers-reduced-motion: reduce) { body.ashen.ashhit #view { filter: none; } body.ashen.ashhit #veil { opacity: .7; } }
 body.cine #top, body.cine #ctl, body.cine #keys { opacity: 0; transition: opacity .2s; }
 #artcard { position: absolute; left: 0; bottom: 14vh; display: flex; align-items: center; gap: 14px; padding: 12px 26px 12px 14px; max-width: min(640px, 94vw); background: linear-gradient(90deg, rgba(20,40,80,.95), rgba(20,40,80,.0)); border-left: 5px solid var(--ally); opacity: 0; transform: translateX(-60px); transition: opacity .25s, transform .3s ease-out; pointer-events: none; }
 #artcard.foe { left: auto; right: 0; flex-direction: row-reverse; text-align: right; background: linear-gradient(270deg, rgba(90,20,16,.95), rgba(90,20,16,0)); border-left: 0; border-right: 5px solid var(--foe); padding: 12px 14px 12px 26px; transform: translateX(60px); }
@@ -589,6 +599,7 @@ kbd.nokey { color: var(--dim); }
 </head>
 <body class="menu scr-title">
 <canvas id="view" aria-label="The arena"></canvas>
+<div id="veil" aria-hidden="true"><svg id="ashcrack" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
 <div id="hud">
   <div id="floats"></div>
   <div class="lb t"></div><div class="lb b"></div>

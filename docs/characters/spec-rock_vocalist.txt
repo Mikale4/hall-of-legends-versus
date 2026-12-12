@@ -1,0 +1,3190 @@
+Create a fully playable female rushdown character for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character combines aggressive close-range combat, branching rekka attacks, high-low mix-ups, tracking energy projectiles, explosive musical effects, aerial repositioning, and delayed offensive setups.
+
+She is an energetic supernatural rock vocalist who transforms sound, emotion, and musical rhythm into physical attacks.
+
+Her gameplay should be immediately accessible while offering substantial depth through pressure routing, delayed attacks, conditioning, resource management, and positioning.
+
+She should be one of the most offensively oppressive characters on the roster.
+
+Her defining feature is a branching rekka system that allows her to repeatedly choose between overheads, lows, mids, pressure resets, movement options, and powerful finishers.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create an adult female performer approximately 5 feet 7 inches tall.
+
+She possesses an athletic physique, expressive movement, and an immediately recognizable silhouette.
+
+Her appearance combines alternative rock fashion, gothic stage performance, romantic symbolism, and supernatural musical energy.
+
+PHYSICAL CHARACTERISTICS
+
+- Athletic and agile build.
+- Defined legs.
+- Narrow waist.
+- Expressive facial features.
+- Bright turquoise eyes.
+- Long eyelashes.
+- A highly expressive smile.
+- Light freckles across her cheeks.
+- Small pointed canine teeth visible during certain expressions.
+- Black star-shaped markings beneath one eye.
+
+HAIR
+
+Her hair should be predominantly deep violet with bright coral-red highlights.
+
+It is styled into a messy, asymmetrical shoulder-length cut with one longer braided section.
+
+Several strands should react dynamically to movement.
+
+During powerful attacks, her hair rises slightly and the colored sections become luminous.
+
+She wears two oversized black metallic hair clips shaped like broken musical notes.
+
+CLOTHING
+
+Her costume should resemble an extravagant punk-rock concert outfit.
+
+Upper body:
+
+- Cropped black leather performance jacket.
+- Fitted crimson stage top.
+- Asymmetrical shoulder decorations.
+- Silver chains.
+- Decorative heart-shaped buckles.
+- A black choker with a luminous musical-note pendant.
+
+Lower body:
+
+- Layered asymmetrical crimson and black performance skirt.
+- Fitted black shorts underneath.
+- One patterned stocking.
+- One reinforced thigh-high performance boot.
+- Heavy platform combat boots.
+- Several colorful ribbon decorations.
+
+Arms:
+
+- Fingerless gloves.
+- Spiked decorative bracelets.
+- One oversized forearm-mounted sound amplifier.
+- Brightly painted fingernails.
+
+ACCESSORIES
+
+- A floating collection of miniature supernatural speakers.
+- A decorative belt containing glowing musical capsules.
+- Heart-shaped metal ornaments.
+- A compact wireless microphone.
+- Several torn concert ribbons.
+
+Her costume should communicate an energetic performer who treats every battle like a live concert.
+
+==================================================
+2. SIGNATURE EQUIPMENT
+==================================================
+
+Her primary combat equipment is a supernatural musical instrument called the HEARTBREAKER.
+
+The Heartbreaker resembles a large asymmetrical electric guitar combined with a portable sound amplifier.
+
+It should have an exaggerated fantasy silhouette.
+
+Visual features:
+
+- Black and crimson body.
+- A luminous heart-shaped central speaker.
+- Six glowing energy strings.
+- Silver ornamental framing.
+- Jagged decorative edges.
+- A long neck decorated with musical symbols.
+- Animated equalizer lights.
+- Floating energy fragments surrounding its body.
+
+Its supernatural functions include:
+
+- Producing concentrated sound projectiles.
+- Generating physical shockwaves.
+- Creating short-range energy eruptions.
+- Producing delayed musical detonations.
+- Amplifying her voice.
+- Creating temporary sound platforms.
+- Generating musical-note-shaped projectiles.
+
+During ordinary movement, the instrument rests against her shoulder or floats beside her.
+
+During combat, she swings it, strums it, performs with it, and releases supernatural sound energy.
+
+The instrument should feel exaggerated, theatrical, and extremely expressive.
+
+==================================================
+3. PERSONALITY
+==================================================
+
+She is energetic, affectionate, impulsive, overly dramatic, enthusiastic, and hopelessly romantic.
+
+She loves performing, meeting new people, and convincing others to join her musical group.
+
+She considers every confrontation an opportunity to gain another fan.
+
+Personality traits:
+
+- Extremely talkative.
+- Cheerful.
+- Flirtatious.
+- Optimistic.
+- Easily distracted.
+- Emotionally expressive.
+- Competitive.
+- Occasionally insecure.
+- Fiercely loyal.
+- Surprisingly determined.
+
+She becomes emotionally invested in opponents almost immediately.
+
+She may dramatically interpret ordinary interactions as romantic gestures.
+
+She also possesses a much more intense stage persona that appears during powerful attacks.
+
+During certain techniques, her expression changes from cheerful excitement to aggressive rock-star intensity.
+
+IDLE ANIMATIONS
+
+- Bounces rhythmically on her feet.
+- Strums her instrument.
+- Hums a short melody.
+- Adjusts her jacket.
+- Waves toward an imaginary audience.
+- Creates a small floating heart with her fingers.
+- Checks her microphone.
+- Attempts a dramatic performance pose.
+- Briefly loses her balance before recovering.
+
+INTRO ANIMATION
+
+The stage briefly darkens.
+
+Several floating speakers appear.
+
+A spotlight illuminates her.
+
+She performs a short musical riff before pointing toward the opponent.
+
+She smiles, introduces herself dramatically, and assumes her fighting stance.
+
+VICTORY ANIMATIONS
+
+- Performs an exaggerated guitar solo.
+- Blows a kiss toward the camera.
+- Signs an imaginary autograph.
+- Attempts to recruit her defeated opponent.
+- Celebrates with her floating speakers.
+- Falls backward dramatically after an exhausting performance.
+
+LOW-HEALTH ANIMATION
+
+When below 25% health, her breathing becomes heavier.
+
+She briefly looks frustrated before smiling and raising her instrument again.
+
+Her energy effects become more unstable.
+
+This visual change does not automatically grant statistical bonuses.
+
+==================================================
+4. GAMEPLAY STATISTICS
+==================================================
+
+Health: 9,500
+Reference average health: 10,000
+
+Damage: 8/10
+Defense: 5/10
+Mobility: 8/10
+Attack range: 8/10
+Pressure: 10/10
+Mix-ups: 10/10
+Projectile control: 8/10
+Air combat: 7/10
+Setplay: 9/10
+Execution difficulty: 5/10
+Advanced optimization difficulty: 8/10
+
+Walk speed: Medium-fast
+Forward dash: Fast continuous run
+Backdash: Fast
+Jump height: Medium
+Jump speed: Fast
+Super jump: Available
+Double jump: Available
+Forward air dash: Available
+Backward air dash: Available
+
+Maximum additional aerial movement actions: One.
+
+She may choose either a double jump or an air dash during an ordinary airborne state.
+
+Her unique movement specials may alter her trajectory independently under their designated limitations.
+
+Her movement should feel energetic, slightly exaggerated, and unpredictable.
+
+==================================================
+5. UNIVERSAL CONTROL SCHEME
+==================================================
+
+Use standard numpad notation while facing right.
+
+7 8 9
+4 5 6
+1 2 3
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+66 = Forward Dash
+44 = Backdash
+7/8/9 = Jump
+27/28/29 = Super Jump
+
+236 = Quarter-circle forward
+214 = Quarter-circle backward
+623 = Dragon-punch motion
+41236 = Half-circle forward
+63214 = Half-circle backward
+22 = Down, down
+
+j. = Airborne
+[Button] = Hold button
+]Button[ = Release button
+jc = Jump cancel
+djc = Double-jump cancel
+
+Enhanced specials generally use the corresponding motion + A+C.
+
+Enhanced specials cost 25% meter.
+
+Standard supers cost 50%.
+Ultimate attacks cost 100%.
+Roman Cancel costs 50%.
+
+Preserve the existing universal mechanics:
+
+- Shield.
+- Shield Counter.
+- Faultless Defense.
+- Burst.
+- Reverse Beat.
+- Roman Cancel.
+- Jump Cancel.
+- Super Jump.
+- Air Dash.
+- Double Jump.
+- Wall Splat.
+- Wall Break.
+- Counter Hit.
+- Guard damage.
+- Hitstop.
+- Damage scaling.
+- Hitstun deterioration.
+- Ground recovery.
+- Air recovery.
+
+All proposed frame values assume 60 FPS.
+
+==================================================
+6. CORE COMBAT IDENTITY
+==================================================
+
+This character should possess four primary gameplay pillars.
+
+PILLAR ONE — BRANCHING REKKA PRESSURE
+
+Her signature attack is a multi-stage special that allows the player to select different follow-up attacks.
+
+These include:
+
+- Fast overheads.
+- Low attacks.
+- Forward-moving mids.
+- Pressure resets.
+- Delayed attacks.
+- Heavy finishers.
+- Movement feints.
+
+The player should be able to change the sequence according to the opponent's defensive habits.
+
+PILLAR TWO — TRACKING ENERGY PROJECTILES
+
+Her musical projectiles can travel horizontally, vertically, or diagonally.
+
+Certain projectiles can change direction once to pursue the opponent's position.
+
+These projectiles allow her to approach behind delayed coverage.
+
+PILLAR THREE — EXPLOSIVE MOVEMENT
+
+She possesses movement specials that launch her through the air using supernatural sound waves.
+
+She can:
+
+- Leap over opponents.
+- Reposition behind opponents.
+- Create delayed ground attacks.
+- Change aerial momentum.
+- Establish ambiguous landing pressure.
+
+PILLAR FOUR — RHYTHM AND SETPLAY
+
+Her musical abilities create delayed attacks and pressure opportunities.
+
+Successfully varying her offensive sequences builds a character-specific resource that improves her performance.
+
+==================================================
+7. STANDING NORMAL ATTACKS
+==================================================
+
+5A — Sound Check
+
+Startup: 5 frames
+Damage: 280
+
+A quick forward strike using her microphone.
+
+Properties:
+
+- Fastest standing attack.
+- Chains into itself.
+- Special cancellable.
+- Excellent defensive interruption.
+- Reliable pressure starter.
+
+--------------------------------------------------
+
+5A > 5A — Double Check
+
+Startup: 6 frames
+Damage: 300
+
+A second microphone strike.
+
+Properties:
+
+- Moves forward slightly.
+- Greater reach than the first attack.
+- Chains into medium and heavy normals.
+- Special cancellable.
+
+--------------------------------------------------
+
+5A > 5A > 5A — Rising Chorus
+
+Startup: 10 frames
+Damage: 550
+
+She swings her instrument upward.
+
+Properties:
+
+- Launches the opponent slightly.
+- Jump cancellable on hit.
+- Can transition into her rekka special.
+- Punishable when the full sequence is blocked.
+
+--------------------------------------------------
+
+5B — Opening Riff
+
+Startup: 8 frames
+Damage: 550
+
+A horizontal swing using the neck of her instrument.
+
+Properties:
+
+- Excellent mid-range reach.
+- Advances forward slightly.
+- Special cancellable.
+- Jump cancellable on hit.
+- Primary grounded combo starter.
+
+--------------------------------------------------
+
+CLOSE 5B — Heartbeat
+
+Automatically selected when performed within close proximity.
+
+Startup: 7 frames
+Damage: 650
+Block advantage: +2 frames
+
+She strikes upward with the body of her instrument.
+
+Properties:
+
+- Excellent close-range pressure.
+- High hitstun.
+- Can chain into all eligible medium and heavy normals.
+- Jump cancellable.
+- Special cancellable.
+- Strong rekka starter.
+
+Use proximity detection to select close 5B automatically.
+
+--------------------------------------------------
+
+5C — Heavy Metal
+
+Startup: 13 frames
+Damage: 900
+
+A powerful horizontal swing with the entire instrument.
+
+Properties:
+
+- Long horizontal reach.
+- Strong knockback.
+- Causes stagger on counter hit.
+- Special cancellable on contact.
+- Significant recovery on whiff.
+
+--------------------------------------------------
+
+5[C] — Stadium Breaker
+
+Maximum charge: 40 frames
+Damage: 1,250
+
+She winds up dramatically before releasing a powerful amplified strike.
+
+Properties:
+
+- Increased guard damage.
+- Greater horizontal reach.
+- Causes wall bounce on successful hit.
+- Causes extended wall splat on counter hit.
+- Can destroy ordinary single-hit projectiles during active frames.
+- Vulnerable while charging.
+
+--------------------------------------------------
+
+5E — Heartbreaker Heel
+
+Startup: 22 frames
+Damage: 750
+
+A universal overhead Dust attack.
+
+She raises one leg and delivers an exaggerated downward heel strike.
+
+Must be blocked standing.
+
+--------------------------------------------------
+
+5[E] — Stage Launch
+
+Charged Dust launcher.
+
+An eruption of musical energy launches the opponent.
+
+Initiates the universal Dust aerial sequence.
+
+==================================================
+8. CROUCHING NORMAL ATTACKS
+==================================================
+
+2A — Low Note
+
+Startup: 5 frames
+Damage: 250
+
+A quick crouching microphone strike.
+
+Properties:
+
+- Hits mid.
+- Chains into itself.
+- Special cancellable.
+- Excellent defensive interruption.
+
+--------------------------------------------------
+
+2B — Ankle Biter
+
+Startup: 7 frames
+Damage: 500
+
+A quick crouching kick.
+
+Properties:
+
+- Hits low.
+- Low-profile posture.
+- Special cancellable.
+- Chains into standing medium and heavy attacks.
+- Primary low pressure starter.
+
+--------------------------------------------------
+
+2C — Rising Feedback
+
+Startup: 12 frames
+Damage: 800
+
+An upward swing with her instrument.
+
+Properties:
+
+- Anti-air launcher.
+- Large vertical hitbox.
+- Launches grounded opponents.
+- Jump cancellable on hit.
+- Strong counter-hit reward.
+
+--------------------------------------------------
+
+2E — Sweeping Melody
+
+Startup: 13 frames
+Damage: 800
+
+She swings the lower portion of her instrument along the ground.
+
+Properties:
+
+- Hits low.
+- Hard knockdown.
+- Excellent horizontal reach.
+- Enables delayed musical setups.
+- Special cancellable on hit into designated setplay attacks.
+
+==================================================
+9. COMMAND NORMALS
+==================================================
+
+6A — Mic Drop Uppercut
+
+Startup: 8 frames
+Damage: 500
+
+An upward microphone-assisted strike.
+
+Properties:
+
+- Universal anti-air.
+- Upper-body invulnerability.
+- Special cancellable.
+- Effective against airborne approaches.
+
+--------------------------------------------------
+
+6B — Spotlight Kick
+
+Startup: 13 frames
+Damage: 650
+
+A forward-moving high kick.
+
+Properties:
+
+- Closes distance.
+- Avoids certain low attacks after takeoff.
+- Special cancellable.
+- Useful for pressure resets.
+- Strong counter-hit conversions.
+
+--------------------------------------------------
+
+6C — Headliner Hammer
+
+Startup: 21 frames
+Damage: 950
+
+She raises her instrument above her head and swings it downward.
+
+Properties:
+
+- Overhead.
+- High guard damage.
+- Causes ground bounce on counter hit.
+- Moves forward during startup.
+- Special cancellable on hit.
+- Cannot normally combo from light attacks.
+
+--------------------------------------------------
+
+4B — Backstage Kick
+
+Startup: 10 frames
+Damage: 550
+
+A retreating side kick.
+
+Properties:
+
+- Creates separation.
+- Useful against advancing opponents.
+- Can cancel into tracking projectiles.
+- Excellent whiff-punishing tool.
+
+--------------------------------------------------
+
+4C — Spin Cycle
+
+Startup: 16 frames
+Damage: 900
+
+She spins with her instrument extended outward.
+
+Properties:
+
+- Hits slightly behind her body.
+- Useful against cross-ups.
+- Causes stagger on counter hit.
+- Special cancellable.
+- Punishable on whiff.
+
+--------------------------------------------------
+
+3B — Sliding Solo
+
+Startup: 11 frames
+Damage: 550
+
+An advancing low slide.
+
+Properties:
+
+- Hits low.
+- Travels farther than 2B.
+- Can move beneath designated high projectiles.
+- Special cancellable on hit.
+- Punishable when blocked at close range.
+
+--------------------------------------------------
+
+3C — Rising Star
+
+Startup: 14 frames
+Damage: 850
+
+An upward instrument swing accompanied by a small energy eruption.
+
+Properties:
+
+- Launches grounded opponents.
+- Excellent corner conversion tool.
+- Jump cancellable.
+- Strong counter-hit reward.
+
+--------------------------------------------------
+
+6E — Kiss of Feedback
+
+Startup: 17 frames
+Damage: 600
+
+She blows a concentrated heart-shaped sound wave at close range.
+
+Properties:
+
+- Short-range disjointed energy attack.
+- Creates substantial pushback.
+- Causes stagger on counter hit.
+- Can cancel into selected projectile attacks.
+- Does not travel independently beyond its designated range.
+
+--------------------------------------------------
+
+4E — Stage Fright
+
+Startup: 9 frames
+
+She performs a dramatic backward evasive movement.
+
+Properties:
+
+- Brief upper-body strike evasion.
+- Vulnerable to lows and throws.
+- Can transition into selected projectiles.
+- Cannot activate during hitstun or blockstun.
+
+==================================================
+10. AERIAL NORMAL ATTACKS
+==================================================
+
+j.A — Air Check
+
+Startup: 5 frames
+Damage: 250
+
+A fast airborne microphone strike.
+
+Properties:
+
+- Excellent air-to-air.
+- Chains into itself.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.B — Flying Kiss
+
+Startup: 7 frames
+Damage: 500
+
+A horizontal airborne kick.
+
+Properties:
+
+- Wide horizontal hitbox.
+- Cross-up potential.
+- Reliable jump-in.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.C — Falling Headliner
+
+Startup: 11 frames
+Damage: 850
+
+A powerful downward instrument swing.
+
+Properties:
+
+- Large downward hitbox.
+- Excellent jump-in.
+- Causes downward knockback.
+- Causes ground bounce on counter hit.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.E — Aerial Encore
+
+Startup: 12 frames
+Damage: 800
+
+She spins in the air and releases a horizontal sound burst.
+
+Properties:
+
+- Sends the opponent toward the wall.
+- Causes wall splat near the corner.
+- Strong horizontal reach.
+- Useful for aerial positioning.
+
+--------------------------------------------------
+
+j.2A — Descending Note
+
+Startup: 6 frames
+Damage: 300
+
+A quick downward microphone strike.
+
+Useful for interrupting opponents directly beneath her.
+
+--------------------------------------------------
+
+j.2B — Diving Diva
+
+Startup: 10 frames
+Damage: 550
+
+A downward diagonal kick.
+
+Properties:
+
+- Accelerates descent.
+- Changes aerial trajectory.
+- Limited to once per jump.
+- Excellent for varying jump-in timing.
+
+--------------------------------------------------
+
+j.2C — Amplifier Crash
+
+Startup: 15 frames
+Damage: 900
+
+She positions her instrument beneath her before descending rapidly.
+
+Properties:
+
+- Steep downward movement.
+- Causes ground bounce on counter hit.
+- Creates a small landing shockwave.
+- Punishable when poorly spaced.
+- Limited to once per jump.
+
+--------------------------------------------------
+
+j.6C — Crowd Surfer
+
+Startup: 13 frames
+Damage: 750
+
+A forward-moving airborne instrument strike.
+
+Properties:
+
+- Carries both fighters horizontally.
+- Excellent corner carry.
+- Consumes remaining air-dash availability.
+- Special cancellable.
+
+==================================================
+11. TARGET COMBINATIONS
+==================================================
+
+LIGHT COMBINATION
+
+5A > 5A > 5A
+
+Sound Check > Double Check > Rising Chorus
+
+A beginner-friendly sequence that launches slightly.
+
+--------------------------------------------------
+
+MEDIUM COMBINATION
+
+Close 5B > 5B > 5C
+
+Heartbeat > Opening Riff > Heavy Metal
+
+Reliable basic pressure combination.
+
+--------------------------------------------------
+
+LOW COMBINATION
+
+2A > 2B > 5B
+
+Quick low hit-confirm sequence.
+
+--------------------------------------------------
+
+HEAVY COMBINATION
+
+5C > 6C
+
+Heavy Metal > Headliner Hammer
+
+A dedicated heavy-strike sequence.
+
+The second attack contains an interruptible gap on block.
+
+--------------------------------------------------
+
+ADVANCING COMBINATION
+
+6B > 5B
+
+Spotlight Kick > Opening Riff
+
+Useful for closing distance.
+
+--------------------------------------------------
+
+AERIAL COMBINATION
+
+j.A > j.B > j.C > j.E
+
+A straightforward airborne damage sequence.
+
+These strings should coexist with normal Reverse Beat routes.
+
+Manual routes should offer greater optimization potential.
+
+==================================================
+12. NORMAL THROWS
+==================================================
+
+B+C — Surprise Embrace
+
+Damage: 1,300
+
+She enthusiastically grabs the opponent before sending them forward with an amplified sound burst.
+
+Properties:
+
+- Hard knockdown.
+- Leaves the opponent within setplay range.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+4B+C — Backstage Pass
+
+Damage: 1,350
+
+She spins the opponent around before throwing them behind her.
+
+Properties:
+
+- Side switch.
+- Useful for escaping the corner.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+j.B+C — Falling Romance
+
+Damage: 1,300
+
+An aerial capture followed by an exaggerated spinning descent.
+
+Properties:
+
+- Ends in knockdown.
+- Maintains close-range pressure.
+- Follows universal air-throw rules.
+
+==================================================
+13. SIGNATURE SPECIAL — NEVER-ENDING CHORUS
+==================================================
+
+Input: 214+B
+
+This is her defining gameplay mechanic.
+
+Create a branching rekka system that allows the player to choose between multiple follow-up attacks.
+
+She performs an advancing horizontal strike with her instrument before entering Chorus State.
+
+INITIAL ATTACK — OPENING VERSE
+
+Input: 214+B
+
+Startup: 14 frames
+Damage: 650
+Block advantage without follow-up: -5 frames
+
+Properties:
+
+- Advances forward.
+- Hits mid.
+- Can combo from eligible medium and heavy attacks.
+- Enters Chorus State on hit or block.
+- Does not enter Chorus State on whiff.
+- Allows manually selected follow-ups.
+- Can delay individual follow-ups within designated windows.
+
+CHORUS STATE
+
+During Chorus State, the player may select:
+
+A = Overhead attack
+B = Low attack
+C = Heavy finishing attack
+E = Pressure reset
+6 = Advancing movement
+4 = Retreating movement
+
+The player may choose different follow-ups according to the opponent's defensive behavior.
+
+The system should feel responsive and easy to understand.
+
+==================================================
+14. REKKA FOLLOW-UP — HIGH NOTE
+==================================================
+
+Input: A during Chorus State
+
+Startup: 18 frames
+Damage: 500
+
+She lifts her instrument above her head before delivering a quick downward strike.
+
+Properties:
+
+- Overhead.
+- Must be blocked standing.
+- Moves forward slightly.
+- Can transition into another Chorus follow-up.
+- Can be delayed.
+- Causes additional hitstun on counter hit.
+- Provides a recognizable overhead animation.
+
+Block advantage without further follow-up: -6 frames.
+
+When performed after the initial attack, allow a defensive gap appropriate to the preceding blockstun.
+
+The opponent should be able to challenge predictable overhead sequences with appropriate defensive options.
+
+==================================================
+15. REKKA FOLLOW-UP — LOW NOTE
+==================================================
+
+Input: B during Chorus State
+
+Startup: 14 frames
+Damage: 450
+
+She crouches and performs a quick sweeping kick.
+
+Properties:
+
+- Hits low.
+- Must be blocked crouching.
+- Advances forward slightly.
+- Can transition into another Chorus follow-up.
+- Can be delayed.
+- Excellent against opponents anticipating overheads.
+
+Block advantage without further follow-up: -7 frames.
+
+The low animation should be visually distinct from High Note.
+
+==================================================
+16. REKKA FOLLOW-UP — FINAL CHORD
+==================================================
+
+Input: C during Chorus State
+
+Startup: 11 frames
+Damage: 900
+
+She delivers a heavy horizontal instrument strike accompanied by an explosive sound burst.
+
+Properties:
+
+- Hits mid.
+- Fastest damaging Chorus follow-up.
+- Can be used to catch opponents attempting to interrupt slower branches.
+- Causes knockdown.
+- Causes wall bounce on counter hit.
+- Creates substantial pushback.
+- Ends Chorus State.
+
+Block advantage: -9 frames.
+
+Final Chord should be relatively difficult to punish when correctly spaced.
+
+At close range, sufficiently fast attacks should punish it.
+
+==================================================
+17. REKKA FOLLOW-UP — REPEAT THE CHORUS
+==================================================
+
+Input: E during Chorus State
+
+Startup: 20 frames
+Damage: 550
+
+She spins her instrument around and performs a new advancing mid strike.
+
+Properties:
+
+- Advances toward the opponent.
+- Resets the available High Note and Low Note branches.
+- Restarts the Chorus follow-up structure.
+- Contains an intentionally interruptible gap.
+- Loses to well-timed fast attacks.
+- Can be Shielded.
+- Can be delayed.
+
+Block advantage after successful completion: +1 frame.
+
+The reset must never create an uninterrupted infinite blockstring.
+
+After the reset successfully connects with the opponent or their guard, restore one additional pair of high-low branch opportunities.
+
+Each ordinary Chorus sequence may contain a maximum of two successful resets.
+
+A third reset requires the character's special resource.
+
+==================================================
+18. REKKA MOVEMENT FOLLOW-UPS
+==================================================
+
+ADVANCING FEINT
+
+Input: Tap 6 during Chorus State
+
+She takes a sudden step forward while pretending to begin another strike.
+
+Properties:
+
+- No direct damage.
+- Closes distance.
+- Ends Chorus State.
+- Allows a delayed normal throw.
+- Allows a new pressure sequence.
+- Vulnerable during movement.
+- Cannot immediately create an unavoidable throw.
+
+--------------------------------------------------
+
+RETREATING FEINT
+
+Input: Tap 4 during Chorus State
+
+She jumps backward a short distance.
+
+Properties:
+
+- Ends Chorus State.
+- Creates separation.
+- Can bait defensive attacks.
+- Allows selected projectile cancels.
+- Vulnerable to long-reaching attacks.
+
+--------------------------------------------------
+
+EMPTY ENDING
+
+Input: No follow-up
+
+Allow Chorus State to expire naturally.
+
+This allows the player to condition opponents and vary pressure timing.
+
+Recovery should correspond to the last performed attack.
+
+==================================================
+19. REKKA SYSTEM RULES
+==================================================
+
+Implement the following limits.
+
+Every Chorus State begins with Opening Verse.
+
+After Opening Verse, allow up to two high or low branches before a finisher, reset, or exit is required.
+
+Example:
+
+214B > A > B > C
+
+Opening Verse > Overhead > Low > Finisher
+
+Alternative:
+
+214B > B > A > C
+
+Opening Verse > Low > Overhead > Finisher
+
+Alternative:
+
+214B > B > B > E > A > C
+
+Opening Verse > Low > Low > Reset > Overhead > Finisher
+
+Alternative:
+
+214B > A > A > E > B > B > C
+
+Opening Verse > Overhead > Overhead > Reset > Low > Low > Finisher
+
+Alternative:
+
+214B > A > 6 > delayed B+C
+
+Opening Verse > Overhead > Forward Feint > Throw Attempt
+
+Allow same-branch repetition within the two-branch limit.
+
+Repeated branches should receive small additional damage-scaling penalties.
+
+INITIAL FOLLOW-UP WINDOW
+
+Open approximately 6 frames before the initial strike finishes its active hitstop.
+
+Continue accepting follow-ups through approximately 18 frames of designated recovery.
+
+Adjust these windows to the actual combat engine.
+
+DELAY MECHANIC
+
+The player may delay the next branch for approximately 12 additional frames.
+
+A delayed attack should catch opponents who automatically challenge the earliest timing.
+
+A delayed attack must also become more vulnerable to interruption.
+
+BLOCKSTRING RULES
+
+- High Note and Low Note should create distinct defensive situations.
+- Final Chord should punish inappropriate interruption attempts.
+- Repeat the Chorus must contain a consistent challenge window.
+- The entire rekka cannot function as a permanent true blockstring.
+- The opponent must have meaningful opportunities to escape.
+- Successful Shield should interrupt the continuation according to universal rules.
+
+HIT CONFIRM RULES
+
+On hit, the opening attack and selected branches should provide enough hitstun to support their intended true combo routes.
+
+A reset should generally operate as renewed pressure instead of a guaranteed combo extension.
+
+Apply additional scaling when extending through multiple Chorus branches.
+
+==================================================
+20. ENHANCED REKKA — SOLD-OUT SHOW
+==================================================
+
+Input: 214+A+C
+
+Cost: 25%
+
+She enters an enhanced Chorus sequence with an explosion of musical energy.
+
+Startup: 11 frames
+Initial damage: 800
+
+Properties:
+
+- Faster initial attack.
+- Greater forward movement.
+- Improved hitstun.
+- Reduced pushback during successful combinations.
+- Allows three high-low branches before a required finisher or reset.
+- Enhanced Final Chord causes wall bounce.
+- Allows one additional pressure reset.
+
+Enhanced High Note:
+
+Startup: 17 frames.
+Damage: 600.
+
+Enhanced Low Note:
+
+Startup: 13 frames.
+Damage: 550.
+
+Enhanced Final Chord:
+
+Damage: 1,100.
+
+Enhanced Repeat the Chorus:
+
+Improved forward movement.
+
+The reset must remain interruptible.
+
+The enhanced version should improve offensive flexibility without creating unavoidable high-low sequences.
+
+==================================================
+21. SPECIAL MOVE — LOVESICK MELODY
+==================================================
+
+Input: 236+A/B/C
+Airborne input: j.236+A/B/C
+
+She strums her instrument and releases a heart-shaped musical energy projectile.
+
+The projectile travels along a predetermined initial path before changing direction once toward the opponent's sampled position.
+
+This is her primary neutral-control technique.
+
+--------------------------------------------------
+
+A VERSION — STRAIGHT MELODY
+
+Input: 236+A
+
+Startup: 16 frames
+Damage: 650
+
+Properties:
+
+- Travels horizontally.
+- Moderate projectile speed.
+- Excellent grounded coverage.
+- If the initial trajectory misses, the projectile may redirect once toward the opponent.
+- Useful for covering forward movement.
+
+--------------------------------------------------
+
+B VERSION — RISING MELODY
+
+Input: 236+B
+
+Startup: 18 frames
+Damage: 700
+
+Properties:
+
+- Travels diagonally upward.
+- Covers airborne approaches.
+- Can redirect downward toward the opponent's sampled position.
+- Excellent against opponents who repeatedly jump.
+
+--------------------------------------------------
+
+C VERSION — FALLING MELODY
+
+Input: 236+C
+
+Startup: 21 frames
+Damage: 750
+
+She sends the projectile in a high arc.
+
+Properties:
+
+- Initially travels upward.
+- Changes direction toward the opponent after a short delay.
+- Can cover an advancing approach.
+- Provides delayed overhead-space coverage.
+- The projectile itself hits mid and can be blocked standing or crouching.
+
+--------------------------------------------------
+
+AIRBORNE VERSIONS
+
+j.236A:
+
+Fires horizontally.
+
+j.236B:
+
+Fires diagonally downward.
+
+j.236C:
+
+Fires a slower arcing projectile that redirects once.
+
+Airborne projectiles briefly alter her momentum.
+
+Limit ordinary airborne projectile use to once per jump.
+
+--------------------------------------------------
+
+TRACKING RULES
+
+Each projectile may redirect only once.
+
+The target position should be sampled at a predetermined point during the projectile's movement.
+
+After redirecting, the projectile travels toward that recorded position.
+
+Do not continuously update its target.
+
+The projectile must not reverse direction indefinitely.
+
+Ordinary projectiles disappear when:
+
+- They collide with an eligible target.
+- They are destroyed by another attack.
+- They reach their maximum lifetime.
+- They leave the designated stage boundary.
+
+Only one standard tracking projectile may remain active at a time.
+
+Provide a visible sparkle and musical sound immediately before the direction change.
+
+--------------------------------------------------
+
+ENHANCED VERSION — BEAUTIFUL DISASTER
+
+Input: 236+A+C
+Airborne input: j.236+A+C
+
+Cost: 25%
+Startup: 13 frames
+Damage: 1,250 total
+
+Releases two musical projectiles at slightly different angles.
+
+Properties:
+
+- Greater screen coverage.
+- Each projectile redirects once independently.
+- Improved hitstun.
+- Can extend combinations.
+- Increased projectile durability.
+- Excellent pressure coverage.
+
+Prevent simultaneous projectile arrangements that create unavoidable guard situations.
+
+==================================================
+22. SPECIAL MOVE — STAGE DIVE
+==================================================
+
+Input: 214+A
+Airborne input: j.214+A
+
+She generates a small supernatural sound capsule and uses its energy eruption to launch herself through the air.
+
+The capsule remains at its original location for a brief period before releasing a delayed musical shockwave.
+
+This is her primary repositioning and setplay special.
+
+GROUND VERSION
+
+Startup: 15 frames
+Landing recovery: 8 frames
+
+She flips diagonally forward.
+
+The capsule remains behind her.
+
+After approximately 36 frames, it releases a circular energy eruption.
+
+Capsule damage: 800
+
+Properties:
+
+- Travels over crouching opponents at close range.
+- Can switch sides.
+- Avoids grounded lows after airborne startup.
+- Leaves a delayed attack behind.
+- Allows aerial normal attacks after the initial movement.
+- Vulnerable to anti-air attacks.
+- Cannot activate during hitstun or blockstun.
+
+--------------------------------------------------
+
+DIRECTIONAL VARIATIONS
+
+Hold 4 after activation:
+
+She flips backward instead.
+
+Hold 6 after activation:
+
+She performs the full forward arc.
+
+Hold 8 after activation:
+
+She launches vertically.
+
+The capsule remains at the original activation location.
+
+--------------------------------------------------
+
+AIRBORNE VERSION
+
+Input: j.214+A
+
+She creates a capsule beneath her feet before propelling herself in the selected direction.
+
+Properties:
+
+- Alters airborne momentum.
+- Creates delayed pressure beneath her.
+- Can be used once per airborne state.
+- Consumes remaining ordinary aerial movement availability.
+- Cannot repeatedly reset air actions.
+
+--------------------------------------------------
+
+ENHANCED VERSION — DOUBLE FEATURE
+
+Input: 214+A+E
+
+Cost: 25%
+Capsule damage: 1,050
+
+Properties:
+
+- Faster launch.
+- Improved aerial maneuverability.
+- Larger capsule eruption.
+- Allows an additional aerial normal cancel.
+- Causes ground bounce on successful capsule hit.
+- Maintains vulnerability to anti-air attacks.
+
+--------------------------------------------------
+
+CAPSULE RULES
+
+Only one ordinary Stage Dive capsule may be active at a time.
+
+A new ordinary Stage Dive cannot create another capsule until the previous one has expired.
+
+The delayed attack hits mid.
+
+The capsule cannot create an unblockable situation.
+
+If the main character is hit before the delayed eruption, reduce the capsule's remaining offensive presence according to the balance system.
+
+The capsule should have a clear visual countdown using pulsing musical notes.
+
+==================================================
+23. SPECIAL MOVE — CROWD KILLER
+==================================================
+
+Input: 214+C
+
+She launches herself forward in a dramatic low-running motion before swinging the body of her instrument into the opponent.
+
+Startup: 17 frames
+Damage: 1,050
+
+Properties:
+
+- Travels approximately one-third of the screen.
+- Low-profile movement during designated startup frames.
+- Can move beneath certain high projectiles.
+- Excellent corner carry.
+- Causes knockdown.
+- Can transition into Chorus State on successful hit.
+- Punishable when blocked at close range.
+
+--------------------------------------------------
+
+CHARGED VERSION
+
+Input: 214+[C]
+
+Maximum charge: 35 frames
+Damage: 1,350
+
+Properties:
+
+- Increased travel distance.
+- Delayed attack timing.
+- Greater guard damage.
+- Causes wall bounce on counter hit.
+- Increased recovery on whiff.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 214+C+E
+
+Cost: 25%
+Startup: 13 frames
+Damage: 1,450
+
+Properties:
+
+- Improved forward movement.
+- Increased low-profile duration.
+- Two-hit instrument combination.
+- Launches the opponent.
+- Allows a jump cancel or Chorus follow-up.
+
+This is her primary advancing whiff-punishment special.
+
+==================================================
+24. SPECIAL MOVE — FEEDBACK UPRISING
+==================================================
+
+Input: 623+A/B/C
+
+She rapidly swings her instrument upward while releasing an ascending burst of sound energy.
+
+This is her primary special anti-air.
+
+--------------------------------------------------
+
+A VERSION
+
+Startup: 8 frames
+Damage: 750
+
+Properties:
+
+- Fastest version.
+- Upper-body invulnerability.
+- Short vertical travel.
+- Reliable anti-air.
+
+--------------------------------------------------
+
+B VERSION
+
+Startup: 11 frames
+Damage: 950
+
+Properties:
+
+- Greater vertical coverage.
+- Two-hit rising attack.
+- Launches airborne targets.
+- Useful in combinations.
+
+--------------------------------------------------
+
+C VERSION
+
+Startup: 15 frames
+Damage: 1,200
+
+Properties:
+
+- Highest vertical travel.
+- Three-hit rising attack.
+- Launches opponents upward.
+- Can transition into selected aerial actions on successful hit.
+- Highly punishable when blocked.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 623+A+C
+
+Cost: 25%
+Startup: 8 frames
+Damage: 1,350
+
+Properties:
+
+- Full strike invulnerability during initial startup.
+- Dedicated meter-based reversal.
+- Multiple ascending sound bursts.
+- Hard knockdown.
+- Significant recovery on block or whiff.
+
+Do not give her a meterless fully invulnerable reversal.
+
+Her defense should remain a meaningful weakness.
+
+==================================================
+25. SPECIAL MOVE — DELAYED ENCORE
+==================================================
+
+Input: 22+A/B/C
+
+She places a floating supernatural speaker at a predetermined location.
+
+After a short delay, the speaker releases a burst of musical energy.
+
+This is her secondary setplay technique.
+
+--------------------------------------------------
+
+A VERSION — CLOSE SPEAKER
+
+Startup: 19 frames
+Delay before activation: 35 frames
+Damage: 550
+
+The speaker appears immediately in front of her.
+
+Useful for close-range knockdown setups.
+
+--------------------------------------------------
+
+B VERSION — MIDRANGE SPEAKER
+
+Startup: 21 frames
+Delay before activation: 40 frames
+Damage: 650
+
+The speaker appears approximately one-third of the screen away.
+
+Useful for controlling grounded approaches.
+
+--------------------------------------------------
+
+C VERSION — DISTANT SPEAKER
+
+Startup: 24 frames
+Delay before activation: 45 frames
+Damage: 700
+
+The speaker appears approximately two-thirds of the screen away.
+
+Useful for pressuring defensive opponents.
+
+--------------------------------------------------
+
+MANUAL ACTIVATION
+
+Input: 22+E while a speaker is active.
+
+Immediately begin the speaker's activation animation.
+
+Activation startup: 6 frames.
+
+This allows the player to vary setplay timing.
+
+The speaker's attack hits mid.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 22+A+C
+
+Cost: 25%
+Damage: 1,100 total
+
+Two speakers appear at close and medium range.
+
+They activate at slightly different times.
+
+Properties:
+
+- Excellent pressure extension.
+- Can create additional combo opportunities.
+- Cannot produce unavoidable simultaneous high-low situations.
+- Shared combo scaling.
+
+--------------------------------------------------
+
+SPEAKER RESTRICTIONS
+
+Only one ordinary speaker may be active at a time.
+
+Enhanced speakers occupy both available speaker positions.
+
+A speaker disappears when:
+
+- It completes its attack.
+- Its maximum lifetime expires.
+- The opponent destroys it with an eligible attack.
+- A cinematic transition clears temporary stage objects.
+- The round ends.
+
+Speakers should possess visible activation indicators.
+
+==================================================
+26. SPECIAL MOVE — BLOW A KISS
+==================================================
+
+Input: 236+E
+Airborne input: j.236+E
+
+She blows a slow-moving musical heart toward the opponent.
+
+Startup: 25 frames
+Damage: 400
+
+On a successful hit, the opponent receives the Heartbeat status effect.
+
+HEARTBEAT STATUS
+
+Duration: 5 seconds.
+
+A small musical symbol appears near the opponent.
+
+The next eligible successful physical attack triggers an additional musical eruption.
+
+Additional damage: 550
+
+Properties:
+
+- Can extend a combo.
+- Provides additional hitstun.
+- Does not activate from blocked attacks.
+- Does not activate from throws.
+- Cannot stack multiple status effects.
+- Disappears after triggering.
+- Cannot trigger itself.
+
+The initial projectile remains blockable and vulnerable to ordinary projectile counterplay.
+
+This technique should reward deliberate setup.
+
+==================================================
+27. SPECIAL MOVEMENT — BACKSTAGE DASH
+==================================================
+
+Input: 41236+E
+
+She performs a fast, exaggerated running movement while holding her instrument against her side.
+
+This is a character-specific offensive stance.
+
+Available follow-ups:
+
+A — Microphone Jab
+
+Startup: 7 frames
+Damage: 450
+
+A fast mid interruption.
+
+B — Sliding Solo
+
+Startup: 13 frames
+Damage: 600
+
+An advancing low kick.
+
+C — Stage Crash
+
+Startup: 21 frames
+Damage: 900
+
+A forward-moving overhead instrument strike.
+
+E — Abrupt Stop
+
+Ends the movement without attacking.
+
+4 — Backward Hop
+
+Retreats a short distance.
+
+8 — Stage Leap
+
+Transitions into a forward jump.
+
+B+C — Surprise Throw
+
+Attempts an ordinary techable throw if the opponent is within range.
+
+The running stance should be vulnerable to well-timed attacks.
+
+Do not grant universal projectile invulnerability or passive armor.
+
+==================================================
+28. CHARACTER-SPECIFIC RESOURCE
+==================================================
+
+HYPE
+
+Create a unique secondary resource ranging from 0 to 100.
+
+Display it as an animated musical equalizer beneath her health bar.
+
+Hype represents audience excitement and the momentum of her performance.
+
+Generate Hype through offensive variety.
+
+RESOURCE GENERATION
+
+Successful normal attack: 1 point.
+
+Successful special attack: 4 points.
+
+Successful High Note: 5 points.
+
+Successful Low Note: 5 points.
+
+Alternating High Note and Low Note: Additional 3 points.
+
+Successful Chorus reset: 6 points.
+
+Successful projectile redirection hit: 7 points.
+
+Successful Stage Dive capsule hit: 8 points.
+
+Successful delayed speaker hit: 6 points.
+
+Successful Heartbeat activation: 10 points.
+
+Successful normal throw: 8 points.
+
+Completed three-branch combination: Additional 5 points.
+
+Landing a heavy counter hit: 8 points.
+
+Repeated identical attacks generate progressively less Hype.
+
+Do not generate resource independently from every individual hit of a multi-hit attack.
+
+Blocked attacks generate approximately 30% of their ordinary Hype value.
+
+A single uninterrupted blockstring should not generate enough Hype to sustain indefinite offense.
+
+HYPE EXPENDITURE
+
+Spend 20 Hype to perform one additional Chorus reset after reaching the ordinary reset limit.
+
+Spend 25 Hype to cancel an eligible successful Chorus finisher into a short forward movement.
+
+At maximum Hype, activate her character-specific power state.
+
+==================================================
+29. CHARACTER-SPECIFIC POWER STATE
+==================================================
+
+MAIN CHARACTER ENERGY
+
+Input: 4+A+E
+
+Requirement: 100 Hype.
+
+Duration: 12 seconds.
+
+She raises her instrument into the air.
+
+A dramatic stage spotlight appears.
+
+Several floating speakers materialize around her.
+
+Her clothing decorations illuminate.
+
+The background briefly resembles a supernatural concert stage.
+
+An energetic musical sting plays.
+
+Activation consumes all Hype.
+
+BENEFITS
+
+- 8% increased attack damage.
+- 10% increased forward movement speed.
+- Improved projectile redirection timing.
+- Reduced ordinary speaker recovery.
+- Improved hitstun on selected rekka finishers.
+- One additional high-low branch per Chorus sequence.
+- One additional Chorus reset per sequence.
+- Access to an exclusive special attack.
+- Access to an alternate ultimate cinematic.
+
+RESTRICTIONS
+
+- Cannot generate Hype while active.
+- Cannot remove the defensive gap from Repeat the Chorus.
+- Cannot create infinite blockstrings.
+- Cannot grant permanent frame advantage.
+- Cannot create simultaneous unblockable high-low sequences.
+- Cannot grant passive armor.
+- Cannot grant automatic projectile redirection after every miss.
+
+Activation itself deals no damage.
+
+The activation cannot freely interrupt hitstun or blockstun.
+
+==================================================
+30. POWER-STATE-EXCLUSIVE SPECIAL
+==================================================
+
+STANDING OVATION
+
+Input: 623+E
+
+Available only during Main Character Energy.
+
+She summons multiple floating speakers that release a synchronized musical eruption.
+
+Startup: 18 frames
+Damage: 1,400
+Hits: 5
+
+Properties:
+
+- Wide horizontal coverage.
+- Hits on both sides near her body.
+- Launches nearby opponents.
+- Destroys ordinary low-priority projectiles.
+- Can extend a combo once.
+- Consumes three seconds of remaining transformation duration.
+- Does not possess full strike invulnerability.
+
+Airborne input: j.623+E
+
+The aerial version releases a downward cone of musical energy.
+
+Limit the technique to once per combo.
+
+==================================================
+31. SUPER ATTACK 1 — HEART ATTACK
+==================================================
+
+Input: 236236+A
+Airborne input: j.236236+A
+
+Cost: 50%
+Damage: 2,900
+
+She strums the Heartbreaker and releases an enormous heart-shaped musical projectile.
+
+The projectile expands as it travels.
+
+Properties:
+
+- Full-screen horizontal coverage.
+- Multiple hits.
+- High projectile priority.
+- Excellent combo ender.
+- Creates substantial pushback.
+- Causes wall break when appropriate.
+- Blockable.
+- Punishable if avoided at close range.
+
+GROUND VERSION
+
+Travels horizontally.
+
+Hold 8 during activation to fire diagonally upward.
+
+AIR VERSION
+
+Travels diagonally downward.
+
+Hold 6 during activation to fire horizontally.
+
+MAIN CHARACTER ENERGY VARIATION
+
+Damage: 3,150
+
+The projectile becomes larger and generates additional visual musical effects.
+
+==================================================
+32. SUPER ATTACK 2 — SCREAMING ENCORE
+==================================================
+
+Input: 236236+B
+
+Cost: 50%
+Damage: 3,000
+
+She raises her microphone and unleashes an explosive supernatural vocal performance.
+
+Several large sound waves erupt around her.
+
+Startup: 9 frames after activation.
+
+Properties:
+
+- Full strike invulnerability during initial startup.
+- Hits on both sides.
+- Multiple hits.
+- Excellent defensive reversal.
+- Causes hard knockdown.
+- Can cause wall break.
+- Blockable.
+- Highly punishable when blocked.
+
+This is her primary high-cost defensive option.
+
+The attack should communicate a dramatic transition from cheerful performer to aggressive rock vocalist.
+
+==================================================
+33. SUPER ATTACK 3 — FATAL ATTRACTION
+==================================================
+
+Input: 214214+B
+
+Cost: 50%
+
+A close-range command-grab super that attaches a supernatural heart-shaped musical seal to the opponent.
+
+Startup: 6 frames after cinematic pause.
+
+Initial damage: 1,000.
+
+Delayed eruption damage: 1,600.
+
+Total unscaled damage: 2,600.
+
+The opening attack is an untechable command grab.
+
+Properties:
+
+- Short capture range.
+- Cannot capture airborne opponents.
+- Cannot capture opponents in blockstun.
+- Cannot capture opponents in ordinary hitstun.
+- Punishable on whiff.
+- Can be avoided by a preemptive jump.
+
+On successful capture, she enthusiastically attaches the heart-shaped musical seal to the opponent's costume.
+
+She then kicks them away and resumes her fighting stance.
+
+The musical seal begins a visible countdown.
+
+COUNTDOWN
+
+Duration: Approximately 3 seconds.
+
+The seal pulses three times.
+
+Each pulse produces a distinct musical note.
+
+After the final pulse, the seal releases an expanding musical eruption.
+
+The eruption is blockable.
+
+PROPERTIES OF THE DELAYED ERUPTION
+
+- Hits mid.
+- Can extend a combo.
+- Can launch the opponent.
+- Causes increased guard damage.
+- Can be Shielded.
+- Cannot reset combo scaling.
+- Cannot be stacked with another Fatal Attraction seal.
+
+If the opponent lands a successful qualifying strike against the main character before the countdown ends, the seal is removed.
+
+This creates a temporary offensive situation in which both players have meaningful decisions.
+
+She can use the countdown to establish pressure.
+
+The opponent can defend, challenge, or attempt to remove the seal.
+
+==================================================
+34. ULTIMATE ATTACK — LOVE AT MAXIMUM VOLUME
+==================================================
+
+Input: 236236+C
+Airborne input: j.236236+C
+
+Cost: 100%
+Damage: 4,500
+
+Her strongest cinematic attack.
+
+OPENING
+
+She performs a rapid advancing instrument strike.
+
+If the attack connects, the cinematic begins.
+
+CINEMATIC SEQUENCE
+
+1. She spins the opponent upward with a powerful instrument swing.
+
+2. The arena darkens.
+
+3. A massive supernatural concert stage appears around both fighters.
+
+4. Multiple floating speakers descend into position.
+
+5. She slides across the stage while performing a rapid musical solo.
+
+6. Waves of crimson and violet musical energy repeatedly strike the opponent.
+
+7. The camera moves toward her face.
+
+8. She smiles, raises her microphone, and takes a deep breath.
+
+9. She releases an enormous supernatural scream.
+
+10. Every speaker activates simultaneously.
+
+11. A giant heart-shaped pattern appears behind the opponent.
+
+12. The pattern fractures into hundreds of glowing musical fragments.
+
+13. The final eruption sends the opponent crashing toward the arena floor.
+
+14. She finishes the performance with a dramatic concert pose.
+
+Properties:
+
+- Strike-based opening.
+- Blockable.
+- Can connect against grounded and airborne opponents.
+- Causes hard knockdown.
+- Causes wall break when appropriate.
+- Substantial recovery on miss.
+
+==================================================
+35. EMPOWERED ULTIMATE
+==================================================
+
+THE FINAL ENCORE
+
+Input: 236236+C during Main Character Energy.
+
+Additional requirement: Health at or below 25%.
+
+Cost: 100% universal meter and all remaining transformation duration.
+
+Damage: 5,000
+
+This variation replaces the ordinary ultimate cinematic.
+
+The concert stage expands dramatically.
+
+Additional supernatural performers appear as stylized musical silhouettes.
+
+She performs an extended final solo before every speaker begins pulsing in synchronization.
+
+The opponent is suspended inside a massive heart-shaped sound field.
+
+She abruptly stops playing.
+
+The entire stage becomes silent.
+
+She whispers a short dramatic farewell into her microphone.
+
+A final musical note triggers a spectacular eruption of light, ribbons, stars, and heart-shaped energy.
+
+After the attack:
+
+- Main Character Energy immediately ends.
+- Hype resets to zero.
+- Temporary speakers disappear.
+- She returns to her ordinary fighting stance.
+
+Maintain the standard ultimate's blockable opening and defensive counterplay.
+
+==================================================
+36. SPECIAL CANCEL RULES
+==================================================
+
+GROUND NORMAL CANCELS
+
+5A:
+Can cancel into fast specials and Opening Verse.
+
+Close 5B:
+Can cancel into all ordinary offensive specials.
+
+5B:
+Can cancel into projectiles, Opening Verse, and Crowd Killer.
+
+5C:
+Can cancel into Opening Verse, projectiles, and designated movement specials.
+
+2A:
+Can cancel into fast specials.
+
+2B:
+Can chain into medium normals, heavy normals, or Opening Verse.
+
+2C:
+Can jump cancel on successful hit.
+
+6A:
+Can cancel into Feedback Uprising.
+
+6B:
+Can cancel into Opening Verse.
+
+6C:
+Can special cancel on successful hit.
+
+3B:
+Can cancel into Opening Verse on hit.
+
+3C:
+Can jump cancel on successful hit.
+
+2E:
+Can cancel into Stage Dive or Delayed Encore on successful hit.
+
+--------------------------------------------------
+
+AERIAL CANCELS
+
+j.A:
+Can chain into j.B, j.C, j.E, and aerial specials.
+
+j.B:
+Can chain into j.C, j.E, and aerial specials.
+
+j.C:
+Can cancel into designated aerial specials.
+
+j.E:
+Can cancel into selected aerial projectiles.
+
+j.2B:
+Can cancel on successful hit into designated aerial attacks.
+
+--------------------------------------------------
+
+CHORUS CANCELS
+
+Opening Verse:
+Can cancel into High Note, Low Note, Final Chord, Repeat the Chorus, or movement feints.
+
+High Note:
+Can transition into remaining eligible Chorus branches.
+
+Low Note:
+Can transition into remaining eligible Chorus branches.
+
+Final Chord:
+Ends the Chorus sequence.
+
+May cancel into:
+
+- Roman Cancel.
+- Designated supers.
+- Hype-powered forward movement on hit.
+
+Repeat the Chorus:
+Restores eligible branch opportunities after its successful completion.
+
+--------------------------------------------------
+
+REVERSE BEAT
+
+Allow stronger normals to cancel into weaker unused normals.
+
+Apply established Reverse Beat frame-advantage and damage-scaling penalties.
+
+Do not allow Reverse Beat to restore spent Chorus branches.
+
+Do not allow the same normal to continually reset the attack chain.
+
+==================================================
+37. COMBO ROUTES
+==================================================
+
+Implement and test the following intended routes.
+
+BEGINNER COMBO 1
+
+5A > 5A > 5A > 214B > A > C
+
+--------------------------------------------------
+
+BEGINNER COMBO 2
+
+2A > 2B > 5B > 214B > B > C
+
+--------------------------------------------------
+
+BEGINNER COMBO 3
+
+Close 5B > 5B > 5C > 214C
+
+--------------------------------------------------
+
+STANDARD GROUNDED COMBO
+
+2B > Close 5B > 5B > 5C >
+214B > B > A > C
+
+--------------------------------------------------
+
+STANDARD AERIAL COMBO
+
+Close 5B > 2C > jc >
+j.A > j.B > j.C > j.E
+
+--------------------------------------------------
+
+ANTI-AIR COMBO
+
+6A > 623B
+
+--------------------------------------------------
+
+ADVANCED ANTI-AIR COMBO
+
+2C > jc > j.B > j.C >
+j.236B
+
+--------------------------------------------------
+
+COUNTER-HIT COMBO
+
+5C counter hit > dash >
+Close 5B > 5B > 214B >
+A > B > C
+
+--------------------------------------------------
+
+OVERHEAD COMBO
+
+6C counter hit > ground bounce >
+Close 5B > 2C > jc >
+j.B > j.C > j.236B
+
+--------------------------------------------------
+
+TRACKING PROJECTILE CONFIRM
+
+236A > projectile redirection hit >
+dash > Close 5B > 5B >
+214B > B > C
+
+--------------------------------------------------
+
+STAGE DIVE COMBO
+
+214A > j.B > landing >
+capsule hit > Close 5B >
+5C > 214B > A > C
+
+--------------------------------------------------
+
+SPEAKER COMBO
+
+22B > dash > 2B >
+speaker activation > Close 5B >
+2C > jc > j.B > j.C
+
+--------------------------------------------------
+
+HEARTBEAT COMBO
+
+236E > Heartbeat applied >
+later Close 5B > Heartbeat eruption >
+5C > 214B > B > A > C
+
+The initial status application and later conversion may occur in separate interactions.
+
+--------------------------------------------------
+
+ENHANCED REKKA COMBO
+
+Close 5B > 5B > 214A+C >
+B > A > B > C >
+wall bounce > dash >
+5B > 2C > jc > j.B > j.C
+
+--------------------------------------------------
+
+ENHANCED PROJECTILE COMBO
+
+2B > 5B > 236A+C >
+dash > Close 5B >
+5C > 214B > A > B > C
+
+--------------------------------------------------
+
+CORNER COMBO
+
+Close 5B > 5C > 214C+E >
+3C > jc > j.B > j.C >
+j.236B > landing >
+5B > 214B > B > C
+
+--------------------------------------------------
+
+ROMAN CANCEL COMBO
+
+2B > 5B > 214B >
+A > B > C > Roman Cancel >
+dash > Close 5B > 2C >
+jc > j.B > j.C > j.236B
+
+--------------------------------------------------
+
+LEVEL ONE SUPER COMBO
+
+Close 5B > 5B > 5C >
+214B > B > A > C >
+236236A
+
+--------------------------------------------------
+
+DEFENSIVE SUPER CONVERSION
+
+5A > 5B > 214B >
+A > C > 236236B
+
+--------------------------------------------------
+
+FATAL ATTRACTION SETPLAY
+
+214214B >
+approach during countdown >
+2B or High Note pressure >
+delayed seal eruption >
+successful hit conversion
+
+Treat this as an interactive offensive setup with defensive escape opportunities.
+
+--------------------------------------------------
+
+ULTIMATE COMBO
+
+2B > Close 5B > 5C >
+214B > B > A > C >
+236236C
+
+--------------------------------------------------
+
+POWER-STATE COMBO
+
+Close 5B > 5C >
+214B > B > A > B > C >
+Hype movement cancel if available through a separately defined power-state allowance >
+3C > jc > j.B > j.C >
+j.623E
+
+If the power state consumes all Hype and provides no separate movement allowance, omit that movement cancel and use a legal launcher conversion instead.
+
+Validate every route against the actual hitstun, gravity, wall-bounce, spacing, and cancel systems.
+
+Adjust intended routes where necessary.
+
+Do not create unrestricted cancels simply to force proposed combinations to work.
+
+==================================================
+38. OFFENSIVE PRESSURE AND MIX-UPS
+==================================================
+
+BASIC BLOCKSTRING
+
+Close 5B > 5B > 214B > C
+
+--------------------------------------------------
+
+OVERHEAD PRESSURE
+
+Close 5B > 214B > A > C
+
+--------------------------------------------------
+
+LOW PRESSURE
+
+Close 5B > 214B > B > C
+
+--------------------------------------------------
+
+OVERHEAD INTO LOW
+
+214B > A > B > C
+
+--------------------------------------------------
+
+LOW INTO OVERHEAD
+
+214B > B > A > C
+
+--------------------------------------------------
+
+DOUBLE OVERHEAD
+
+214B > A > A > C
+
+--------------------------------------------------
+
+DOUBLE LOW
+
+214B > B > B > C
+
+--------------------------------------------------
+
+PRESSURE RESET
+
+214B > A > B > E >
+A > B > C
+
+--------------------------------------------------
+
+EXTENDED PRESSURE
+
+214B > B > A > E >
+A > A > E >
+B > B > C
+
+This sequence contains multiple interruptible resets.
+
+--------------------------------------------------
+
+THROW RESET
+
+214B > A > 6 >
+delayed B+C
+
+--------------------------------------------------
+
+INTERRUPTION TRAP
+
+214B > delayed C
+
+Designed to catch opponents attempting to challenge a slower follow-up.
+
+--------------------------------------------------
+
+RETREATING BAIT
+
+214B > B > 4 >
+236A
+
+--------------------------------------------------
+
+STAGE DIVE CROSS-UP
+
+2E > 214A >
+j.B > landing >
+2B
+
+--------------------------------------------------
+
+STAGE DIVE SAME-SIDE PRESSURE
+
+2E > 214A hold 8 >
+j.C > landing >
+Close 5B > 214B
+
+--------------------------------------------------
+
+SPEAKER KNOCKDOWN SETUP
+
+2E > 22A >
+dash > Close 5B
+
+--------------------------------------------------
+
+SPEAKER THROW SETUP
+
+B+C > 22A >
+approach > delayed B+C
+
+Prevent the speaker's blockstun from enabling an illegal throw.
+
+--------------------------------------------------
+
+PROJECTILE APPROACH
+
+236B > forward dash >
+5B > 214B
+
+--------------------------------------------------
+
+EMPTY JUMP MIX-UP
+
+Forward jump > land > 2B
+
+Alternative:
+
+Forward jump > land > B+C
+
+--------------------------------------------------
+
+HEARTBEAT PRESSURE
+
+236E > approach >
+Close 5B > 214B
+
+All listed pressure sequences should contain appropriate defensive opportunities through movement, blocking, Shield, interruption, reversal, Burst, or resource expenditure.
+
+==================================================
+39. REKKA DEFENSIVE COUNTERPLAY
+==================================================
+
+This section is essential to the character's balance.
+
+Her offense should be extremely powerful while remaining understandable and interactive.
+
+Ensure the defender can respond through:
+
+- Correct high blocking.
+- Correct low blocking.
+- Universal Shield.
+- Shield Counter.
+- Faultless Defense.
+- Appropriately timed light attacks.
+- Invulnerable reversals.
+- Well-timed jumps.
+- Backdashes.
+- Burst.
+- Punishing repeated pressure resets.
+
+IMPORTANT RULES
+
+1. Repeat the Chorus always has an interruptible gap.
+
+2. Final Chord ends the sequence.
+
+3. High Note and Low Note have distinct animations.
+
+4. Repeated attacks receive appropriate scaling.
+
+5. Forward feints cannot create unavoidable throws.
+
+6. Tracking projectiles redirect only once.
+
+7. Delayed speakers cannot create simultaneous unblockable high-low attacks.
+
+8. Stage Dive remains vulnerable to anti-airs.
+
+9. Successful Shield interactions interrupt or redirect pressure according to universal rules.
+
+10. Excessive pressure is limited by pushback, branch limits, and resource requirements.
+
+Include a training-mode option that displays the exact frame gaps between Chorus attacks.
+
+Include defensive training trials teaching the opponent how to challenge predictable Chorus routes.
+
+==================================================
+40. DEFENSIVE OPTIONS
+==================================================
+
+Available defensive options:
+
+- Universal Shield.
+- Universal Shield Counter.
+- Faultless Defense.
+- Burst.
+- Fast standing light attack.
+- Fast crouching light attack.
+- Universal 6A anti-air.
+- 2C anti-air launcher.
+- Feedback Uprising.
+- Enhanced Feedback Uprising.
+- Screaming Encore super.
+- Stage Fright.
+- Backdash.
+- Air dash.
+- Double jump.
+
+She should possess a relatively weak defensive game compared to her offensive potential.
+
+Do not allow:
+
+- Meterless fully invulnerable reversals.
+- Automatic defensive speaker activation.
+- Free Stage Dive escapes during blockstun.
+- Unrestricted movement during hitstun.
+- Automatic tracking projectiles that interrupt confirmed opponent combinations.
+
+When she loses momentum, she should be required to make correct defensive decisions to regain control.
+
+==================================================
+41. PROJECTILE AND SETPLAY INTERACTIONS
+==================================================
+
+Establish clear projectile priority levels.
+
+PRIORITY LEVEL 1
+
+Ordinary musical projectiles.
+Heartbeat projectile.
+Basic sound waves.
+
+PRIORITY LEVEL 2
+
+Charged musical projectiles.
+Delayed speaker emissions.
+Stage Dive capsule eruptions.
+
+PRIORITY LEVEL 3
+
+Enhanced musical projectiles.
+Large concentrated musical attacks.
+Enhanced speaker emissions.
+
+PRIORITY LEVEL 4
+
+Cinematic supers.
+Ultimate attacks.
+
+Apply the existing universal projectile clash rules.
+
+Tracking projectiles must remain vulnerable to:
+
+- Eligible projectile reflection.
+- Projectile destruction.
+- Universal Shield.
+- Dedicated anti-projectile techniques.
+- Suitable movement.
+
+Stage objects must have deterministic behavior suitable for rollback networking.
+
+Ensure all projectiles, speakers, capsules, and status effects are correctly cleared during appropriate round transitions and cinematic state changes.
+
+==================================================
+42. VISUAL AND AUDIO DESIGN
+==================================================
+
+LIGHT ATTACKS
+
+- Short microphone taps.
+- Bright pink sparks.
+- Small musical notes.
+- Minimal hitstop.
+
+MEDIUM ATTACKS
+
+- Sharper musical impact sounds.
+- Red and violet energy trails.
+- Moderate hitstop.
+- Visible instrument movement.
+
+HEAVY ATTACKS
+
+- Distorted guitar-chord sounds.
+- Large sound-wave rings.
+- Bright heart-shaped impact effects.
+- Brief screen shake.
+- Substantial hitstop.
+
+REKKA ATTACKS
+
+Each branch should have a unique musical identity.
+
+Opening Verse:
+A recognizable opening chord.
+
+High Note:
+A rising guitar sound.
+
+Low Note:
+A deep bass sound.
+
+Final Chord:
+A powerful distorted chord.
+
+Repeat the Chorus:
+A short musical turnaround.
+
+Movement Feints:
+A brief muted string sound.
+
+Players should be able to associate specific sounds with the corresponding attacks.
+
+TRACKING PROJECTILES
+
+- Floating musical symbols.
+- Heart-shaped energy trails.
+- Distinct redirection sparkle.
+- A recognizable redirection sound.
+
+STAGE DIVE
+
+- Ribbon particles.
+- Circular sound bursts.
+- Musical countdown indicators.
+- Bright landing effects.
+
+HYPE ACTIVATION
+
+- Concert lighting.
+- Floating speakers.
+- Animated equalizer effects.
+- Increased costume illumination.
+- A short musical activation sting.
+
+SUPER ATTACKS
+
+- Dynamic camera angles.
+- Concert-stage transformations.
+- Facial close-ups.
+- Amplified musical effects.
+- Temporary background darkening.
+- Dramatic final impacts.
+
+Provide accessibility settings for reduced flashing lights, reduced camera shake, reduced screen distortion, and individually adjustable musical effects.
+
+Use original sound effects, melodies, and musical compositions.
+
+==================================================
+43. STRENGTHS AND WEAKNESSES
+==================================================
+
+STRENGTHS
+
+- Exceptional offensive pressure.
+- Powerful high-low mix-ups.
+- Accessible branching attack system.
+- Excellent tracking projectiles.
+- Strong delayed attack setups.
+- Creative aerial repositioning.
+- Dangerous corner pressure.
+- Multiple pressure resets.
+- Excellent offensive resource generation.
+- Strong conditioning tools.
+- Flexible combo routing.
+- Highly expressive gameplay.
+
+WEAKNESSES
+
+- Below-average health.
+- Relatively weak defensive options.
+- No meterless fully invulnerable reversal.
+- Rekka resets contain interruptible gaps.
+- Predictable branches can be Shielded.
+- Limited independent aerial movement.
+- Tracking projectiles can be destroyed.
+- Setup attacks require time.
+- Stage Dive is vulnerable to anti-air attacks.
+- Heavy attacks have substantial whiff recovery.
+- Overextending pressure creates punishable situations.
+- Strongest offensive sequences require resource management.
+
+==================================================
+44. DAMAGE AND BALANCING TARGETS
+==================================================
+
+Assuming a standard opponent with 10,000 health:
+
+Light starter combo:
+1,600–2,100 damage
+
+Medium starter combo:
+2,300–2,900 damage
+
+Heavy starter combo:
+2,700–3,400 damage
+
+Basic Rekka combo:
+1,800–2,500 damage
+
+Optimized meterless combo:
+2,900–3,500 damage
+
+Speaker-assisted combo:
+3,200–3,800 damage
+
+25% meter combo:
+3,300–4,000 damage
+
+50% meter combo:
+3,800–4,500 damage
+
+100% meter combo:
+4,800–5,700 damage
+
+Optimized power-state combo:
+5,000–5,900 damage
+
+Maximum-resource cinematic combo:
+Approximately 6,300 damage
+
+These values are initial balancing targets.
+
+Her primary strength should be creating repeated offensive opportunities.
+
+She should generally deal less damage per successful interaction than dedicated heavyweight characters.
+
+Apply universal damage scaling, minimum damage, gravity scaling, wall-bounce limitations, and hitstun deterioration.
+
+Prevent infinite loops involving:
+
+- Chorus resets.
+- Hype generation.
+- Repeated high-low branches.
+- Stage Dive.
+- Speaker activations.
+- Tracking projectiles.
+- Heartbeat activation.
+- Fatal Attraction.
+- Wall bounces.
+- Reverse Beat.
+
+==================================================
+45. AI BEHAVIOR
+==================================================
+
+Create AI behavior reflecting her aggressive, enthusiastic personality.
+
+BEGINNER AI
+
+- Uses simple normal combinations.
+- Uses basic Chorus sequences.
+- Frequently selects predictable overheads.
+- Occasionally launches tracking projectiles.
+- Uses limited delayed attacks.
+
+INTERMEDIATE AI
+
+- Alternates overhead and low Chorus branches.
+- Uses Final Chord to end pressure.
+- Converts projectile hits into combinations.
+- Uses basic Stage Dive setups.
+- Performs occasional throws.
+
+ADVANCED AI
+
+- Recognizes repeated defensive responses.
+- Varies Chorus timing.
+- Uses delayed finishers.
+- Uses movement feints.
+- Establishes speaker pressure.
+- Uses directional projectile variations.
+- Manages Hype.
+- Performs advanced aerial combinations.
+
+EXPERT AI
+
+- Conditions opponents through repeated offensive patterns.
+- Changes branches according to observable defensive habits.
+- Uses pressure resets selectively.
+- Punishes excessive interruption attempts.
+- Baits defensive reversals.
+- Uses Stage Dive to create ambiguous positioning.
+- Converts delayed attacks into optimized combinations.
+- Activates Main Character Energy strategically.
+
+AI must use observable combat information and configurable reaction delays.
+
+Do not allow the AI to read future inputs, hidden player commands, or buffered defensive selections.
+
+==================================================
+46. TRAINING MODE REQUIREMENTS
+==================================================
+
+Create character-specific training trials.
+
+BEGINNER TRIALS
+
+1. Basic light combination.
+2. Medium attack confirmation.
+3. Opening Verse into Final Chord.
+4. Opening Verse into overhead.
+5. Opening Verse into low.
+6. Basic tracking projectile.
+7. Basic Stage Dive.
+8. Basic grounded super combination.
+
+INTERMEDIATE TRIALS
+
+1. Alternate high-low Chorus branches.
+2. Perform a successful Chorus reset.
+3. Perform a delayed Final Chord.
+4. Convert a redirected projectile.
+5. Convert a Stage Dive capsule.
+6. Perform a speaker-assisted combination.
+7. Perform a cross-up Stage Dive.
+8. Perform an enhanced Chorus combination.
+
+ADVANCED TRIALS
+
+1. Perform a complete extended Chorus route.
+2. Use a movement feint to establish a throw reset.
+3. Bait an interruption with Final Chord.
+4. Use Heartbeat to extend a combination.
+5. Convert Fatal Attraction's delayed eruption.
+6. Perform an optimized wall-break route.
+7. Perform a Main Character Energy combination.
+8. Perform the empowered ultimate.
+
+DEFENSIVE TRIALS
+
+Allow players to practice against this character.
+
+1. Block High Note.
+2. Block Low Note.
+3. Interrupt Repeat the Chorus.
+4. Shield a predictable branch.
+5. Punish a missed Final Chord.
+6. Anti-air Stage Dive.
+7. Avoid a redirected projectile.
+8. Defend against delayed speaker pressure.
+
+Display the current Chorus branch number, reset count, Hype cost, available follow-ups, and actual frame gaps in training mode.
+
+==================================================
+47. COMPLETE IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Implement this character within our existing fighting-game architecture.
+
+Include:
+
+- Complete character data.
+- Grounded movement.
+- Aerial movement.
+- All standing normals.
+- Proximity normals.
+- All crouching normals.
+- All aerial normals.
+- All command normals.
+- Target combinations.
+- Normal throws.
+- Branching rekka attacks.
+- Rekka reset limits.
+- Rekka movement feints.
+- Delayed rekka inputs.
+- Tracking musical projectiles.
+- Projectile redirection behavior.
+- Stage Dive.
+- Delayed sound capsules.
+- Floating speaker attacks.
+- Manual speaker activation.
+- Heartbeat status effect.
+- Backstage Dash.
+- Hype resource.
+- Main Character Energy.
+- Power-state-exclusive attacks.
+- Enhanced specials.
+- Super attacks.
+- Command-grab super.
+- Delayed super status.
+- Ultimate attacks.
+- Alternate ultimate cinematic.
+- Hitboxes.
+- Hurtboxes.
+- Collision detection.
+- Frame data.
+- Hitstop.
+- Blockstun.
+- Hitstun.
+- Knockdown.
+- Ground bounce.
+- Wall bounce.
+- Wall splat.
+- Wall break.
+- Projectile clashes.
+- Combo scaling.
+- Input buffering.
+- Cancel windows.
+- Controller compatibility.
+- Keyboard compatibility.
+- Training-mode command list.
+- Training-mode combo trials.
+- Defensive training trials.
+- AI behavior.
+- Original musical effects.
+- Visual effects.
+- Animation state transitions.
+- Resource UI.
+- Rollback-compatible gameplay state.
+
+Preserve the existing game's architecture and previously implemented universal systems.
+
+Before completing implementation, verify that:
+
+1. Every special move has a practical and unique input.
+
+2. Character-specific commands do not override universal mechanics.
+
+3. Every ground and aerial normal functions correctly.
+
+4. Close 5B and ordinary 5B are selected consistently.
+
+5. Every Chorus branch can be selected intentionally.
+
+6. Chorus resets correctly restore eligible branches.
+
+7. Chorus reset limits are enforced.
+
+8. Repeat the Chorus contains a consistent defensive interruption opportunity.
+
+9. Tracking projectiles redirect only once.
+
+10. Stage Dive correctly changes sides when appropriate.
+
+11. Delayed capsules and speakers activate at the correct time.
+
+12. Heartbeat cannot activate repeatedly from a single application.
+
+13. Fatal Attraction cannot stack multiple seals.
+
+14. Fatal Attraction has legitimate defensive counterplay.
+
+15. Hype generation correctly rewards offensive variety.
+
+16. Main Character Energy activates, expires, and resets correctly.
+
+17. Enhanced specials consume the correct meter amount.
+
+18. Every listed combo is tested against the actual combat engine.
+
+19. All attacks have appropriate defensive counterplay.
+
+20. Simultaneous delayed attacks cannot create unavoidable high-low situations.
+
+21. No infinite blockstrings or infinite combinations exist.
+
+22. The character functions consistently on both sides of the screen.
+
+23. Temporary projectiles and stage objects remain synchronized during rollback.
+
+24. The character can be selected, controlled, trained against, and played through complete matches.
+
+The finished character should feel like a chaotic rock concert contained within a fighting-game character.
+
+She should be energetic, entertaining, aggressive, unpredictable, and highly expressive.
+
+A beginner should immediately understand how to perform her basic rekka attacks.
+
+An experienced player should discover increasingly creative ways to manipulate pressure, delayed attacks, positioning, and defensive expectations.
+
+Her opponent should constantly wonder which attack is coming next.
+
+Her greatest strength should be making the opponent second-guess their own defensive decisions.

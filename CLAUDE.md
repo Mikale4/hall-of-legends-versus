@@ -46,6 +46,8 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
 - `js/roster.js`: the roster. Characters use the v2 move format documented at the top of `js/engine.js`.
 - `js/bulwark.js`: Bulwark, the owner's first fighter (spec ID ARMORED_TITAN). Its decisions and validation
   are in `docs/characters/bulwark.md`; keep one such doc per character.
+- `js/myriad.js` (+ `js/beasts.js`, his creatures), `js/ordeal.js`: Myriad (BLACK_MENAGERIE) and Ordeal
+  (WRATHFUL_ASCETIC), with `docs/characters/myriad.md` and `ordeal.md`.
 - `docs/characters/spec-*.txt`: the owner's character specs, verbatim.
 - `js/binds.js`: key and pad bindings (pure logic; the Controls screen in game.js uses it).
 - `js/testbed.js`: a dev-only fighter that exercises every engine feature. Not in the roster; the test
@@ -66,12 +68,13 @@ Playwright scripts in `tests/browser/` against a test copy (rebuilt by `tests/mk
 testbed. `window.__game` exposes the internals, `simulate(sec)` runs the clock without drawing,
 `window.__onFloat` reports every pop-up text and `window.__onResolve` every hit's outcome. After any engine change: input unit tests, `mech.js` (all must pass, frame advantage
 must equal the data), a few `sim.js` matches with no page errors. Each owner character also gets its
-own scenario file (Bulwark: `titan.js`, 133 checks; Myriad: `myr/`, 137); rerun those too. After an AI
+own scenario file (Bulwark: `titan.js`, 133 checks; Myriad: `myr/`, 137; Ordeal: `ordeal/`, 131); rerun those too. After an AI
 change: `aiproj.js` (CPU against CPU, how projectiles are answered).
 
 ## Character queue
 
 Build in order, one at a time, each through the full checklist, contact audit and a scenario test file:
+(done: 1 as Myriad, 2 as Ordeal)
 1. BLACK_MENAGERIE (summoner; spec-black_menagerie.txt). Recreates Melty Blood's Nrvnqsr Chaos: rename.
    Needs a reusable summon/entity system (spec section 20).
 2. WRATHFUL_ASCETIC (glass-cannon shoto; spec-wrathful_ascetic.txt). Recreates Street Fighter's Akuma:
@@ -173,9 +176,25 @@ Build in order, one at a time, each through the full checklist, contact audit an
     directional and charged beams, a homing pursuit once per combo, target combos, enhanced chords on B+E and C+E.
     Projectile rule: Piercing Star (the enhanced three beams are one volley), Spirit Bolt, Psychic Bind's field,
     the duplicates, Celestial Array and the sacrifice beams are projectiles.
+16. ROCK_VOCALIST (no spec ID or name given; spec-rock_vocalist.txt): the female rushdown rock vocalist with the
+    guitar-amplifier HEARTBREAKER. Her look and kit don't recreate one existing character, but the spec gives her no
+    name: give her an original one. The guitar-as-weapon musician has a genre precedent (Guilty Gear's I-No): keep her
+    look clear of that (no witch hat, no red leather). High Note and Encore are generic music words (also two of League
+    of Legends' Seraphine's ability names): keep them unless the owner objects. Needs proximity normals (close 5B), a
+    branching rekka (Chorus State: A/B/C/E/6/4 follow-ups, a two-branch high-low limit, resets that restore branches,
+    at most two resets, a third for Hype, a delay window, an interruptible gap on every reset), projectiles that
+    redirect once toward a position sampled once, a delayed capsule left behind a movement special (hold 4/6/8),
+    placed speakers with a delay and manual activation (22E), a Heartbeat status (the next hit erupts), an offensive
+    run stance with follow-ups (41236E), a Hype resource scored for variety (diminishing repeats, 30% on block), a 12 s
+    install (4+A+E) with an exclusive special that spends install time, a command-grab super that plants a 3 s seal on
+    the rival (removed if they strike her first), a directional super (hold 8 / hold 6), a both-sides reversal super,
+    an ultimate with a low-health install variant, training frame gaps between Chorus attacks, defensive trials.
+    Health 9,500 on the 10,000 scale (950 here). Projectile rule: Lovesick Melody, Beautiful Disaster (two shots, one
+    volley), Blow a Kiss, the Stage Dive capsule, the speakers (the enhanced pair is one volley) and Heart Attack are
+    projectiles; the spec lets a capsule, a speaker and a melody be out together: the rule wins (tell the owner).
 
-The three wrestler specs and the energy martial artist's, counter powerhouse's and technical martial artist's give
-health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control adaptation).
+The three wrestler specs and the energy martial artist's, counter powerhouse's, technical martial artist's and rock
+vocalist's give health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control adaptation).
 
 **No balance changes (owner, standing):** don't retune any fighter's numbers (damage, frames, reach, speed,
 health, movement) until the owner's group has tested the full roster. Contact fixes must be visual only.

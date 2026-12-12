@@ -39,6 +39,8 @@
        heavy (big landings and footsteps), gait ('walk' | 'stomp' | 'prowl': how the legs move when
        walking; game.js GAIT), step (metres a walking step covers; the legs cycle with the ground covered).
      techniques: [{ name, cmd, desc }] notes for the move list (kara cancels, ...).
+     wrath: a health aura (game.js wrathAura; visual only). awakeStance: the stance once awakened (a 'vigil' move).
+     move.bdK: the backdash's speed against the standard (1.1 = 110%).
 
    A move (all times in frames):
      name, cmd: '236A' or a list of commands (see input.js), kind: 'normal' |
@@ -83,13 +85,14 @@
        them for the hit), ext: { len, from, to } (the hurtbox reaches forward on those
        frames), stretch: { len, max, limb } (the limb extends len metres on the active frames, up
        to max on contact; visual only; its gap filled with the character's stretchLook: the contact rule's answer to a long reach),
-       hipsIn (metres the hips may slide forward on contact; visual only), by ('legR' | 'legL' | 'armR' | 'armL' | 'head' |
+       hipsIn (metres the hips may slide forward on contact; visual only), fxHit (an effect run once on contact, at the limb as drawn touching them), area (true: the hit is carried by a drawn field
+       that covers its hitbox, such as a pillar of energy round him; no limb is put on them), by ('legR' | 'legL' | 'armR' | 'armL' | 'head' |
        'body': the striking limb contact is measured from; visual only), guardDmg (guard gauge taken on block), noRC (no Roman Cancel out of it once
        it lands), scene ('buster' | 'skyfall' | 'apocalypse': a grab's cinematic), grabAir
        (grabs airborne rivals only), grabY: [lo, hi], comboGrab (grabs rivals in hitstun),
        range (a throw's reach), fd: { onBlock, onHit } (shown frame data, for moves whose
        advantage depends on travel), follow: [ids] (follow-ups, window
-       fwin: [from, to]), only: 'follow', stance, toStance, hold: { btn, max,
+       fwin: [from, to]; fcon: true, only once it has hit or been blocked: a target combo), only: 'follow', stance, toStance, hold: { btn, max,
        lv2, at2 }, kara (frames its start-up can be cancelled into specials), karaInto:
        [ids] (which), karaPush (m/s forward the special inherits through its start-up),
        airOnce (true, or a name shared by several moves: once a jump, until landing), blinkInv (seconds a blink
@@ -97,6 +100,19 @@
        swallow (a press whose move can't be done for want of a creature or resource is used up, with a
        pop-up saying why, rather than becoming another move), need: 'command' | 'recall' (a creature it can
        act on), cancel.free: [ids] (cancels into these after its start-up, contact or not),
+       glide: { dx, from, to } (slides dx metres over those frames, through the rival while ghostW: [from, to]
+       lasts; stops at the wall), fall: [vx, vy] (an air move that drops: fallTo 'behind' lands just behind the
+       rival), onLand (its start-up waits for the floor; then it's a ground attack), float (gravity × through its
+       start-up and active frames), minY (an air move that needs that much height), lowHp (only at or below that
+       share of health), awake (only once awakened), prio (added to its priority: one of two moves on a command),
+       seqCancel (a button sequence like A>4A>6>B>C cancels the normals it was typed through), hitY: [[lo, hi], ...]
+       (each hit's own height band), grabStates: ['crumple', ...] (a grab that takes them out of those states),
+       sceneLow, lowAt, lowMul (a low-health version of its scene, and its damage ×), noRC: 'fail' (no Roman Cancel
+       unless it hit), type 'move' (movement only, no hitbox) | 'vigil' (a hidden ritual: game.js vigilBegin),
+       shots: ang or angs: [deg, ...] (aimed down that many degrees, one per shot of a volley), dur (durability: two
+       shots that meet each lose the smaller's; the weaker is gone), boom (bursts on the floor), size, oyAt
+       (launch height), multi.stick (a multi-hit shot slows to stay with them); hold.lv: [{ at, set, awake, name }]
+       (charge levels: the highest reached applies set; awakeK: the awakened reach them sooner),
        charge (frames a [4]6 command needs), neg (negative edge), flash (superflash; on for supers),
        cine (a cinematic scene), wind, pose, alt (animation), fx, arc (slash
        colour), shake, sfx, ai: ['poke', 'antiair', 'launcher', 'ender',
@@ -185,7 +201,7 @@ function compileMove(id, s, d) {
     heavy: lv >= 3, cancel, pose: s.pose, wind: s.wind, arcCol: s.arc,
     cost: s.cost ?? (s.ultimate ? 100 : kind === 'super' ? TENSION.super : kind === 'ex' ? TENSION.ex : 0),
     flash: s.flash ?? kind === 'super',
-    score: (KIND_ORDER[s.only === 'follow' ? 'follow' : kind] || 100) + Math.max(0, ...cmds.map(c => c.score)) + (c0.prox ? 25 : 0) + (c0.dir && c0.dir !== 5 ? 10 : 0) + (s.stance ? 300 : 0) + (s.ultimate ? 400 : 0),
+    score: (KIND_ORDER[s.only === 'follow' ? 'follow' : kind] || 100) + Math.max(0, ...cmds.map(c => c.score)) + (c0.prox ? 25 : 0) + (c0.dir && c0.dir !== 5 ? 10 : 0) + (s.stance ? 300 : 0) + (s.ultimate ? 400 : 0) + (s.prio || 0),
   };
   if (typeof s.inv === 'number') m.invW = { strike: [1, s.inv], throw: [1, s.inv] };
   else if (s.inv) m.invW = s.inv;
@@ -243,10 +259,10 @@ export function validate(key, d) {
   for (const m of C.list) {
     for (const c of m.cmds) {
       const btns = c.btns.slice().sort().join('+');
-      if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion) errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
+      if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow') errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
       // follow-ups only clash with follow-ups of the same move
       const ctx = m.only === 'follow' ? (parents[m.id] || []).sort().join(',') : m.only || '';
-      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || ''].join('|');
+      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || ''].join('|');
       if (seen.has(sig) && seen.get(sig) !== m.id) errors.push(`${m.id} and ${seen.get(sig)} share the command ${c.raw}`);
       seen.set(sig, m.id);
       if (c.btns.some(b => !'ABCDE'.includes(b))) errors.push(`${m.id}: ${c.raw} uses a button that doesn't exist`);

@@ -76,6 +76,18 @@ body.duel #top { display: grid; }
 .sp .rs.pips.warn b i { animation: cuewarn .6s ease-in-out infinite alternate; }
 @keyframes cuewarn { from { border-color: var(--line2); } to { border-color: #ffd870; box-shadow: 0 0 6px rgba(255,216,112,.7); } }
 @media (prefers-reduced-motion: reduce) { .sp .rs.pips.warn b i { animation: none; border-color: #ffd870; } }
+/* Halcyon's Dash Charge: a diamond that fills from the bottom as it comes back and glows when full; a flash on a reset.
+   Beside it Still Water's cooldown (a ring that closes) and the install's time */
+.sp .rs.dia em { position: relative; width: 13px; height: 13px; margin: 0 4px; transform: rotate(45deg); background: linear-gradient(to top left, rgba(60,255,160,.55) var(--k, 0%), rgba(0,0,0,.6) var(--k, 0%)); border: 1px solid #2a7a5a; }
+.sp .rs.dia em.on { background: #3cffa0; border-color: #c8ffe4; box-shadow: 0 0 8px rgba(60,255,160,.8); }
+.sp .rs.dia em.flash { box-shadow: 0 0 16px 4px rgba(200,255,228,.95); }
+.sp .rs.dia .rf { width: 12px; height: 12px; border-radius: 50%; background: conic-gradient(#3cffa0 var(--k, 100%), rgba(0,0,0,.6) var(--k, 100%)); border: 1px solid #2a7a5a; }
+.sp .rs.dia .rf.ready { box-shadow: 0 0 5px rgba(60,255,160,.7); }
+.sp .rs.dia u { display: none; position: relative; width: 60px; height: 4px; border-radius: 2px; background: rgba(0,0,0,.55); overflow: hidden; }
+.sp .rs.dia u.on { display: block; }
+.sp .rs.dia u i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: #3cffa0; }
+.sp.foe .rs.dia u i { left: auto; right: 0; }
+@media (prefers-reduced-motion: reduce) { .sp .rs.dia em.flash { box-shadow: 0 0 8px rgba(60,255,160,.8); } }
 .sp .rs.cmp i { background: #c8b8a0; transition: width .08s linear; }
 .sp .rs.cmp.on i { background: #ffd870; }
 .sp .rs.cmp.calm i { box-shadow: 0 0 6px #8ad8ff; }

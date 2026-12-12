@@ -374,6 +374,7 @@ function makeUnit(key, id = key) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.add(rig.root);
   rig.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
   rig.mat.emissive = new THREE.Color(0, 0, 0);
+  partsShow(rig, d.hideParts, false);                                   // parts an install shows (data hideParts; form.parts)
   // a character's moves, compiled once (engine.js); hp and the assist's attack/defence have defaults
   if (d.hp == null) d.hp = 1000;
   if (d.atk == null) d.atk = 100;
@@ -611,6 +612,21 @@ function trainUI() {
     if (T.gate && D.simT - T.gate.t < 1.5) parts.push(T.gate.why);
     am = `<div class="cmb">${parts.map(esc).join(' · ')}</div><div class="cmb">E ${AM.log.slice(-6).map(e => esc(e.what + (e.x ? ' ' + e.x : ''))).join(' › ') || '–'}</div>`;
   }
+  // the cyber-ninja (spec EMERALD_CIRCUIT section 36): the charge and its refill, Streaks and resets this combo against
+  // their limits, the last reset and why, the cooldowns, the install, the last reflect (perfect or not, its frame), why
+  // the last press was refused
+  let ci = '';
+  if (FA.u.d.streak) {
+    const c = D.combo.A, live = c && (HURT.includes(D.f.B.mode) || D.f.B.u.state), parts = [];
+    parts.push(`${RA.name} ${FA.res >= RA.max ? 'ready' : `${Math.max(0, Math.ceil(((RA.regen || 180) / 60 - (FA.resT || 0)) * 60))}f`}`);
+    parts.push(`Streaks ${live ? c.ss || 0 : 0}/${streakLim(FA, 'ss')} · resets ${live ? c.dr || 0 : 0}/${streakLim(FA, 'dr')}`);
+    for (const [k, n] of [['refl', 'Still Water'], ['dart', 'Dart'], ['pstep', 'Step'], ['wave', 'Wave']]) if ((FA.cd[k] || 0) > 0) parts.push(`${n} ${Math.ceil(FA.cd[k] * 60 - 1e-6)}f`);
+    if (FA.inst > 0 && FA.form) parts.push(`${FA.form.name} ${FA.inst.toFixed(1)}s`);
+    if (T.gate && D.simT - T.gate.t < 1.5) parts.push(T.gate.why);
+    const rs = T.reset && D.simT - T.reset.t < 3 ? `Reset: ${T.reset.why}${T.reset.limit ? ' (limit)' : T.reset.full ? ' (already full)' : ''}` : '';
+    const rf = T.reflLast && D.simT - T.reflLast.t < 3 ? `${T.reflLast.perfect ? 'Perfect reflect' : 'Reflect'} on frame ${T.reflLast.frame}` : '';
+    ci = `<div class="cmb">${parts.map(esc).join(' · ')}</div>${rs || rf ? `<div class="cmb">${[rs, rf].filter(Boolean).map(esc).join(' · ')}</div>` : ''}`;
+  }
   // an ultimate held back for low health, and a hidden ritual: whether they can be done now
   const ux = [];
   for (const m of (FA.C && FA.C.list) || []) {
@@ -619,7 +635,7 @@ function trainUI() {
   }
   if (T.sceneLow && D.simT - T.sceneLow.t < 5) ux.push('Low-health ending');
   const uxl = ux.length ? `<div class="cmb">${ux.map(esc).join(' · ')}</div>` : '';
-  const html = adv + cb + sm + am + uxl + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
+  const html = adv + cb + sm + am + ci + uxl + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
 }
 const floats = [];
@@ -676,7 +692,7 @@ function hudOpen(D) {
   const meter = s => {
     const r = D.f[s].u.d.resource;
     return `<div class="sp ${s === 'A' ? 'ally' : 'foe'}" id="sp${s}"><div class="lab"><span class="what">Tension</span><b class="val">0</b><span class="art">RC · OD 50</span><span class="pb">Positive Bonus</span></div><div class="bar"><i class="fill"></i><i class="cost" style="--c:50%"></i><s></s></div>
-      <div class="row"><div class="bu" title="Psych Burst: A+D once full"><i></i><span>Burst</span></div>${r ? (r.pips ? `<div class="rs pips" title="${esc(r.name)}"><span>${esc(r.name)}</span><b>${'<i></i>'.repeat(r.max)}</b><u title="Install"><i></i></u></div>`
+      <div class="row"><div class="bu" title="Psych Burst: A+D once full"><i></i><span>Burst</span></div>${r ? (r.diamond ? `<div class="rs dia" title="${esc(r.name)}"><span>${esc(r.name)}</span><em></em>${r.cdShow ? `<span class="rf" title="${esc(r.cdShow.name)}"></span>` : ''}<u title="Install"><i></i></u></div>` : r.pips ? `<div class="rs pips" title="${esc(r.name)}"><span>${esc(r.name)}</span><b>${'<i></i>'.repeat(r.max)}</b><u title="Install"><i></i></u></div>`
       : `<div class="rs" title="${esc(r.name)}"><span>${esc(r.name)}</span><b><i></i></b></div>`) : ''}</div>${D.f[s].aim ? '<div class="row"><div class="rs cmp" title="Composure: targeting drains it, cues cost it; it comes back while the Spotlight is down"><span>Composure</span><b><i></i></b></div></div>' : ''}</div>`;
   };
   $('#top').innerHTML = meter('A') + '<div class="mid"><div class="wallg" title="Wall gauges: full, the next wall hit breaks it"><b class="wl"><i></i></b><span>Wall</span><b class="wr"><i></i></b></div></div>' + meter('B');
@@ -701,6 +717,14 @@ function meterUI() {
       el.querySelector('.rs').classList.toggle('warn', R.warn != null && F.res <= R.warn);   // the last cue (or none): the pips pulse
       ps.forEach((p, i) => { p.classList.toggle('on', i < F.res); const nx = i === F.res && F.res < R.max; p.classList.toggle('next', nx); if (nx) p.style.setProperty('--k', (100 * clamp((F.resT || 0) / per, 0, 1)).toFixed(0) + '%'); });
       const ib = el.querySelector('.rs u'); ib.classList.toggle('on', F.inst > 0); if (F.inst > 0) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
+    } else if (R.diamond) {
+      // the Dash Charge's diamond (fills as it comes back, glows when ready, flashes on a reset); a cooldown's ring; the install
+      const dm = el.querySelector('.rs.dia em'), full = F.res >= R.max - 1e-9;
+      dm.classList.toggle('on', full); dm.classList.toggle('flash', clock - (F.resFlash ?? -9) < 0.35);
+      if (!full) dm.style.setProperty('--k', (100 * clamp((F.resT || 0) / ((R.regen || 180) / 60), 0, 1)).toFixed(0) + '%');
+      const rf = R.cdShow && el.querySelector('.rs.dia .rf');
+      if (rf) { const k = R.cdShow.key, left = (F.cd && F.cd[k]) || 0, mx = (F.cdMax && F.cdMax[k]) || 1; rf.style.setProperty('--k', (100 * (1 - clamp(left / mx, 0, 1))).toFixed(0) + '%'); rf.classList.toggle('ready', left <= 0); }
+      const ib = el.querySelector('.rs.dia u'); ib.classList.toggle('on', F.inst > 0); if (F.inst > 0) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
     } else { const rs = el.querySelector('.rs i'); if (rs) rs.style.width = clamp(100 * F.res / (R.max || 100), 0, 100).toFixed(1) + '%'; }
     // Composure: grey while it waits to come back, gold while the Spotlight is up, slower drain shown by a glow
     const cm = F.aim && el.querySelector('.rs.cmp');
@@ -949,6 +973,15 @@ const MOVES = {
   },
   async kickUp(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.kick, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   async summitChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.summit, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
+  // Halcyon: a Streak through the reeling rival, a jade line left behind
+  async streakChase(a, T, sk, c, t) {
+    await approach(a, t, 1.3, 0.16); a.poser.set(POSE.streakDash, 0.04, true); sfx.whoosh();
+    const p0 = chest(a), to = worldOf(t).clone(); to.x = clamp(to.x + DIR(a) * 1.0, -STAGE_X, STAGE_X); to.y = 0;
+    await moveG(a, to, 0.09, 0, false);
+    const p1 = chest(a); for (let i = 0; i < 14; i++) { const k = i / 13; fx.spawn(p0.clone().lerp(p1, k), { v: V3(), col: 0x3cffa0, size: 0.07, life: 0.3, g: 0 }); }
+    a.yawT = FACE(a); a.g.rotation.y = a.yawT; fx.ring(chest(t), 0x3cffa0, 1.2);
+    return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true;
+  },
   async palmChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.palmLow, POSE.palmUp, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true }) > 0 || true; },
   async chop(a, T, sk, c) { const t = T[0]; await approach(a, t, 1.0); await swing(a, POSE.raise, POSE.chop, 0.14, 0.07); return blow(a, t, sk.mult, c, 'strike', { heavy: true, tilt: 1.3 }) > 0; },
   async whirl(a, T, sk, c) {
@@ -1420,7 +1453,12 @@ function wallStep(D, F, O, dts) {
   const pj = takeP(F, 'jump');
   if (pj && !F.wjUsed) return wallJump(F);
   if (tryCmd(D, F, O, 'neutral')) return;
-  if (t < fr(c.climb) && F.y < c.maxY) { F.vy = into || t < fr(6) ? c.vy : 0; if (!into && t >= fr(6)) return wallDrop(F); return; }
+  if (t < fr(c.climb) && F.y < c.maxY) {
+    F.vy = into || t < fr(6) ? c.vy : 0; if (!into && t >= fr(6)) return wallDrop(F);
+    const ph = Math.floor(t / fr(8)) & 1;                                         // hand over hand
+    if (ph !== F.wallPh && F.u.poser) { F.wallPh = ph; F.u.poser.set((ph ? POSE.wallClimb2 : POSE.wallClimb) || POSE.air, 0.08); }
+    return;
+  }
   F.vy = 0; if (F.u.poser && t < fr(c.climb) + 0.02) F.u.poser.set(POSE.wallCling || POSE.air, 0.08);
   if (!into || F.hold.down || t >= fr(c.climb + c.cling)) wallDrop(F);
 }
@@ -1431,7 +1469,9 @@ function wallJump(F) {
   if (fxLevel() > 0) { const at = V3().set(s * WALL_X, F.y + 0.8, DUEL_Z); fx.ring(at, 0x7affc0, 0.8, 0.25); fx.burst(at, [0x7affc0, 0xe8fff4, 0x2ad08a], 12, 2.4, 0.05, 0.3); }
   return true;
 }
-function wallDrop(F) { F.vx = -F.wallS * 0.8; F.vy = 0; setMode(F, 'air'); }
+// (dropping off it starts a short grace: 236 takes the stick off the wall before the button, and Wall Rebound still comes)
+function wallDrop(F) { F.vx = -F.wallS * 0.8; F.vy = 0; setMode(F, 'air'); F.wallLeft = battle && battle.duel ? battle.duel.simT : null; }
+const WALL_GRACE = 12;                                                          // frames after a drop that still count as on the wall
 // a fast fall (j.22 with no button; data move.ffall): straight down, faster; once a jump, not out of a move
 function fastFall(F) {
   F.ffUsed = true; F.vy = Math.min(F.vy, -(F.mvk.ffall === true ? 13 : F.mvk.ffall)); F.vx *= 0.6;
@@ -1513,11 +1553,15 @@ function formStart(D, F, O, m) {
   const k = m.formStart;
   F.inst = F.instMax = fr(k.dur); F.instKind = 'form'; F.form = k;
   if (k.spd) { F.mvk0 = F.mvk0 || { ...F.mvk }; for (const n of ['walk', 'back', 'runV', 'dashV', 'jumpX', 'airV']) if (F.mvk0[n] != null || n === 'airV') F.mvk[n] = (F.mvk0[n] ?? 8.5) * k.spd; }
+  partsShow(F.u.rig, k.parts, true);                                    // wings, talons of light
   if (k.reset) dashReset(D, F, 'Install');
   floater(F.u, k.name || m.name, 'state big burstf', 0.4); sfx.art();
   if (fxLevel() > 0) { const c = k.col || 0x3cffa0; fx.burst(chest(F.u), [c, 0xffffff, 0x1a6a4a], 40, 4, 0.08, 0.7, 0); fx.ring(worldOf(F.u), c, 2.4, 0.5); }
   if (D.train) D.train.inst = { t: D.simT, kind: k.kind };
 }
+// look parts that only an install shows (Halcyon's wings and talons of light)
+function partsShow(rig, names, on) { for (const n of names || []) if (rig.parts[n]) rig.parts[n].visible = on; }
+function partsFold(F) { if (F.fold) { partsShow(F.u.rig, F.fold, false); F.fold = null; } }
 function formTick(D, F, dts) {
   F.inst -= dts;
   if (fxLevel() > 0 && F.u.alive && rnd() < dts * 14) {
@@ -1528,6 +1572,7 @@ function formTick(D, F, dts) {
 }
 function formEnd(D, F, spent) {
   const k = F.form; F.inst = 0; F.instKind = null; F.form = null;
+  if (k && spent) F.fold = k.parts; else if (k) partsShow(F.u.rig, k.parts, false);   // spent by its finisher: they fold when it ends
   if (F.mvk0) { Object.assign(F.mvk, F.mvk0); F.mvk0 = null; }
   if (k && !spent) floater(F.u, k.endWord || 'Install over', 'miss', 0.2);
   if (D.train) D.train.instEnd = { t: D.simT, kind: k && k.kind, spent: !!spent };
@@ -1596,6 +1641,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.stance && m.stance !== F.stance) return false;
   if (!!c.air !== air) return false;
   if (m.airOnce && air && F.aonce.has(m.airOnce === true ? m.id : m.airOnce)) return false;   // once a jump (till they land)
+  if (m.airMax && air && ((F.airN || {})[m.airKey || m.id] || 0) >= m.airMax) return false;   // n times a jump
   if (m.minY && air && F.y < m.minY) return false;                              // an air move that needs some height
   if (m.lowHp && F.u.hp > F.u.max * m.lowHp + 1e-6) return false;               // only at low health (an ultimate's unlock)
   if (m.awake && !F.awake) return false;                                        // only once awakened (a hidden state)
@@ -1608,7 +1654,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.type === 'form' && F.inst > 0) return false;                            // nor do the cyber-ninja's (or any install)
   if (m.form && !(F.form && F.inst > 0 && F.form.kind === m.form)) return false;   // a move of an install's own table
   if (F.form && F.inst > 0 && F.form.off && F.form.off.includes(m.id)) return false;   // ... and the move it replaces
-  if (m.wallOnly && F.mode !== 'wall') return false;                            // only from the wall (Wall Rebound)
+  if (m.wallOnly && F.mode !== 'wall' && !(F.mode === 'air' && F.wallLeft != null && D.simT - F.wallLeft < fr(WALL_GRACE) + EPS)) return false;   // only from the wall (Wall Rebound)
   if (m.res && m.res.cost && F.res < m.res.cost && !swallows(m)) return false;
   const ok = ctx === 'neutral' ? true : ctx === 'pre' ? m.special || m.type === 'grab'
     : ctx === 'guard' ? m.kind === 'shield' && battle.tension[F.side] >= TENSION.shieldBs : cancelOk(D, F, O, F.mv, m, p);
@@ -1624,7 +1670,7 @@ function canDo(D, F, O, m, c, ctx, p) {
 function cancelOk(D, F, O, cur, m, p) {
   if (!cur || !cur.v2 || cur.sysMove) return false;
   if (cur.shielded) return false;
-  const cn = cur.cancel || {}, con = cur.hit || cur.blk;
+  const cn = cur.cancel || {}, con = cn.hitOnly ? !!cur.hit : (cur.hit || cur.blk);   // hitOnly: a Streak cancels only once it hit
   if (Array.isArray(cn.free) && cn.free.includes(m.id) && cur.phase !== 'st') return true;   // a summon's recovery into a command
   if (p && cur.ev && cur.phase === 'st' && cur.t <= fr(UNI.upgrade) && p.t >= cur.ev.t - 1e-9 && p.t - cur.ev.t <= SIM + 1e-6 && m.score > cur.score && m.id !== cur.id) return true;
   if (karaWin(cur) && cur.karaInto.includes(m.id)) return true;
@@ -1637,6 +1683,7 @@ function cancelOk(D, F, O, cur, m, p) {
   if (m.seqCancel && NORMALS.includes(cur.kind) && m.cmds.some(c => c.motion && c.motion.type === 'btnseq')) return true;
   const listed = v => !Array.isArray(v) || v.includes(m.id);            // a cancel table: only the moves it names
   if (m.kind === 'super') return !!cn.su && listed(cn.su) && (con || cn.su === 'always');
+  if (Array.isArray(cn.spHit) && cn.spHit.includes(m.id) && !cur.hit) return false;   // these specials only on hit (lights into a Streak)
   if (m.special || m.type === 'grab') return !!cn.sp && listed(cn.sp) && (con || cn.sp === 'always');
   if (NORMALS.includes(m.kind)) return con && chainOk(F, cur, m);
   // a throw that ends combos (data `comboGrab`, e.g. Myriad's air throw): straight out of a normal that hit
@@ -1760,16 +1807,20 @@ let useN = 0;                            // each use of a move, for the repeat p
 function doMove(D, F, O, m, p, ctx) {
   const prev = F.mode === 'atk' ? F.mv : null;
   if (ctx === 'cancel') noteRoot(F);
+  // cancelled out of a glide (a Streak): it ends here as it would have at its last frame, not carrying its speed on
+  // (a glide's own follow-up keeps its speed: Ordeal's Hollow Grasp out of Hollow Drift is carried into them)
+  if (prev && prev.gliding && !(Array.isArray(prev.follow) && prev.follow.includes(m.id))) endGlide(F, prev);
   if (m.cost) { battle.tension[F.side] -= m.cost; }
   if (m.res && m.res.cost && m.type !== 'summon') spendRes(F, m.res.cost);   // a summon pays when its creature appears
   if (m.aimCost) aimPay(F, m);                                            // Composure (Caprice)
-  if (m.cool) F.cd[m.coolKey || m.id] = m.st + m.ac + m.rc + fr(m.cool);  // its cooldown runs from the move's end
+  if (m.cool) { const k = m.coolKey || m.id; F.cd[k] = m.st + m.ac + m.rc + fr(m.cool); (F.cdMax = F.cdMax || {})[k] = F.cd[k]; }   // its cooldown runs from the move's end
   const S = airborne(F) ? F.astr : F.str;
   let rb = false;
   if (NORMALS.includes(m.kind)) {
     if (prev && prev.v2 && NORMALS.includes(prev.kind) && (STRENGTH[m.btn] || 1) < (STRENGTH[prev.btn] || 1)) rb = true;
     S.set(m.id, (S.get(m.id) || 0) + 1);
   } else if (m.only !== 'follow') resetString(F);
+  if (m.freshAir) resetAir(F);                                            // an air Streak: the air normals are fresh after it (spec Mechanic 02)
   if (m.stance !== F.stance && m.toStance === undefined) F.stance = null;
   const x = { ...m, uid: ++useN, ev: p && p.e ? p.e : null, rb, invW: m.invW, armorW: m.armorW ? { ...m.armorW } : null, onHit: m.onHit };
   // a kara cancel: the special carries the kara move's push through its start-up
@@ -1786,6 +1837,7 @@ function doMove(D, F, O, m, p, ctx) {
   }
   if (m.air && airborne(F)) x.air = true; else if (m.kind === 'shield') x.air = airborne(F);
   if (m.airOnce && airborne(F)) F.aonce.add(m.airOnce === true ? m.id : m.airOnce);
+  if (m.airMax && airborne(F)) { F.airN = F.airN || {}; const k = m.airKey || m.id; F.airN[k] = (F.airN[k] || 0) + 1; }
   if (m.kind === 'shield') { x.crouch = F.hold.down && !airborne(F); x.wind = x.crouch ? 'crouch' : F.u.d.guardPose || 'bash'; x.pose = x.wind; }
   if (ctx === 'guard' && m.kind === 'shield') battle.tension[F.side] -= TENSION.shieldBs;
   if (m.only === 'shield') F.shOk = 0;
@@ -1847,6 +1899,8 @@ function moveStep(D, F, O, dts) {
   if (m.type === 'brake') F.vx *= Math.exp(-(m.brake || 11) * dts);
   if (m.stopOnHit && (m.hit || m.blk) && m.lunge && !airborne(F)) F.vx *= Math.exp(-18 * dts);
   if (m.glide && !m.grabbed && !m.sc) glideStep(F, m);
+  // a Streak turns round once it is through them, so a cancel from there (c.C, another Streak) goes back at them
+  if (m.turnRc && m.gdir && (O.x - F.x) * m.gdir < -0.3 && F.dir === m.gdir) F.dir = -m.gdir;
   if (m.phase === 'st') {
     if (m.onLand && airborne(F)) m.t = Math.min(m.t, m.st - fr(1));              // a landing attack waits for the floor
     if (m.type === 'vigil' && !(held(F, 'D') && held(F, 'E') && F.hold.down)) { floater(u, 'Ritual abandoned', 'miss', 0.2); endMove(F); setMode(F, 'crouch'); return; }
@@ -1888,10 +1942,11 @@ function moveStep(D, F, O, dts) {
       // a held stance stays up (to holdAc.max active frames); each frame held adds recovery, and its cooldown waits
       const k = Math.min(dts, fr(m.holdAc.max) - m.ac); m.ac += k; m.held = (m.held || 0) + k;
       const kr = m.refl ? 0 : k * (m.holdAc.rcK ?? 0.5); m.rc += kr;
-      if (m.cool) F.cd[m.coolKey || m.id] = (F.cd[m.coolKey || m.id] || 0) + k + kr;
+      if (m.cool) { const ck = m.coolKey || m.id; F.cd[ck] = (F.cd[ck] || 0) + k + kr; if (F.cdMax) F.cdMax[ck] = (F.cdMax[ck] || 0) + k + kr; }
     } else if (m.holdAc && m.ev && !held(F, m.ev.b)) m.holdLet = true;
     if (F.mode === 'atk' && F.mv === m && m.t >= m.st + m.ac - EPS && !(m.diving && airborne(F))) {
       m.phase = 'rc'; if (!airborne(F)) F.vx = 0;
+      if (m.turnRc && Math.abs(O.x - F.x) > 0.08) F.dir = Math.sign(O.x - F.x);   // a Streak that went through them turns round
       if (m.type === 'vigil') vigilDone(D, F, O, m);
       if (m.throwing && !m.grabbed) { m.missed = true; floater(u, 'Whiff', 'miss', 0.2); }
       later(0.25, () => u.alive && setFace(u, 'open', 'flat'));
@@ -1926,13 +1981,14 @@ function holdLevel(F, m) {
 // across the floor, through the rival while ghostW frames last, and stops at the wall
 function glideStep(F, m) {
   const g = m.glide, f = frameOf(m), n = fr(g.to - g.from + 1);
+  const d = m.turnRc ? (m.gdir ??= F.dir) : F.dir;                    // a Streak keeps its line when he turns round in it
   if (f >= g.from && f <= g.to) {
-    F.vx = F.dir * g.dx / n; m.gliding = true; if (rnd() < 0.8) glideTrail(F, m);
+    F.vx = d * g.dx / n; m.gliding = true; if (rnd() < 0.8) glideTrail(F, m);
     // a glide with dy goes up or down too (a rising or diving Streak): no gravity on the way, and a downward one
     // that meets the floor stops there
     if (g.dy) { F.vy = g.dy / n; if (g.dy > 0) F.y = Math.max(F.y, 0.001); }
   }
-  else if (m.gliding && f > g.to) { m.gliding = false; F.vx = (g.carry || 0) * F.dir; if (g.dy) F.vy = g.vyEnd ?? 0; }
+  else if (m.gliding && f > g.to) { m.gliding = false; F.vx = (g.carry || 0) * d; if (g.dy) F.vy = g.vyEnd ?? 0; }
 }
 function glideTrail(F, m) {
   const c = m.trailCol || [0x1a1020, 0x4a1a5a, 0x8a2a3a];
@@ -1989,7 +2045,7 @@ function vigilStones(D, F, dts) {
   if (back >= 1) { for (const o of V.mesh) scene.remove(o); F.vst = null; const ch = F.u.rig.parts.chain; if (ch) ch.visible = true; sfx.clank(); }
 }
 function endMove(F) {
-  const m = F.mv; F.mv = null; freed(F);
+  const m = F.mv; F.mv = null; freed(F); partsFold(F);
   // a held turn ends with the move, unless the move just won the round with its own victory to come (finWin)
   const fin = battle && battle.duel && battle.duel.finisher;
   if (F.yawHold != null && !(fin && fin.side === F.side)) { F.yawHold = null; const e = F.u.rig.parts.emblem; if (e && !F.awake) e.visible = false; }
@@ -2024,6 +2080,47 @@ const MFX = {
     for (const k of [-1, -0.5, 0, 0.5, 1]) fx.spawn(V3().set(F.x + k * r, Math.max(0.05, lerp(y0, y1, 0.5 + 0.4 * Math.cos(k * 2))), DUEL_Z), { col: 0xffffff, size: 0.12, life: 0.25, g: 0 });
     sfx.magic(); shake(0.08);
   },
+  // Halcyon (jade light): a Streak leaves an afterimage where it began; his hits spark jade; Still Water is a ripple
+  // round him; the crescents are a wheel of light round him (area: the wheel is the hitbox, reach either side); Jade
+  // Wings' normals are arcs of light out to their reach (area: the arcs fill the hitbox in front)
+  streak(D, F, O, m) {
+    echoShow(F, m, { x: F.x, pose: F.u.stance, t: 0.35, col: 'jade' }); sfx.whoosh();
+    if (fxLevel() > 0) { fx.ring(chest(F.u), 0x3cffa0, 0.7, 0.2); fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4], 8, 1.4, 0.04, 0.25, 0); }
+  },
+  phantomStreak(D, F, O, m) {
+    MFX.streak(D, F, O, m);
+    if (fxLevel() > 0) for (const k of [0.4, 0.8, 1.2]) fx.spawn(V3().set(F.x - F.dir * k, F.y + 1.1, DUEL_Z), { col: 0xc8ffe4, size: 0.5 - k * 0.2, life: 0.3, g: 0, drag: 3 });
+  },
+  jadeHit(D, F, O, m) { if (fxLevel() === 0) return; const h = strikeHand(F, m); fx.burst(h, [0x3cffa0, 0xc8ffe4, 0x1a6a4a], 10, 1.6, 0.05, 0.3, 0); },
+  jadeBurst(D, F, O, m) { if (fxLevel() === 0) return; const h = strikeHand(F, m); fx.burst(h, [0x3cffa0, 0xc8ffe4, 0xffffff], 20, 2.6, 0.07, 0.4, 0); fx.ring(h, 0x3cffa0, 1.2, 0.25); },
+  stillWater(D, F, O, m) {
+    if (fxLevel() > 0) { fx.ring(chest(F.u), 0x3cffa0, 1.1, 0.35); fx.ring(V3().set(F.x, 0.04, DUEL_Z), 0xc8ffe4, 1.4, 0.5); fx.burst(strikeHand(F, { ...m, by: 'armL' }), [0xc8ffe4, 0x3cffa0], 8, 0.8, 0.04, 0.3, 0); }
+    sfx.magic();
+  },
+  halEcho(D, F, O, m) { echoShow(F, m, { x: F.x, pose: F.u.stance, t: 0.45, col: 'jade' }); if (fxLevel() > 0) fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4], 8, 1.2, 0.04, 0.3, 0); sfx.whoosh(); },
+  crescentRing(D, F, O, m) {
+    const r = m.reach || 1.3, y0 = F.y + (m.yLo ?? 0.2), y1 = F.y + (m.yHi ?? 2.6), cy = (y0 + y1) / 2, hh = (y1 - y0) / 2;
+    if (fxLevel() > 0) for (let a = 0; a < 28; a++) {
+      const t = a / 28 * TAU;
+      for (const k of [0.6, 1]) fx.spawn(V3().set(F.x + Math.cos(t) * r * k, Math.max(0.05, cy + Math.sin(t) * hh * k), DUEL_Z), { v: V3().set(-Math.sin(t) * 3, Math.cos(t) * 3, 0), col: k < 1 ? 0xc8ffe4 : 0x3cffa0, size: 0.1, life: 0.3, g: 0, drag: 2 });
+    }
+    fx.ring(V3().set(F.x, cy, DUEL_Z), 0x3cffa0, r * 2, 0.3); sfx.magic(); sfx.whoosh();
+  },
+  starRing(D, F, O, m) {
+    const at = V3().set(F.x - F.dir * 0.4, F.y + 1.4, DUEL_Z);
+    if (fxLevel() > 0) { fx.ring(at, 0x3cffa0, 2.2, 0.6); fx.ring(at, 0xc8ffe4, 1.4, 0.5); for (let a = 0; a < 12; a++) { const t = a / 12 * TAU; fx.spawn(V3().set(at.x + Math.cos(t) * 1.1, at.y + Math.sin(t) * 1.1, DUEL_Z), { col: 0xe0fff0, size: 0.16, life: 0.6, g: 0 }); } }
+    sfx.magic();
+  },
+  wingsOpen(D, F, O, m) { if (fxLevel() > 0) { fx.rise(worldOf(F.u), [0x3cffa0, 0xc8ffe4, 0xff9a3a], 30, 4, 0.5); fx.ring(chest(F.u), 0x3cffa0, 3, 0.6); } sfx.boom(); shake(0.2); },
+  wingArc(D, F, O, m) {
+    const r = m.reach || 1.4, y0 = F.y + (m.yLo ?? 0.3), y1 = F.y + (m.yHi ?? 1.9), cy = (y0 + y1) / 2, hh = (y1 - y0) / 2;
+    if (fxLevel() > 0) for (let a = 0; a <= 16; a++) {
+      const t = (a / 16 - 0.5) * Math.PI;                                      // from below to above, out in front
+      for (const k of [0.45, 0.75, 1]) fx.spawn(V3().set(F.x + F.dir * Math.cos(t) * r * k, Math.max(0.05, cy + Math.sin(t) * hh * k), DUEL_Z), { v: V3().set(F.dir * 1.2, 0, 0), col: k === 1 ? 0x3cffa0 : k > 0.5 ? 0xc8ffe4 : 0xffffff, size: 0.11, life: 0.22, g: 0, drag: 3 });
+    }
+    sfx.whoosh();
+  },
+  plungeArc(D, F, O, m) { if (fxLevel() > 0) { fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4, 0xff9a3a], 24, 3, 0.08, 0.45, 0); fx.ring(chest(F.u), 0x3cffa0, 1.8, 0.35); } sfx.magic(); },
   pillar(D, F, O, m) {
     // the columns stand out to the move's reach on both sides (it is an area hit: the drawn pillar is what touches them)
     const r = m.reach || 1.6;
@@ -2053,6 +2150,7 @@ function activate(D, F, O, m) {
   if (m.toAim && F.aim) aimEnter(D, F, O, m.toAim);                        // Places, Please / Limelight
   if (m.aimInst) aimInstStart(D, F, O, m);                                 // Method Acting / The World Is a Stage
   if (F.instKind === 'stage' && F.inst > 0 && NORMALS.includes(m.kind)) echoShow(F, m);   // the stage's afterimages
+  if (F.form && F.inst > 0 && F.form.echo && NORMALS.includes(m.kind) && !m.fx) echoShow(F, m, { col: 'jade' });   // Transcendence's
   m.melee = false;
   if (m.burst) { burstWave(D, F, O, m); return; }
   if (m.kind === 'shield') { fx.ring(chest(u), 0x9ad8ff, 0.9, m.ac); sfx.block(); return; }
@@ -2099,6 +2197,8 @@ function superFlash(D, F, m) {
 
 /* ------------------------------------------------------ Roman Cancel, Burst -- */
 const RC_COL = { red: 0xff4a4a, purple: 0xc060ff, blue: 0x4aa8ff, yellow: 0xffd84a };
+// a glide (a Streak) cut short by a cancel or a Roman Cancel: it ends where it is, as at its last frame, without its speed
+function endGlide(F, m) { const g = m.glide; m.gliding = false; F.vx = (g.carry || 0) * (m.gdir ?? F.dir); if (g.dy) F.vy = g.vyEnd ?? 0; }
 function doRC(D, F, O) {
   if (battle.tension[F.side] < TENSION.rc || HURT.includes(F.mode) || F.mode === 'getup' || F.mode === 'roll' || !F.u.alive) return false;
   const root = clock - F.rootT <= SIM + fr(1) && F.root ? F.root : F.mode === 'atk' ? F.mv : null;
@@ -2112,6 +2212,7 @@ function doRC(D, F, O) {
   battle.tension[F.side] -= TENSION.rc;
   const col = RC_COL[type];
   hitstop = Math.max(hitstop, fr(UNI.rcFreeze));
+  if (F.mv && F.mv.gliding) endGlide(F, F.mv);
   F.mv = null; F.bs = 0; F.fd = false; F.root = null; resetString(F);
   fx.ring(chest(F.u), col, 2.8, 0.45); fx.ring(chest(F.u), 0xffffff, 1.6, 0.3); fx.burst(chest(F.u), [col, 0xffffff], 26, 3.6, 0.06, 0.5);
   floater(F.u, { red: 'Red', purple: 'Purple', blue: 'Blue', yellow: 'Yellow' }[type] + ' Roman Cancel', 'state big rc-' + type, 0.55); sfx.art(); shake(0.15);
@@ -2376,6 +2477,32 @@ SCENE.punchline = Object.assign([
   { t: 3.15, near: 0.95, pose: 'laugh', free: true, fx: 'punchLaugh', cam: { w: 6.5, y0: 1.6, yk: 1 } },
   { t: 3.75, end: true },
 ], { remote: true });
+// Halcyon (EMERALD_CIRCUIT). Phantom Execution: the Streak lands; he is gone, and jade afterimage cuts come at them
+// from every side, faster and faster; he is above them, and one blow brings them down
+const PHANTOM_CUTS = [0.3, 0.44, 0.56, 0.67, 0.77, 0.86, 0.94, 1.01].map((t, i) => ({ t, ox: 0.9, oy: (i % 3) * 0.08, rot: (i % 2 ? -0.22 : 0.18), free: true, hit: 20 / 280, fx: 'phantomCut',
+  cam: i === 4 ? { w: 6.5, y0: 1.5, yk: 1, dx: 0.6, pitch: 0.14 } : undefined }));
+SCENE.execution = [
+  { t: 0, y: 0, dx: 0, ox: 0.9, oy: 0, rot: 0, pose: 'streakDash', free: true, fx: 'phantomVanish', cam: { w: 7.5, y0: 1.5, yk: 1, dx: 0.5 } },
+  { t: 0.16, ox: 0.9, oy: 0, rot: 0, hide: true, free: true },
+  ...PHANTOM_CUTS,
+  { t: 1.2, y: 3.4, dx: 0.9, ox: 0, oy: -3.1, rot: -0.3, pose: 'hammerUp', hide: false, free: true, fx: 'phantomAbove', cam: { w: 9, y0: 2.4, yk: 0.3, dx: 0.6, pitch: 0.16 } },
+  { t: 1.45, y: 0, dx: 0.9, ox: 0.75, oy: 0, rot: -1.5, pose: 'hammerDown', free: true, hit: 120 / 280, fx: 'phantomCrash', cam: { w: 8, y0: 1.3, yk: 1 } },
+  { t: 1.85, pose: 'halcyon' },
+  { t: 2.15, end: true },
+];
+// The Last Plunge (Jade Wings' finisher): he rises behind them with his wings open; a kingfisher of light passes
+// through them again and again, the camera cutting with it; it folds into him above them and he comes down with it
+const KF_PASSES = [0.55, 0.74, 0.9, 1.04, 1.16, 1.27].map((t, i) => ({ t, y: 2.4, dx: -0.6, ox: 1.5, oy: -2.0 + (i % 2) * 0.1, rot: (i % 2 ? -0.3 : 0.2), pose: 'jadeRise', free: true,
+  hit: 25 / 280, fx: 'kfPass', cam: { on: 'O', w: 7 + (i % 3) * 0.7, y0: 1.6, yk: 1, dx: i % 2 ? 0.7 : -0.7, pitch: 0.1 + (i % 2) * 0.08 } }));
+SCENE.lastPlunge = [
+  { t: 0, y: 0, dx: 0, ox: 0.9, oy: 0, rot: 0, pose: 'streakDash', free: true, fx: 'plungeRise', cam: { w: 8, y0: 1.6, yk: 1 } },
+  { t: 0.3, y: 2.4, dx: -0.6, ox: 1.5, oy: -2.0, rot: -0.15, pose: 'jadeRise', free: true, fx: 'kfCall', cam: { w: 10, y0: 2.2, yk: 0.4, pitch: 0.12 } },
+  ...KF_PASSES,
+  { t: 1.5, y: 3.8, dx: 0.6, ox: 0.3, oy: -3.5, rot: -0.4, pose: 'hammerUp', free: true, fx: 'kfGather', cam: { w: 10, y0: 2.8, yk: 0.3, pitch: 0.18 } },
+  { t: 1.75, y: 0, dx: 0.9, ox: 0.8, oy: 0, rot: -1.55, pose: 'hammerDown', free: true, hit: 130 / 280, fx: 'kfCrash', cam: { w: 9, y0: 1.3, yk: 1 } },
+  { t: 2.2, pose: 'halcyon', fx: 'wingsFold' },
+  { t: 2.6, end: true },
+];
 function sceneStart(D, F, O, m) {
   // a scene with a low-health version (data sceneLow, lowAt: the health share, 0.25 by default; lowMul: its damage)
   const low = !!(m.sceneLow && SCENE[m.sceneLow] && F.u.hp <= F.u.max * (m.lowAt || 0.25) + 1e-6), K = SCENE[low ? m.sceneLow : m.scene];
@@ -3157,6 +3284,7 @@ function landHitV2(D, F, O, m, from, ch) {
   if (ch) sc *= SCALE.ch;
   if (otg) sc *= 0.85;
   if (F.inst > 0 && !F.instKind && m.stretch && NORMALS.includes(m.kind)) sc *= INST.normDmg;   // Open Collection: the beast-limb normals bite harder
+  if (m.streak && F.form && F.inst > 0 && F.form.streakDmg) sc *= F.form.streakDmg;   // Jade Wings: Streaks hit harder
   if (m.formLeft != null && m.formScale) sc *= m.formScale[0] + (m.formScale[1] - m.formScale[0]) * m.formLeft;   // more install left, more damage
   const dmg = blow(from, O.u, (m.dmg || 0) * sc, c, 'pts', { heavy: m.heavy, noArc: !!m.type && m.type !== 'hit', arcCol: m.arcCol, n: m.kind === 'super' ? 20 : 12 });
   if (c.n === 1 && m.pro) c.scale *= m.pro;
@@ -3347,7 +3475,7 @@ function physics(D, F, O, dts) {
 }
 function land(D, F, O) {
   F.y = 0; F.jumps = F.mvk.jumps || 1; F.adash = F.mvk.air || 0; F.upUsed = false; resetAir(F); F.aonce.clear();
-  F.wallUsed = false; F.wjUsed = false; F.ffUsed = false; F.airN = {};
+  F.wallUsed = false; F.wjUsed = false; F.ffUsed = false; F.airN = {}; F.wallLeft = null;
   fx.dust(V3().set(F.x, 0, DUEL_Z), 4);
   if (F.mode === 'tumble') {
     if (F.gbP) {
@@ -3474,13 +3602,18 @@ const PROJ = {
   cinder: () => { const g = new THREE.Group(), c = ORB(0x7a2ad0), sh = ORB(0x1a0c22); sh.scale.setScalar(1.35); g.add(sh); g.add(c); return g; },
   cinderBig: () => { const g = new THREE.Group(), c = ORB(0xa040ff), sh = ORB(0x2a0a18), r = ORB(0xff3040); sh.scale.setScalar(1.5); r.scale.setScalar(1.15); g.add(sh); g.add(r); g.add(c); g.scale.setScalar(2.4); return g; },
   // Caprice's Typecast: a small dark-violet orb with a gold glint, lobbed (an arc: data vy0, grav)
+  // Halcyon's feather darts of light: a long jade blade with a pale core (z along the flight); the Quill Lance is a big one
+  feather: () => { const g = new THREE.Group(), sh = ORB(0x3cffa0), c = ORB(0xe0fff0); sh.scale.set(0.42, 0.26, 1.9); c.scale.set(0.2, 0.13, 1.35); g.add(sh); g.add(c); return g; },
+  lance: () => { const g = new THREE.Group(), sh = ORB(0x3cffa0), c = ORB(0xe0fff0), tip = ORB(0xe2a066); sh.scale.set(0.75, 0.5, 3.4); c.scale.set(0.36, 0.24, 2.6); tip.scale.set(0.3, 0.2, 0.8); tip.position.z = 0.42; g.add(sh); g.add(c); g.add(tip); return g; },
+  // Jade Wings' Spirit Wave: a low crescent of light along the floor
+  jadeWave: () => { const g = new THREE.Group(), sh = ORB(0x3cffa0), c = ORB(0xe0fff0); sh.scale.set(1.5, 0.7, 0.7); c.scale.set(0.9, 0.4, 0.4); g.add(sh); g.add(c); return g; },
   curse: () => { const g = new THREE.Group(), c = ORB(0x7a2ad0), sh = ORB(0x1a0a24), gl = ORB(0xffd870); sh.scale.setScalar(1.3); gl.scale.setScalar(0.35); gl.position.set(0.05, 0.06, 0.08); g.add(sh); g.add(c); g.add(gl); g.scale.setScalar(0.75); return g; },
 };
 const BARRIER_GEO = [new THREE.BoxGeometry(0.42, 3.3, 1.3), new THREE.BoxGeometry(0.14, 3.1, 0.9)];
 function shoot(D, F, m) {
   const n = m.n || 1;
   for (let i = 0; i < n; i++) {
-    if (!i) fireOne(D, F, m, 0); else later(i * (m.gap || 0.1), () => { if (battle && battle.duel === D && D.live && !D.paused && F.u.alive) fireOne(D, F, m, i); });
+    if (!i || m.gap === 0) fireOne(D, F, m, i); else later(i * (m.gap || 0.1), () => { if (battle && battle.duel === D && D.live && !D.paused && F.u.alive) fireOne(D, F, m, i); });
   }
 }
 function fireOne(D, F, m, i = 0) {
@@ -3489,13 +3622,13 @@ function fireOne(D, F, m, i = 0) {
   else if (kind === 'arrow' || kind === 'javelin') sfx.bow(); else if (kind === 'kunai' || kind === 'axe') sfx.whoosh(); else if (kind === 'wave') { sfx.hit(true); shake(0.12); }
   else if (kind === 'barrier') { sfx.art(); sfx.boom(); shake(0.25); } else sfx.magic();
   scene.add(obj);
-  const wave = kind === 'wave', arc = kind === 'javelin' || kind === 'axe', bar = kind === 'barrier';
+  const wave = kind === 'wave' || kind === 'jadeWave', arc = kind === 'javelin' || kind === 'axe', bar = kind === 'barrier';
   // an aimed shot (data ang: degrees below level, or angs: one per shot of a volley) flies down at that angle
   const ang = (m.angs ? m.angs[i % m.angs.length] : m.ang) || 0, sp = m.speed || 15, ca = Math.cos(ang * Math.PI / 180), sa = Math.sin(ang * Math.PI / 180);
   if (m.size) obj.scale.multiplyScalar(m.size);
   if (kind === 'cinder' || kind === 'cinderBig') { sfx.magic(); sfx.hit(true); fx.burst(V3().set(ox + dir * 0.6, oy + 1.15, DUEL_Z), [0x7a2ad0, 0xff3040, 0x1a0c22], 14, 2.6); }
   D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + (m.oyAt ?? 1.15), vx: dir * sp * ca, vy: ang ? -sp * sa : m.vy0 ?? (arc ? 3 : 0), g: m.grav ?? (arc ? 6 : 0), life: m.life || 1.6,
-    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : kind === 'curse' ? 0x9a4ad0 : null,
+    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : kind === 'curse' ? 0x9a4ad0 : kind === 'feather' || kind === 'lance' || kind === 'jadeWave' ? 0x3cffa0 : null,
     multi: m.multi || null, n: 0, cd: 0, dur: m.dur || 1, boom: !!m.boom });
 }
 // a shot that meets the floor (data boom): it bursts there
@@ -3521,7 +3654,7 @@ function projStep(D, dt) {
     p.obj.position.set(p.x, p.y, DUEL_Z);
     if (p.spin) p.obj.rotation.z += dt * 18; else if (!p.still) p.obj.lookAt(p.x + p.vx, p.y + p.vy, DUEL_Z);
     if (p.trail && rnd() < 0.6) fx.spawn(p.obj.position, { col: p.trail, size: 0.05, life: 0.25, g: 0, drag: 2 });
-    if (p.kind === 'wave' && rnd() < 0.8) fx.dust(V3().set(p.x, 0, DUEL_Z), 2);
+    if ((p.kind === 'wave' || p.kind === 'jadeWave') && rnd() < 0.8) fx.dust(V3().set(p.x, 0, DUEL_Z), 2);
     if (p.kind === 'quake') {
       if ((p.pulse -= dt) <= 0) { p.pulse = 0.07; fx.ring(V3().set(p.x, 0.04, DUEL_Z), 0xd8b48a, 0.9, 0.25); shake(0.04); }
       fx.dust(V3().set(p.x, 0, DUEL_Z), 2, 0x9a8a72);
@@ -4469,10 +4602,11 @@ function echoShow(F, m, o = {}) {
   if (!u.echoRig) {
     const rig = buildFighter(u.d.look || u.key), g = new THREE.Group(); g.add(rig.root);
     for (const mt of [rig.mat, rig.gmat]) if (mt) { mt.transparent = true; mt.opacity = 0.4; mt.depthWrite = false; }
+    partsShow(rig, u.d.hideParts, false);
     u.echoRig = { rig, g, P: new Poser(rig), t: 0 }; scene.add(g);
   }
-  const E = u.echoRig, lilac = o.col === 'lilac';
-  E.rig.mat.color.setHex(lilac ? 0xc8b0ff : 0xffe08a); if (E.rig.mat.emissive) lilac ? E.rig.mat.emissive.setRGB(0.12, 0.08, 0.2) : E.rig.mat.emissive.setRGB(0.3, 0.22, 0.05);
+  const E = u.echoRig, lilac = o.col === 'lilac', jade = o.col === 'jade';
+  E.rig.mat.color.setHex(lilac ? 0xc8b0ff : jade ? 0x8affc8 : 0xffe08a); if (E.rig.mat.emissive) lilac ? E.rig.mat.emissive.setRGB(0.12, 0.08, 0.2) : jade ? E.rig.mat.emissive.setRGB(0.04, 0.26, 0.14) : E.rig.mat.emissive.setRGB(0.3, 0.22, 0.05);
   E.P.set(P_(o.pose || m.pose) || u.stance, 0.0001); E.P.update(0.001); E.t = E.t0 = o.t ?? 0.3; E.g.visible = true;
   E.g.position.set(o.x ?? F.x - F.dir * 0.3, F.y, DUEL_Z - 0.1); E.g.rotation.y = u.g.rotation.y;
 }
@@ -4919,10 +5053,89 @@ Object.assign(SHOW, {
     ]);
   },
 });
+// Halcyon (spec section 35): a jade afterimage crosses the empty stage, he drops from above into a crouch on a ring of
+// light, stands slowly and his lenses light. Victories: hands together and a bow; meditation while a small kingfisher
+// of light circles him and comes apart; gone, afterimages left where he was, standing calmly on the other side. Won in
+// Jade Wings (or by its finisher): the wings stay open, the kingfisher behind him, and he lets the light go
+const lensGlow = u => { const h = worldOf(u, 'head'); h.y += 0.08; if (fxLevel() > 0) fx.burst(h, [0x3cffa0, 0xe0fff0], 10, 0.6, 0.04, 0.35, 0); };
+// a small kingfisher of light flying a circle round (x0, y0): an amber head and a jade body and tail, then it comes apart
+function kfCircle(u, x0, y0, r, dur, sp = 3) {
+  return tween(dur, k => {
+    if (fxLevel() === 0) return;
+    const a = k * dur * sp, fade = k > 0.75 ? (1 - k) / 0.25 : 1;
+    for (let i = 0; i < 4; i++) { const b = a - i * 0.12; fx.spawn(V3().set(x0 + Math.cos(b) * r, y0 + Math.sin(b * 2) * 0.15, DUEL_Z + Math.sin(b) * r * 0.7), { col: i === 0 ? 0xff9a3a : i === 1 ? 0xe0fff0 : 0x3cffa0, size: (i === 0 ? 0.09 : 0.07) * (0.4 + 0.6 * fade), life: 0.25, g: 0 }); }
+    if (k > 0.75 && rnd() < 0.5) fx.spawn(V3().set(x0 + Math.cos(a) * r, y0, DUEL_Z + Math.sin(a) * r * 0.7), { v: V3().set(0, 0.6, 0), col: 0x3cffa0, size: 0.05, life: 0.8, g: -0.3, drag: 1 });
+  });
+}
+Object.assign(SHOW, {
+  halIntro(D, F) {
+    const u = F.u, x0 = u.g.position.x, s = F.dir;
+    u.body.visible = false; partsShow(u.rig, u.d.hideParts, false);
+    return showRun(D, F, 2.7, [
+      [0, () => { if (fxLevel() > 0) for (let i = 0; i < 30; i++) fx.spawn(V3().set(x0 - s * 5 + s * i * 0.33, 1.1 + (rnd() - 0.5) * 0.3, DUEL_Z - 0.3), { v: V3().set(s * 4, 0, 0), col: i % 5 ? 0x3cffa0 : 0xe0fff0, size: 0.09, life: 0.3 + i * 0.01, g: 0, drag: 3 }); sfx.whoosh(); }],
+      [0.25, () => { echoShow(F, { pose: 'streakDash' }, { x: x0 + s * 1.5, pose: 'streakDash', t: 0.4, col: 'jade' }); }],
+      [0.7, () => { u.body.visible = true; u.poser.set(POSE.vaultTuck, 0.01); tween(0.4, k => { u.g.position.y = 4.2 * (1 - k * k); }); }],
+      [1.1, () => { u.g.position.y = 0; u.poser.set(POSE.kneel, 0.05); sfx.step(); if (fxLevel() > 0) { const at = V3().set(x0, 0.05, DUEL_Z); fx.ring(at, 0x3cffa0, 1.6, 0.4); fx.burst(at, [0x3cffa0, 0xc8ffe4], 18, 2.2, 0.05, 0.4, 0); fx.dust(at, 10); } }],
+      [1.45, () => { u.poser.set(u.stance, 0.35); lensGlow(u); sfx.ui(); }],
+      [1.85, () => u.poser.set(POSE.palmsBow, 0.3)],                       // a brief bow toward them (spec section 35)
+      [2.3, () => u.poser.set(u.stance, 0.35)],
+    ]);
+  },
+  halBow(D, F) {
+    const u = F.u;
+    u.poser.set(POSE.palmsTogether, 0.35);
+    return showRun(D, F, 2.4, [[0.7, () => u.poser.set(POSE.palmsBow, 0.4)], [1.2, () => floater(u, 'Thank you for the lesson.', 'state st-launch', 0.2)], [1.9, () => u.poser.set(POSE.palmsTogether, 0.4)]]);
+  },
+  halMeditate(D, F) {
+    const u = F.u, x0 = u.g.position.x;
+    u.poser.set(POSE.meditate, 0.6);
+    kfCircle(u, x0, 1.0, 1.0, 2.2);
+    return showRun(D, F, 2.6, [[1.6, () => floater(u, 'Stillness first.', 'state st-down', 0.2)]]);
+  },
+  halAfterimage(D, F) {
+    const u = F.u, s = F.dir, x0 = u.g.position.x, x1 = clamp(x0 - s * 3, -STAGE_X + 0.5, STAGE_X - 0.5);
+    return showRun(D, F, 2.4, [
+      [0.2, () => { echoShow(F, { pose: u.d.stance }, { x: x0, pose: u.d.stance, t: 1.4, col: 'jade' }); u.body.visible = false; sfx.whoosh();
+        if (fxLevel() > 0) for (const k of [0.33, 0.66]) { const x = lerp(x0, x1, k); for (let i = 0; i < 16; i++) fx.spawn(V3().set(x + (rnd() - 0.5) * 0.3, 0.2 + i * 0.11, DUEL_Z), { col: i % 4 ? 0x3cffa0 : 0xe0fff0, size: 0.08, life: 1.1, g: -0.2, drag: 1 }); } }],
+      [0.75, () => { u.g.position.x = x1; u.body.visible = true; u.poser.set(u.stance, 0.01); lensGlow(u); }],
+      [1.3, () => floater(u, 'Already here.', 'state st-launch', 0.2)],
+    ]);
+  },
+  halWings(D, F) {
+    const u = F.u, x0 = u.g.position.x, s = F.dir;
+    partsShow(u.rig, ['wings', 'talonL', 'talonR'], true); u.poser.set(POSE.jadeRise, 0.3);
+    kfCircle(u, x0 - s * 0.4, 1.9, 0.6, 1.4, 4);
+    return showRun(D, F, 2.6, [
+      [0.2, () => { if (fxLevel() > 0) fx.rise(worldOf(u), [0x3cffa0, 0xc8ffe4, 0xff9a3a], 20, 2.4, 0.5); }],
+      [1.5, () => { u.poser.set(POSE.palmsTogether, 0.3); partsShow(u.rig, ['wings', 'talonL', 'talonR'], false); if (fxLevel() > 0) fx.burst(chest(u), [0x3cffa0, 0xc8ffe4, 0xff9a3a], 30, 2.6, 0.06, 0.6, 0); sfx.magic(); }],
+      [2.0, () => floater(u, 'Let it go.', 'state st-down', 0.2)],
+    ]);
+  },
+});
 async function playIntros(D) {
   await Promise.all(['A', 'B'].map(sd => { const F = D.f[sd], n = F.u.d.intro; return n && SHOW[n] ? SHOW[n](D, F) : null; }));
 }
 const PFX = {
+  // Halcyon's scenes (jade light)
+  phantomVanish(D, F, O) { echoShow(F, { pose: 'streakDash' }, { x: F.x, pose: 'streakDash', t: 0.4, col: 'jade' }); fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4, 0xffffff], 24, 3, 0.07, 0.4, 0); sfx.whoosh(); },
+  phantomCut(D, F, O) {
+    const c = chest(O.u), a = rnd() * TAU, r = 1.2;
+    for (let i = 0; i <= 10; i++) { const k = i / 10 * 2 - 1; fx.spawn(V3().set(c.x + Math.cos(a) * r * k, Math.max(0.1, c.y + Math.sin(a) * r * k), DUEL_Z + 0.1), { col: i === 5 ? 0xffffff : 0x3cffa0, size: 0.11, life: 0.2, g: 0 }); }
+    fx.burst(c, [0x3cffa0, 0xc8ffe4], 8, 2, 0.05, 0.25, 0); sfx.hit(false);
+  },
+  phantomAbove(D, F, O) { fx.ring(chest(F.u), 0x3cffa0, 1.6, 0.35); fx.burst(chest(F.u), [0x3cffa0, 0xffffff], 18, 2.6, 0.07, 0.4, 0); sfx.magic(); },
+  phantomCrash(D, F, O) { const x = V3().set(O.x, 0.05, DUEL_Z); fx.ring(x, 0x3cffa0, 3, 0.5); fx.ring(x, 0xffffff, 1.6, 0.3); fx.burst(x, [0x3cffa0, 0xc8ffe4, 0x8a7a66], 36, 5, 0.1, 0.7, 8); fx.dust(x, 24); sfx.boom(); shake(0.5); },
+  plungeRise(D, F, O) { fx.rise(V3().set(F.x, 0, DUEL_Z), [0x3cffa0, 0xc8ffe4, 0xff9a3a], 24, 4, 0.5); sfx.art(); },
+  kfCall(D, F, O) { fx.ring(chest(F.u), 0x3cffa0, 2.8, 0.5); fx.burst(chest(F.u), [0x3cffa0, 0xff9a3a, 0xffffff], 30, 4, 0.08, 0.6, 0); sfx.magic(); shake(0.15); },
+  // the kingfisher of light: a jade body with an amber head crossing through them, a stream behind it
+  kfPass(D, F, O) {
+    const c = chest(O.u), s = rnd() < 0.5 ? 1 : -1, tilt = (rnd() - 0.5) * 0.9;
+    for (let i = 0; i < 22; i++) { const k = (i / 21) * 2 - 1; fx.spawn(V3().set(c.x + k * 2.2 * s, Math.max(0.1, c.y + k * 2.2 * tilt), DUEL_Z + 0.15), { v: V3().set(s * 6, tilt * 6, 0), col: i > 18 ? 0xff9a3a : i > 15 ? 0xffffff : 0x3cffa0, size: i > 15 ? 0.2 : 0.12, life: 0.25, g: 0, drag: 4 }); }
+    fx.burst(c, [0x3cffa0, 0xff9a3a, 0xffffff], 12, 2.4, 0.05, 0.3, 0); sfx.whoosh(); sfx.hit(true); shake(0.12);
+  },
+  kfGather(D, F, O) { fx.ring(chest(F.u), 0xff9a3a, 2, 0.4); fx.ring(chest(F.u), 0x3cffa0, 3, 0.5); fx.burst(chest(F.u), [0x3cffa0, 0xff9a3a, 0xffffff], 34, 3.6, 0.08, 0.5, 0); sfx.art(); },
+  kfCrash(D, F, O) { const x = V3().set(O.x, 0.05, DUEL_Z); fx.ring(x, 0x3cffa0, 4, 0.6); fx.ring(x, 0xff9a3a, 2.4, 0.45); fx.burst(x, [0x3cffa0, 0xff9a3a, 0xc8ffe4, 0x8a7a66], 50, 6, 0.1, 0.8, 9); fx.rise(x, [0x3cffa0, 0xc8ffe4], 30, 4, 1.2); fx.dust(x, 30); sfx.boom(); sfx.thud(); shake(0.7); },
+  wingsFold(D, F, O) { partsFold(F); fx.burst(chest(F.u), [0x3cffa0, 0xc8ffe4], 20, 2.2, 0.06, 0.5, 0); },
   clutch(D, F, O) { const at = chest(O.u); fx.burst(at, INK.concat(CRIMSON.slice(0, 1)), 18, 2.2, 0.07, 0.5, 0); sfx.grip(); },
   dark(D, F, O) { fx.burst(chest(F.u), INK, 40, 3.2, 0.1, 0.9, 0); eyesAt(F.x, 1.3, DUEL_Z, 16, 0.9); sfx.art(); shake(0.15); },
   // his body comes apart: birds burst out of where he stood and wheel round them
@@ -5475,6 +5688,10 @@ function inReach(F, O, m, extra = 0) {
     return dist <= r + 0.1 && !!m.airThrow === airborne(O) && !HURT.includes(O.mode) && O.mode !== 'down';
   }
   if (m.glide && m.type === 'move') return dist > 0.9 && dist < m.glide.dx + 0.8 && !airborne(O);   // a glide: when it carries him to them
+  if (m.glide && m.type !== 'move') {                                        // a strike that travels (a Streak): along its line
+    const dy = O.y - F.y, gy = m.glide.dy || 0;
+    return dist > 0.3 && dist < Math.abs(m.glide.dx) + (m.reach || 1) && dy <= Math.max(0, gy) + (m.yHi ?? 1.85) + 0.1 && dy + hurtTop(O) >= Math.min(0, gy) + (m.yLo ?? 0.15) - 0.1;
+  }
   if (m.leap) {
     const d = m.leap.vx * 2 * m.leap.vy / (F.mvk.grav || 24);
     return d > 0 ? Math.abs(dist - d) < 0.9 && !airborne(O) : dist < 1.8;
@@ -5806,8 +6023,18 @@ function aiAim(D, F, O, dist, th, air, ten) {
 // Composure runs low, now and then a show, his understudy, a mark in their path
 function aiSetup(D, F, O, dist, K) {
   const A = F.aim, C = F.C.moves, ten = battle.tension[F.side], r = rnd();
-  if (!A || dist < 3 || airborne(F)) return false;
   const go = id => C[id] && aiFits(D, F, O, C[id], 'neutral') ? (aiDo(F, id, 'neutral'), true) : false;
+  // the cyber-ninja: the ultimate's install from a safe distance, the other install now and then, a sit (or Overclock)
+  // to bring the Dash Charge back when it's spent and there's room
+  if (F.u.d.streak) {
+    if ((dist < 2.6 && O.mode !== 'down') || airborne(F) || F.inst > 0) return false;           // room, or a rival on the floor
+    if (ten >= 100 && r < (O.mode === 'down' ? 0.4 : 0.05)) return go('wings');                // most often on a knockdown
+    if (ten >= 50 && r < 0.025) return go('transcend');
+    if (F.res < 1 && (dist > 3.4 ? r < 0.05 : O.mode === 'down' && r < 0.3)) return go('meditate');   // far away, or while they're down
+    if (F.res < 1 && ten >= 25 && r < 0.02) return go('overclock');
+    return false;
+  }
+  if (!A || dist < 3 || airborne(F)) return false;
   if (F.res <= 1 && r < 0.6) return (F.res === 0 && ten >= 50 && rnd() < 0.5 && go('windEX')) || go('wind');
   if ((A.comp < 35 || A.depT > 0) && r < 0.5) return go('between');
   if (F.res <= 3 && r < 0.1) return go('wind');                               // topping up only once half are gone
@@ -6089,6 +6316,7 @@ function newRound(final) {
     const u = battle.u[s], a = battle.as[s], ctrl = battle.ctrl[s];
     u.alive = true; u.hp = u.max; u.shield = 0; u.burn = null; u.daze = 0; u.state = null;
     if (u.stance0) { u.stance = u.stance0; u.stance0 = null; } u.awake = false; if (u.rig.parts.emblem) u.rig.parts.emblem.visible = false; if (u.rig.parts.chain) u.rig.parts.chain.visible = true;
+    partsShow(u.rig, u.d.hideParts, false);
     resetLook(u); placeUnit(u, s, x); rest(u, 0.1);
     D.f[s] = makeF(u, ctrl, ctrl === 'cpu' || ctrl === 'dummy' ? cpuTactic(u) : 'manual', x);
     D.slots[s] = a ? [{ u: a, i: 0, cd: 0, max: AST.cd }] : [];
@@ -6143,9 +6371,10 @@ async function runMatch(id) {
     document.body.classList.remove('ashen', 'ashhit', 'ashwhite');
     let show = null;
     // a round won by a finishing scene (data finWin) plays that scene's own victory (finShow), after a moment's silence
-    const fin = w && D.finisher && D.finisher.side === win && w.d.finShow && w.d.finShow[D.finisher.id];
+    let fin = w && D.finisher && D.finisher.side === win && w.d.finShow && w.d.finShow[D.finisher.id];
     if (w) {
-      const F = D.f[win], ws = w.d.wins && w.d.wins.filter(n => SHOW[n]);
+      const F = D.f[win], ws = w.d.wins && w.d.wins.filter(n => SHOW[n]), wf = F && F.form && w.d.winForm && w.d.winForm[F.form.kind];
+      if (!fin && wf && SHOW[wf] && w.alive) fin = wf;                        // won inside an install that has its own victory (data winForm)
       if (fin && SHOW[fin] && F && w.alive) show = SHOW[fin](D, F);
       else if (ws && ws.length && F && w.alive) show = SHOW[ws[Math.floor(rnd() * ws.length)]](D, F); else w.poser.set(POSE.victory, 0.4);
       if (!fin) setFace(w, 'happy', 'smile');
@@ -6602,6 +6831,18 @@ function moveTags(m, C) {
   if (m.homing) t.push('Homing jump on hit');
   if (m.rapid > 1) t.push(`Repeats ×${m.rapid}`);
   if (Array.isArray(m.follow)) t.push('Then: ' + m.follow.map(id => C.moves[id] ? `${cmdText(C.moves[id].cmds[0])} ${C.moves[id].name}` : id).join(', '));
+  // Halcyon: Streaks, cooldowns, the wall, his installs and their own table, the reflect's windows
+  if (m.streak) t.push('Passes through · ends facing the rival');
+  if (m.cool) t.push(`Cooldown ${m.cool}f` + (m.coolFree ? ' · ignores it' : ''));
+  if (m.wallOnly) t.push('From the wall');
+  if (m.airMax) t.push(m.airMax === 2 ? 'Twice a jump' : `${m.airMax} times a jump`);
+  if (m.formStart) t.push(`Install · ${Math.round(m.formStart.dur / 60)} s` + (m.formStart.noProj ? ' · no projectiles' : ''));
+  if (m.formEnd) t.push('Spends what is left: damage grows with the time remaining');   // the install's own moves sit under its heading
+  if (m.type === 'refill') t.push('Refills the Dash Charge · halves the reflect cooldown');
+  if (m.perfect) t.push(`Perfect: first ${m.perfect}f`);
+  if (m.parry) t.push(m.parry === 'counter' ? 'Counters a close strike' : 'Turns aside highs and mids from the front');
+  if (m.holdAc) t.push('Hold to keep it up');
+  if (m.cancel && m.cancel.hitOnly) t.push('Cancels on hit only');
   if (m.desc) t.unshift(m.desc);
   return t;
 }
@@ -6617,17 +6858,20 @@ function fdText(m) {
 }
 function movesHTML(k) {
   const d = ROSTER[k], C = units[k].C;
+  const forms0 = {}; for (const m of C.list) if (m.formStart) forms0[m.formStart.kind] = m.formStart.name;   // an install's own table gets its own section
   const row = m => ({ in: m.cmds.map(cmdHTML).join(' / '), name: m.name, tags: moveTags(m, { ...C, res: d.resource && d.resource.name }), fd: fdText(m) });
   const tbl = ms => `<table class="mt"><tbody>${ms.filter(m => !m.noList).sort(byCmd).map(row).map(r => `<tr><th><kbd>${r.in}</kbd></th><td><b>${esc(r.name)}</b>${r.tags.length ? `<span>${r.tags.map(esc).join(' · ')}</span>` : ''}<span class="fd">${esc(r.fd)}</span></td></tr>`).join('')}</tbody></table>`;
-  const L = C.list, ground = L.filter(m => ['normal', 'command'].includes(m.kind) && !m.air && !m.only && !m.need), crit = L.filter(m => m.need), air = L.filter(m => ['normal', 'command'].includes(m.kind) && m.air);
+  // an install's own move table (Halcyon's Jade Wings) gets its own section, so its moves don't mix with the normals
+  const L0 = C.list, L = L0.filter(m => !m.form || m.formStart), ground = L.filter(m => ['normal', 'command'].includes(m.kind) && !m.air && !m.only && !m.need), crit = L.filter(m => m.need), air = L.filter(m => ['normal', 'command'].includes(m.kind) && m.air);
   const uni = L.filter(m => ['throw', 'dust', 'shield'].includes(m.kind) || m.only === 'shield');
   const sp = L.filter(m => (['special', 'ex'].includes(m.kind) && m.only !== 'shield') || (m.type === 'buff' && m.kind !== 'super')), su = L.filter(m => m.kind === 'super');
+  const formSecs = Object.entries(forms0).map(([fk, nm]) => [nm, L0.filter(m => m.form === fk && !m.formStart)]).filter(([, ms]) => ms.length).map(([nm, ms]) => `<h4>${esc(nm)}</h4>${tbl(ms)}`).join('');
   const tech = d.techniques && d.techniques.length ? `<h4>Techniques</h4><table class="mt"><tbody>${d.techniques.map(x => `<tr><th><kbd>${esc(x.cmd)}</kbd></th><td><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></td></tr>`).join('')}</tbody></table>` : '';
   const noFwd = ({ ...MOVE_DEF, ...(d.move || {}) }).dash === 'none';
   const info = [d.archetype, ...traitsOf(d)].filter(Boolean).map(esc).join(' · ');
   return `<div class="mh"><img alt="" src="${portraits[k]}"><div><h3>${esc(d.name)}</h3><p>${esc(d.title)} · ${info}</p>${d.strengths ? `<p class="sw"><b>Strengths</b> ${esc(d.strengths)} · <b>Weaknesses</b> ${esc(d.weaknesses || '')}</p>` : ''}</div></div>
     <div class="mcols"><section><h4>Normals</h4>${tbl(ground)}<h4>Air normals</h4>${tbl(air)}</section>
-    <section>${crit.length ? `<h4>Creature commands</h4>${tbl(crit)}` : ''}<h4>Specials</h4>${tbl(sp)}${su.length ? `<h4>Overdrives</h4>${tbl(su)}` : ''}${tech}</section>
+    <section>${crit.length ? `<h4>Creature commands</h4>${tbl(crit)}` : ''}<h4>Specials</h4>${tbl(sp)}${su.length ? `<h4>Overdrives</h4>${tbl(su)}` : ''}${formSecs}${tech}</section>
     <section><h4>Universal</h4>${tbl(uni)}
       <h4>System</h4><table class="mt"><tbody>
         ${noFwd ? `<tr><th><kbd>${GLYPH[4]}+A+B</kbd></th><td><b>Backdash</b><span>Or ${GLYPH[4]}${GLYPH[4]} · no forward dash</span></td></tr>` : `<tr><th><kbd>A+B</kbd></th><td><b>Dash</b><span>Or ${GLYPH[6]}${GLYPH[6]} / ${GLYPH[4]}${GLYPH[4]}</span></td></tr>`}
@@ -7064,6 +7308,9 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
   show: (n, sd) => SHOW[n] ? SHOW[n](battle.duel, battle.duel.f[sd]) : null,
   gap: () => { const D = battle && battle.duel; return D && D.f.A ? bodyGap(D.f.A.u, D.f.B.u) : null; }, palmOf, gripOf, bodyGap, applyStretch, BY,
   get camera() { return camera; }, ents: () => (battle && battle.duel && battle.duel.ents) || [], clearBeasts: () => { const D = battle && battle.duel; if (D && D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; } }, beastsFor, gateWhy,
+  // Halcyon's systems: the wall, the install, resets (tests/browser/circuit)
+  circ: { wallStart: F => wallStart(F), formEnd: F => formEnd(battle.duel, F), dashReset: (F, why) => dashReset(battle.duel, F, why), partsShow, streakLim,
+    combo: F => liveCombo(battle.duel, F, battle.duel.f[foe(F.side)]), WALL_DEF, STAGE_X },
   aim: { aimDot, aimWhy, aimEnter, aimExit, AIM_DEF, imps: () => (battle && battle.duel && battle.duel.imps) || [], decoys: () => (battle && battle.duel && battle.duel.decoys) || [],
     // a clean slate for a test: no Spotlight, no impacts, no understudy, no mark, no curse, no show
     reset() {

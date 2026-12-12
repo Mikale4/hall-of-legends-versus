@@ -1,5 +1,5 @@
 // Films a character's intro (a versus match, round 1) and each of their win sequences.
-// Usage: node showfilm.js fighter [dummy] [outdir]
+// Usage: node showfilm.js fighter [dummy] [outdir]; EXTRA=show,show films more win sequences
 const { chromium } = require('playwright');
 const OUTDIR = d => { const p = require('path').join(__dirname, '..', 'out', d); require('fs').mkdirSync(p, { recursive: true }); return p; };
 const who = process.argv[2] || 'myriad', dummy = process.argv[3] || 'testbed2', out = process.argv[4] || OUTDIR('show');
@@ -21,7 +21,8 @@ const who = process.argv[2] || 'myriad', dummy = process.argv[3] || 'testbed2', 
   const live = await p.evaluate(() => { const g = window.__game; g.simulate(2.0); return g.battle.duel.live; });
   console.log('live after intro + 2 s', live);
   // each win sequence, on a fresh round state: freeze the fight and play it
-  const wins = await p.evaluate(w => (window.__game.battle.u.A.d.wins || []), who);
+  // EXTRA=name,name: more shows to film (a win kept for an install or a finisher, e.g. EXTRA=halWings)
+  const wins = (await p.evaluate(w => (window.__game.battle.u.A.d.wins || []), who)).concat((process.env.EXTRA || '').split(',').filter(Boolean));
   for (const n of wins) {
     await p.evaluate(() => { const g = window.__game, D = g.battle.duel; D.live = false; D.paused = true; const F = D.f.A; F.mv = null; g.battle.u.A.yawT = F.dir > 0 ? Math.PI / 2 - 0.28 : -Math.PI / 2 + 0.28; });
     await p.evaluate(n => { window.__showP = window.__game.show(n, 'A'); }, n);

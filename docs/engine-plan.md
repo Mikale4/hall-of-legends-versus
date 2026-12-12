@@ -143,6 +143,15 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 | Second gauge, training line | A character with `aim` shows Composure under its resource on the HUD, and a state tag (targeting, a show and its seconds, a curse on the rival). Training shows the targeting state, Composure, instability, the next cue's wait, the curse, the understudy, the show, why a press was refused, and E's press and release history | [S] |
 | Guard dummy and impacts | The training dummy set to guard now blocks impacts too (`threat()` sees an impact of the rival's near it) | Bug fix |
 | A refused cue | A cue refused under the projectile rule says "Still out" and is used up, like every other refused press; it had waited in the buffer and then vanished | [S] projectile rule |
+| Wall climb, cling and jump; fast fall | `move.wall: { climb, cling }`: in the air, toward the wall, a fighter takes hold and climbs, then clings while it is held; up jumps off it, away; letting go drops; once a jump; any air move comes off it. `wallOnly` moves only from the wall (read for 12 frames after the stick leaves it, so a 236 off the wall counts). `move.ffall`: j.22, no button, once a jump. First used by Halcyon (`docs/characters/halcyon.md`) | [S] (EMERALD_CIRCUIT sections 8, 19), [P] the grace |
+| Cooldowns | `cool` frames from a move's end (set when it starts, so a cancel can't shorten it), shared by `coolKey`, `coolFree` moves usable while it runs; refused with "Not ready"; meditation and installs speed them up | [S], [P] numbers |
+| Streaks and dash resets | `streak` moves spend a one-charge cooldown resource (`resource.always`: it counts through hitstun) and count against the combo's limit (`streak: { ss, dr, scale, grav, airN, prrCd }`): each after the first scales the rest ×0.88 and adds fall weight; resets (a counter-hit Streak, three air normals after one, a perfect reflect that lands, a wall break, an install) give the charge back, two a combo. A Streak goes through the rival, faces them when its recovery starts (`turnRc`) and keeps its line (`gdir`); it cancels only on a hit. HUD: a diamond that fills and flashes, a cooldown circle beside it (`resource.diamond`, `cdShow`) | [S], [P] numbers |
+| Reflect stance | `type: 'reflect'`: shots from the front go back as the reflector's; held for longer (`holdAc`, more recovery); a perfect window (`perfect`, harder and faster, less recovery); highs and mids from the front turned aside (`parry: 'negate'`) or close strikes answered (`parry: 'counter'`); follow-ups only after it worked (`fneed: 'refl'`). Not throws, lows (except the counter) or supers | [S], [P] numbers |
+| Installs with their own move table | `type: 'form'` (`formStart`): a duration, speed, cooldown and resource rates, moves replaced (`off`) and added (`form`), projectiles put away (`noProj`), its own Streak limits, body parts shown (`parts`, `hideParts`), a finisher that spends what is left (`formEnd`, `formScale`), its own victory (`winForm`, `finShow`). An attack started before the end finishes as it began; installs don't stack. Also `type: 'meditate'` (cooldowns and the resource faster while held) and `type: 'refill'` | [S], [P] numbers |
+| `airMax`, `freshAir` | n uses a jump (`airKey` shares the count); an air Streak starts the air string afresh (EMERALD_CIRCUIT Mechanic 02) | [S] |
+| Glide cancel | A glide that is cancelled into another move, or Roman Cancelled, stops (`endGlide`); it had carried on at its speed. A glide's own follow-up keeps it (Ordeal's Hollow Grasp out of Hollow Drift, as before) | Bug fix |
+| Volley at once | `gap: 0`: a volley's shots leave on the same frame (Halcyon's fan) | [S] |
+| Dust priority | A Dust with `prio` ranks above command normals (Halcyon's 6E would otherwise read as his 5E dart) | [A] |
 
 ### Contact
 
@@ -210,7 +219,7 @@ the command list are computed from the same data, so the move list always matche
 | Phase | Status |
 |---|---|
 | Spec saved, docs | Done |
-| Input parser (`js/input.js`) | Done: 80/80 unit tests |
+| Input parser (`js/input.js`) | Done: 83/83 unit tests |
 | Move data compiler, levels, universal moves, validator (`js/engine.js`) | Done |
 | game.js integration (controls, mechanics) | Done: 55/55 scripted mechanic tests |
 | Frame accounting | Done: measured frame advantage equals the data's on block and on hit (12/12 checks) |
@@ -220,17 +229,19 @@ the command list are computed from the same data, so the move list always matche
 | Dev fighter (`js/testbed.js`) | Done: exercises every feature; not in the roster |
 | First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 133/133 character checks, 55/55 universal checks, CPU matches clean |
 | Dedicated kara macro (optional in the Bulwark spec) | Not done |
-| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal, Caprice and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Caprice 0.020 m, raw far gaps up to 0.29 m; Ordeal's raw far gaps up to 0.39 m, shown ~0 except two single distances of his spinning kicks, 0.11-0.14 m), every grab, throw and catch checked on screenshots |
+| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal, Caprice, Halcyon and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Caprice 0.020 m, raw far gaps up to 0.29 m; Halcyon 0.044 m, raw far gaps up to 0.34 m; Ordeal's raw far gaps up to 0.39 m, shown ~0 except two single distances of his spinning kicks, 0.11-0.14 m), every grab, throw and catch checked on screenshots |
 | Key binder (Controls screen, `js/binds.js`) | Done and published: 84/84 unit checks, 33/33 in-browser checks (`bind2.js`) |
-| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); Caprice saunters (0.8 m steps at 3.25 m/s, about 4 a second; a run at 6.88 m/s); filmed forward, backward and facing left or running |
+| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); Caprice saunters (0.8 m steps at 3.25 m/s, about 4 a second; a run at 6.88 m/s); Halcyon prowls low (0.95 m steps at 3.88 m/s, about 4.1 a second; a sprint at 8.91 m/s, 7.2 steps a second); filmed forward, backward and facing left or running |
 | CPU against projectiles (owner report) | Done: CPU-vs-CPU (`tests/browser/aiproj.js`): projectiles that reached a CPU landed 88-97 % of the time at every difficulty before; after, Hard 26 %, Normal 30 %, Easy 72 % (most of what still lands is mid-combo or a guard crush); Bulwark's shockwave lands 2-5 times a match (was 5-14). Myriad's suite: a Hard CPU takes at most 1 of 10 stags, serpents or crows |
 | Projectile rule (owner, every fighter) | Done: 7 engine checks (`mech.js`: a second shot waits, hit/blocked/expired shots resolve, supers wait with Tension unspent, a volley is one move, assists don't count), Bulwark's Earthshaker waits on his Rampart Wave (`titan.js`), Myriad's creature checks (`myr.js`), CPU matches never have two out (`projsim.js`) |
 | Creature system, character resource, install, scene props | Done (Myriad): 126/126 character checks cover every creature, one at a time, command, recall, held summons, guard protection, expiry, no infinites, shields and RC against summons |
 | Second owner character: Myriad (spec ID BLACK_MENAGERIE), `docs/characters/myriad.md` | Done: 137/137 character checks; all 13 of the spec's combo routes connect (5 fixed at the owner's request); contact and creature audits clean; CPU matches, including a mirror, clean |
 | Third owner character: Ordeal (spec ID WRATHFUL_ASCETIC), `docs/characters/ordeal.md` | Done: 131/131 character checks (every move, the Vigil, the Last Ordeal, input conflicts, both facings, the projectile rule, all 18 of the spec's combo routes, the CPU); 80/80 input unit checks; validator clean; CPU matches clean |
 | Fourth owner character: Caprice (spec ID AZURE_HERETIC), `docs/characters/caprice.md` | Done: 159/159 character checks (every move, the targeting system and its input rules, both resources, the curse, the understudy, the shows, the supers' scenes, input conflicts, both facings, the projectile rule, all 13 of the spec's combo routes); validator clean; CPU matches clean |
+| Fifth owner character: Halcyon (spec ID EMERALD_CIRCUIT), `docs/characters/halcyon.md` | Done: 178/178 character checks (every move, the wall and fast fall, the Dash Charge and resets, Still Water, both installs and the finisher, the supers' scenes, input conflicts, both facings, the projectile rule, all 22 of the spec's combo routes, the CPU); validator clean; CPU matches clean |
+| Wall, cooldowns, Streaks and resets, reflect stance, form installs | Done (Halcyon): wall climb, cling and jump, fast fall, per-move cooldowns, a one-charge Streak with earned resets and per-combo limits, a held reflect with a perfect window and follow-ups, installs with their own move table and a finisher |
 | Targeting system, impacts, decoy, mark, curse status | Done (Caprice): a second state machine beside the body's, negative-edge E, two resources (cues, Composure), impacts as projectiles, a decoy entity, a placed mark, a tracking curse, two installs that change the targeting |
-| Intros and victories | Done for Myriad, Ordeal and Caprice (an intro and three victories each, four for Caprice; Ordeal's Last Ordeal and Caprice's Perfect Punchline have their own); other characters keep the standard victory pose until they get their own |
+| Intros and victories | Done for Myriad, Ordeal, Caprice and Halcyon (an intro and three victories each, four for Caprice; Ordeal's Last Ordeal, Caprice's Perfect Punchline and Halcyon's Jade Wings have their own); other characters keep the standard victory pose until they get their own |
 
 ## 7. Testing
 
@@ -272,6 +283,15 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
   work the Spotlight; `route(parts)` adds to Ordeal's parts `E+` (press E), `E-` (let go and wait for the impact),
   `E-!` (let go, don't wait), `wE` (wait until the Spotlight has settled) and `wI` (wait until no impact is out).
   Every hit of his is recorded with the combo count (`__hl`), so a route shows which hits were cues.
+- `circuit/`: Halcyon's checks (178; A = Halcyon, B = the second testbed), assembled by `circuit/build.sh` from
+  `head`, `scen`, `moves`, `charge`, `still`, `air`, `form`, `combo`, `valid`, `ai` and `tail`. A route's parts:
+  moves and motions, `j9` and `dj` (jump, double jump), `RC` (Roman Cancel), `P:<seq>` (typed in the hitstop),
+  `B:<id>` (the rival does a move), `W` (Jade Wings first), `thr` (wait until a Streak is through them and has
+  turned), `ge` (until its glide has finished), `bf<N>` (until the rival comes down below N m), `run<N>`, `wl` and
+  `fa` (until he is free on the floor or in the air). `cpuRun(n, xa, xb, each)` runs the CPU playing him for n
+  frames.
+- `halshot.js`: Halcyon's look and poses at chosen moments.
+- `ut/validate-halcyon.mjs`, `ut/fdtable-halcyon.mjs` (Node): his validator run and his frame table (markdown).
 - `capshot.js`: Caprice's look and poses at chosen moments (front and back, targeting, his normals and specials, the
   understudy, the shows).
 - `ut/validate-caprice.mjs`, `ut/fdtable-caprice.mjs` (Node): his validator run and his frame table (markdown).
@@ -279,9 +299,11 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
   reaches a CPU, its outcome and what the CPU was doing; ordinary strikes alongside for comparison.
 - `beastct.js`: the creature contact audit: every creature at several distances; raw gap at impact and shown gap
   after the lean (flags anything over 0.05 m).
-- `showfilm.js`: films a character's intro (frame by frame, with `__hold`) and each victory (`__game.show(name, side)`).
+- `showfilm.js`: films a character's intro (frame by frame, with `__hold`) and each victory (`__game.show(name, side)`);
+  `EXTRA=name,name` films more shows (an install's own victory).
 - `contact.js` options: `ONLY=<regex>` audits only matching moves; `BAIR=<height>` puts the dummy in the air (for
-  anti-airs and catches); `AWAKE=1` awakens the fighter (moves only an awakened fighter has). Air moves start
+  anti-airs and catches); `AWAKE=1` awakens the fighter (moves only an awakened fighter has). `ROWS=1` prints every
+  distance. Air moves start
   above their `minY`; each run waits for the last one's knockdown to end; `area` hits are listed, not measured.
 - `walkfilm.js <fighter> [f|b|fl|dash]`: films a fighter walking (forward, backward, facing left) or dashing,
   frame by frame, with the distance, speed and steps taken; the gait check for every new character.

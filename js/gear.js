@@ -632,6 +632,86 @@ function capriceGear(M, r) {
   }
 }
 
+// Halcyon (EMERALD_CIRCUIT): a lean cyborg in teal-black plating with copper trim and emerald channels that glow along
+// the chest, the forearms and the shins. A closed helmet; the face is a copper plate with a short beak-like ridge and
+// two round emerald lenses (no visor slit); a small swept crest at the back of the helmet, like a kingfisher's. A pale
+// grey sash knotted at the back of the waist, its two tails trailing (no headband, no scarf). Hidden until his
+// installs: luminous jade wings on his back and talon blades of light along the forearms (game.js shows them)
+const TEAL = 0x1d3236, TEAL_L = 0x2e4c52, TEAL_D = 0x12201f, COPPER = 0xc0773a, COPPER_L = 0xe2a066, COPPER_D = 0x8a4f22, SASH = 0xc9ccce, SASH_D = 0x9fa3a6, JADE = 0x3cffa0, AMBER_B = 0xff9a3a;
+function halcyonGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, { B, W, HR, FZ, Z0 } = r, hd = P.head.grid;
+  const plate = (x, y, z) => (H(x, y, z) < 0.12 ? TEAL_L : TEAL);
+  // the plating: seams every few rows, a copper collar, the chest's emerald channels
+  const chestY = Math.round(Wt + (top - Wt) * 0.6);
+  tor.paint((x, y, z) => outer(tor, x, y, z) && y >= Wt, (x, y, z) => {
+    const ax = Math.abs(x);
+    if (y >= top) return COPPER;
+    if (z >= 1 && (ax === 2 || ax === 3) && y > Wt + 2 && y < top - 1 && ax === 2 + (y > chestY ? 1 : 0)) return glow(JADE);
+    if (z >= 1 && y === chestY && ax >= 2 && ax <= r.chestX - 1) return COPPER_D;
+    if (z >= 1 && x === 0 && y < chestY) return TEAL_D;
+    if (z < 0 && x === 0) return TEAL_D;
+    return plate(x, y, z);
+  });
+  for (let a = 0; a < 24; a++) { const t = a / 24 * TAU; tor.set(Math.round(Math.sin(t) * 3.3), top + 1, Math.round(Math.cos(t) * 2.8), a & 1 ? COPPER : COPPER_L); }
+  // the shoulders: a rounded copper-edged cap over each upper arm; the forearms: a plate with a glowing line and a
+  // copper wrist ring
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX, ua = P['uArm' + n].grid, fa = P['fArm' + n].grid;
+    ua.ell(ax + s * 0.3, r.Sh - 0.6, 0, b.upR + 1.6, 1.4, b.upR + 1.5, (x, y, z) => (y < r.Sh - 1.6 ? COPPER : TEAL_L));
+    fa.disc(ax, 0, b.foR + 0.5, r.Wr + 2, r.E - 1.5, (x, y, z) => (z > 0 && Math.abs(x - ax) <= 0 && y > r.Wr + 3 ? glow(JADE) : y === Math.round(r.E - 1.5) ? COPPER_D : plate(x, y, z)));
+    fa.disc(ax, 0, b.foR + 0.7, r.Wr + 1, r.Wr + 2, COPPER);
+    // the legs: a copper knee cap, a glowing line down the front of the shin, plated feet with a copper toe
+    const sh = P['shin' + n].grid, cx = s * b.legX;
+    sh.ell(cx, r.K - 0.5, 0.8, b.knR + 1.1, 1.5, b.knR + 1, COPPER);
+    sh.paint((x, y, z) => outer(sh, x, y, z) && y >= 4 && y < r.K - 2, (x, y, z) => (z > 0 && Math.abs(x - cx) === 0 && y > 5 ? glow(JADE) : plate(x, y, z)));
+    P['thigh' + n].grid.paint((x, y, z) => outer(P['thigh' + n].grid, x, y, z), (x, y, z) => ((y & 3) === 1 ? TEAL_D : plate(x, y, z)));
+    const ft = P['foot' + n]; if (ft) { const g = ft.grid; let zmax = -99; g.each((x, y, z) => { if (z > zmax) zmax = z; }); const up = []; g.each((x, y, z) => up.push([x, y, z])); for (const [x, y, z] of up) g.set(x, y, z, z >= zmax - 1 ? COPPER : y === 0 ? TEAL_D : TEAL); }
+  }
+  // the hands: dark gloves with a copper knuckle line
+  // the waist: plated, and the sash round it, knotted at the back; two tails trail behind him (their own part: they sway)
+  hips.paint((x, y, z) => outer(hips, x, y, z) && y < Wt - 3, (x, y, z) => plate(x, y, z));
+  for (let y = Wt - 3; y <= Wt - 1; y++) hips.paint((x, yy, z) => yy === y && outer(hips, x, yy, z), (x, yy, z) => (yy === Wt - 2 && H(x, yy, z) < 0.25 ? SASH_D : SASH));
+  const zb = (r.backOf(hips, 0, Wt - 2) ?? -(b.dW + 1)) - 1;
+  hips.ell(0, Wt - 2, zb, 1.6, 1.4, 1.0, SASH_D);                                                  // the knot
+  const tl = M.part('scarf', 'hips', [0, Wt - 2, zb]), bot = Math.round((Wt + r.K) / 2 - 1);
+  for (const k of [-1, 1]) for (let y = bot; y <= Wt - 3; y++) {
+    const t = (Wt - 3 - y) / Math.max(1, Wt - 3 - bot), x = Math.round(k * (1 + t * 1.4)), z = Math.round(zb - 0.6 - t * (k > 0 ? 3.0 : 2.2));
+    for (const dx of [-k, 0, k]) tl.set(x + dx, y, z, y === bot || dx === k ? SASH_D : noise(SASH, x, y, z, 0.18));   // a cloth band, three wide
+  }
+  // the head: a closed helmet (the hair goes), a copper crest from brow to nape, a swept crest of plates behind
+  unhair(M, r);
+  helm(M, r, -2, 1.5, (x, rr, z) => z > FZ - 1 && Math.abs(x) <= W - 1 && rr >= 1 && rr <= 10, (x, y, z) => (x === 0 && y - B > HR - 2 ? COPPER : H(x, y, z) < 0.15 ? TEAL_L : TEAL));
+  const cr = M.part('crest', 'head', [0, B + HR, Z0]);
+  for (let i = 0; i < 9; i++) { const y = B + HR - 1 - i * 0.55, z = Z0 - 1 - i * 1.0; cr.ell(0, y, z, 0.7, 1.2 - i * 0.06, 0.7, i % 3 === 2 ? COPPER : TEAL_L); }
+  // the face: every expression is the same copper plate, two round emerald lenses ringed in copper; the beak ridge
+  // stands out of the plate below them
+  const face = (g, rows) => { for (let x = -W; x <= W; x++) for (const rr of rows) if (r.inSkull(x, B + rr, FZ) || Math.abs(x) <= W - 1) g.set(x, B + rr, FZ, (rr === 4 && Math.abs(x) >= 2) ? COPPER_D : COPPER); };
+  for (const k in P.eyes.variants) {
+    const g = M.variant('eyes', k); g.each((x, y, z) => g.del(x, y, z)); face(g, [4, 5, 6, 7, 8, 9, 10]);
+    for (const s2 of [1, -1]) {
+      for (let a = 0; a < 16; a++) { const t = a / 16 * TAU; g.set(s2 * 3 + Math.round(Math.cos(t) * 1.6), B + 7 + Math.round(Math.sin(t) * 1.6), FZ + 1, COPPER_D); }
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) g.set(s2 * 3 + dx, B + 7 + dy, FZ + 1, glow(dx === -s2 && dy === 1 ? 0xe8fff4 : JADE));
+    }
+  }
+  for (const k in P.mouth.variants) { const g = M.variant('mouth', k); g.each((x, y, z) => g.del(x, y, z)); face(g, [1, 2, 3]); }
+  for (let rr = 2; rr <= 6; rr++) { const out = rr <= 3 ? 3 : rr <= 5 ? 2 : 1; for (let dz = 1; dz <= out; dz++) hd.set(0, B + rr, FZ + dz, dz === out ? COPPER_L : COPPER); if (rr >= 4) for (const s2 of [1, -1]) hd.set(s2, B + rr, FZ + 1, COPPER_D); }
+  hd.set(0, B + 1, FZ + 3, COPPER_D);
+  // Jade Wings and Spiritual Transcendence (hidden until then): wings of light on the back, talons of light along the forearms
+  const zt = (r.backOf(tor, 0, chestY) ?? -4) - 1, wg = M.part('wings', 'torso', [0, chestY, zt]);
+  // each wing sweeps up and out from between the shoulder blades, its feathers hanging from the leading edge (jade, the
+  // long outer ones tipped amber like a kingfisher's)
+  for (const s2 of [1, -1]) for (let i = 0; i < 28; i++) {
+    const k = i / 28, x = Math.round(s2 * (2 + i * 0.95)), z = Math.round(zt - 1 - i * 0.3);
+    const top = Math.round(chestY + 1 + k * 15), bot = Math.round(chestY - 4 + k * 5 - [0, 1, 3, 1][i % 4]);   // the lower edge in scallops
+    for (let y = bot; y <= top; y++) wg.set(x, y, z, glow(y === top ? 0xe0fff0 : y <= bot + 1 && k > 0.4 ? AMBER_B : (i % 4 === 2 && y < top - 2) ? 0x24c880 : JADE));
+  }
+  for (const n of ['L', 'R']) {
+    const s2 = n === 'L' ? 1 : -1, ax = s2 * r.armX, tg = M.part('talon' + n, 'fArm' + n, [ax, r.Wr, 0]);
+    for (let y = Math.round(r.Wr - 1); y <= r.E - 1; y++) { const k = (y - r.Wr) / (r.E - r.Wr); tg.set(Math.round(ax + s2 * (b.foR + 1.5)), y, Math.round(-1 + k * 2), glow(y < r.Wr + 1 ? 0xe8fff4 : JADE)); }
+    for (let i = 0; i < 6; i++) tg.set(Math.round(ax + s2 * (b.foR + 1.5)), Math.round(r.Wr - 1 - i), Math.round(1 + i * 0.8), glow(i > 3 ? 0xe8fff4 : JADE));
+  }
+}
+
 /* ------------------------------------------------------------------ the cast -- */
 // each fighter's look: the PEOPLE description, then what goes on top
 export const LOOKS = {
@@ -661,6 +741,8 @@ export const LOOKS = {
     gear: (M, r) => ordealGear(M, r) },
   caprice: { L: { h: 1, girth: 0.9, skin: 0xd8cdd8, hair: 0x2a1c36, style: 'ponytail', ribbon: CAP_GOLD, eye: 0xc89a30, shirt: IVORY, sleeve: IVORY, legs: 0x5a5a64, boots: 0x16141a, gloves: 0xf4f2ec, tunic: false },
     gear: (M, r) => capriceGear(M, r) },
+  halcyon: { L: { h: 1, girth: 0.86, skin: 0x2a3a3e, hair: 0x1a1a1e, style: 'shaved', eye: JADE, shirt: TEAL, sleeve: TEAL, legs: TEAL_D, boots: TEAL_D, gloves: 0x182426, tunic: false },
+    gear: (M, r) => halcyonGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };

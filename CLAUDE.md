@@ -46,9 +46,10 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
 - `js/roster.js`: the roster. Characters use the v2 move format documented at the top of `js/engine.js`.
 - `js/bulwark.js`: Bulwark, the owner's first fighter (spec ID ARMORED_TITAN). Its decisions and validation
   are in `docs/characters/bulwark.md`; keep one such doc per character.
-- `js/myriad.js` (+ `js/beasts.js`, his creatures), `js/ordeal.js`, `js/caprice.js`: Myriad (BLACK_MENAGERIE), Ordeal
-  (WRATHFUL_ASCETIC) and Caprice (AZURE_HERETIC; his targeting system is in game.js), with `docs/characters/myriad.md`,
-  `ordeal.md` and `caprice.md`.
+- `js/myriad.js` (+ `js/beasts.js`, his creatures), `js/ordeal.js`, `js/caprice.js`, `js/halcyon.js`: Myriad
+  (BLACK_MENAGERIE), Ordeal (WRATHFUL_ASCETIC), Caprice (AZURE_HERETIC; his targeting system is in game.js) and Halcyon
+  (EMERALD_CIRCUIT; the wall, Streaks and resets, the reflect stance and form installs are in game.js), with
+  `docs/characters/myriad.md`, `ordeal.md`, `caprice.md` and `halcyon.md`.
 - `docs/characters/spec-*.txt`: the owner's character specs, verbatim.
 - `js/binds.js`: key and pad bindings (pure logic; the Controls screen in game.js uses it).
 - `js/testbed.js`: a dev-only fighter that exercises every engine feature. Not in the roster; the test
@@ -69,13 +70,14 @@ Playwright scripts in `tests/browser/` against a test copy (rebuilt by `tests/mk
 testbed. `window.__game` exposes the internals, `simulate(sec)` runs the clock without drawing,
 `window.__onFloat` reports every pop-up text and `window.__onResolve` every hit's outcome. After any engine change: input unit tests, `mech.js` (all must pass, frame advantage
 must equal the data), a few `sim.js` matches with no page errors. Each owner character also gets its
-own scenario file (Bulwark: `titan.js`, 133 checks; Myriad: `myr/`, 137; Ordeal: `ordeal/`, 131; Caprice: `heretic/`, 159); rerun those too. After an AI
+own scenario file (Bulwark: `titan.js`, 133 checks; Myriad: `myr/`, 137; Ordeal: `ordeal/`, 131; Caprice: `heretic/`, 159;
+Halcyon: `circuit/`, 178); rerun those too. After an AI
 change: `aiproj.js` (CPU against CPU, how projectiles are answered).
 
 ## Character queue
 
 Build in order, one at a time, each through the full checklist, contact audit and a scenario test file:
-(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice)
+(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice, 4 as Halcyon)
 1. BLACK_MENAGERIE (summoner; spec-black_menagerie.txt). Recreates Melty Blood's Nrvnqsr Chaos: rename.
    Needs a reusable summon/entity system (spec section 20).
 2. WRATHFUL_ASCETIC (glass-cannon shoto; spec-wrathful_ascetic.txt). Recreates Street Fighter's Akuma:

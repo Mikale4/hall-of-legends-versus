@@ -34,6 +34,8 @@ export const STANCE = {
   asceticAwake: P({ drop: 0.09, torso: d(8, -8), head: d(-6, 6), uArmL: d(-24, 0, 26), fArmL: d(-36), handL: d(0, 0, 20), uArmR: d(-18, 0, -26), fArmR: d(-32), handR: d(0, 0, -20), thighL: d(-28), shinL: d(28), thighR: d(18), shinR: d(24) }),
   // Caprice: upright and easy, leaning back a little, the baton low and forward, the other hand on the hip
   showman: P({ drop: 0.02, torso: d(-5, -12), head: d(-8, 14), uArmR: d(-30, 0, -8), fArmR: d(-36), handR: d(80), uArmL: d(10, 0, 32), fArmL: d(-82, -24), thighL: d(-12), shinL: d(10), thighR: d(8), shinR: d(4), hips: d(0, 8) }),
+  // Halcyon: low and calm, the lead hand open and forward like a blade, the rear fist at the hip
+  halcyon: P({ drop: 0.09, torso: d(14, -20), head: d(-12, 18), uArmL: d(-46, 0, 6), fArmL: d(-56), handL: d(0, 0, 10), uArmR: d(-6, 0, -16), fArmR: d(-84), thighL: d(-30), shinL: d(30), thighR: d(18), shinR: d(26), hips: d(0, 10) }),
   titan: P({ drop: 0.07, torso: d(14, -12), head: d(-12, 10), uArmR: d(-26, 0, -18), fArmR: d(-74), uArmL: d(-38, 0, 18), fArmL: d(-70), thighL: d(-20, 0, 10), shinL: d(22), thighR: d(12, 0, -10), shinR: d(18), hips: d(0, 8) }),
 };
 
@@ -211,6 +213,25 @@ export const POSE = {
   monocle: P({ drop: 0.0, torso: d(-4), head: d(6, -6), uArmL: d(-30, 0, 10), fArmL: d(-80, -10), uArmR: d(-70, 0, 26), fArmR: d(-130, -10), handR: d(10), thighL: d(-6), shinL: d(4), thighR: d(4), shinR: d(2) }),
   strollB: P({ drop: 0.02, torso: d(-6, 6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(18), shinL: d(10), thighR: d(-26), shinR: d(14) }),
   shrug: P({ drop: 0.0, torso: d(-4), head: d(-6, 0, 12), uArmL: d(0, 0, 48), fArmL: d(-80), handL: d(0, 0, -20), uArmR: d(0, 0, -48), fArmR: d(-80), handR: d(70), thighL: d(-4), shinL: d(2), thighR: d(4), shinR: d(2) }),
+  // Halcyon: a Streak (flat and low, the lead hand cutting ahead, the other swept back), rising and diving ones
+  streakDash: P({ drop: 0.32, fwd: 0.15, torso: d(50, 12), head: d(-40, -10), uArmL: d(-72, 0, 8), fArmL: d(-6), handL: d(0, 0, 10), uArmR: d(40, 0, -24), fArmR: d(-10), thighL: d(-70), shinL: d(64), thighR: d(30), shinR: d(40) }),
+  streakRise: P({ torso: d(8, 20), head: d(-22, -10), uArmR: d(-150, 0, -6), fArmR: d(-6), uArmL: d(30, 0, 20), fArmL: d(-20), thighL: d(-84), shinL: d(96), thighR: d(10), shinR: d(30) }),
+  streakDive: P({ torso: d(58), head: d(-46), uArmL: d(-62, 0, 10), fArmL: d(-4), uArmR: d(32, 0, -20), fArmR: d(-10), thighL: d(-30), shinL: d(44), thighR: d(10), shinR: d(30) }),
+  // a dart: the hand cocked across the body, then flicked out
+  dartWind: P({ drop: 0.06, torso: d(6, 36), head: d(-6, -30), uArmR: d(-60, 0, 40), fArmR: d(-110), handR: d(0, 0, 20), uArmL: d(-30, 0, 20), fArmL: d(-70), thighL: d(-24), shinL: d(24), thighR: d(14), shinR: d(16) }),
+  dartFlick: P({ drop: 0.07, torso: d(10, -30), head: d(-8, 26), uArmR: d(-86, 0, -6), fArmR: d(-4), handR: d(-20), uArmL: d(-10, 0, 30), fArmL: d(-60), thighL: d(-30), shinL: d(28), thighR: d(18), shinR: d(18) }),
+  // Still Water: upright and still, the lead palm raised flat like a mirror, the other low; Mirror Lake's palm out of it
+  stillWater: P({ drop: 0.08, torso: d(2, -12), head: d(-4, 10), uArmL: d(-74, 0, -12), fArmL: d(-44), handL: d(-50), uArmR: d(-26, 0, -20), fArmR: d(-74), handR: d(0, 0, -30), thighL: d(-26), shinL: d(26), thighR: d(16), shinR: d(20) }),
+  mirrorLake: P({ drop: 0.14, fwd: 0.08, torso: d(20, -40), head: d(-14, 34), uArmL: d(-92, 0, -2), fArmL: d(-2), handL: d(-70), uArmR: d(-20, 0, -30), fArmR: d(-80), thighL: d(-56), shinL: d(50), thighR: d(34), shinR: d(8) }),
+  // his victories: hands pressed together at the chest, then a bow over them
+  palmsTogether: P({ drop: 0.0, torso: d(-2), head: d(0), uArmL: d(-40, 0, -22), fArmL: d(-96, 30), handL: d(0, 0, -20), uArmR: d(-40, 0, 22), fArmR: d(-96, -30), handR: d(0, 0, 20), thighL: d(-4, 0, 4), shinL: d(2), thighR: d(-4, 0, -4), shinR: d(2) }),
+  palmsBow: P({ drop: 0.02, torso: d(30), head: d(16), uArmL: d(-40, 0, -22), fArmL: d(-96, 30), handL: d(0, 0, -20), uArmR: d(-40, 0, 22), fArmR: d(-96, -30), handR: d(0, 0, 20), thighL: d(-8, 0, 4), shinL: d(4), thighR: d(-8, 0, -4), shinR: d(4) }),
+  // an install: arms open wide and up, chest lifted
+  jadeRise: P({ drop: 0.02, torso: d(-12), head: d(-20), uArmL: d(-120, 0, 50), fArmL: d(-20), uArmR: d(-120, 0, -50), fArmR: d(-20), thighL: d(-6, 0, 6), shinL: d(4), thighR: d(-6, 0, -6), shinR: d(4) }),
+  // a wall: climbing it (turned to face it, hand over hand, a knee up), then crouched against it looking out, a hand behind on it
+  wallClimb: P({ hips: d(0, 180), torso: d(6), head: d(-20), uArmL: d(-160, 0, 14), fArmL: d(-20), uArmR: d(-100, 0, -14), fArmR: d(-60), thighL: d(-80), shinL: d(100), thighR: d(-10), shinR: d(40) }),
+  wallClimb2: P({ hips: d(0, 180), torso: d(6), head: d(-20), uArmL: d(-100, 0, 14), fArmL: d(-60), uArmR: d(-160, 0, -14), fArmR: d(-20), thighL: d(-10), shinL: d(40), thighR: d(-80), shinR: d(100) }),
+  wallCling: P({ drop: 0.1, torso: d(16, -14), head: d(-14, 12), uArmL: d(-50, 0, 10), fArmL: d(-60), uArmR: d(50, 0, -30), fArmR: d(-30), handR: d(40), thighL: d(-90), shinL: d(110), thighR: d(-50), shinR: d(90) }),
   stroll: P({ drop: 0.02, torso: d(-6, -6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(-26), shinL: d(14), thighR: d(18), shinR: d(10) }),
 };
 

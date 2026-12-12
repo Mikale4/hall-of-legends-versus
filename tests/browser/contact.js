@@ -1,6 +1,6 @@
 // Contact audit: every melee move of a fighter, swept over distance, against a standing (or airborne) dummy.
 // For each hit: the gap between the two bodies on the impact frame before the correction (raw) and after
-// (shown). Usage: node contact.js [fighter] [dummy] [url]
+// (shown). Usage: node contact.js [fighter] [dummy] [url]; ONLY=regex limits the moves, ROWS=1 prints every distance
 const { chromium } = require('playwright');
 const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2', url = process.argv[4] || 'http://127.0.0.1:8811/index.html';
 (async () => {
@@ -59,6 +59,7 @@ const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2',
     worst = Math.max(worst, sh);
     if (sh > 0.05) flagged.push(r.id);
     console.log(r.id.padEnd(14), `range ${near.d}-${far.d}m  raw gap max ${mx.toFixed(2)} (at far ${far.raw.toFixed(2)}, ${far.part})  shown max ${sh.toFixed(3)}`);
+    if (process.env.ROWS) for (const x of r.rows) console.log('   ', x.d, 'raw', x.raw, 'shown', x.shown, x.part);   // ROWS=1: every distance
   }
   console.log('worst shown gap', worst.toFixed(3), 'flagged', flagged.join(' ') || 'none', 'errors', errs.length ? errs : 'none');
   await b.close();

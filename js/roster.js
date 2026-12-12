@@ -40,6 +40,7 @@ import { BULWARK } from './bulwark.js';
 import { MYRIAD } from './myriad.js';
 import { ORDEAL } from './ordeal.js';
 import { CAPRICE } from './caprice.js';
+import { HALCYON } from './halcyon.js';
 
 export const STATES = {
   launch: { name: 'Launch', short: 'Launch', col: '#ffcf4a', icon: '⇈' },
@@ -53,6 +54,7 @@ export const ROSTER = {
   myriad: MYRIAD,
   ordeal: ORDEAL,
   caprice: CAPRICE,
+  halcyon: HALCYON,
 };
 
 export const KEYS = Object.keys(ROSTER);

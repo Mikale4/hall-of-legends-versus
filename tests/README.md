@@ -14,10 +14,12 @@ node validate-bulwark.mjs                   # a fighter's data through the valid
 node validate-myriad.mjs
 node validate-ordeal.mjs
 node validate-caprice.mjs
+node validate-halcyon.mjs
 node fdtable-bulwark.mjs                    # frame-data tables (markdown), as in the character docs
 node fdtable-myriad.mjs
 node fdtable-ordeal.mjs
 node fdtable-caprice.mjs
+node fdtable-halcyon.mjs
 ```
 
 ## Browser suites
@@ -47,10 +49,11 @@ regular expression that picks checks by name as its second.
 | `node "$(tests/browser/myr/build.sh)" [url] [filter]` | Myriad's scenarios: creatures, stocks, supers, the spec's combo routes, the CPU answering his creatures (137 checks; the suite is assembled from its parts in `myr/`) |
 | `node "$(tests/browser/ordeal/build.sh)" [url] [filter]` | Ordeal's scenarios: every move, the Vigil and the awakened moves, the Last Ordeal, input conflicts, both facings, the projectile rule, the spec's 18 combo routes, the CPU (131 checks; assembled from its parts in `ordeal/`) |
 | `node "$(tests/browser/heretic/build.sh)" [url] [filter]` | Caprice's scenarios: every move, the Spotlight and its input rules (negative-edge E, dismissal, one press one cue), cues and Composure, the curse, the understudy, the shows, the supers' scenes, input conflicts, both facings, the projectile rule, the spec's 13 combo routes (159 checks; assembled from its parts in `heretic/`) |
+| `node "$(tests/browser/circuit/build.sh)" [url] [filter]` | Halcyon's scenarios: every move, the wall and fast fall, the Dash Charge, Streaks and resets, Still Water and Mirror Lake, cooldowns, both installs and The Last Plunge, the supers' scenes, input conflicts, both facings, the projectile rule, the spec's 22 combo routes, the CPU playing him (178 checks; assembled from its parts in `circuit/`) |
 | `PA=myriad PB=bulwark LV=easy,normal,hard node tests/browser/aiproj.js [url] [matches]` | CPU against CPU: how often projectiles that reach a CPU land, and what it was doing (after any AI change) |
 | `PA=myriad PB=bulwark node tests/browser/sim.js [url] [matches]` | CPU against CPU: no page errors, every round ends, which moves come up |
 | `PA=myriad PB=bulwark node tests/browser/projsim.js [url] [matches]` | CPU against CPU: never more than one projectile move out per fighter |
-| `node tests/browser/contact.js <fighter> testbed2` | Contact audit: every melee move swept over distance; the raw gap must be about 0.3 m or less and the shown gap about 0 (`ONLY=<regex>`, `BAIR=<height>`, `AWAKE=1` for awakened moves) |
+| `node tests/browser/contact.js <fighter> testbed2` | Contact audit: every melee move swept over distance; the raw gap must be about 0.3 m or less and the shown gap about 0 (`ONLY=<regex>`, `BAIR=<height>`, `AWAKE=1` for awakened moves, `ROWS=1` for every distance) |
 | `node tests/browser/beastct.js` | Contact audit for Myriad's creatures |
 | `node tests/browser/ui.js` | The screens: title, select, fight HUD, training, move list, controls, pause |
 | `node tests/browser/binder.js http://127.0.0.1:8810/index.html` | The key binder end to end on the real build |
@@ -58,7 +61,7 @@ regular expression that picks checks by name as its second.
 
 Tools that take pictures (written to `tests/out/`): `ctshot.js` (moves at impact), `grabshot.js` (grabs and
 holds over time), `scenefilm.js` (a move as a sheet of frames), `walkfilm.js` (gait), `showfilm.js` (intros
-and win poses), `bwui.js`, `myrshot.js`, `ordshot.js` and `capshot.js` (a fighter's look), `posefit.js` (searches pose variants that
+and win poses; `EXTRA=name,name` for more), `bwui.js`, `myrshot.js`, `ordshot.js`, `capshot.js` and `halshot.js` (a fighter's look), `posefit.js` (searches pose variants that
 touch). The usage line is at the top of each file. `myr/rt.js` adds route-debugging helpers to Myriad's suite
 (`tests/browser/myr/build.sh rt`): a frame-by-frame trace of a combo route, with data patched at run time.
 

@@ -1,0 +1,59 @@
+# Tests
+
+Two kinds: unit tests that run in Node against the game's pure modules, and browser suites that drive the
+real game in headless Chromium (Playwright) through its real input path.
+
+## Unit tests (Node 18+)
+
+```bash
+cd tests/unit
+node input.test.mjs                         # the input parser: motions, charge, chords, priority
+node binds.test.mjs                         # key and pad bindings
+node engine.test.mjs | diff - engine.expected.txt   # the testbed through the validator (no output = same)
+node validate-bulwark.mjs                   # a fighter's data through the validator: errors and warnings
+node validate-myriad.mjs
+node fdtable-bulwark.mjs                    # frame-data tables (markdown), as in the character docs
+node fdtable-myriad.mjs
+```
+
+## Browser suites
+
+Setup, once (skip if Playwright and its Chromium are already installed):
+
+```bash
+cd tests && npm install && npx playwright install chromium
+```
+
+Build the test copy (the game with two test fighters added to the roster) and serve it on 8811; serve the
+repo itself on 8810 for the checks that run on the real build:
+
+```bash
+tests/mkvtest.sh
+python3 -m http.server 8811 --directory tests/.vtest
+python3 -m http.server 8810
+```
+
+Each suite takes the page URL as its first argument (default: the test copy on 8811) and, where noted, a
+regular expression that picks checks by name as its second.
+
+| Suite | What it checks |
+|---|---|
+| `node tests/browser/mech.js [url] [filter]` | Engine mechanics on the testbed: frame advantage equals the data, cancels, throws, Roman Cancel, Burst, Shield, the projectile rule (55 checks) |
+| `node tests/browser/titan.js [url] [filter]` | Bulwark's scenarios: every move, the spec's validation list, combo routes (133 checks) |
+| `node "$(tests/browser/myr/build.sh)" [url] [filter]` | Myriad's scenarios: creatures, stocks, supers, the spec's combo routes (the suite is assembled from its parts in `myr/`) |
+| `PA=myriad PB=bulwark node tests/browser/sim.js [url] [matches]` | CPU against CPU: no page errors, every round ends, which moves come up |
+| `PA=myriad PB=bulwark node tests/browser/projsim.js [url] [matches]` | CPU against CPU: never more than one projectile move out per fighter |
+| `node tests/browser/contact.js <fighter> testbed2` | Contact audit: every melee move swept over distance; the raw gap must be about 0.3 m or less and the shown gap about 0 |
+| `node tests/browser/beastct.js` | Contact audit for Myriad's creatures |
+| `node tests/browser/ui.js` | The screens: title, select, fight HUD, training, move list, controls, pause |
+| `node tests/browser/binder.js http://127.0.0.1:8810/index.html` | The key binder end to end on the real build |
+| `node tests/browser/mlcheck.js` | The move list tags projectile moves "One out at a time" (real build) |
+
+Tools that take pictures (written to `tests/out/`): `ctshot.js` (moves at impact), `grabshot.js` (grabs and
+holds over time), `scenefilm.js` (a move as a sheet of frames), `walkfilm.js` (gait), `showfilm.js` (intros
+and win poses), `bwui.js` and `myrshot.js` (a fighter's look), `posefit.js` (searches pose variants that
+touch). The usage line is at the top of each file. `myr/rt.js` adds route-debugging helpers to Myriad's suite
+(`tests/browser/myr/build.sh rt`): a frame-by-frame trace of a combo route, with data patched at run time.
+
+The test hooks (`window.__game`, `simulate`, `window.__onFloat`) are described in `docs/engine-plan.md`,
+section 7.

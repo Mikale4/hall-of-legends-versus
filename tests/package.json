@@ -1,0 +1,8 @@
+{
+  "name": "hall-of-legends-versus-tests",
+  "private": true,
+  "description": "Unit tests (node) and browser suites (Playwright) for Hall of Legends: Versus",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

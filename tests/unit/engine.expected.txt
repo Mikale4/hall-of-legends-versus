@@ -1,0 +1,47 @@
+errors []
+warnings []
+dpEX         ex       623A+C                 905   4/10/30 hit null blk -23
+rekka2       special  B                      900   10/4/20 hit -4 blk -7
+rekka3       special  B                      900   14/4/28 hit null blk -15
+shotEX       ex       236A+C                 895   11/2/24 hit null blk -9
+od1          super    632146C                875   7/30/30 hit null blk -43
+od2          super    236236C                870   12/2/40 hit null blk -25
+suplex       special  360C                   680   3/2/40 hit null blk null
+dpA          special  623A                   650   5/8/26 hit null blk -17
+dpC          special  623C                   650   7/10/32 hit null blk -25
+ram          special  [4]6C                  645   8/10/24 hit null blk -17
+shotA        special  236A                   640   13/2/28 hit -13 blk -16
+shotB        special  236B                   640   15/2/30 hit -15 blk -18
+shotC        special  236C                   640   18/2/30 hit null blk -15
+rekka1       special  214B                   640   12/4/20 hit -4 blk -7
+burn         special  214D                   640   8/1/10 hit 9 blk 6
+iron         special  22B                    630   6/1/8 hit 11 blk 8
+shieldCounter special  D                      600   6/4/20 hit null blk -7
+backThrow    throw    4B+C                   515   2/2/25 hit null blk null
+throw        throw    B+C,6B+C               505   2/2/25 hit null blk null
+airThrow     throw    j.B+C                  505   2/2/20 hit null blk null
+shield       shield   5D,6D,2D,3D,j.D        400   1/10/16 hit -6 blk -9
+ironPalm     normal   A                      400   10/4/18 hit null blk -12
+6A           command  6A                     210   9/4/16 hit null blk -10
+6B           command  6B                     210   20/3/14 hit -2 blk -5
+3C           command  3C                     210   10/8/20 hit null blk -14
+pound        command  4[C]                   210   14/4/22 hit -9 blk -12
+sweep        dust     2E                     160   12/4/22 hit null blk -9
+dust         dust     5E                     150   22/4/24 hit null blk -11
+airDust      dust     j.E                    150   14/5/18 hit null blk -6
+c5C          normal   c.5C                   125   8/3/18 hit null blk -7
+f5C          normal   f.5C                   125   11/4/18 hit -5 blk -8
+2A           normal   2A                     110   5/2/8 hit 3 blk 0
+2B           normal   2B                     110   7/3/12 hit 0 blk -3
+2C           normal   2C                     110   9/4/22 hit null blk -12
+j2C          normal   j.2C                   110   10/5/16 hit null blk -7
+5A           normal   5A                     100   4/2/8 hit 3 blk 0
+5B           normal   5B                     100   7/3/12 hit 0 blk -3
+jA           normal   j.A                    100   4/3/8 hit 2 blk -1
+jB           normal   j.B                    100   6/4/10 hit 1 blk -2
+jC           normal   j.C                    100   9/4/14 hit -1 blk -4
+[
+  'z is a follow-up that nothing leads to',
+  'x and shotA share the command 236A',
+  'y: A+B is the Dash command'
+]

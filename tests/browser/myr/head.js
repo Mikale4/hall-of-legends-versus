@@ -1,0 +1,93 @@
+// scripted inputs, frame by frame, through the real input path (keys -> history -> parser -> moves)
+const { chromium } = require('playwright');
+const url = process.argv[2] || 'http://127.0.0.1:8811/index.html';
+const only = process.argv[3];
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push('PAGEERR ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 6).join('\n')));
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.type() + ' ' + m.text()); });
+  await p.goto(url);
+  await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+  await p.evaluate((w) => { window.__which = w[0]; window.__R = w[1]; window.__noRender = true; window.__game.startMatch({ mode: 'training', A: { pt: 'myriad', as: 'testbed2' }, B: { pt: 'testbed2', as: null } }); }, [+(process.env.W || 0), JSON.parse(process.env.R || '[]')]);
+  await p.waitForFunction(() => { const B = window.__game.battle; return B && B.duel && B.duel.live; }, null, { timeout: 20000 });
+  await p.evaluate(() => {
+    const g = window.__game;
+    window.__fl = [];
+    window.__onFloat = t => { if (!/^\d+$/.test(t)) window.__fl.push(t); };
+    const NX = [0, -1, 0, 1, -1, 0, 1, -1, 0, 1], NY = n => (n <= 3 ? -1 : n >= 7 ? 1 : 0);
+    window.T = {
+      g, D: () => g.battle.duel, A: () => g.battle.duel.f.A, B: () => g.battle.duel.f.B,
+      reset(xa = -0.6, xb = 0.6, o = {}) {
+        const D = T.D();
+        g.settings.dummy = o.dummy || 'stand'; g.settings.dummyTech = !!o.tech; g.settings.tensionFill = o.fill !== false;
+        T.dir(5); for (const b of 'ABCDE') g.inBtn(1, 'T' + b, b, false); g.inBtn(1, 'Trc', 'rc', false);
+        T.step(24);
+        // trainingPlace through the pause menu would also do; set it up directly
+        for (const [F, x, d] of [[D.f.A, xa, 1], [D.f.B, xb, -1]]) { F.x = x; F.y = 0; F.vx = F.vy = 0; F.mv = null; F.mode = 'idle'; F.kd = false; F.st = null; F.reel = false; F.wsp = false; F.gbP = false; F.stance = null; F.dir = Math.sign((F === D.f.A ? xb : xa) - x) || d; F.pend.length = 0; F.bs = 0; F.inv = 0; F.slowT = 0; F.frz = 0; F.fd = false; F.shOk = 0; F.homing = 0; F.tprot = 0; F.gg = 100; F.jumps = F.mvk.jumps - 1; F.adash = F.mvk.airdash; F.str.clear(); F.astr.clear(); F.u.hp = F.u.max; F.res = o.res ?? 0; F.stunned = false; F.ctr = 0; F.thrower = null; }
+        D.combo.A = D.combo.B = null; D.wallG = { '-1': o.wall || 0, 1: o.wall || 0 };
+        g.battle.tension.A = o.ten ?? 100; g.battle.tension.B = o.tenB ?? 100; g.battle.burst.A = g.battle.burst.B = 100; g.battle.pos.A = g.battle.pos.B = 0;
+        T.log = []; T.hits = 0; window.__fl.length = 0; T.maxN = 0; T.tens = [];
+      },
+      dir(n) { const I = g.IN[1], f = T.A().dir; const x = NX[n] * f, y = NY(n); I.k.L = x < 0; I.k.R = x > 0; I.k.U = y > 0; I.k.D = y < 0; },
+      down(b) { g.inBtn(1, 'T' + b, b, true); }, up(b) { g.inBtn(1, 'T' + b, b, false); },
+      tap(b) { T.down(b); T.step(3); T.up(b); },
+      step(n = 1) {
+        for (let i = 0; i < n; i++) {
+          g.simulate(1 / 60);
+          for (const s of ['A', 'B']) { const F = T.D().f[s]; if (F.mv && F.mv.uid && !F.mv.__seen) { F.mv.__seen = 1; T.log.push(s + ':' + F.mv.id); } if (F.mv && F.mv.conT != null) F.__lastCon = F.mv.conT; }
+          const c = T.D().combo.A; if (c) T.maxN = Math.max(T.maxN, c.n);
+        }
+      },
+      motion(seq, b, gap = 2) { for (const n of String(seq)) { T.dir(+n); T.step(gap); } if (b) { for (const x of b.split('+')) T.down(x); T.step(3); for (const x of b.split('+')) T.up(x); } },
+      st() { const A = T.A(), B = T.B(); return { A: A.mode + (A.mv ? ':' + A.mv.id + ':' + A.mv.phase : ''), B: B.mode + (B.mv ? ':' + B.mv.id : ''), hpB: B.u.hp, hpA: A.u.hp, ten: Math.round(g.battle.tension.A), xA: +A.x.toFixed(2), xB: +B.x.toFixed(2), yA: +A.y.toFixed(2), yB: +B.y.toFixed(2) }; },
+    };
+  });
+  const S = {};
+  // each scenario: [description, code run in the page returning { ok, info }]
+  const add = (name, fn) => { S[name] = fn; };
+  await p.evaluate(() => {
+    const st0 = T.step, r0 = T.reset;
+    T.step = (n = 1) => { for (let i = 0; i < n; i++) { st0(1); T.minB = Math.min(T.minB ?? 1e9, T.B().u.hp); T.minA = Math.min(T.minA ?? 1e9, T.A().u.hp); } };
+    T.reset = (...a) => { for (const q of T.D().projs || []) q.life = 0; r0(...a); for (const q of T.D().projs) if (q.obj.parent) q.obj.parent.remove(q.obj); T.D().projs.length = 0; T.minB = T.B().u.max; T.minA = T.A().u.max; };
+    window.hpLost = () => T.B().u.max - T.minB;
+    window.hpLostA = () => T.A().u.max - T.minA;
+    window.firstIs = id => T.log[0] === 'A:' + id;
+    window.bJump = (vy = 7) => { const B = T.B(); B.mode = 'air'; B.y = 0.05; B.vy = vy; B.vx = 0; };
+    // hold back-down until the charge is in, then forward + the button
+    // one part of a route: '5A'/'A', '2C', '623C', '632146B', 'j9' (jump), 'dj' (double jump), 'RC'; after it the stick goes back to hold
+    window.part = (k, hold = 5) => {
+      if (k === 'j9') { T.dir(9); let n = 0; while (T.A().y < 0.05 && n < 20) { T.step(1); n++; } T.dir(hold); while (T.A().y < 0.4 && n < 30) { T.step(1); n++; } return; }
+      if (k === 'dj') { T.dir(5); T.step(1); T.dir(9); T.step(3); T.dir(hold); T.step(2); return; }
+      if (k === 'RC') { T.g.inBtn(1, 'Trc', 'rc', true); T.step(3); T.g.inBtn(1, 'Trc', 'rc', false); return; }
+      const r = /^(\d*)([A-E](?:\+[A-E])?)$/.exec(k), d = r[1], b = r[2];
+      if (d.length > 1) T.motion(d, b, 1); else { if (d) { T.dir(+d); T.step(1); } for (const x of b.split('+')) T.down(x); T.step(3); for (const x of b.split('+')) T.up(x); }
+      T.dir(hold);
+    };
+    window.landed = (max = 70) => { let k = 0; while (k < max) { const m = T.A().mv; if (m && (m.hit || m.blk) && T.g.hitstop <= 0) return true; T.step(1); k++; } return false; };
+    // free to act again in a few frames (a press now is buffered into the first free frame)
+    window.ready = (max = 90) => { let k = 0; while (k < max) { const A = T.A(), m = A.mv; if (!m && A.y < 0.01 && A.mode !== 'air') return; if (m && m.kind === 'land' && m.t >= m.rc - 4 / 60) return; T.step(1); k++; } };
+    // parts: moves, 'wN' wait, 'hN' hold direction N between parts, 'r' wait until free, 'B:id' the dummy does a move
+    window.route = (parts, x = [-0.6, 0.6], o = {}) => {
+      T.reset(x[0], x[1], o); let hold = 5;
+      for (let i = 0; i < parts.length; i++) {
+        const k = parts[i];
+        if (/^w\d+$/.test(k)) { T.step(+k.slice(1)); continue; }
+        if (/^h\d$/.test(k)) { hold = +k[1]; T.dir(hold); continue; }
+        if (k === 'r') { ready(); continue; }
+        if (/^f[\d.]+$/.test(k)) { let n = 0; while (!(T.A().vy < 0 && T.A().y < +k.slice(1)) && n < 60) { T.step(1); n++; } continue; }
+        if (k.startsWith('B:')) { T.g.aiDo(T.B(), k.slice(2), 'neutral'); continue; }
+        const nw = k.endsWith('!'), kk = nw ? k.slice(0, -1) : k;
+        const prev = T.A().mv; part(kk, hold);
+        if (k === 'j9' || k === 'dj') continue;
+        if (k === 'RC') { T.step(4); continue; }
+        let n = 0; while (T.A().mv === prev && n < 30) { T.step(1); n++; }
+        if (nw) continue;
+        if (parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|B:.*)$/.test(q))) landed();
+      }
+      T.dir(5); T.step(150);
+      return T.log.join() + ' n=' + T.maxN + ' dmg ' + hpLost() + ' ' + __fl.join('|');
+    };
+    window.ram = (b = 'C', hold = 30) => { T.dir(1); T.step(hold); T.dir(6); T.step(1); T.tap(b); };
+  });

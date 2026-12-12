@@ -1,0 +1,154 @@
+# Hall of Legends: Versus
+
+A 1v1 anime fighting game (three.js voxels, plain ES modules, no build step), published as a claude.ai
+artifact. Open `index.html` through any static server (`python3 -m http.server`).
+
+## Standing rules
+
+- **The combat design spec is `docs/combat-spec.md`** (the owner's own words: a Guilty Gear Strive +
+  Melty Blood AACC hybrid). It applies to every character, move, mechanic and input unless the owner
+  overrides it. Read it before touching combat, input, characters or move data.
+- `docs/engine-plan.md` records how the spec maps onto this engine: what was supplied, what was adapted to
+  fit the controls, and what is a balancing proposal. Keep its status table current.
+- When the owner describes a character: walk the spec's 33-item checklist (section 11) and validation list
+  (section 12), and label every decision as **supplied**, **control adaptation** or **proposed balance**.
+- Inspect the engine before changing its architecture; preserve working systems.
+- Never modify `/home/user/hall-of-legends` (the squad-battler v3: a separate, finished, published game).
+- **Contact rule (owner, every fighter):** every hit, grab and throw must visibly touch. A strike's limb (or
+  the creature/weapon/projectile that carries it) reaches the victim's body on screen; a grab's hands are on
+  the victim for the whole hold. No hitbox may reach past what is drawn. The engine snaps the attacker to the
+  active pose on contact and leans the pair together by at most `CONTACT.max` (game.js), but that only closes
+  small gaps: poses and reach must already fit. Every new character must pass the contact audit
+  (`v4/contact.js <char> testbed2`: raw far-range gap <= ~0.3 m, shown gap ~0) before it ships.
+- **Movement looks like the speed (owner, every fighter):** the walk, run and dash animations must match how
+  fast the character actually moves and who they are (a slow giant stomps and never looks like he's running).
+  The legs cycle with the ground covered (`gait` in game.js), in the character's own style (`move.gait`,
+  `move.step`); choose and check both for every new character.
+- **Projectile rule (owner, every fighter):** a fighter's projectile must resolve before that fighter can use another
+  projectile move. A projectile is anything a move sends that hits on its own: a shot, a creature, a ground
+  shockwave, a drop, from a special, an EX or a super. It has resolved once it has landed all its hits, been blocked,
+  clashed, been destroyed, recalled or reflected away, left the screen or run out. Zoning stays: only the number on
+  screen is limited, never damage, speed or reach. It is engine-wide (game.js `projMove`, `projsOut`, `gateWhy`): a
+  refused press is used up with "Still out" and is never read as another move; a volley from one move is one move;
+  an assist's projectiles are the assist's; a reflected one belongs to the reflector. A new character's projectiles
+  must go through it (types shot, summon, drop, or a `quake`); a new kind of projectile gets added to `projMove` and
+  `projsOut`. Where a spec allows more than one at once, this rule wins (it is newer): tell the owner what changed.
+  Placed traps that wait for the rival (no character has them yet) are an open question for the owner.
+- **Originality:** characters must be original. If an owner spec recreates an existing game's character
+  (name, signature moves, look), keep the gameplay but give an original name, look and move names, and tell
+  the owner what changed and why (Bulwark was renamed from a Potemkin-like spec).
+
+## Layout
+
+- `js/game.js`: the whole game: arena, effects, duel engine (states, hits, physics, assists, AI), screens.
+- `js/input.js`: the fighting-game input parser (history, motions, charge, chords, priority). Pure logic.
+- `js/engine.js`: frame-based move data → engine moves; attack levels; universal moves; the validator.
+- `js/roster.js`: the roster. Characters use the v2 move format documented at the top of `js/engine.js`.
+- `js/bulwark.js`: Bulwark, the owner's first fighter (spec ID ARMORED_TITAN). Its decisions and validation
+  are in `docs/characters/bulwark.md`; keep one such doc per character.
+- `docs/characters/spec-*.txt`: the owner's character specs, verbatim.
+- `js/binds.js`: key and pad bindings (pure logic; the Controls screen in game.js uses it).
+- `js/testbed.js`: a dev-only fighter that exercises every engine feature. Not in the roster; the test
+  copy loads it.
+- `js/bench.js`: the ten benched tester legends (legacy L/H/S format, retired). Not loaded.
+- `js/gear.js`, `js/people.js`, `js/vox.js`, `js/anim.js`: voxel bodies, looks, poses.
+
+## Publishing
+
+Artifact "Hall of Legends: Versus": slug `5380f43a-499c-4a50-b9e0-0c77f1cc2b93`, read mode `owner`.
+Republish with `publish_files` from this folder (get the live version first). Do not publish
+`testbed.js` into the roster.
+
+## Testing
+
+See `docs/engine-plan.md` section 7. In short: Playwright scripts in the session scratchpad (`v4/`)
+against a test copy (`vtest/`, rebuilt by `mkvtest.sh`) whose roster loads the testbed. `window.__game`
+exposes the internals, `simulate(sec)` runs the clock without drawing, and `window.__onFloat` reports
+every pop-up text. After any engine change: input unit tests, `mech.js` (all must pass, frame advantage
+must equal the data), a few `sim.js` matches with no page errors. Each owner character also gets its
+own scenario file (Bulwark: `titan.js`, 132 checks); rerun those too.
+
+## Character queue
+
+Build in order, one at a time, each through the full checklist, contact audit and a scenario test file:
+1. BLACK_MENAGERIE (summoner; spec-black_menagerie.txt). Recreates Melty Blood's Nrvnqsr Chaos: rename.
+   Needs a reusable summon/entity system (spec section 20).
+2. WRATHFUL_ASCETIC (glass-cannon shoto; spec-wrathful_ascetic.txt). Recreates Street Fighter's Akuma:
+   rename, new look, new emblem, new awakening ritual, new sequential-input ultimate.
+3. AZURE_HERETIC (targeting marksman; spec-azure_heretic.txt). Recreates Guilty Gear Strive's Happy Chaos
+   (look and move names): rename and redesign. Needs a second, independent state machine (the reticle),
+   negative-edge E, two resources, a decoy entity.
+4. EMERALD_CIRCUIT (cyber-ninja rushdown; spec-emerald_circuit.txt). Recreates Overwatch's Genji (Swift
+   Strike, Deflect, Dragonblade, shuriken): rename and redesign. Needs wall climb/jump, reflection with
+   ownership transfer, a dash-reset resource, an install with an alternate normal table.
+5. IRON_DOMINION (cyber bruiser; spec-iron_dominion.txt). Recreates Overwatch's Doomfist (Rocket Punch,
+   Seismic Slam, Power Block, Meteor Strike, giant gauntlet): rename and redesign. Needs ability cooldowns,
+   overhealth, an absorb stance, a player-aimed landing ultimate.
+6. VIOLET_SOVEREIGN (dual-form stance fighter; spec-violet_sovereign.txt). Recreates Overwatch's Ramattra
+   (Omnic/Nemesis forms, Void Accelerator, Void Barrier, Ravenous Vortex, Pummel, Block, Annihilation, the
+   head cables and staff): rename and redesign. Needs two full move tables on one fighter with a shared state,
+   a draining form gauge, temporary armor health, stock-limited projectiles, barrier and gravity-field
+   entities, a proximity aura ultimate with a finisher.
+7. NEON_HAVOC (projectile/trap zoner; spec-neon_havoc.txt). Recreates League of Legends' Jinx (huge
+   blue braids, cloud tattoos, Pow-Pow, Fishbones, Zap!, Flame Chompers!, Switcheroo!, Get Excited!, the
+   shark-faced mega rocket): rename and redesign. Needs two projectile modes, trap stocks with manual
+   detonation, bouncing projectiles, a slow status, wall jump and fast fall, a variety-scored install gauge.
+8. CRIMSON_REVENANT (mid-range status setplay; spec-crimson_revenant.txt). Recreates Guilty Gear's
+   Testament (top hat, crow, the two succubus familiars, Stain State, Grave Reaper, Unholy Diver, Possession,
+   Arbiter Sign, Nostrovia, Calamity One): rename and redesign. Needs an opponent status effect with a
+   scheduled delayed hit (applied / refreshed / triggered / consumed / expired / resolved as separate
+   events), familiar anchor entities (one, two during the install), teleport to an anchor and a feint,
+   held-button charge levels and tap/hold variants, position-targeted low and overhead attacks, an
+   independent raven entity, delayed fields, a familiar install.
+9. VIOLET_APOCRYPHA (summon-assisted vampiric rushdown; spec-violet_apocrypha.txt). Recreates Melty
+   Blood's Vampire Sion (violet braid and beret, Etherlite, Terror News, Busy Bug, Replicant Conductor
+   Osiris/Isis/Horus, Chain Letter, Slide Air, Cruel Blood, Blood Heat, the "No Ark" Last Arc): rename and
+   redesign, including the four phantom replicas. Needs humanoid phantom entities on the summoner's entity
+   system (near/distant placement, per-phantom persistence, a phantom pushbox), a command dash, fast fall,
+   OTG relaunch limits, charged normals and specials, per-round capped healing, a meter install with
+   install-only supers, a Perfect Shield counter ultimate, direction-chosen landing.
+
+10. PURE_HEAVYWEIGHT (no spec ID given; spec-pure_heavyweight.txt): the pure heavyweight grappler. Its stats
+   and kit follow Street Fighter's Zangief closely (7 ft / 400 lb, scars, a 360 spinning grab whose A/B/C trade
+   range for damage, a spinning double lariat, a running grab named "Iron Express", a counter named "Glacial
+   Reversal", a drawing-in spin super, a 720 ultimate with a low-health version): give him an original name and
+   look, and rename the moves that echo Zangief's. Needs 360/720 motions with a pre-jump window, a three-segment
+   Resolve gauge with an install (22E), counters by height, armored steps that cancel on absorb, distance-
+   dependent grab presentation, an anti-air grab super, a tap/hold super, a low-health ultimate variant.
+11. TECHNICAL_WRESTLER (no spec ID given; spec-technical_wrestler.txt): recreates Tekken's King (chain throws
+   broken by guessing the button, Giant Swing-style spinning throw on 632146, Jaguar Step-style stance, an
+   orphanage-hero backstory) mixed with Garou's Griffon Mask (eagle mask, blue and gold): rename and redesign
+   (mask, colours, backstory specifics). Needs a branching chain-throw system with break inputs (15-frame
+   windows, first press only), stances with follow-ups (Hunter Step, Predator Run, Wrestler's Approach),
+   counterthrows by height, grounded wrestling on eligible knockdowns (2B+C / 3B+C), a Crowd Favor resource
+   with diminishing returns and Showtime (4+A+E), wall-impact damage the victim can reduce, target combos,
+   chain-throw training (both sides) and a route diagram.
+12. STREET_WRESTLER (no spec ID given; spec-street_wrestler.txt): recreates Street Fighter III's Alex (chops on
+    236, a lifting command grab on 63214, a [4]6 charge elbow, a 623 anti-air knee capture, a [2]8 stomp, a
+    hanging-straps look with hand wraps and an arm band): rename and redesign the look. Needs charge motions
+    (40 f, stored through normals), an opponent Off-Balance capture state with authorised follow-ups, a Pressure
+    (stun) gauge on the opponent with one crumple per round, direction-chosen leap distance, [2]8+A+E as an EX
+    exception, target combos, a hold-to-end-early super.
+13. ENERGY_MARTIAL_ARTIST (no spec ID given; spec-energy_martial_artist.txt): the all-rounder. His kit follows Dragon
+    Ball's hero as played in its fighting games (a chargeable beam on 236 with an upward version, a homing super dash,
+    a 22 teleport behind the opponent, a charge-up for meter, a power state that lights up the hair, a giant
+    artificial sun). The spec's look and move names are mostly original already: give him an original name, keep the
+    hair and the power state from reading as that series' transformation, and rename "Dragon Rush Fist" (it echoes
+    "Dragon Rush" / "Dragon Fist"). Needs rapid follow-up shots inside one move (a volley: one projectile move under
+    the projectile rule), directional beams, charged specials, a homing pursuit with a combo version, teleports
+    (back, forward, behind, air, an EX that attacks), a held charge move, a Solar Energy resource with a 12-second
+    install (an install-only special, two pursuits a combo, two air dashes), two air actions per jump, target combos,
+    a reflect, a rush cinematic super, a directional teleport super, an ultimate with a low-health version, and
+    projectile priority levels. Projectile rule: his beam can follow his bolts only once they have resolved.
+
+The three wrestler specs and the energy martial artist's give health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control
+adaptation).
+
+**No balance changes (owner, standing):** don't retune any fighter's numbers (damage, frames, reach, speed,
+health, movement) until the owner's group has tested the full roster. Contact fixes must be visual only.
+New characters take the spec's numbers; where a spec gives none, pick a starting value, list it as untuned,
+and leave it.
+Exception (owner, after Myriad shipped): the owner asked for Myriad's open issues to be fixed (the spec
+combo routes that didn't connect, the multi-hit supers landing below the spec's damage ranges, 2A > 2B reading as
+22B), and set the projectile rule above for every fighter. Those changes are owner-requested; they are recorded in
+`docs/characters/myriad.md` (and `bulwark.md` for what the projectile rule means for him).

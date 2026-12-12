@@ -1,0 +1,812 @@
+Create a fully playable heavyweight grappler for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character should represent the purest form of a traditional grappler. His entire gameplay revolves around intimidating opponents, occupying space, conditioning defensive behavior, absorbing attacks, and delivering devastating wrestling throws.
+
+Do not give him projectiles. Every victory should feel earned through positioning, patience, reads, and overwhelming physical strength.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create an enormous male professional wrestler standing approximately 7 feet tall and weighing over 400 pounds.
+
+His physique should communicate extraordinary functional strength.
+
+Physical characteristics:
+
+- Extremely broad shoulders.
+- Massive forearms and exceptionally large hands.
+- Thick muscular legs.
+- A powerful torso with visible body fat over enormous muscles.
+- A heavy rectangular jaw.
+- A thick, neatly braided beard.
+- Short, swept-back silver-black hair.
+- A slightly crooked nose.
+- Numerous faded scars across his shoulders and arms.
+- Weathered skin suggesting decades of physical competition.
+
+Clothing:
+
+- Dark burgundy wrestling singlet with reinforced shoulder straps.
+- Black compression shorts.
+- Heavy ivory-colored wrestling boots.
+- Thick leather wrist supports.
+- A wide championship belt worn during his entrance.
+- Gold mountain-shaped embroidery across his clothing.
+
+His entrance costume includes a massive sleeveless fur-lined coat that he removes before combat.
+
+His visual effects should emphasize physical force through dust, impact rings, floor cracks, compression waves, and exaggerated hitstop.
+
+Avoid magical energy effects.
+
+==================================================
+2. PERSONALITY
+==================================================
+
+He is loud, charismatic, affectionate, disciplined, and extraordinarily confident.
+
+He considers wrestling an art form and genuinely respects anyone courageous enough to challenge him.
+
+His personality combines:
+
+- The enthusiasm of a professional entertainer.
+- The discipline of a lifelong athlete.
+- The warmth of a supportive mentor.
+- An almost unreasonable confidence in his own strength.
+
+Outside combat, he enjoys literature, cooking, and coaching younger athletes.
+
+He frequently compliments opponents after surviving powerful attacks.
+
+Animation ideas:
+
+- Flexes his shoulders during idle animations.
+- Opens both arms to invite opponents closer.
+- Laughs when successfully absorbing an attack.
+- Celebrates successful command grabs with enormous poses.
+- Occasionally adjusts his wrist supports.
+
+==================================================
+3. GAMEPLAY STATISTICS
+==================================================
+
+Health: 12,500
+Reference average health: 10,000
+
+Damage: 10/10
+Defense: 10/10
+Mobility: 3/10
+Attack range: 7/10
+Pressure: 7/10
+Mix-ups: 9/10
+Execution difficulty: 6/10
+Projectile control: 3/10
+Air combat: 5/10
+
+Walk speed: Slow
+Forward dash: Short advancing stomp
+Backdash: Short retreat with limited invulnerability
+Jump height: Medium
+Jump speed: Slow
+Air dash: Unavailable
+Double jump: Unavailable
+Super jump: Available
+Ground throw range: Exceptional
+
+He should have the highest raw command-grab damage of the three wrestling characters.
+
+==================================================
+4. UNIVERSAL CONTROL SCHEME
+==================================================
+
+Use standard numpad notation while facing right.
+
+7 8 9
+4 5 6
+1 2 3
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+236 = Quarter-circle forward
+214 = Quarter-circle backward
+623 = Dragon-punch motion
+41236 = Half-circle forward
+63214 = Half-circle backward
+360 = Full-circle motion
+720 = Double-circle motion
+j. = Airborne
+[Button] = Hold button
+
+Enhanced specials use the appropriate motion + A+C at a cost of 25% meter.
+
+Supers cost 50%.
+Ultimate attacks cost 100%.
+
+Roman Cancel costs 50%.
+
+Preserve universal Shield, Shield Counter, Faultless Defense, Burst, Reverse Beat, wall break, hitstop, and damage-scaling systems.
+
+==================================================
+5. STANDING NORMALS
+==================================================
+
+5A — Short Palm
+
+A fast open-handed strike.
+
+Startup: 6 frames
+Damage: 350
+
+Properties:
+- Fastest grounded attack.
+- Useful for interrupting pressure.
+- Chains into itself twice.
+- Special cancellable.
+
+5B — Mountain Chop
+
+A powerful horizontal forearm chop.
+
+Startup: 9 frames
+Damage: 650
+
+Properties:
+- Excellent medium-range pressure.
+- Strong hitbox.
+- Can begin a three-hit target combination.
+- Special cancellable.
+
+5B > 5B > 5B — Three Peaks
+
+A dedicated three-strike combination.
+
+First hit: Horizontal chop.
+Second hit: Opposite forearm strike.
+Third hit: Heavy downward chop.
+
+The third hit causes knockdown.
+
+The first two attacks are special cancellable. The final attack is punishable on block.
+
+5C — Iron Knuckle
+
+An enormous advancing straight punch.
+
+Startup: 16 frames
+Damage: 1,000
+
+Properties:
+- Long horizontal range.
+- High counter-hit reward.
+- Causes stagger on counter hit.
+- Can be charged.
+
+5[C] — Unbreakable Knuckle
+
+Maximum charge: 45 frames
+Damage: 1,400
+
+Properties:
+- Gains one hit of strike armor during the middle of its charge.
+- Causes wall bounce on counter hit.
+- Deals elevated guard damage.
+- Remains vulnerable to throws, armor-breaking attacks, and multi-hit pressure.
+
+5E — Rising Shoulder
+
+Universal overhead Dust attack.
+
+Startup: 22 frames
+Damage: 750
+
+5[E] — Avalanche Launcher
+
+Charged launcher that initiates the universal aerial Dust sequence.
+
+==================================================
+6. CROUCHING NORMALS
+==================================================
+
+2A — Low Palm
+
+Startup: 6 frames
+Damage: 300
+
+Fast crouching interruption.
+
+Hits mid. Special cancellable.
+
+2B — Shin Kick
+
+Startup: 9 frames
+Damage: 550
+
+Low attack with respectable reach.
+
+Useful for conditioning opponents to crouch.
+
+2C — Excavator
+
+Startup: 13 frames
+Damage: 900
+
+A powerful rising forearm.
+
+Properties:
+- Anti-air.
+- Launches on counter hit.
+- Jump cancellable on successful aerial interception.
+- Vulnerable during recovery.
+
+2E — Landslide
+
+Startup: 15 frames
+Damage: 900
+
+A long sweeping kick.
+
+Properties:
+- Low attack.
+- Hard knockdown.
+- Excellent setup for advancing command-grab pressure.
+- Punishable when blocked at close range.
+
+==================================================
+7. COMMAND NORMALS
+==================================================
+
+6A — Rising Wall
+
+An upward palm strike.
+
+Startup: 8 frames
+
+Universal anti-air with upper-body invulnerability.
+
+6B — Advancing Knee
+
+An advancing knee strike.
+
+Startup: 13 frames
+Damage: 700
+
+Properties:
+- Moves forward.
+- Can pass over certain low attacks.
+- Becomes advantageous when spaced correctly.
+- Effective for approaching defensive opponents.
+
+6C — Granite Headbutt
+
+Startup: 14 frames
+Damage: 950
+
+A powerful forward headbutt.
+
+Properties:
+- Strong guard damage.
+- Causes stagger on counter hit.
+- Special cancellable.
+- Creates an excellent strike-or-throw situation.
+
+4C — Overhead Hammer
+
+Startup: 25 frames
+Damage: 1,000
+
+A two-handed overhead blow.
+
+Must be blocked standing.
+
+3B — Short Rising Elbow
+
+Startup: 8 frames
+Damage: 600
+
+A compact upward elbow.
+
+Properties:
+- Excellent combo tool.
+- Special cancellable.
+- Reliable punish starter.
+- Limited horizontal reach.
+
+3C — Double-Leg Dropkick
+
+Startup: 20 frames
+Damage: 1,100
+
+An advancing dropkick.
+
+Properties:
+- Long reach.
+- Causes knockdown.
+- Passes over low attacks after takeoff.
+- Highly punishable on whiff.
+
+6E — Mountain Wheel
+
+Startup: 24 frames
+Damage: 950
+
+A slow, rotating advancing kick.
+
+Properties:
+- Overhead.
+- Travels forward.
+- Causes ground bounce on counter hit.
+- Cannot chain directly into command grabs.
+
+2B > 2B > 2B — Heavy March
+
+A sequence of three progressively heavier low stomps.
+
+The final hit causes knockdown.
+
+Allow gaps between attacks so opponents can challenge predictable repetition.
+
+==================================================
+8. AERIAL NORMALS
+==================================================
+
+j.A — Air Palm
+
+Fast aerial interruption.
+
+Damage: 300
+
+j.B — Forward Knee
+
+A horizontal knee with good air-to-air reach.
+
+Damage: 550
+
+j.C — Falling Hammer
+
+An enormous downward fist.
+
+Damage: 900
+
+Strong jump-in with substantial hitstun.
+
+j.E — Seismic Dropkick
+
+A heavy two-footed aerial strike.
+
+Damage: 950
+
+Causes downward knockback and potential wall splat.
+
+j.2C — Falling Avalanche
+
+A massive horizontal body splash.
+
+Damage: 850
+
+Properties:
+- Large downward hitbox.
+- Cross-up potential.
+- Slows horizontal movement slightly.
+- Excellent for ambiguous jump-ins.
+
+j.8C — Skyward Headbutt
+
+An upward aerial headbutt.
+
+Damage: 800
+
+Properties:
+- Strong air-to-air attack.
+- Causes aerial stagger on counter hit.
+- Can combo into his aerial command grab.
+
+==================================================
+9. NORMAL THROWS
+==================================================
+
+B+C — Front Suplex
+
+Damage: 1,500
+
+A straightforward wrestling throw resulting in knockdown.
+
+4B+C — Reverse Suplex
+
+Damage: 1,450
+
+Switches sides and throws the opponent behind him.
+
+j.B+C — Midair Capture
+
+Damage: 1,400
+
+A standard airborne wrestling throw.
+
+All normal throws follow universal throw-tech rules.
+
+==================================================
+10. SPECIAL MOVES
+==================================================
+
+SPECIAL 1 — WORLD AXIS
+
+Input: 360+A/B/C
+Alternative input: 632146+A/B/C
+
+A devastating spinning command grab.
+
+This is his signature attack.
+
+A Version:
+Startup: 5 frames
+Damage: 2,300
+Longest range.
+Leaves the opponent relatively far away.
+
+B Version:
+Startup: 5 frames
+Damage: 2,700
+Medium range.
+Balanced positioning.
+
+C Version:
+Startup: 6 frames
+Damage: 3,100
+Shortest range.
+Highest damage.
+Leaves limited immediate pressure.
+
+Enhanced Version:
+360+A+C or 632146+A+C
+
+Cost: 25%
+Damage: 3,400
+
+Combines improved range with strong damage.
+
+Rules:
+- Cannot grab airborne opponents.
+- Cannot grab opponents in blockstun or ordinary hitstun.
+- Cannot be throw-teched.
+- Fully punishable on whiff.
+- Does not automatically grant another guaranteed command grab.
+
+Allow the circular input to complete before jump startup.
+
+--------------------------------------------------
+
+SPECIAL 2 — TWIN CYCLONE
+
+Input: 236+A/B/C
+
+He extends his arms and rotates rapidly, creating a multi-hit spinning attack.
+
+A Version:
+Fastest startup.
+Short duration.
+Useful as an anti-air.
+
+B Version:
+Longer active duration.
+Two primary hits.
+Effective combo ender.
+
+C Version:
+Longest duration.
+Advances slightly.
+High damage and knockback.
+
+Enhanced Version:
+236+A+C
+
+Cost: 25%
+
+Properties:
+- Improved startup.
+- Hits on both sides.
+- Launches grounded opponents.
+- Allows aerial follow-ups.
+- Brief projectile invulnerability during rotation.
+
+The standard versions should have vulnerable recovery.
+
+--------------------------------------------------
+
+SPECIAL 3 — IRON EXPRESS
+
+Input: 41236+A/B/C
+
+A running command grab that automatically changes presentation according to starting distance.
+
+At close range, perform an immediate lifting suplex.
+
+At longer range, begin a forward wrestling charge before attempting the grab.
+
+A Version:
+Short travel distance.
+Fastest recovery.
+Damage: 1,800
+
+B Version:
+Medium travel distance.
+Damage: 2,100
+
+C Version:
+Longest travel distance.
+One hit of armor after initial startup.
+Damage: 2,400
+
+Enhanced Version:
+41236+A+C
+
+Cost: 25%
+
+Improved movement speed and earlier armor.
+
+Damage: 2,600
+
+The opponent can jump, interrupt early startup, or punish the missed grab.
+
+--------------------------------------------------
+
+SPECIAL 4 — SKY CRUSHER
+
+Input: j.360+A/B/C
+Alternative input: j.632146+A/B/C
+
+A powerful airborne command grab.
+
+A Version:
+Longest reach.
+Damage: 1,700
+
+B Version:
+Balanced reach and damage.
+Damage: 2,000
+
+C Version:
+Short reach.
+Damage: 2,300
+
+Enhanced Version:
+j.632146+A+C
+
+Cost: 25%
+Damage: 2,600
+
+Can capture opponents during explicitly designated aerial juggle states.
+
+This is his primary reward for successfully reading jumps.
+
+--------------------------------------------------
+
+SPECIAL 5 — GLACIAL REVERSAL
+
+Input: 214+A/B/C
+
+A defensive wrestling counter.
+
+A Version:
+Counters designated high strikes.
+
+B Version:
+Counters designated mid strikes.
+
+C Version:
+Counters heavy grounded strikes and lunging attacks.
+
+Successful counter damage: 1,700–2,000
+
+Enhanced Version:
+214+A+C
+
+Cost: 25%
+
+Covers high and mid physical strikes with an expanded counter window.
+
+Does not counter throws, lows, projectiles, or supers.
+
+Missing the counter creates substantial recovery.
+
+--------------------------------------------------
+
+SPECIAL 6 — TITAN'S MARCH
+
+Input: 22+A/B/C
+
+A grounded advancing flex.
+
+A Version:
+Short armored step.
+
+B Version:
+Medium armored step.
+
+C Version:
+Long, delayed armored advance.
+
+The move deals no direct damage.
+
+Successfully absorbing a strike allows him to cancel into a normal attack or command-grab attempt after a small recovery period.
+
+Enhanced Version:
+22+A+C
+
+Cost: 25%
+
+Absorbs up to two ordinary strikes.
+
+Throws and armor-breaking attacks remain effective.
+
+This move should help him navigate zoning without eliminating his fundamental mobility weakness.
+
+==================================================
+11. CHARACTER-SPECIFIC MECHANIC
+==================================================
+
+UNSHAKABLE SPIRIT
+
+Give him a visible three-segment Resolve gauge.
+
+Gain one segment for:
+
+- Successfully absorbing a strike with armor.
+- Landing a command grab.
+- Successfully performing a defensive counter.
+
+Maximum: Three segments.
+
+At three segments, the player may activate Unshakable Spirit using 22E.
+
+Duration: Eight seconds.
+
+Effects:
+
+- 10% increased command-grab damage.
+- 10% increased forward walking speed.
+- Reduced recoverable damage from armored strikes.
+- Charged heavy attacks reach maximum charge slightly faster.
+
+Do not grant passive infinite armor.
+
+The gauge empties when the effect begins and cannot refill while active.
+
+==================================================
+12. SUPER ATTACKS
+==================================================
+
+SUPER 1 — HEAVEN'S COLLAPSE
+
+Input: 236236+A
+Cost: 50%
+Damage: 3,000
+
+A diagonal airborne interception.
+
+He launches upward, captures an airborne opponent, and crashes back down.
+
+Properties:
+- Anti-air invulnerability during initial movement.
+- Can connect against airborne juggle states.
+- Does not grab grounded opponents.
+- Highly punishable on miss.
+
+--------------------------------------------------
+
+SUPER 2 — ENDLESS ROTATION
+
+Input: 214214+B
+Cost: 50%
+
+A prolonged spinning attack that draws opponents toward his center.
+
+Tap B:
+Ends in a launcher.
+Damage: 1,800
+Allows follow-up combos.
+
+Hold B:
+Completes every rotation.
+Damage: 3,300
+Ends in hard knockdown.
+
+Useful as a projectile punish and high-damage combo extension.
+
+--------------------------------------------------
+
+ULTIMATE — THE FINAL SUMMIT
+
+Input: 720+C
+Alternative input: 6321463214+C
+Cost: 100%
+Damage: 4,800
+
+A cinematic close-range command grab.
+
+The camera pulls downward as he captures the opponent, launches high above the arena, rotates through several exaggerated wrestling poses, and creates an enormous impact crater upon landing.
+
+At 25% health or lower:
+
+Unlock an alternate cinematic finish.
+
+Damage: 5,300
+
+The grab must remain vulnerable to preemptive jumps and invulnerable movement.
+
+==================================================
+13. COMBO ROUTES
+==================================================
+
+Implement and test these intended routes.
+
+Basic confirm:
+2A > 5A > 5B > 236B
+
+Medium punish:
+5B > 3B > 236C
+
+Heavy punish:
+6C > 3B > 236C
+
+Anti-air:
+6A > 236A
+
+Counter-hit launcher:
+2C > jump cancel > j.B > j.C > j.632146A
+
+Enhanced combo:
+5B > 3B > 236A+C > jump cancel > j.B > j.C > j.632146B
+
+Super extension:
+6C > 3B > 214214B (tap) > 236C
+
+Roman Cancel extension:
+5C > 236B > Roman Cancel > dash > 5B > 3B > 236C
+
+Pressure reset:
+5A > 5B > delayed advance > 632146B
+
+The last sequence is a strike-or-throw reset. It must leave an escape opportunity.
+
+==================================================
+14. BALANCING REQUIREMENTS
+==================================================
+
+Strengths:
+- Highest raw command-grab damage.
+- Exceptional health.
+- Powerful armored attacks.
+- Strong anti-air options.
+- Intimidating corner pressure.
+- Excellent punishment.
+
+Weaknesses:
+- Slow movement.
+- Large hurtbox.
+- Limited aerial mobility.
+- Long whiff recovery.
+- Difficulty navigating sustained projectile pressure.
+- Must commit to defensive reads.
+
+Do not allow infinite command-grab loops.
+
+Do not allow regular ground command grabs to connect during ordinary hitstun.
+
+Ensure armor receives recoverable damage and loses to appropriate counterplay.
+
+Implement all input commands, animation states, hurtboxes, hitboxes, cancel windows, meter costs, training-mode information, and controller support using the existing architecture.
+
+Preserve the character's identity as a patient, terrifying, high-risk heavyweight whose greatest weapon is the opponent's fear of being grabbed.

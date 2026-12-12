@@ -1,0 +1,4107 @@
+I want you to implement a new eccentric, highly energetic, mechanically gifted projectile specialist into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is a chaotic, unpredictable young woman with extraordinary mechanical intelligence, an obsession with spectacular destruction, an extremely theatrical personality, and a collection of unconventional fictional energy devices.
+
+Her fighting style combines long-range projectile harassment, delayed traps, bouncing energy constructs, persistent battlefield hazards, unconventional movement, aggressive close-range attacks, and explosive combo conversions.
+
+She should be one of the most visually expressive and unpredictable characters on the entire roster.
+
+Her gameplay revolves around creating increasingly chaotic battlefield conditions while maintaining the ability to transition into aggressive close-range offense.
+
+She should feel playful, dangerous, technically expressive, unpredictable, and completely unrestrained.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: NEON_HAVOC
+
+Gender: Female
+Species: Human with supernatural enhancements
+Age: Young adult
+Height: Approximately 160 cm
+Build: Slender, athletic, and extremely agile
+
+Primary Archetype: Projectile Zoner
+Secondary Archetype: Trap and Setplay Specialist
+Tertiary Archetype: Momentum-Based Rushdown
+
+Fighting Style:
+
+A combination of improvised martial arts, acrobatics, fictional energy projections, delayed mechanical traps, bouncing supernatural constructs, and high-energy offensive movement.
+
+Primary Strengths:
+
+- Exceptional projectile variety.
+- Strong full-screen pressure.
+- Excellent trap placement.
+- Multiple projectile trajectories.
+- Delayed offensive setups.
+- Strong corner control.
+- Unpredictable aerial movement.
+- Explosive combo conversions.
+- High combo creativity.
+- Strong momentum-based offense.
+- Excellent opponent conditioning.
+- Strong counterplay against stationary opponents.
+- High technical skill ceiling.
+
+Primary Weaknesses:
+
+- Below-average health.
+- Limited conventional defensive reversals.
+- Vulnerability during extended projectile animations.
+- Dependence on proper spacing.
+- Vulnerability when trapped in the corner.
+- Limited durability against heavyweight characters.
+- Dependence on resource management.
+- Highly committed heavy attacks.
+- Increased difficulty against highly mobile opponents.
+
+Difficulty: Advanced
+Skill Ceiling: Extremely High
+
+This character should be capable of controlling the battlefield through an overwhelming variety of fictional energy attacks and independent mechanical entities.
+
+She must also possess an enjoyable close-range fighting style so that she remains capable of participating in our game's fast-paced Reverse Beat and aerial combo systems.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+She possesses a relatively short, extremely slender, athletic physique.
+
+- Narrow shoulders.
+- Slender arms.
+- Long legs relative to her torso.
+- Small frame.
+- Agile posture.
+- Highly flexible movement.
+- Expressive hands.
+- Constantly shifting body weight.
+- Unconventional fighting stance.
+
+She should possess a recognizable silhouette despite her relatively small physical size.
+
+Her animation should communicate that she is constantly moving, thinking, improvising, and reacting to her surroundings.
+
+FACIAL FEATURES
+
+- Pale complexion.
+- Angular facial structure.
+- Narrow jaw.
+- Large expressive eyes.
+- Bright violet-pink irises.
+- Highly animated eyebrows.
+- Dark eyeliner.
+- Exaggerated smiles.
+- Occasional mischievous smirks.
+- Slightly uneven facial expressions.
+
+Her face should be capable of rapidly changing between amusement, excitement, frustration, surprise, mockery, determination, and emotional instability.
+
+HAIR
+
+Her hair is one of her most important visual characteristics.
+
+- Extremely long electric-blue hair.
+- Two enormous braided sections.
+- Braids extending well below her waist.
+- Uneven bangs.
+- Loose strands around her forehead.
+- Swept asymmetrical sections.
+- Vibrant cyan highlights.
+- Darker blue shadows.
+
+The braids must behave as independent secondary animation elements.
+
+They should react to:
+
+- Walking.
+- Running.
+- Jumping.
+- Double jumping.
+- Aerial rotations.
+- Sudden changes in direction.
+- Heavy attacks.
+- Knockdowns.
+- Victory animations.
+- Super attacks.
+
+They should possess visible weight and follow-through.
+
+Avoid making the braids appear rigid or permanently attached to a single pose.
+
+TATTOOS
+
+She possesses distinctive blue cloud-like decorative tattoos and swirling geometric markings.
+
+These should appear primarily across:
+
+- Upper arms.
+- Shoulder.
+- Upper torso.
+- Selected sections of her side.
+
+The tattoos may briefly illuminate during supernatural power activation.
+
+CLOTHING
+
+Her clothing combines punk-inspired street fashion, improvised mechanical accessories, and colorful industrial design.
+
+Her outfit incorporates:
+
+- Dark fitted upper clothing.
+- Black and purple fabric.
+- Magenta accents.
+- Asymmetrical straps.
+- Fingerless gloves.
+- Metal buckles.
+- Utility belts.
+- Dark shorts.
+- Uneven leg coverings.
+- Heavy combat-style boots.
+- Decorative mechanical accessories.
+- Bright graffiti-inspired details.
+
+Her clothing should appear personally customized.
+
+Small mismatched colors and visual asymmetry should communicate her improvised engineering personality.
+
+MECHANICAL ACCESSORIES
+
+Her outfit includes several unusual fictional devices used to manifest her supernatural energy attacks.
+
+These incorporate:
+
+- Bright pink illumination.
+- Cyan geometric components.
+- Animated cartoon faces.
+- Jagged decorative patterns.
+- Exaggerated mechanical shapes.
+- Hand-painted markings.
+- Colorful energy indicators.
+
+Each device should have a distinctive silhouette and visual identity.
+
+The devices are fictional game constructs whose behavior is determined entirely through the game's projectile, collision, animation, and resource systems.
+
+==================================================
+3. COLOR PALETTE AND VISUAL IDENTITY
+==================================================
+
+Primary hair color: Electric blue
+Hair highlights: Bright cyan
+Hair shadows: Deep cobalt
+Eyes: Violet-pink
+Skin: Pale natural tone
+Primary clothing: Black
+Secondary clothing: Dark purple
+Accent colors: Hot pink and magenta
+Metallic components: Dark steel
+Energy projectiles: Cyan and pink
+Heavy energy effects: Orange and magenta
+Trap effects: Pink and violet
+Momentum effects: Neon purple
+Ultimate effects: White, pink, cyan, and orange
+
+Her attacks should stand out from the rest of the roster through exaggerated comic-book-inspired visual effects.
+
+Visual effects may include:
+
+- Hand-drawn energy outlines.
+- Graffiti-style impact marks.
+- Cartoon stars.
+- Stylized smoke clouds.
+- Jagged energy flashes.
+- Decorative heart shapes.
+- Exaggerated miniature faces.
+- Colorful geometric fragments.
+- Distorted speech-bubble effects.
+
+Maintain gameplay readability.
+
+The visual effects should communicate attack timing and danger without completely obscuring the opponent.
+
+==================================================
+4. PERSONALITY
+==================================================
+
+She is an extraordinarily intelligent mechanical inventor with an extremely chaotic and impulsive personality.
+
+She possesses tremendous creativity and an almost unlimited imagination.
+
+She treats combat as a game, a performance, and an opportunity to experiment with her creations.
+
+Her personality is:
+
+- Hyperactive.
+- Chaotic.
+- Mischievous.
+- Sarcastic.
+- Impulsive.
+- Highly intelligent.
+- Emotionally volatile.
+- Creative.
+- Playful.
+- Unpredictable.
+- Rebellious.
+- Occasionally vulnerable.
+
+She frequently talks to herself.
+
+She assigns personalities to her mechanical creations.
+
+She may argue with her own equipment or congratulate an individual device after a successful attack.
+
+She laughs during dangerous situations.
+
+She becomes bored when the opponent refuses to interact.
+
+She becomes increasingly excited when the battlefield becomes chaotic.
+
+Despite her playful exterior, she possesses underlying emotional insecurity and a powerful fear of abandonment.
+
+Her personality should occasionally reveal unexpected sincerity or sadness.
+
+She should possess an expressive emotional range.
+
+VOICE DIRECTION
+
+- Energetic.
+- Fast-talking.
+- Sarcastic.
+- Highly expressive.
+- Frequently laughing.
+- Exaggerated changes in pitch.
+- Occasional sudden moments of quiet intensity.
+- Playful frustration during failed attacks.
+
+Her dialogue should frequently reference:
+
+- Her inventions.
+- Unpredictability.
+- Excitement.
+- Boredom.
+- Being underestimated.
+- Doing things her own way.
+- Treating combat like a performance.
+
+==================================================
+5. GAMEPLAY IDENTITY
+==================================================
+
+She is a hybrid zoner and setplay specialist with the ability to temporarily become an extremely aggressive rushdown character.
+
+Her ordinary gameplay emphasizes:
+
+- Projectile harassment.
+- Trap placement.
+- Delayed energy effects.
+- Battlefield occupation.
+- Anti-air projectiles.
+- Unconventional attack timing.
+- Rapid physical attack chains.
+- Projectile-assisted approaches.
+
+Her enhanced momentum state emphasizes:
+
+- Increased movement speed.
+- Faster attack transitions.
+- Improved projectile recovery.
+- Extended aerial combos.
+- Increased offensive pressure.
+- Rapid repositioning.
+- Extended combo routing.
+
+Her fighting style should feel chaotic from the opponent's perspective while remaining strategically controllable by the player.
+
+She should possess several ways to attack from different distances and angles.
+
+She can establish a delayed trap on the ground, produce a horizontal energy sequence, jump forward, release an aerial projectile, and convert a delayed trap activation into an extended combo.
+
+Her greatest strength is the ability to create multiple offensive threats with different timings.
+
+==================================================
+6. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average character.
+
+Health: 90%
+Individual attack damage: 95%
+Combo damage potential: 110%
+Forward walk speed: 110%
+Backward walk speed: 110%
+Forward dash speed: 115%
+Backdash speed: 115%
+Jump startup: Fast
+Air dash speed: 110%
+Air acceleration: Above average
+Gravity: Slightly below average
+Forward dash: Enabled
+Backdash: Enabled
+Double jump: Enabled
+Air dash: Enabled
+Super jump: Enabled
+Wall jump: Enabled
+Physical attack range: Short to medium
+Projectile range: Full screen
+Combo length: Medium to extremely long
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  8/10
+Health:                  4/10
+Attack speed:            9/10
+Movement speed:          9/10
+Air mobility:            9/10
+Projectile control:     10/10
+Zoning:                 10/10
+Setplay:                10/10
+Rushdown:                8/10
+Corner pressure:        10/10
+Mix-up potential:        9/10
+Anti-air capability:     8/10
+Defense:                 4/10
+Combo versatility:      10/10
+Comeback potential:      9/10
+Execution difficulty:    8/10
+Skill ceiling:          10/10
+
+==================================================
+7. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Unique Energy Attack / Dust
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special.
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special
+QC = Quick Cast
+HC = Heavy Cast
+TR = Trap
+GE = Get Excited
+JC = Jump Cancel
+ADC = Air Dash Cancel
+
+==================================================
+8. CHARACTER-SPECIFIC BUTTON ADAPTATION
+==================================================
+
+A BUTTON
+
+Quick punches, short physical attacks, defensive checks, and fast aerial normals.
+
+B BUTTON
+
+Medium kicks, advancing physical attacks, movement-oriented normals, and combo extensions.
+
+C BUTTON
+
+Heavy mechanical attacks, launchers, large energy impacts, and high-damage physical attacks.
+
+D BUTTON
+
+Universal Shield.
+
+E BUTTON
+
+Character-specific energy projection.
+
+Directional E inputs retain ordinary universal Dust functions.
+
+5E = Quick Energy Projection.
+6E = Standing Dust.
+6[E] = Charged Dust.
+2E = Sweep.
+j.E = Aerial Energy Projection.
+4E = Energy Mode Switch.
+
+Her various special techniques should be distributed across the established motion input system.
+
+Because this character originated from a fighting system with dedicated special attack buttons, translate those actions into our existing motion-based controls.
+
+Do not require additional universal attack buttons.
+
+==================================================
+9. MOVEMENT MECHANICS
+==================================================
+
+--------------------------------------------------
+FORWARD WALK — 6
+--------------------------------------------------
+
+An exaggerated, springy forward walk.
+
+She frequently shifts her shoulders, moves her hands, and tilts her head.
+
+Her enormous blue braids sway behind her.
+
+--------------------------------------------------
+BACKWARD WALK — 4
+--------------------------------------------------
+
+A playful backward movement.
+
+She occasionally leans forward while retreating as though mocking her opponent.
+
+--------------------------------------------------
+CROUCH — 2
+--------------------------------------------------
+
+An extremely compact crouching stance.
+
+She bends her knees deeply and maintains a mischievous facial expression.
+
+Her braids spread across the floor.
+
+--------------------------------------------------
+FORWARD DASH — 66 OR A+B
+--------------------------------------------------
+
+An extremely fast, energetic run.
+
+ANIMATION:
+
+She leans forward with exaggerated arm movement.
+
+Her braids trail behind her.
+
+Bright pink and cyan afterimages appear during maximum acceleration.
+
+PROPERTIES:
+
+- Fast acceleration.
+- Excellent horizontal movement.
+- Can transition into grounded normals.
+- Can transition into aerial actions.
+- Can approach behind her own projectiles.
+- No automatic invulnerability.
+
+--------------------------------------------------
+BACKDASH — 44 OR 4+A+B
+--------------------------------------------------
+
+A quick backward hop.
+
+PROPERTIES:
+
+- Universal backdash invulnerability.
+- Good horizontal displacement.
+- Brief airborne movement.
+- Vulnerable during recovery.
+
+--------------------------------------------------
+NORMAL JUMP — 7, 8, 9
+--------------------------------------------------
+
+A fast acrobatic jump.
+
+She frequently performs exaggerated poses while airborne.
+
+--------------------------------------------------
+SUPER JUMP — 27, 28, 29
+--------------------------------------------------
+
+A high-energy enhanced jump.
+
+Her body briefly produces a colorful supernatural energy trail.
+
+--------------------------------------------------
+DOUBLE JUMP
+--------------------------------------------------
+
+Enabled once per airborne sequence.
+
+She performs an exaggerated midair rotation while changing direction.
+
+--------------------------------------------------
+FORWARD AIR DASH
+--------------------------------------------------
+
+Input: j.66 or j.A+B
+
+Fast forward aerial movement.
+
+Allows transition into aerial normals and selected specials.
+
+--------------------------------------------------
+BACKWARD AIR DASH
+--------------------------------------------------
+
+Input: j.44 or j.4+A+B
+
+Rapid backward aerial movement.
+
+Useful for creating projectile spacing.
+
+--------------------------------------------------
+WALL JUMP
+--------------------------------------------------
+
+Input: Away from wall + Jump.
+
+She pushes away from a valid stage boundary while performing a playful rotation.
+
+PROPERTIES:
+
+- Limited to once per airborne sequence.
+- Can transition into aerial normals.
+- Can transition into aerial projectile techniques.
+- Does not automatically restore every air action.
+
+--------------------------------------------------
+FAST FALL
+--------------------------------------------------
+
+Input: j.22 without an attack button.
+
+She rapidly accelerates downward.
+
+- Changes aerial timing.
+- Enables empty landing mix-ups.
+- Does not produce a damaging hitbox.
+- Limited to once per airborne sequence.
+
+==================================================
+10. UNIQUE CHARACTER RESOURCES
+==================================================
+
+This character possesses two additional character-specific resource systems.
+
+1. Excitement Gauge.
+2. Energy Mode.
+
+She also possesses limited independent trap availability.
+
+--------------------------------------------------
+RESOURCE 01 — EXCITEMENT GAUGE
+--------------------------------------------------
+
+Maximum Excitement: 100
+Starting Excitement: 0
+
+The character generates Excitement by successfully performing aggressive, creative, and varied offensive actions.
+
+Suggested generation:
+
+Light normal hit: 1 point.
+Medium normal hit: 2 points.
+Heavy normal hit: 4 points.
+Special move hit: 5 points.
+Successful trap activation: 8 points.
+Counter hit: Additional 5 points.
+Successful overhead: 5 points.
+Successful throw: 6 points.
+Wall bounce: 5 points.
+Wall Break: 15 points.
+Successful super: 10 points.
+Successful varied combo sequence: Additional 5 points.
+
+Multi-hit attacks must possess per-activation generation caps.
+
+Repeated use of the same projectile should provide diminishing Excitement generation.
+
+The system should reward creative offense rather than repetitive passive zoning.
+
+EXCITEMENT DECAY:
+
+After an extended period without successful offensive interaction, Excitement begins slowly decreasing.
+
+Suggested decay delay:
+
+300 frames.
+
+Suggested decay rate:
+
+3 points per second.
+
+Excitement does not decay during super cinematics or round transitions.
+
+--------------------------------------------------
+RESOURCE 02 — ENERGY MODE
+--------------------------------------------------
+
+The character possesses two selectable fictional energy projection modes.
+
+MODE 01 — RAPID MODE
+
+- Faster small energy projections.
+- Lower individual damage.
+- Greater sustained pressure.
+- Improved combo flexibility.
+- Shorter recovery.
+
+MODE 02 — HEAVY MODE
+
+- Slower, larger energy projections.
+- Higher individual damage.
+- Greater impact effects.
+- Increased knockback.
+- Increased wall damage.
+- Longer recovery.
+- Stronger area coverage.
+
+MODE SWITCH INPUT:
+
+4E
+
+Switches between Rapid Mode and Heavy Mode.
+
+This action may be performed:
+
+- From neutral.
+- During designated normal cancel windows.
+- During designated projectile recovery.
+- During selected Roman Cancel states.
+
+Mode switching must not grant invulnerability.
+
+It must not automatically reset attack recovery or projectile availability.
+
+--------------------------------------------------
+RESOURCE 03 — TRAP STOCKS
+--------------------------------------------------
+
+Maximum trap stocks: 3
+Starting trap stocks: 3
+
+Each ordinary independent trap consumes one stock.
+
+A trap stock returns after its associated trap has expired, been destroyed, or completed its attack, followed by a short regeneration delay.
+
+Maximum ordinary active traps: 3.
+
+Maximum simultaneous enhanced trap formations: 1.
+
+The player should be capable of establishing a complex trap arrangement without covering the entire battlefield indefinitely.
+
+==================================================
+11. UNIQUE PASSIVE — GET EXCITED
+==================================================
+
+When the Excitement Gauge reaches 100, the character gains access to an enhanced momentum state.
+
+Activation input:
+
+22E
+
+The player may manually activate Get Excited after filling the gauge.
+
+ANIMATION:
+
+Her eyes illuminate bright pink.
+
+She begins laughing uncontrollably.
+
+Colorful electrical effects surround her body.
+
+Her braids lift briefly.
+
+Several exaggerated graffiti-like visual effects appear around her.
+
+She assumes a considerably more aggressive fighting stance.
+
+DURATION:
+
+Suggested duration: 480 frames.
+
+Approximately eight seconds at 60 FPS.
+
+ENHANCED PROPERTIES:
+
+- Forward movement speed increased by 15%.
+- Backward movement speed increased by 10%.
+- Forward dash acceleration increased by 20%.
+- Air dash speed increased by 15%.
+- Selected physical attack recovery reduced slightly.
+- Selected projectile recovery reduced.
+- Enhanced Reverse Beat flexibility.
+- Increased movement cancel opportunities.
+- Improved trap regeneration.
+- Enhanced aerial combo routing.
+- Access to designated enhanced follow-ups.
+- Additional visual afterimages.
+
+RESTRICTIONS:
+
+- No permanent invulnerability.
+- No automatic armor.
+- No unrestricted attack-speed multiplication.
+- No unlimited projectiles.
+- No unlimited trap generation.
+- No permanent aerial movement.
+- No automatic health recovery.
+- Cannot stack multiple Get Excited activations.
+
+During the active state, the Excitement Gauge drains toward zero.
+
+Successful qualifying interactions may slightly extend duration.
+
+Maximum extension:
+
+Additional 120 frames.
+
+Absolute maximum total duration:
+
+600 frames.
+
+At expiration, she returns to her ordinary gameplay state.
+
+PURPOSE:
+
+This passive transforms her from a patient projectile specialist into a highly aggressive momentum-based rushdown fighter.
+
+==================================================
+12. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — LITTLE TROUBLE
+--------------------------------------------------
+
+Input: A
+
+A quick standing punch.
+
+ANIMATION:
+
+She rapidly extends one arm while maintaining a playful grin.
+
+PROPERTIES:
+
+- Extremely fast startup.
+- Hits mid.
+- Can be repeated.
+- Short recovery.
+- Defensive interruption.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 4 frames.
+
+--------------------------------------------------
+5B — STREET SMARTS
+--------------------------------------------------
+
+Input: B
+
+A quick horizontal kick.
+
+PROPERTIES:
+
+- Hits mid.
+- Moderate horizontal reach.
+- Useful for grounded confirms.
+- Can chain into heavy attacks.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 6 frames.
+
+--------------------------------------------------
+c.C — BIG PROBLEM
+--------------------------------------------------
+
+Input: C while close.
+
+A powerful upward mechanical-energy strike.
+
+ANIMATION:
+
+She swings a large fictional energy construct upward while twisting her entire body.
+
+PROPERTIES:
+
+- High damage.
+- Strong combo starter.
+- Launches slightly.
+- Advantageous on block.
+- Jump-cancelable.
+- Special-cancelable.
+- Strong counter-hit reward.
+
+--------------------------------------------------
+f.C — PARTY CRASHER
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+An exaggerated horizontal attack using a large mechanical energy projection.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- Strong whiff punishment.
+- High damage.
+- Special-cancelable on contact.
+- Significant recovery on whiff.
+- Can wall bounce on qualifying counter hit.
+
+--------------------------------------------------
+5E — QUICK CAST
+--------------------------------------------------
+
+Input: E while Rapid Mode is active.
+
+Produces a short sequence of small colorful energy projections.
+
+PROPERTIES:
+
+- Fast startup.
+- Low individual damage.
+- Moderate horizontal coverage.
+- Hits mid.
+- Can interrupt movement.
+- Can be blocked.
+- Can be reflected.
+- Useful for maintaining pressure.
+
+--------------------------------------------------
+5E — HEAVY CAST
+--------------------------------------------------
+
+Input: E while Heavy Mode is active.
+
+Produces a larger traveling energy construct.
+
+PROPERTIES:
+
+- Slower startup.
+- Higher damage.
+- Larger impact area.
+- Increased knockback.
+- Greater recovery.
+- Stronger counter-hit reward.
+
+--------------------------------------------------
+6E — SURPRISE!
+--------------------------------------------------
+
+Input: Forward + E
+
+A playful standing overhead.
+
+ANIMATION:
+
+She jumps slightly into the air and delivers an exaggerated downward strike.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Chargeable.
+- Moderate damage.
+- Can establish high/low pressure.
+
+--------------------------------------------------
+6[E] — BIG SURPRISE!
+--------------------------------------------------
+
+Input: Hold Forward + E.
+
+A fully charged overhead attack.
+
+PROPERTIES:
+
+- Overhead.
+- Launches opponents.
+- Enables aerial pursuit.
+- High damage.
+- Long recognizable startup.
+- Vulnerable to interruption.
+
+==================================================
+13. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — ANKLE TROUBLE
+--------------------------------------------------
+
+A quick crouching hand strike.
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Defensive check.
+- Reverse Beat enabled.
+
+--------------------------------------------------
+2B — LOW BLOW
+--------------------------------------------------
+
+A quick crouching kick.
+
+- Hits low.
+- Must be blocked crouching.
+- Useful for low confirms.
+- Chains into 2E.
+- Special-cancelable.
+
+--------------------------------------------------
+2C — GOING UP!
+--------------------------------------------------
+
+An upward mechanical-energy attack.
+
+- Launches grounded opponents.
+- Excellent vertical coverage.
+- Strong anti-air potential.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Strong counter-hit conversion.
+
+--------------------------------------------------
+2E — DOWN YOU GO
+--------------------------------------------------
+
+A long-reaching sweeping kick.
+
+- Hits low.
+- Causes hard knockdown.
+- Useful for trap setup.
+- Can transition into selected specials.
+- Strong wake-up pressure utility.
+
+--------------------------------------------------
+3B — SLIP 'N' SLIDE
+--------------------------------------------------
+
+An advancing sliding kick.
+
+- Hits low.
+- Moves forward.
+- Low-profile movement.
+- Can avoid designated high attacks.
+- Can confirm into projectile attacks.
+- Punishable when poorly spaced.
+
+==================================================
+14. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — NOT SO FAST
+--------------------------------------------------
+
+A quick upward physical strike.
+
+- Upper-body invulnerability during designated frames.
+- Standard universal anti-air.
+- Special-cancelable.
+- Useful against aerial approaches.
+
+--------------------------------------------------
+6B — RUNNING RIOT
+--------------------------------------------------
+
+An advancing knee attack.
+
+- Forward movement.
+- Hits mid.
+- Can challenge selected low attacks.
+- Good pressure continuation.
+- Special-cancelable.
+- Jump-cancelable on hit.
+
+--------------------------------------------------
+6C — FULL SEND
+--------------------------------------------------
+
+A highly committed advancing heavy attack.
+
+- Significant forward travel.
+- High damage.
+- Strong wall carry.
+- Counter-hit wall bounce.
+- Extended recovery on failure.
+
+--------------------------------------------------
+4B — BACK OFF!
+--------------------------------------------------
+
+A retreating kick.
+
+- Slight backward movement.
+- Hits mid.
+- Useful for creating projectile spacing.
+- Can transition into projectile techniques.
+- Effective for baiting aggressive approaches.
+
+--------------------------------------------------
+4C — BAD IDEA
+--------------------------------------------------
+
+A slow, exaggerated heavy mechanical-energy attack.
+
+- High individual damage.
+- Strong counter-hit stagger.
+- Ground bounce on qualifying hit.
+- Significant startup.
+- Restricted Reverse Beat.
+
+--------------------------------------------------
+3C — POP-UP PARTY
+--------------------------------------------------
+
+An advancing upward energy strike.
+
+- Launches opponents diagonally forward.
+- Strong corner carry.
+- Useful for projectile conversions.
+- Jump-cancelable.
+- Special-cancelable.
+
+--------------------------------------------------
+4E — SWITCHEROO
+--------------------------------------------------
+
+Switches between Rapid Mode and Heavy Mode.
+
+- No damaging hitbox.
+- Brief transition animation.
+- Can be used during designated cancel windows.
+- Does not reset exhausted attack chains.
+- Updates the character's UI and equipment appearance.
+
+==================================================
+15. JUMPING NORMAL ATTACKS
+==================================================
+
+j.A — FLYING TROUBLE
+
+- Quick aerial punch.
+- Can be repeated.
+- Strong air-to-air check.
+- Chains into heavier aerial normals.
+
+j.B — SPINNING KICK
+
+- Horizontal aerial kick.
+- Strong air-to-air coverage.
+- Can function as a cross-up.
+- Double-jump cancelable.
+- Air-dash cancelable on hit.
+
+j.C — CRASH LANDING
+
+- Powerful downward physical strike.
+- Strong jump-in.
+- Excellent downward coverage.
+- Good blockstun.
+- Can initiate grounded combos.
+
+j.2B — DROPKICK
+
+- Diagonal descending kick.
+- Changes aerial trajectory.
+- Hits overhead.
+- Variable advantage based on landing height.
+- Limited to once per airborne sequence.
+
+j.2C — FALLING DISASTER
+
+- Heavy downward mechanical energy strike.
+- Accelerates descent.
+- Ground bounce on qualifying hit.
+- Significant landing recovery.
+- Limited to once per airborne sequence.
+
+j.6C — AIR SHOW
+
+- Extended horizontal aerial strike.
+- Strong knockback.
+- High wall damage.
+- Can transition into aerial projectile attacks.
+
+j.E — AIRBORNE QUICK CAST
+
+When Rapid Mode is active:
+
+- Small diagonal energy projection sequence.
+- Fast startup.
+- Useful for aerial harassment.
+- Limited repeated usage.
+
+j.E — AIRBORNE HEAVY CAST
+
+When Heavy Mode is active:
+
+- Larger diagonal energy projection.
+- Increased impact area.
+- Alters aerial momentum slightly.
+- Higher damage.
+- Greater landing recovery.
+
+==================================================
+16. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — SAY CHEESE!
+--------------------------------------------------
+
+Input: 6+B+C
+
+She grabs the opponent, briefly poses beside them as though taking a photograph, and throws them forward with an exaggerated energy effect.
+
+- Universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Creates trap setup opportunities.
+- Generates Excitement.
+
+--------------------------------------------------
+BACK THROW — WRONG WAY!
+--------------------------------------------------
+
+Input: 4+B+C
+
+She abruptly reverses positions with the opponent before throwing them behind herself.
+
+- Reverses positioning.
+- Causes knockdown.
+- Useful for escaping corner pressure.
+
+--------------------------------------------------
+AIR THROW — FREE FALL
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+She captures the opponent during an aerial rotation before throwing them toward the ground.
+
+- Targets airborne opponents.
+- Can function as an aerial combo ender.
+- Generates Excitement.
+- Creates setup opportunities.
+
+==================================================
+17. SPECIAL MOVES — RAPID PROJECTION
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — POW-POW
+--------------------------------------------------
+
+Inputs:
+
+236A = Short sequence.
+236B = Medium sequence.
+236C = Extended sequence.
+
+Type: Rapid Magical Projectile Sequence.
+
+ANIMATION:
+
+She produces a rapid sequence of small, brightly colored fictional energy pellets.
+
+The energy effects alternate between cyan, pink, and white.
+
+Her body moves with exaggerated comedic recoil.
+
+Her braids move independently as the sequence continues.
+
+LIGHT VERSION — 236A
+
+- Three rapid energy projections.
+- Fast startup.
+- Low recovery.
+- Low individual damage.
+- Reliable combo confirmation.
+- Useful for grounded harassment.
+
+MEDIUM VERSION — 236B
+
+- Five rapid energy projections.
+- Increased total damage.
+- Greater block pressure.
+- Moderate recovery.
+- Useful for corner carry.
+
+HEAVY VERSION — 236C
+
+- Seven rapid energy projections.
+- Increased duration.
+- Strong horizontal control.
+- High combined damage.
+- Greater recovery vulnerability.
+
+HOLD VERSION:
+
+236[A], 236[B], or 236[C].
+
+Extends the energy projection sequence until:
+
+- The held button is released.
+- Maximum allowed duration is reached.
+- The character is interrupted.
+- An eligible cancel is performed.
+
+RAPID MODE INTERACTION:
+
+- Reduced initial recovery.
+- Improved designated normal cancels.
+- Greater Excitement gain from the first successful interaction.
+
+HEAVY MODE INTERACTION:
+
+- Remains available.
+- Slightly increased startup.
+- Reduced extended sequence duration.
+
+PURPOSE:
+
+One of her principal horizontal control tools.
+
+The player can use it to interrupt approaches, establish pressure, and convert successful hits into additional attacks.
+
+==================================================
+18. SPECIAL MOVES — HEAVY PROJECTION
+==================================================
+
+--------------------------------------------------
+SPECIAL 02 — FISHBONES
+--------------------------------------------------
+
+Inputs:
+
+214A = Short-distance energy construct.
+214B = Medium-distance energy construct.
+214C = Long-distance energy construct.
+
+Type: Heavy Traveling Supernatural Projectile.
+
+ANIMATION:
+
+A large stylized cartoon-faced energy construct materializes.
+
+She gestures dramatically as the construct travels forward.
+
+The construct produces exaggerated facial expressions while moving.
+
+When it reaches its programmed location or makes eligible contact, it creates a colorful circular energy impact.
+
+LIGHT VERSION — 214A
+
+- Short horizontal travel.
+- Fastest activation.
+- Small impact area.
+- Useful during grounded combos.
+- Causes knockdown.
+
+MEDIUM VERSION — 214B
+
+- Medium distance.
+- Balanced projectile speed.
+- Moderate impact radius.
+- Useful for controlling grounded approaches.
+- Strong corner carry.
+
+HEAVY VERSION — 214C
+
+- Full-screen travel.
+- Slowest startup.
+- Largest ordinary impact radius.
+- Highest damage.
+- Strong wall damage.
+- Significant recovery.
+
+HEAVY MODE INTERACTION:
+
+- Improved projectile durability.
+- Increased impact size.
+- Improved damage.
+- Enhanced wall-bounce potential.
+
+RAPID MODE INTERACTION:
+
+- Remains available.
+- Smaller impact size.
+- Greater recovery commitment.
+
+PURPOSE:
+
+Her heavy projectile provides a more committed offensive option with higher reward than her rapid projection sequence.
+
+==================================================
+19. SPECIAL MOVES — ZAP
+==================================================
+
+--------------------------------------------------
+SPECIAL 03 — ZAP!
+--------------------------------------------------
+
+Inputs:
+
+623A = Horizontal energy beam.
+623B = Upward diagonal energy beam.
+623C = Heavy charged energy beam.
+
+Type: Concentrated Supernatural Energy Attack.
+
+ANIMATION:
+
+She gathers bright cyan electrical energy.
+
+Her glowing eyes intensify.
+
+A narrow luminous energy line appears briefly before the attack activates.
+
+The attack produces a sharp pink-and-cyan visual distortion.
+
+LIGHT VERSION — 623A
+
+- Horizontal trajectory.
+- Fast relative activation.
+- Full-screen game-space reach.
+- Moderate damage.
+- Brief stagger on hit.
+- Significant whiff recovery.
+
+MEDIUM VERSION — 623B
+
+- Diagonal upward trajectory.
+- Primary special anti-air.
+- Strong airborne hitstun.
+- Can convert into aerial combos.
+- Vulnerable to grounded attacks.
+
+HEAVY VERSION — 623C
+
+- Longer startup.
+- Increased damage.
+- Longer hitstun.
+- Applies temporary slow status.
+- Can extend grounded combos.
+- Considerable recovery on failure.
+
+HOLD VERSION:
+
+623[C]
+
+Allows a short delayed activation.
+
+Maximum charge duration:
+
+45 simulation frames.
+
+FULL-CHARGE PROPERTIES:
+
+- Increased damage.
+- Stronger temporary slow effect.
+- Wall stagger on qualifying counter hit.
+- Increased Excitement generation.
+- Longer commitment.
+
+--------------------------------------------------
+TEMPORARY SLOW STATUS
+--------------------------------------------------
+
+When an eligible heavy Zap connects:
+
+Temporarily reduce the opponent's movement speed.
+
+Suggested duration:
+
+90 frames.
+
+Suggested movement reduction:
+
+15%.
+
+The slow status affects movement only.
+
+It must not automatically slow:
+
+- Attack startup frames.
+- Universal defensive input recognition.
+- Shield timing.
+- Burst availability.
+- The opponent's entire simulation.
+
+The effect cannot stack repeatedly.
+
+Apply a short resistance period after expiration.
+
+PURPOSE:
+
+Zap provides a powerful long-distance punish and a method of converting projectile hits into offensive approaches.
+
+==================================================
+20. SPECIAL MOVES — FLAME CHOMPERS
+==================================================
+
+--------------------------------------------------
+SPECIAL 04 — FLAME CHOMPERS!
+--------------------------------------------------
+
+Inputs:
+
+22A = Near trap.
+22B = Medium trap.
+22C = Far trap.
+
+Cost: 1 Trap Stock per activation.
+
+Type: Independent Mechanical Trap.
+
+ANIMATION:
+
+She releases a small cartoon-faced mechanical creature.
+
+The creature bounces playfully across the battlefield before settling at its designated position.
+
+Once established, its eyes illuminate.
+
+It opens and closes its exaggerated mechanical mouth while waiting for an opponent.
+
+The creature produces a short, distinctive activation sound.
+
+TRAP BEHAVIOR:
+
+1. Creation animation.
+2. Traveling animation.
+3. Establishment.
+4. Waiting state.
+5. Activation.
+6. Energy impact.
+7. Disappearance.
+8. Resource regeneration.
+
+LIGHT VERSION — 22A
+
+- Establishes a trap near her position.
+- Useful against aggressive approaches.
+- Short placement time.
+- Strong defensive utility.
+
+MEDIUM VERSION — 22B
+
+- Establishes a trap at medium distance.
+- Useful for controlling landing locations.
+- Useful for offensive approach coverage.
+
+HEAVY VERSION — 22C
+
+- Establishes a trap at greater distance.
+- Useful for restricting retreat.
+- Strong corner setup potential.
+- Longer placement commitment.
+
+STANDARD PROPERTIES:
+
+- Independent battlefield entity.
+- Activates upon eligible opponent contact.
+- Applies a short grounded capture-like hit reaction.
+- Produces a colorful energy impact.
+- Allows combo conversion.
+- Can be blocked under designated rules.
+- Can be Shielded.
+- Can be destroyed by eligible physical attacks.
+- Cannot remain active indefinitely.
+
+Suggested establishment duration:
+
+25 frames.
+
+Suggested active lifetime:
+
+300 frames.
+
+Suggested maximum active traps:
+
+3.
+
+IMPORTANT BALANCE RULES:
+
+A trap should never create permanent immobilization.
+
+A trap must not repeatedly capture an opponent during the same active state.
+
+Trap-generated hitstun must contribute to combo scaling.
+
+A repeated trap conversion within the same combo must receive diminishing returns.
+
+PURPOSE:
+
+This is one of her defining gameplay mechanics.
+
+She should be able to change how the opponent navigates the battlefield by placing delayed independent threats.
+
+==================================================
+21. SPECIAL MOVES — TRAP FOLLOW-UPS
+==================================================
+
+--------------------------------------------------
+SPECIAL 05 — WAKE UP, LITTLE GUYS!
+--------------------------------------------------
+
+Input: 22D
+
+Type: Manual Trap Activation.
+
+She performs an exaggerated gesture.
+
+Eligible active traps immediately activate their fictional energy effects.
+
+PROPERTIES:
+
+- Requires at least one eligible active trap.
+- Only established traps can respond.
+- Traps that are still traveling do not activate.
+- Cannot repeatedly activate an expended trap.
+- Does not create new traps.
+- Has a brief command animation.
+- Cannot be used during hitstun.
+
+PURPOSE:
+
+Allows deliberate control over delayed attack timing.
+
+--------------------------------------------------
+SPECIAL 06 — TRIPLE TROUBLE
+--------------------------------------------------
+
+Input: 22[B]
+
+Cost: Up to 3 available Trap Stocks.
+
+She establishes a grouped trap formation.
+
+Formation locations:
+
+- Near position.
+- Medium position.
+- Extended position.
+
+The formation uses only available stocks.
+
+Holding B during the 22B input must delay commitment until the engine determines whether the player intends the single or grouped variation.
+
+PROPERTIES:
+
+- Greater battlefield coverage.
+- Long startup.
+- Significant resource consumption.
+- Can be interrupted during setup.
+- Individual traps share multi-trap combo limitations.
+- The formation does not exceed the active trap cap.
+
+==================================================
+22. SPECIAL MOVES — BOUNCING ENERGY
+==================================================
+
+--------------------------------------------------
+SPECIAL 07 — BOUNCING MAYHEM
+--------------------------------------------------
+
+Inputs:
+
+41236A = Low trajectory.
+41236B = Medium trajectory.
+41236C = High trajectory.
+
+Type: Bouncing Supernatural Energy Construct.
+
+ANIMATION:
+
+She produces a spherical, brightly colored cartoon-faced energy construct.
+
+It follows a configured arc across the battlefield.
+
+It can bounce from the floor and valid stage boundaries.
+
+Its facial expression changes with every bounce.
+
+After its final bounce, it produces a large magical impact.
+
+LIGHT VERSION:
+
+- Low trajectory.
+- Short travel.
+- One bounce.
+- Fast activation.
+- Useful for close-range pressure.
+
+MEDIUM VERSION:
+
+- Medium trajectory.
+- Two bounces.
+- Balanced travel.
+- Useful for layered offense.
+
+HEAVY VERSION:
+
+- High trajectory.
+- Multiple configured bounces.
+- Strong aerial space control.
+- Longer delay.
+- Excellent for restricting jumping opponents.
+
+PROPERTIES:
+
+- Independent projectile entity.
+- Can be reflected where designated.
+- Can be interrupted by sufficient projectile durability interactions.
+- Cannot bounce indefinitely.
+- Each entity possesses its own unique hit registration.
+- Repeated contacts cannot produce unintended infinite hits.
+
+PURPOSE:
+
+Provides unusual projectile timing and allows her to occupy areas conventional horizontal projectiles cannot reach.
+
+This is an additional hybrid-system adaptation.
+
+==================================================
+23. SPECIAL MOVES — MOBILITY
+==================================================
+
+--------------------------------------------------
+SPECIAL 08 — BLAST OFF!
+--------------------------------------------------
+
+Input: 421A
+
+Type: Supernatural Recoil Movement.
+
+ANIMATION:
+
+She generates a concentrated fictional energy burst beneath her feet.
+
+The resulting visual effect propels her backward and upward.
+
+Her braids whip around her body.
+
+She performs an exaggerated midair rotation.
+
+PROPERTIES:
+
+- Backward aerial repositioning.
+- Changes approach timing.
+- Small localized energy attack near the original position.
+- Can evade designated low attacks.
+- Does not provide unconditional invulnerability.
+- Can transition into selected aerial normals.
+- Has meaningful landing recovery.
+
+PURPOSE:
+
+Provides an escape and repositioning option.
+
+--------------------------------------------------
+SPECIAL 09 — HERE I COME!
+--------------------------------------------------
+
+Input: 421B
+
+Type: Forward Supernatural Leap.
+
+She generates a concentrated energy effect and launches forward in an exaggerated arc.
+
+PROPERTIES:
+
+- Covers significant horizontal distance.
+- Can travel over designated low projectiles.
+- Can move behind an opponent.
+- Can transition into aerial follow-ups.
+- Vulnerable to anti-air attacks.
+- Has committed movement.
+
+--------------------------------------------------
+SPECIAL 10 — TOTAL WIPEOUT
+--------------------------------------------------
+
+Input: 421C
+
+Type: Vertical Energy Leap.
+
+She rapidly launches upward before descending.
+
+PROPERTIES:
+
+- Strong vertical movement.
+- Localized energy impact during takeoff.
+- Can interrupt designated grounded attacks.
+- Useful for aerial combo extensions.
+- No ordinary full-body invulnerability.
+- Significant recovery when predicted.
+
+--------------------------------------------------
+MOVEMENT FOLLOW-UPS
+--------------------------------------------------
+
+During eligible airborne movement states:
+
+A = Quick aerial punch.
+
+B = Diving kick.
+
+C = Heavy descending energy attack.
+
+E = Airborne energy projection.
+
+No input = Empty landing.
+
+Only one dedicated movement follow-up may be performed per activation.
+
+Ordinary remaining air actions must respect their respective usage limits.
+
+==================================================
+24. ADDITIONAL AERIAL SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+j.236A/B/C — AERIAL POW-POW
+--------------------------------------------------
+
+A descending sequence of small supernatural energy projections.
+
+LIGHT:
+
+- Steep downward trajectory.
+- Short sequence.
+
+MEDIUM:
+
+- Balanced diagonal trajectory.
+- Moderate sequence.
+
+HEAVY:
+
+- Shallow trajectory.
+- Extended horizontal coverage.
+
+PROPERTIES:
+
+- Useful for controlling grounded movement.
+- Briefly alters aerial momentum.
+- Can create landing pressure.
+- Has designated landing recovery.
+- Limited to once per airborne sequence.
+
+--------------------------------------------------
+j.214A/B/C — AERIAL FISHBONES
+--------------------------------------------------
+
+A larger flying energy construct.
+
+LIGHT:
+
+- Short downward trajectory.
+
+MEDIUM:
+
+- Forward diagonal trajectory.
+
+HEAVY:
+
+- Extended horizontal trajectory.
+
+PROPERTIES:
+
+- Increased damage.
+- Larger impact effects.
+- Strong ground control.
+- Changes aerial momentum.
+- Significant landing recovery.
+- Limited to once per airborne sequence.
+
+--------------------------------------------------
+j.22A/B/C — AIRBORNE CHOMPERS
+--------------------------------------------------
+
+Releases a small mechanical trap that descends toward the ground.
+
+Available placements:
+
+A = Below current position.
+B = Slightly forward.
+C = Extended forward placement.
+
+PROPERTIES:
+
+- Consumes one Trap Stock.
+- Establishes a trap after reaching the ground.
+- Does not automatically hit airborne opponents.
+- Useful for aerial setplay.
+- Respects ordinary trap limits.
+
+--------------------------------------------------
+j.623B — SKY HIGH!
+--------------------------------------------------
+
+An upward-diagonal supernatural energy attack.
+
+- Useful for air-to-air interaction.
+- Strong aerial knockback.
+- Can force opponents toward stage boundaries.
+- Does not restore air actions.
+
+==================================================
+25. EX SPECIAL MOVES
+==================================================
+
+All standard EX specials cost 25% universal super meter.
+
+--------------------------------------------------
+EX 01 — OVERDRIVE POW-POW
+--------------------------------------------------
+
+Input: 236A+C
+
+An enhanced rapid supernatural projection sequence.
+
+PROPERTIES:
+
+- Increased projectile count.
+- Improved damage.
+- Improved blockstun.
+- Greater projectile durability.
+- Strong wall carry.
+- Can extend selected grounded combos.
+
+Airborne version:
+
+j.236A+C
+
+--------------------------------------------------
+EX 02 — OVERDRIVE FISHBONES
+--------------------------------------------------
+
+Input: 214A+C
+
+An enhanced heavy energy construct.
+
+PROPERTIES:
+
+- Increased impact area.
+- Multiple impact hits.
+- Strong knockback.
+- Ground bounce.
+- High wall damage.
+- Improved combo conversion.
+
+Airborne version:
+
+j.214A+C
+
+--------------------------------------------------
+EX 03 — OVERDRIVE ZAP!
+--------------------------------------------------
+
+Input: 623A+C
+
+An enhanced supernatural electrical attack.
+
+PROPERTIES:
+
+- Faster startup.
+- Increased effective range.
+- Multiple electrical effects.
+- Increased hitstun.
+- Temporary movement reduction.
+- Wall stagger on qualifying hit.
+- Strong combo conversion.
+
+--------------------------------------------------
+EX 04 — OVERDRIVE CHOMPERS
+--------------------------------------------------
+
+Input: 22A+C
+
+An enhanced mechanical trap formation.
+
+PROPERTIES:
+
+- Creates three enhanced mechanical entities.
+- Faster establishment.
+- Improved durability.
+- Increased activation coverage.
+- Stronger combo conversion.
+- Uses the enhanced formation slot.
+- Replaces an existing enhanced formation.
+- Does not permanently increase the ordinary trap cap.
+
+Only one enhanced formation may be active.
+
+--------------------------------------------------
+EX 05 — MAXIMUM MAYHEM
+--------------------------------------------------
+
+Input: 41236A+C
+
+An enhanced bouncing supernatural construct.
+
+PROPERTIES:
+
+- Multiple configured bounces.
+- Increased travel coverage.
+- Stronger projectile durability.
+- Large final impact.
+- Extended hitstun.
+- Strong corner setplay.
+
+--------------------------------------------------
+EX 06 — EMERGENCY EXIT
+--------------------------------------------------
+
+Input: 421A+C
+
+An enhanced evasive movement technique.
+
+ANIMATION:
+
+She generates a large pink and cyan supernatural energy effect and rapidly launches herself away from the opponent.
+
+PROPERTIES:
+
+- Invulnerable during designated startup frames.
+- Small surrounding magical impact.
+- Significant backward displacement.
+- Can function as a defensive reversal.
+- Highly punishable when predicted.
+- Meaningful landing recovery.
+- Cannot immediately repeat.
+
+PURPOSE:
+
+Her principal meter-dependent defensive reversal.
+
+--------------------------------------------------
+EX 07 — DOUBLE TROUBLE
+--------------------------------------------------
+
+Input: 236B+E
+
+A hybrid attack combining her two energy modes.
+
+PROPERTIES:
+
+- Begins with a rapid projection sequence.
+- Ends with a large heavy energy construct.
+- Strong combo extension.
+- High corner carry.
+- Improved Excitement generation.
+- Longer recovery on failure.
+
+The command must consume the E input without creating an additional ordinary projection.
+
+==================================================
+26. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — SUPER MEGA EVERYTHING!
+--------------------------------------------------
+
+Input: 236236C
+Cost: 50% universal super meter.
+
+Type: Full-Screen Cinematic Energy Super.
+
+ANIMATION:
+
+She suddenly becomes extremely excited.
+
+She produces an enormous cartoon-faced supernatural energy construct.
+
+The construct possesses an exaggerated shark-like silhouette, bright eyes, and colorful animated facial expressions.
+
+She points dramatically toward the opponent.
+
+The battlefield darkens.
+
+The construct rapidly travels across the game space.
+
+If the initial projectile successfully connects, initiate the cinematic sequence.
+
+CINEMATIC SEQUENCE:
+
+The camera follows the enormous glowing construct.
+
+The character appears in the foreground laughing uncontrollably.
+
+The construct's animated expression becomes increasingly exaggerated.
+
+The opponent is surrounded by colorful supernatural energy.
+
+The construct collides with the opponent and produces a gigantic comic-book-inspired energy eruption.
+
+Pink, cyan, white, and orange effects fill the screen.
+
+She is briefly thrown backward by the theatrical visual effect before landing in an exaggerated victory pose.
+
+PROPERTIES:
+
+- Full-screen projectile coverage.
+- High damage.
+- Strong wall damage.
+- Strong corner carry.
+- Initial attack is blockable.
+- Can be used as a combo ender.
+- Can punish distant recovery.
+- Cinematic activates only on successful contact.
+- Generates additional Excitement upon completion.
+
+Suggested raw damage:
+
+28-35% of average health.
+
+--------------------------------------------------
+SUPER 02 — EVERYBODY GET DOWN!
+--------------------------------------------------
+
+Input: 214214A
+Cost: 50% universal super meter.
+
+Type: Persistent Battlefield Control Super.
+
+ANIMATION:
+
+She throws both arms upward.
+
+Several brightly colored mechanical creatures and cartoon-faced energy constructs appear throughout the battlefield.
+
+They bounce, move, and activate in a carefully scripted sequence.
+
+PROPERTIES:
+
+- Multiple delayed attacks.
+- Large battlefield coverage.
+- Strong pressure.
+- Can extend grounded combos.
+- Can create projectile-assisted approaches.
+- Can establish temporary corner control.
+- Does not produce unavoidable simultaneous guard conflicts.
+- Uses a separate super entity group.
+
+Suggested active duration:
+
+180 frames.
+
+Approximately three seconds.
+
+All designated super projectiles disappear at the end of the configured sequence.
+
+This super must not produce permanent independent entities.
+
+--------------------------------------------------
+SUPER 03 — GET EVEN MORE EXCITED!
+--------------------------------------------------
+
+Input: 214214B
+Cost: 50% universal super meter.
+
+Type: Temporary Offensive Install.
+
+ANIMATION:
+
+She begins laughing as her eyes glow bright pink.
+
+The surrounding environment develops colorful graffiti-like distortions.
+
+Her mechanical accessories illuminate.
+
+She rapidly shifts between exaggerated poses.
+
+A large stylized excitement symbol briefly appears behind her.
+
+EFFECTS:
+
+- Immediately activates Get Excited.
+- Does not require a full ordinary Excitement Gauge.
+- Restores one Trap Stock.
+- Improves selected movement cancel windows.
+- Increases projectile mode-switching speed.
+- Provides access to enhanced combo follow-ups.
+
+DURATION:
+
+Approximately eight seconds.
+
+If Get Excited is already active:
+
+- Refresh a limited portion of the remaining duration.
+- Do not stack movement multipliers.
+- Do not exceed the absolute maximum duration.
+
+--------------------------------------------------
+SUPER 04 — PINK LIGHTNING
+--------------------------------------------------
+
+Input: 236236A
+Cost: 50% universal super meter.
+
+Type: Concentrated Electrical Super.
+
+ANIMATION:
+
+The character summons several intersecting cyan and magenta energy lines.
+
+She places one hand over her eyes theatrically.
+
+A concentrated supernatural energy wave travels horizontally across the battlefield.
+
+On successful contact, multiple electrical energy arcs surround the opponent.
+
+PROPERTIES:
+
+- Fast activation.
+- Excellent long-range punish.
+- Multiple hits.
+- High hitstun.
+- Can launch opponents.
+- Can wall bounce on qualifying hit.
+- Strong anti-zoning utility.
+- Blockable.
+- Significant recovery if avoided.
+
+Suggested raw damage:
+
+25-31% of average health.
+
+==================================================
+27. ULTIMATE ATTACK
+==================================================
+
+--------------------------------------------------
+ULTIMATE — THE BIGGEST PARTY EVER!
+--------------------------------------------------
+
+Input: 214214C
+Cost: 100% universal super meter.
+
+Type: Cinematic Full-Screen Supernatural Ultimate.
+
+This should be one of the most visually chaotic and entertaining ultimate attacks in the entire game.
+
+ACTIVATION ANIMATION:
+
+She suddenly stops moving.
+
+Her expression becomes unusually calm.
+
+She reaches behind herself and produces a tiny cartoon-faced mechanical creature.
+
+She studies it for a moment.
+
+The creature blinks.
+
+She smiles.
+
+The screen darkens.
+
+She casually tosses the creature toward the opponent.
+
+If the initial attack connects, initiate the cinematic.
+
+CINEMATIC SEQUENCE:
+
+The opponent looks toward the tiny mechanical creature.
+
+The creature opens its mouth and produces a small colorful light.
+
+There is a brief moment of silence.
+
+The character begins laughing.
+
+The camera pulls backward.
+
+An enormous collection of cartoon-faced supernatural constructs appears behind her.
+
+The battlefield transforms into a brightly colored graffiti-covered dreamscape.
+
+Hundreds of colorful energy shapes begin moving across the background.
+
+She rapidly moves between several exaggerated poses.
+
+A massive smiling energy construct appears above the battlefield.
+
+The camera follows the opponent as they are surrounded by bright cyan and pink energy.
+
+The entire screen becomes a sequence of comic-book-style panels.
+
+Each panel displays a different exaggerated supernatural impact.
+
+The final panel shows her looking directly toward the camera.
+
+She snaps her fingers.
+
+The panels collapse into an enormous white, pink, and blue supernatural energy eruption.
+
+The battlefield gradually returns to normal.
+
+The opponent crashes into the ground.
+
+She lands sitting casually beside one of her mechanical creations.
+
+The creature attempts to move away.
+
+She grabs it and laughs.
+
+PROPERTIES:
+
+- Requires full super meter.
+- Initial activation is blockable.
+- Can be confirmed from eligible combo states.
+- Extremely high damage.
+- Cinematic begins only on successful contact.
+- Clears ordinary battlefield traps upon successful cinematic activation.
+- Restores all Trap Stocks after successful completion.
+- Immediately activates Get Excited after resolution if the round continues.
+- Cannot be Roman Canceled after commitment.
+- Significant recovery when avoided.
+
+Suggested raw damage:
+
+43-50% of average health.
+
+The ultimate should feel absurd, spectacular, energetic, and completely consistent with her unpredictable personality.
+
+==================================================
+28. GET EXCITED — ENHANCED MOVESET
+==================================================
+
+While Get Excited is active, selected moves receive enhanced properties.
+
+This is a temporary momentum state.
+
+It should not replace her entire attack table.
+
+--------------------------------------------------
+ENHANCED 5A
+--------------------------------------------------
+
+- Slightly increased forward movement.
+- Improved designated chain windows.
+
+--------------------------------------------------
+ENHANCED 5B
+--------------------------------------------------
+
+- Improved jump-cancel availability.
+- Improved dash-cancel opportunities.
+
+--------------------------------------------------
+ENHANCED c.C
+--------------------------------------------------
+
+- Increased launch consistency.
+- Improved aerial conversion.
+
+--------------------------------------------------
+ENHANCED 5E
+--------------------------------------------------
+
+- Reduced repeat restriction.
+- Improved projectile recovery.
+- Increased mode-switch flexibility.
+
+--------------------------------------------------
+ENHANCED 6B
+--------------------------------------------------
+
+- Increased advancing movement.
+- Can be canceled into designated dash movement on hit.
+
+--------------------------------------------------
+ENHANCED POW-POW
+--------------------------------------------------
+
+- Improved sequence recovery.
+- Faster transition into grounded movement.
+- Additional combo routes.
+
+--------------------------------------------------
+ENHANCED FISHBONES
+--------------------------------------------------
+
+- Reduced startup.
+- Improved impact coverage.
+- Increased wall-bounce potential.
+
+--------------------------------------------------
+ENHANCED CHOMPERS
+--------------------------------------------------
+
+- Faster trap establishment.
+- Reduced stock regeneration delay.
+- Improved manual activation timing.
+
+--------------------------------------------------
+ENHANCED MOVEMENT
+--------------------------------------------------
+
+During Get Excited, permit one additional movement cancel per combo.
+
+Eligible options:
+
+- Dash Cancel.
+- Air Dash Cancel.
+- Jump Cancel.
+- Projectile Mode Switch Cancel.
+
+This additional cancel does not automatically restore ordinary aerial actions.
+
+Do not permit unlimited movement loops.
+
+==================================================
+29. UNIQUE MECHANICS
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — ENERGY MODE SWITCHING
+--------------------------------------------------
+
+The player can switch between Rapid Mode and Heavy Mode through 4E.
+
+The current mode modifies:
+
+- Standing E.
+- Airborne E.
+- Pow-Pow properties.
+- Fishbones properties.
+- Selected projectile effects.
+- Selected cancel windows.
+
+Switching modes should be visually obvious.
+
+Rapid Mode:
+
+- Cyan interface illumination.
+- Smaller, faster energy effects.
+- Rapid animation cadence.
+
+Heavy Mode:
+
+- Pink interface illumination.
+- Larger energy effects.
+- Stronger anticipation.
+- Greater impact effects.
+
+Mode switching cannot automatically erase recovery or duplicate projectiles.
+
+--------------------------------------------------
+MECHANIC 02 — DELAYED TRAP ACTIVATION
+--------------------------------------------------
+
+Each independent trap must manage its own state.
+
+Required data:
+
+- Unique entity ID.
+- Owner ID.
+- Current position.
+- Current velocity.
+- Establishment duration.
+- Remaining lifetime.
+- Activation state.
+- Hitbox.
+- Hurtbox.
+- Damage.
+- Hitstun.
+- Blockstun.
+- Hit registration.
+- Resource association.
+- Manual activation eligibility.
+
+Trap states:
+
+1. Creation.
+2. Travel.
+3. Establishment.
+4. Waiting.
+5. Activation.
+6. Impact.
+7. Destruction.
+8. Expiration.
+
+Traps must remain independently active while she moves or performs eligible attacks.
+
+--------------------------------------------------
+MECHANIC 03 — PROJECTILE VARIETY
+--------------------------------------------------
+
+The character possesses several different projectile behaviors.
+
+- Small horizontal energy projections.
+- Larger impact-based energy constructs.
+- Diagonal airborne projections.
+- Concentrated electrical attacks.
+- Bouncing energy constructs.
+- Stationary mechanical traps.
+- Delayed supernatural effects.
+- Persistent super formations.
+
+Each attack must use its own configured projectile type.
+
+Do not implement every attack as an identical projectile with different visual effects.
+
+--------------------------------------------------
+MECHANIC 04 — EXCITEMENT GENERATION
+--------------------------------------------------
+
+Reward the player for using varied attacks.
+
+Track recent move IDs during an offensive sequence.
+
+Repeated use of the same move should generate progressively less Excitement.
+
+Successful interaction with different move categories may provide additional generation.
+
+Example categories:
+
+- Physical normal.
+- Heavy normal.
+- Projectile.
+- Trap.
+- Aerial attack.
+- Throw.
+- Counter hit.
+- Super attack.
+
+Use a per-combo resource generation cap.
+
+Do not allow passive projectile repetition to generate unlimited install access.
+
+--------------------------------------------------
+MECHANIC 05 — PROJECTILE-ASSISTED MOVEMENT
+--------------------------------------------------
+
+Selected energy techniques may slightly alter the character's movement.
+
+Allow configurable momentum changes for:
+
+- Blast Off.
+- Here I Come.
+- Total Wipeout.
+- Airborne Heavy Cast.
+- Aerial Fishbones.
+- Designated EX movement.
+
+Set strict vertical and horizontal velocity caps.
+
+Prevent infinite airborne stalling.
+
+--------------------------------------------------
+MECHANIC 06 — DELAYED HIT CONFIRMATION
+--------------------------------------------------
+
+The player should be able to convert independent trap activations and delayed projectiles into physical combos.
+
+Example:
+
+Place Trap
+> Move backward
+> Opponent activates Trap
+> Forward Dash
+> c.C
+> 2C
+> Aerial Combo
+
+The trap hit must use sufficient configured hitstun to permit intended conversions.
+
+The player must still recognize and respond to the successful trap activation.
+
+==================================================
+30. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+This character possesses extensive Reverse Beat access.
+
+Eligible grounded chains include:
+
+5A > 5B > c.C
+2A > 2B > 2E
+5B > f.C
+c.C > 5B > 2A
+2C > 5A
+5B > 2A
+2B > 5A
+c.C > 2C
+3B > 5A
+6B > c.C
+
+Eligible aerial chains include:
+
+j.A > j.B > j.C
+j.C > j.B > j.A
+j.B > j.A
+j.6C > j.B
+
+Apply ordinary Reverse Beat damage penalties.
+
+Allow designated attack cancels into:
+
+- Pow-Pow.
+- Fishbones.
+- Zap.
+- Flame Chompers.
+- Bouncing Mayhem.
+- Mobility specials.
+- Energy Mode Switch.
+
+Restrict unrestricted Reverse Beat cancellation from:
+
+- Fully charged Dust.
+- Committed heavy projectiles.
+- Failed defensive reversals.
+- 4C after commitment.
+- Heavy bouncing energy constructs.
+- Trap deployment after commitment.
+- Cinematic supers.
+- Ultimate attacks.
+
+Get Excited should expand selected cancel routes without removing every attack's commitment.
+
+==================================================
+31. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allows:
+
+- Extended projectile combos.
+- Trap-assisted conversions.
+- Recovery cancellation.
+- Movement trajectory modification.
+- Unexpected pressure resets.
+- Extended aerial attacks.
+- Creative mode-switch combinations.
+
+Roman Cancel must not automatically:
+
+- Duplicate independent traps.
+- Restore expended Trap Stocks.
+- Reset projectile durability.
+- Refresh Get Excited duration.
+- Generate free Excitement.
+- Duplicate delayed attack activations.
+
+SHIELD
+
+Input: D
+
+She generates a colorful improvised supernatural barrier.
+
+The barrier contains pink and cyan graffiti-like geometric effects.
+
+SHIELD COUNTER
+
+She performs an exaggerated physical counterattack with a colorful energy impact.
+
+BURST
+
+Input: A+D
+
+She releases a large circular supernatural energy effect.
+
+Pink, cyan, and orange comic-book-style energy shapes appear around her body.
+
+FAULTLESS DEFENSE
+
+A translucent colorful geometric barrier surrounds her.
+
+COUNTER-HIT EFFECTS
+
+Heavy counter hits should produce:
+
+- Dramatic impact slowdown.
+- Exaggerated cartoon energy effects.
+- Stars.
+- Colorful geometric fragments.
+- Distinctive laughter.
+- Increased Excitement feedback.
+
+WALL BREAK
+
+High wall-damage attacks include:
+
+- 6C.
+- Heavy Fishbones.
+- Fully Charged Zap.
+- Heavy Bouncing Mayhem.
+- Overdrive Fishbones.
+- Super Mega Everything.
+- Pink Lightning.
+- The Biggest Party Ever.
+
+==================================================
+32. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended combo routes for our hybrid implementation.
+
+Test and tune startup frames, hitstun, cancel windows, projectile travel, and recovery.
+
+BASIC LIGHT CONFIRM:
+
+5A > 5A > 5B > 236A
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC MEDIUM CONFIRM:
+
+5B > c.C > 214A
+
+BASIC PROJECTILE CONFIRM:
+
+5A > 5B > 236B
+
+BASIC LAUNCHER:
+
+5A > 5B > c.C > 2C
+
+AERIAL COMBO:
+
+2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+EXTENDED AERIAL COMBO:
+
+5B > c.C > 3C
+> Jump Cancel
+> j.A > j.B > j.C
+> Double Jump
+> j.B > j.C
+> j.214A
+
+JUMP-IN COMBO:
+
+j.C
+> 5B
+> c.C
+> 2C
+> Aerial Combo
+
+LOW SLIDE CONFIRM:
+
+3B
+> 5A
+> 5B
+> 214A
+
+COUNTER-HIT CONVERSION:
+
+CH 6C
+> Wall Bounce
+> Forward Dash
+> c.C
+> 2C
+> Aerial Combo
+
+ANTI-AIR COMBO:
+
+CH 6A
+> 623B
+> Forward Dash
+> 3C
+> Aerial Combo
+
+==================================================
+33. PROJECTILE AND TRAP COMBOS
+==================================================
+
+TRAP CONFIRM 01:
+
+Trap Activates
+> Forward Dash
+> 5B
+> c.C
+> 2C
+> Aerial Combo
+
+TRAP CONFIRM 02:
+
+Trap Activates
+> 623C
+> Forward Dash
+> 5B
+> 214B
+
+TRAP CONFIRM 03:
+
+2E
+> Trap Placement
+> Opponent Wake-Up
+> Trap Activation
+> c.C
+> 3C
+> Jump Cancel
+
+The trap placement portion is a setup rather than a guaranteed combo.
+
+PROJECTILE CONVERSION:
+
+Heavy Fishbones
+> Red Roman Cancel
+> Forward Dash
+> c.C
+> 2C
+> Air Combo
+
+BOUNCING ENERGY CONVERSION:
+
+Bouncing Mayhem
+> 5B
+> c.C
+> Delayed Energy Impact
+> 3C
+> Aerial Combo
+
+EX TRAP COMBO:
+
+5B
+> c.C
+> Overdrive Chompers
+> 2C
+> Delayed Trap Activation
+> j.C
+> Land
+> 214C
+
+CORNER PROJECTILE COMBO:
+
+j.C
+> 5B
+> c.C
+> 214A
+> Wall Bounce
+> 5A
+> 236B
+> 214C
+
+METERED PROJECTILE COMBO:
+
+5A
+> 5B
+> c.C
+> 236A
+> 236236C
+
+ULTIMATE CONVERSION:
+
+CH 4C
+> Ground Bounce
+> 623C
+> 214214C
+
+==================================================
+34. GET EXCITED COMBO STRUCTURES
+==================================================
+
+INSTALL ACTIVATION:
+
+Hard Knockdown
+> 22E
+> Forward Dash
+> Enhanced Pressure
+
+ENHANCED GROUND COMBO:
+
+5A
+> 5B
+> c.C
+> Dash Cancel
+> 5B
+> 2C
+> Aerial Combo
+
+ENHANCED PROJECTILE CONVERSION:
+
+236A
+> Mode Switch
+> Dash Cancel
+> 5B
+> c.C
+> 214B
+
+ENHANCED AERIAL COMBO:
+
+2C
+> Jump Cancel
+> j.A
+> j.B
+> j.C
+> Air Dash Cancel
+> j.A
+> j.B
+> j.214A
+
+ENHANCED TRAP COMBO:
+
+Trap Activation
+> Forward Dash
+> 5B
+> c.C
+> 236A
+> Mode Switch
+> Heavy Cast
+> Super Mega Everything
+
+MAXIMUM EXCITEMENT CORNER COMBO:
+
+j.C
+> 5B
+> c.C
+> 214A+C
+> Ground Bounce
+> Dash Cancel
+> 3C
+> Jump Cancel
+> j.B
+> j.C
+> j.236A
+> Land
+> 236236C
+
+Ensure the total required meter remains within legal limits.
+
+==================================================
+35. ADVANCED PRESSURE AND SETPLAY
+==================================================
+
+--------------------------------------------------
+SETPLAY 01 — THE MINEFIELD
+--------------------------------------------------
+
+Near Trap
+> Medium Trap
+> Retreat
+> Projectile Pressure
+
+Force the opponent to navigate independent traps while approaching.
+
+--------------------------------------------------
+SETPLAY 02 — CORNER PARTY
+--------------------------------------------------
+
+Hard Knockdown
+> Near Trap
+> Bouncing Mayhem
+> Forward Dash
+> Low or Overhead
+
+--------------------------------------------------
+SETPLAY 03 — DELAYED SURPRISE
+--------------------------------------------------
+
+Medium Trap
+> Hold its activation
+> 5B
+> Manual Trap Activation
+> c.C
+
+--------------------------------------------------
+SETPLAY 04 — FALSE RETREAT
+--------------------------------------------------
+
+Backdash
+> Heavy Cast
+> Opponent Jumps
+> Anti-Air Zap
+
+--------------------------------------------------
+SETPLAY 05 — PROJECTILE APPROACH
+--------------------------------------------------
+
+Heavy Fishbones
+> Forward Dash
+> 5B
+> Throw or Delayed Heavy
+
+--------------------------------------------------
+SETPLAY 06 — AERIAL CHAOS
+--------------------------------------------------
+
+Forward Jump
+> Aerial Chompers
+> Double Jump
+> Air Dash
+> j.B
+
+--------------------------------------------------
+SETPLAY 07 — EMPTY LANDING
+--------------------------------------------------
+
+Here I Come
+> No Follow-Up
+> 2B
+> 2C
+
+--------------------------------------------------
+SETPLAY 08 — REVERSE BEAT RESET
+--------------------------------------------------
+
+c.C
+> 5B
+> 2A
+> Delay
+> Throw
+
+--------------------------------------------------
+SETPLAY 09 — SWITCHEROO PRESSURE
+--------------------------------------------------
+
+Rapid Cast
+> Mode Switch
+> Heavy Cast
+> Trap Placement
+
+--------------------------------------------------
+SETPLAY 10 — GET EXCITED RUSHDOWN
+--------------------------------------------------
+
+Get Excited
+> Forward Dash
+> 5A
+> 5B
+> c.C
+> Dash Cancel
+> Low Attack or Throw
+
+--------------------------------------------------
+SETPLAY 11 — TRAP CROSS-UP
+--------------------------------------------------
+
+Delayed Trap
+> Forward Jump
+> Air Dash
+> Land Behind Opponent
+> Trap Activates
+
+Apply universal cross-up protection.
+
+Do not allow unavoidable simultaneous left/right blocking situations.
+
+--------------------------------------------------
+SETPLAY 12 — ZAP PURSUIT
+--------------------------------------------------
+
+Charged Zap
+> Temporary Slow Status
+> Heavy Cast
+> Forward Dash
+> Physical Pressure
+
+==================================================
+36. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — ESTABLISH SPACE
+
+Begin by understanding the opponent's movement habits.
+
+Use:
+
+- Quick Cast.
+- Pow-Pow.
+- Fishbones.
+- Zap.
+- Medium Trap.
+- Bouncing Mayhem.
+
+Force the opponent to demonstrate how they approach.
+
+PHASE 2 — CONTROL THE BATTLEFIELD
+
+Place traps at locations the opponent prefers to occupy.
+
+Use projectile trajectories to restrict movement.
+
+If the opponent remains grounded:
+
+- Rapid projections.
+- Ground traps.
+- Low attacks.
+- Heavy Cast.
+
+If the opponent jumps:
+
+- Anti-Air Zap.
+- 6A.
+- 2C.
+- High Bouncing Mayhem.
+- Air Throw.
+
+If the opponent retreats:
+
+- Heavy Fishbones.
+- Charged Zap.
+- Far Trap.
+
+PHASE 3 — CREATE CHAOS
+
+Begin layering attacks with different activation timings.
+
+Examples:
+
+- Delayed trap followed by a horizontal projectile.
+- Bouncing construct followed by an aerial approach.
+- Heavy projectile followed by a physical attack.
+- Manual trap activation during Reverse Beat pressure.
+
+PHASE 4 — BUILD EXCITEMENT
+
+Use varied successful offensive interactions.
+
+Convert traps into combos.
+
+Generate counter hits.
+
+Utilize Wall Break.
+
+Avoid relying exclusively on one projectile.
+
+PHASE 5 — GET EXCITED
+
+When the Excitement Gauge is full:
+
+Activate the enhanced momentum state.
+
+Transition from calculated zoning into aggressive rushdown.
+
+Use enhanced movement to:
+
+- Chase opponents.
+- Extend combos.
+- Establish corner pressure.
+- Mix defensive timings.
+- Create unexpected throws.
+- Convert distant projectile hits.
+
+PHASE 6 — RETURN TO CONTROL
+
+When the enhanced state expires:
+
+Reestablish traps.
+
+Resume projectile pressure.
+
+Create space.
+
+Begin generating Excitement again.
+
+==================================================
+37. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST OUR SUPER-HEAVYWEIGHT GRAPPLER
+
+Use traps and multiple projectile trajectories to control his approach.
+
+Avoid predictable single projectiles that can be redirected.
+
+Respect armored movement.
+
+Remain extremely vulnerable when captured at close range.
+
+AGAINST OUR BEAST SUMMONER
+
+Use projectile variety to contest space occupied by independent creatures.
+
+Use traps to discourage protected approaches.
+
+Allow projectile durability and entity collision rules to determine interactions consistently.
+
+AGAINST OUR SUPERNATURAL MARTIAL ARTIST
+
+Use delayed projectiles to interfere with conventional projectile timing.
+
+Use aerial traps to discourage predictable jump approaches.
+
+Respect his explosive counter-hit damage and invincible reversal options.
+
+AGAINST OUR RESOURCE-BASED MARKSMAN
+
+Use independent traps while the opponent maintains targeting.
+
+Use movement specials to disrupt his reticle stability.
+
+Pressure him during resource regeneration.
+
+His precision attacks should remain more immediate.
+
+This character should possess better persistent battlefield control.
+
+AGAINST OUR CYBERNETIC NINJA
+
+Use traps and anti-air energy projections to restrict his movement.
+
+Vary projectile timing to avoid predictable reflection.
+
+Respect his ability to rapidly close distance.
+
+AGAINST OUR CYBERNETIC BRUISER
+
+Avoid unnecessarily empowering his defensive absorption.
+
+Use delayed traps to challenge predictable charged movement.
+
+Respect his wall-collision potential and enormous individual damage.
+
+AGAINST OUR TRANSFORMING MECHANICAL FIGHTER
+
+Challenge ordinary-form barriers through varied projectile pressure and delayed entities.
+
+Use traps to restrict Nemesis Form advancement.
+
+Respect gravitational fields that interfere with aerial mobility.
+
+Disengage intelligently during his proximity-based ultimate.
+
+==================================================
+38. ANIMATION AND GAME FEEL
+==================================================
+
+This character should possess some of the most expressive animation work on the entire roster.
+
+IDLE ANIMATION
+
+- Constant shifting of body weight.
+- Playful bouncing.
+- Exaggerated facial expressions.
+- Braids swinging independently.
+- Occasional finger gestures.
+- Talking to her mechanical creations.
+- Sudden bursts of laughter.
+- Brief moments of apparent boredom.
+- Mischievous smiles.
+- Unexpected head tilts.
+
+WALKING ANIMATION
+
+- Energetic movement.
+- Exaggerated footsteps.
+- Playful arm gestures.
+- Natural braid follow-through.
+- Constant facial animation.
+
+RUNNING ANIMATION
+
+- Strong forward lean.
+- Rapid movement.
+- Braids trailing horizontally.
+- Colorful energy afterimages.
+- Exaggerated acceleration.
+
+JUMP ANIMATION
+
+- Energetic takeoff.
+- Exaggerated body rotation.
+- Expressive aerial poses.
+- Independent hair movement.
+- Playful landing animation.
+
+DOUBLE-JUMP ANIMATION
+
+- Rapid midair spin.
+- Colorful supernatural burst.
+- Sudden movement redirection.
+- Exaggerated facial expression.
+
+NORMAL ATTACK ANIMATION
+
+Physical attacks should appear improvised, energetic, and unconventional.
+
+Use:
+
+- Unexpected attack angles.
+- Exaggerated follow-through.
+- Rapid changes in posture.
+- Playful facial expressions.
+- Comedic recoil.
+- Strong silhouette changes.
+- Clear attack anticipation.
+
+PROJECTILE ANIMATION
+
+Every projectile category should possess a distinct animation.
+
+Rapid projections:
+
+- Quick activation.
+- Small energy effects.
+- Rapid comedic recoil.
+- Excited facial expressions.
+
+Heavy projections:
+
+- Larger anticipation.
+- Stronger recoil.
+- Exaggerated body movement.
+- Larger colorful effects.
+
+Trap placement:
+
+- Playful throwing gesture.
+- Brief interaction with mechanical creature.
+- Cartoon facial reaction.
+- Energetic return to neutral.
+
+GET EXCITED ANIMATION
+
+- Increased movement intensity.
+- Bright pink eye illumination.
+- Faster idle animation.
+- More exaggerated laughter.
+- Increased secondary hair movement.
+- Colorful supernatural afterimages.
+- Intense facial expressions.
+
+DAMAGE ANIMATION
+
+- Exaggerated surprise.
+- Comedic reactions to light attacks.
+- Dramatic recoil from heavy attacks.
+- Braids responding naturally to momentum.
+- Brief emotional intensity during counter hits.
+
+DEFEAT ANIMATION
+
+She attempts to regain her balance.
+
+One of her small mechanical creatures approaches.
+
+She looks toward it with an annoyed expression.
+
+She dramatically falls backward.
+
+The creature sits beside her.
+
+She mutters something before the round ends.
+
+==================================================
+39. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield initially appears empty.
+
+One small cartoon-faced mechanical creature walks onto the screen.
+
+It looks around.
+
+A second creature appears.
+
+A colorful supernatural energy cloud suddenly erupts behind them.
+
+The character emerges from the cloud, laughing.
+
+She catches one of the creatures and holds it beside her face.
+
+She looks toward the opponent.
+
+She smiles mischievously and assumes her fighting stance.
+
+VICTORY ANIMATION 01
+
+She begins dancing.
+
+Her braids swing around her.
+
+Several mechanical creatures attempt to imitate her movements.
+
+She laughs and celebrates.
+
+VICTORY ANIMATION 02
+
+She approaches the defeated opponent.
+
+She produces a small mechanical creature.
+
+She examines it, praises it, and begins arguing with it.
+
+VICTORY ANIMATION 03
+
+She sits casually on the ground.
+
+A large cartoon-faced energy construct materializes beside her.
+
+She begins talking to it as though it is her best friend.
+
+The construct responds through exaggerated facial expressions.
+
+SPECIAL GET EXCITED VICTORY
+
+If the opponent is defeated during Get Excited:
+
+She continues moving around the battlefield energetically.
+
+Colorful afterimages repeatedly appear behind her.
+
+She suddenly stops and looks directly toward the camera.
+
+She laughs as the screen fills with graffiti-like visual effects.
+
+ULTIMATE VICTORY
+
+If the opponent is defeated by her ultimate:
+
+Retain the final cinematic pose.
+
+A small mechanical creature appears beside her.
+
+The creature unexpectedly produces a tiny colorful puff of energy.
+
+She jumps in surprise before bursting into laughter.
+
+==================================================
+40. SOUND DESIGN
+==================================================
+
+VOICE DIRECTION
+
+- Energetic.
+- Highly expressive.
+- Fast-talking.
+- Playful.
+- Sarcastic.
+- Unpredictable.
+- Frequent laughter.
+- Exaggerated emotional changes.
+
+NORMAL ATTACK SOUNDS
+
+- Sharp martial arts impacts.
+- Exaggerated cartoon accents.
+- Mechanical rattling.
+- Clothing movement.
+- Brief vocal reactions.
+
+RAPID ENERGY SOUNDS
+
+- Repeating supernatural pulses.
+- Bright electronic effects.
+- Colorful crystalline impacts.
+- Distinct rhythm.
+
+HEAVY ENERGY SOUNDS
+
+- Rising magical resonance.
+- Exaggerated cartoon movement effects.
+- Deep impact.
+- Colorful energy eruption.
+- Comedic secondary sound accents.
+
+TRAP SOUNDS
+
+- Mechanical chatter.
+- Cartoon creature vocalizations.
+- Distinct establishment sound.
+- Warning sound.
+- Activation sound.
+- Magical impact effect.
+
+ELECTRICAL SOUNDS
+
+- High-frequency energy buildup.
+- Supernatural electrical distortion.
+- Sudden impact.
+- Brief residual resonance.
+
+GET EXCITED SOUNDS
+
+- Distinct activation notification.
+- Accelerating electronic rhythm.
+- Increased laughter.
+- Energetic musical accents.
+- Bright resource completion sound.
+
+ULTIMATE SOUNDS
+
+- Brief dramatic silence.
+- Exaggerated mechanical creature sounds.
+- Distorted laughter.
+- Cartoon musical accents.
+- Increasing supernatural resonance.
+- Massive final energy impact.
+- Unexpected comedic ending.
+
+Use configurable screen shake, visual intensity, and flashing effects.
+
+Preserve attack readability despite the energetic presentation.
+
+==================================================
+41. USER INTERFACE REQUIREMENTS
+==================================================
+
+EXCITEMENT GAUGE
+
+- Horizontal neon pink resource display.
+- Bright visual feedback when gaining Excitement.
+- Maximum-gauge illumination.
+- Activation availability indicator.
+- Active duration display.
+- Warning before expiration.
+- Distinct completion sound.
+
+ENERGY MODE INDICATOR
+
+Rapid Mode:
+
+- Cyan icon.
+- Small geometric energy symbol.
+
+Heavy Mode:
+
+- Magenta icon.
+- Larger cartoon-faced energy symbol.
+
+The active mode must always be visible.
+
+TRAP STOCK DISPLAY
+
+- Three small mechanical creature icons.
+- Illuminated available state.
+- Distinct active entity state.
+- Depleted state.
+- Regeneration animation.
+
+SLOW STATUS INDICATOR
+
+- Small electrical symbol beside the affected opponent's health bar.
+- Visible remaining duration.
+- Clear expiration.
+
+TRAINING MODE INFORMATION
+
+Display:
+
+- Current Excitement.
+- Remaining Get Excited duration.
+- Active energy mode.
+- Available Trap Stocks.
+- Active trap locations.
+- Trap establishment state.
+- Trap lifetime.
+- Projectile durability.
+- Current movement modifiers.
+- Remaining air actions.
+- Current cancel windows.
+- Current combo scaling.
+- Input history.
+
+==================================================
+42. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Forward Walk
+4                Backward Walk
+2                Crouch
+66               Forward Dash
+A+B              Forward Dash Shortcut
+44               Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Jump
+27/28/29         Super Jump
+Air 7/8/9        Double Jump
+Air 66           Forward Air Dash
+Air 44           Backward Air Dash
+Away + Jump      Wall Jump
+j.22             Fast Fall
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Little Trouble
+5B               Street Smarts
+c.C              Big Problem
+f.C              Party Crasher
+5E               Quick Cast / Heavy Cast
+6E               Surprise!
+6[E]             Big Surprise!
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Ankle Trouble
+2B               Low Blow
+2C               Going Up!
+2E               Down You Go
+3B               Slip 'N' Slide
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A               Not So Fast
+6B               Running Riot
+6C               Full Send
+4B               Back Off!
+4C               Bad Idea
+3C               Pop-Up Party
+4E               Switcheroo
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Flying Trouble
+j.B              Spinning Kick
+j.C              Crash Landing
+j.2B             Dropkick
+j.2C             Falling Disaster
+j.6C             Air Show
+j.E              Airborne Quick / Heavy Cast
+
+THROWS
+--------------------------------------------------
+
+6+B+C            Say Cheese!
+4+B+C            Wrong Way!
+j.6+B+C          Forward Free Fall
+j.4+B+C          Backward Free Fall
+
+RAPID PROJECTILES
+--------------------------------------------------
+
+236A             Light Pow-Pow
+236B             Medium Pow-Pow
+236C             Heavy Pow-Pow
+236[A/B/C]       Extended Pow-Pow
+
+HEAVY PROJECTILES
+--------------------------------------------------
+
+214A             Light Fishbones
+214B             Medium Fishbones
+214C             Heavy Fishbones
+
+ELECTRICAL ATTACKS
+--------------------------------------------------
+
+623A             Horizontal Zap
+623B             Anti-Air Zap
+623C             Heavy Zap
+623[C]           Charged Zap
+
+TRAPS
+--------------------------------------------------
+
+22A              Near Flame Chomper
+22B              Medium Flame Chomper
+22C              Far Flame Chomper
+22[B]            Triple Trouble
+22D              Manual Trap Activation
+
+BOUNCING ENERGY
+--------------------------------------------------
+
+41236A           Low Bouncing Mayhem
+41236B           Medium Bouncing Mayhem
+41236C           High Bouncing Mayhem
+
+MOVEMENT SPECIALS
+--------------------------------------------------
+
+421A             Blast Off!
+421B             Here I Come!
+421C             Total Wipeout
+
+MOVEMENT FOLLOW-UPS
+--------------------------------------------------
+
+A                Quick Aerial Punch
+B                Diving Kick
+C                Heavy Descending Attack
+E                Aerial Energy Projection
+No Input         Empty Landing
+
+AERIAL SPECIALS
+--------------------------------------------------
+
+j.236A           Light Aerial Pow-Pow
+j.236B           Medium Aerial Pow-Pow
+j.236C           Heavy Aerial Pow-Pow
+
+j.214A           Light Aerial Fishbones
+j.214B           Medium Aerial Fishbones
+j.214C           Heavy Aerial Fishbones
+
+j.22A            Near Airborne Chomper
+j.22B            Medium Airborne Chomper
+j.22C            Far Airborne Chomper
+
+j.623B           Sky High!
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C           Overdrive Pow-Pow
+j.236A+C         Aerial Overdrive Pow-Pow
+
+214A+C           Overdrive Fishbones
+j.214A+C         Aerial Overdrive Fishbones
+
+623A+C           Overdrive Zap
+22A+C            Overdrive Chompers
+41236A+C         Maximum Mayhem
+421A+C           Emergency Exit
+236B+E           Double Trouble
+
+CHARACTER-SPECIFIC INSTALL
+--------------------------------------------------
+
+22E              Get Excited
+
+Requires 100 Excitement.
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236C          Super Mega Everything!
+214214A          Everybody Get Down!
+214214B          Get Even More Excited!
+236236A          Pink Lightning
+
+ULTIMATE — 100% METER
+--------------------------------------------------
+
+214214C          The Biggest Party Ever!
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D                Shield
+2D               Low Shield
+j.D              Air Shield
+A+D              Burst
+A+B+C            Roman Cancel
+B+C              Throw
+
+==================================================
+43. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+Implement deterministic command recognition.
+
+Recommended priority:
+
+1. Legal universal defensive overrides.
+2. Completed ultimate motion.
+3. Completed super motions.
+4. Completed EX motions.
+5. Get Excited activation.
+6. Explicit movement follow-ups.
+7. Manual trap commands.
+8. Completed half-circle special motions.
+9. Completed dragon-punch motions.
+10. Completed quarter-circle motions.
+11. Double-down special motions.
+12. Universal button combinations.
+13. Character-specific mode switching.
+14. Command normals.
+15. Proximity normals.
+16. Ordinary normals.
+
+INPUT CONFLICTS TO SOLVE
+
+236A must activate Pow-Pow.
+
+41236A must activate Bouncing Mayhem when the complete half-circle motion is intentional.
+
+623A must activate Zap.
+
+Walking forward into a quarter-circle motion must not cause an unintended Zap.
+
+214A must activate Fishbones.
+
+421A must activate Blast Off.
+
+22A must deploy a near trap.
+
+22B must deploy a medium trap.
+
+22[B] must deploy the grouped trap formation.
+
+22D must manually activate eligible existing traps.
+
+Ordinary D must remain universal Shield.
+
+22E must activate Get Excited when available.
+
+2E must activate Sweep.
+
+5E must activate the currently selected energy projection.
+
+4E must switch energy modes.
+
+6E must activate Dust.
+
+236B+E must activate Double Trouble.
+
+The constituent E input must not activate ordinary energy projection.
+
+Airborne 22 without a button must activate Fast Fall.
+
+Airborne 22A/B/C must activate airborne trap placement.
+
+Use a configurable recognition delay or buffered movement system to differentiate Fast Fall from airborne trap inputs.
+
+Input buffering must support held buttons, negative-edge release where appropriate, simultaneous buttons, motion leniency, and cross-up protection.
+
+Do not consume resources until the parser commits to a valid action.
+
+==================================================
+44. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support:
+
+- Multiple projectile behaviors.
+- Sequential supernatural projectiles.
+- Large area-impact projectiles.
+- Bouncing projectile entities.
+- Delayed independent trap entities.
+- Projectile durability.
+- Projectile ownership transfer.
+- Persistent battlefield effects.
+- Temporary movement modifiers.
+- Energy mode switching.
+- Character-specific momentum resources.
+- Excitement-based temporary installs.
+- Movement-based special attacks.
+- Conditional dash cancels.
+- Wall interactions.
+- Dynamic aerial trajectories.
+- Delayed hit confirmations.
+- Independent entity ownership.
+
+Every projectile and trap must possess a unique entity ID.
+
+Attacks must interact consistently with:
+
+- Ordinary blocking.
+- Universal Shield.
+- Faultless Defense.
+- Character-specific defensive barriers.
+- Projectile reflection.
+- Independent summons.
+- Supernatural energy fields.
+- Existing projectiles.
+- Stage boundaries.
+
+Use deterministic game simulation.
+
+Avoid random projectile behavior that cannot be reproduced consistently in training mode, mirror matches, replays, or rollback networking.
+
+==================================================
+45. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Before implementing this character, inspect our existing project architecture, combat engine, animation systems, input parser, character data, collision systems, and resource management.
+
+Preserve all existing working functionality.
+
+Every move requires:
+
+- Move name.
+- Input command.
+- Required energy mode where applicable.
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Ground bounce.
+- Wall bounce.
+- Wall damage.
+- Projectile durability.
+- Entity lifetime.
+- Invulnerability.
+- Movement modifiers.
+- Cancel windows.
+- Resource consumption.
+- Excitement generation.
+- Counter-hit properties.
+- Damage scaling.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+
+Use a consistent 60 FPS combat simulation unless our existing game establishes another standard.
+
+All balance values should remain configurable.
+
+Every ability must interact with the actual gameplay simulation.
+
+Avoid purely decorative attack implementations.
+
+The character must be fully playable, selectable by either player, compatible with the existing roster, and functional in mirror matches.
+
+==================================================
+46. BALANCING AND ANTI-INFINITE REQUIREMENTS
+==================================================
+
+Implement safeguards against:
+
+- Infinite projectile pressure.
+- Infinite trap generation.
+- Unlimited persistent entities.
+- Permanent opponent immobilization.
+- Repeated trap capture loops.
+- Unlimited movement slowdown.
+- Infinite bouncing projectiles.
+- Repeated projectile reflection loops.
+- Unlimited Get Excited duration.
+- Infinite air movement.
+- Unrestricted mode-switch recovery cancellation.
+- Repeated ground bounces.
+- Infinite Reverse Beat sequences.
+- Repeated Wall Break exploitation.
+- Permanent unavoidable corner pressure.
+- Simultaneous unavoidable high/low attacks.
+- Simultaneous unavoidable left/right attacks.
+- Multiple damage registrations from one impact.
+- Unlimited resource generation through delayed attacks.
+
+Every independent entity must contribute to combo scaling.
+
+Delayed attacks must preserve the original player's ownership and resource accounting.
+
+The opponent should retain meaningful opportunities to:
+
+- Block.
+- Shield.
+- Reflect designated projectiles.
+- Destroy eligible traps.
+- Jump over grounded threats.
+- Exploit extended projectile recovery.
+- Interrupt trap setup.
+- Challenge movement specials.
+- Escape prolonged pressure.
+- Punish predictable Get Excited aggression.
+
+The character's chaos should remain controllable by both players through understanding, timing, and appropriate counterplay.
+
+==================================================
+47. VALIDATION CHECKLIST
+==================================================
+
+Before considering this character complete, verify:
+
+- Every standing normal functions.
+- Every crouching normal functions.
+- Every command normal functions.
+- Every aerial normal functions.
+- Every throw functions.
+- Rapid Mode functions correctly.
+- Heavy Mode functions correctly.
+- Mode switching functions correctly.
+- Every rapid projection variation functions.
+- Every heavy projection variation functions.
+- Zap functions at all designated trajectories.
+- Temporary slow status expires correctly.
+- Trap placement works at every distance.
+- Trap establishment timing is correct.
+- Trap stocks regenerate correctly.
+- Trap limits are enforced.
+- Manual trap activation functions.
+- Airborne trap placement functions.
+- Bouncing projectiles follow deterministic movement.
+- Projectiles disappear after their lifetime.
+- Reflection interactions function correctly.
+- Excitement generation functions correctly.
+- Repeated attacks receive diminishing resource generation.
+- Get Excited activates correctly.
+- Get Excited expires correctly.
+- Enhanced movement does not create infinite loops.
+- Every EX special consumes the appropriate meter.
+- Every super attack functions.
+- The ultimate cinematic functions correctly.
+- Roman Cancel does not duplicate entities.
+- Reverse Beat restrictions function correctly.
+- Shield works against eligible attacks.
+- Delayed attacks maintain correct ownership.
+- No permanent trap loops exist.
+- No infinite combos exist.
+- No unintended input conflicts exist.
+- The character functions while facing either direction.
+- Mirror matches function correctly.
+- The character interacts correctly with every existing fighter.
+- The command list matches the actual implementation.
+
+Report any incomplete or unverified features accurately.
+
+==================================================
+48. CORE BALANCE PHILOSOPHY
+==================================================
+
+The character's greatest strength is her ability to create multiple offensive threats with different timings.
+
+She should be difficult to approach when properly established.
+
+She should become considerably more vulnerable when opponents successfully disrupt her preparations.
+
+PRESERVE HER STRENGTHS:
+
+- Exceptional projectile variety.
+- Independent traps.
+- Delayed offensive threats.
+- Multiple projectile trajectories.
+- Strong aerial harassment.
+- High mobility.
+- Rapid physical attacks.
+- Switching between energy modes.
+- Excitement-based offensive enhancement.
+- Strong corner pressure.
+- Unconventional movement.
+- Creative combo extensions.
+- Highly expressive gameplay.
+
+PRESERVE HER WEAKNESSES:
+
+- Low health.
+- Limited conventional defensive reversals.
+- Vulnerability during committed projectile actions.
+- Dependence on setup time.
+- Limited trap resources.
+- Difficulty against successful rushdown.
+- Reduced durability in close-range exchanges.
+- Punishable movement when predicted.
+- Dependence on Excitement management.
+
+Do not remove her projectile variety simply because the interaction system is complex.
+
+Do not remove her mobility simply because she possesses strong zoning.
+
+Balance her through recovery times, resource limits, projectile durability, trap restrictions, combo scaling, and meaningful defensive counterplay.
+
+==================================================
+49. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like they are orchestrating a colorful, unpredictable, constantly evolving mechanical performance.
+
+The opponent should feel as though the battlefield becomes increasingly dangerous whenever she is given time to prepare.
+
+Her ordinary gameplay should reward creative projectile placement, trap management, intelligent positioning, and delayed hit confirmation.
+
+Her enhanced gameplay should reward aggressive movement, fast decisions, extended combos, and offensive improvisation.
+
+Her fundamental gameplay loop is:
+
+CREATE SPACE
+        ↓
+ESTABLISH TRAPS
+        ↓
+CONTROL PROJECTILE TRAJECTORIES
+        ↓
+RESTRICT OPPONENT MOVEMENT
+        ↓
+FORCE DEFENSIVE DECISIONS
+        ↓
+CONVERT DELAYED HITS
+        ↓
+BUILD EXCITEMENT
+        ↓
+ACTIVATE GET EXCITED
+        ↓
+TRANSITION INTO AGGRESSIVE RUSHDOWN
+        ↓
+EXTEND COMBOS
+        ↓
+CREATE CORNER PRESSURE
+        ↓
+RETURN TO PROJECTILE CONTROL
+
+An inexperienced player should immediately enjoy her colorful projectiles, playful personality, mechanical creatures, mobility, and spectacular super attacks.
+
+An experienced player should be capable of combining:
+
+- Projectile mode switching.
+- Delayed trap activation.
+- Bouncing energy constructs.
+- Airborne projectile pressure.
+- Movement specials.
+- Reverse Beat.
+- Roman Cancels.
+- Excitement management.
+- Enhanced dash cancels.
+- Independent projectile confirmations.
+- Complex corner setplay.
+
+An expert player should appear capable of turning complete battlefield chaos into deliberate and calculated offensive sequences.
+
+Make her playful.
+
+Make her energetic.
+
+Make her animations extremely expressive.
+
+Make her personality impossible to ignore.
+
+Make her projectiles visually distinct.
+
+Make her traps mechanically meaningful.
+
+Make her movement unpredictable.
+
+Make Get Excited feel exhilarating.
+
+Make her ultimate feel spectacular.
+
+Make her weaknesses meaningful.
+
+Above all, preserve her identity as a brilliant, unpredictable mechanical inventor who becomes increasingly dangerous as combat becomes more chaotic.
+
+Proceed with implementing this character into our existing fighting game using this specification.

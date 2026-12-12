@@ -1,0 +1,4848 @@
+I want you to implement a new elegant, androgynous supernatural fighter into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is an ancient supernatural humanoid who possesses extraordinary control over crimson magical energy, supernatural familiars, spatial displacement, and delayed curse effects.
+
+Their fighting style combines enormous sweeping energy attacks, long-reaching physical normals, independent supernatural creatures, teleportation, delayed magical attacks, high/low pressure, and a unique status effect that dramatically changes the properties of successful attacks.
+
+They should be one of the most elegant, visually distinctive, and strategically expressive characters on the entire roster.
+
+Their gameplay revolves around controlling the opponent's movement, establishing supernatural pressure, applying a curse-like status effect, and converting otherwise ordinary attacks into devastating offensive opportunities.
+
+They should possess:
+
+- Exceptional mid-range control.
+- Enormous sweeping attack coverage.
+- Long-reaching grounded normals.
+- Strong aerial normals.
+- Variable projectile trajectories.
+- Independent supernatural familiars.
+- Position-based teleportation.
+- Delayed status-effect attacks.
+- Powerful high/low mix-ups.
+- Strong anti-air capability.
+- Projectile-assisted pressure.
+- Elegant aerial movement.
+- Strong counter-hit conversions.
+- Exceptional corner control.
+- High strategic depth.
+
+This character should reward patience, deliberate spacing, opponent observation, resource awareness, and creative supernatural attack combinations.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: CRIMSON_REVENANT
+
+Gender: Nonbinary
+Pronouns: They/Them
+Species: Supernaturally transformed humanoid
+Apparent Age: Adult
+Actual Age: Several decades beyond ordinary human appearance
+Height: Approximately 185 cm
+Build: Tall, slender, elegant, and androgynous
+
+Primary Archetype: Mid-Range Control Specialist
+Secondary Archetype: Supernatural Zoner
+Tertiary Archetype: Status-Effect Setplay Fighter
+
+Fighting Style:
+
+Elegant supernatural combat incorporating extended crimson energy arcs, magical manifestations, independent familiars, delayed curse effects, teleportation, and wide-reaching physical attacks.
+
+Primary Strengths:
+
+- Exceptional grounded attack range.
+- Excellent aerial attack coverage.
+- Strong mid-range neutral.
+- Reliable anti-air attacks.
+- Multiple projectile trajectories.
+- Delayed supernatural attacks.
+- Powerful status-effect conversions.
+- Position-based teleportation.
+- Strong high/low pressure.
+- Strong corner control.
+- Excellent space manipulation.
+- Strong counter-hit reward.
+
+Primary Weaknesses:
+
+- Below-average close-range attack speed.
+- Limited conventional defensive reversals.
+- Slightly slower movement than dedicated rushdown characters.
+- Significant recovery on missed heavy attacks.
+- Dependence on proper spacing.
+- Vulnerability during familiar establishment.
+- Reduced offensive reward without Stain State.
+- Difficulty against opponents who consistently bypass their preferred range.
+
+Difficulty: Intermediate to Advanced
+Skill Ceiling: Very High
+
+This character should feel calm, sophisticated, intimidating, and supernatural.
+
+Their strength comes from controlling the battlefield through carefully placed attacks and making the opponent increasingly uncomfortable with every successful status application.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+They possess a tall, slender, graceful humanoid physique.
+
+- Long legs.
+- Narrow waist.
+- Slender but defined arms.
+- Elegant shoulders.
+- Graceful hands.
+- Long fingers.
+- Upright posture.
+- Androgynous facial and body characteristics.
+- Controlled movements.
+- Relaxed but confident fighting stance.
+
+Their silhouette should communicate elegance, mystery, supernatural authority, and gothic sophistication.
+
+They should appear physically graceful while possessing extraordinary supernatural strength.
+
+Their movements should have a refined, almost dance-like quality.
+
+FACIAL FEATURES
+
+- Pale complexion.
+- Elegant, narrow facial structure.
+- Defined cheekbones.
+- Narrow crimson eyes.
+- Long eyelashes.
+- Dark eyeliner.
+- Thin expressive eyebrows.
+- Calm facial expression.
+- Subtle confident smile.
+- Slightly elongated supernatural features.
+
+Their facial expressions should remain relatively restrained.
+
+They rarely display uncontrolled anger.
+
+Their emotional expression should be communicated through subtle smiles, eyebrow movements, head tilts, and changes in eye illumination.
+
+HAIR
+
+Their hair is one of their most important visual characteristics.
+
+- Extremely long dark hair.
+- Black coloration with subtle violet or brown highlights.
+- Smooth, flowing texture.
+- Hair extending below the waist.
+- Long sections framing the face.
+- Elegant trailing movement.
+- Significant secondary motion during attacks.
+- Loose sections moving independently during supernatural techniques.
+
+Their hair should respond naturally to:
+
+- Walking.
+- Running.
+- Jumping.
+- Air dashing.
+- Teleportation.
+- Sweeping attacks.
+- Magical energy buildup.
+- Transformation effects.
+- Cinematic super attacks.
+
+The hair should possess substantial visual weight while remaining graceful.
+
+HAT
+
+They wear a distinctive, tall gothic top hat.
+
+The hat features:
+
+- Black fabric.
+- Wide brim.
+- Dark red decorative band.
+- Metallic or skeletal decorative elements.
+- Subtle supernatural detailing.
+- Elegant asymmetrical ornamentation.
+
+The hat should remain securely positioned during ordinary movement.
+
+During specific supernatural techniques, the character may briefly remove, tilt, or adjust it.
+
+==================================================
+3. CLOTHING AND GOTHIC DESIGN
+==================================================
+
+Their outfit combines gothic fashion, Victorian-inspired elegance, supernatural imagery, and contemporary fighting-game aesthetics.
+
+UPPER BODY
+
+- Black fitted formal clothing.
+- Decorated sleeveless or partially sleeved upper garment.
+- High collar.
+- Dark crimson interior lining.
+- Metallic decorative fasteners.
+- Black leather-like accessories.
+- Subtle ornamental patterns.
+- Layered belts around the torso.
+- Elegant metallic jewelry.
+
+ARMS
+
+- Long dark gloves.
+- Exposed or partially exposed upper arms.
+- Decorative crimson details.
+- Metallic bracelets.
+- Elegant rings.
+- Long, expressive fingers.
+- Dark decorative nail coloration.
+
+LOWER BODY
+
+- Long asymmetrical black skirt-like garments.
+- Flowing fabric panels.
+- Fitted dark legwear.
+- Decorative straps.
+- Dark crimson interior fabric.
+- Black high-heeled boots.
+- Metallic footwear accents.
+- Elegant gold or silver fasteners.
+
+ADDITIONAL DETAILS
+
+- Gothic jewelry.
+- Small skull motifs.
+- Ornamental chains.
+- Dark roses.
+- Decorative crosses or invented geometric symbols.
+- Black feathers.
+- Crimson accents.
+- Subtle supernatural markings.
+
+The clothing should appear carefully selected and maintained.
+
+Their presence should communicate tremendous personal refinement.
+
+CLOTHING PHYSICS
+
+The flowing fabric should respond independently during movement.
+
+Pay particular attention to:
+
+- Long hair movement.
+- Skirt panels.
+- Coat tails.
+- Decorative chains.
+- Hat ornaments.
+- Glove details.
+- Familiar movement around the body.
+
+Avoid making every piece of clothing move as a single rigid object.
+
+==================================================
+4. SIGNATURE CRIMSON MANIFESTATION
+==================================================
+
+Their primary visual combat element is an enormous supernatural crescent-shaped manifestation formed from concentrated crimson magical energy.
+
+The manifestation should appear elegant, dramatic, and almost alive.
+
+Its appearance incorporates:
+
+- An elongated dark central structure.
+- A gigantic curved crimson energy crescent.
+- Black supernatural ornamentation.
+- Dark skeletal motifs.
+- Glowing red edges.
+- Flowing liquid-like magical effects.
+- Floating crimson droplets.
+- Black feathers.
+- Violet shadows.
+- Organic supernatural transformations.
+
+The manifestation can appear, disappear, extend, change size, and transform during attacks.
+
+Its dimensions should vary depending on the move.
+
+Light attacks:
+
+- Small, fast crimson energy arcs.
+- Minimal energy buildup.
+- Short recovery.
+
+Medium attacks:
+
+- Extended sweeping crescents.
+- Strong horizontal coverage.
+- Visible energy trails.
+
+Heavy attacks:
+
+- Enormous supernatural crescents.
+- Dramatic expanding energy effects.
+- Strong environmental distortion.
+- Significant anticipation and recovery.
+
+The manifestation should feel like a supernatural extension of their body.
+
+During certain attacks, it dissolves into dark particles before reforming in another shape.
+
+During powerful specials, it may momentarily transform into:
+
+- Gigantic supernatural jaws.
+- Crimson wings.
+- Dark branches.
+- Skeletal hands.
+- Flowing red ribbons.
+- Thorn-like energy formations.
+- Large demonic silhouettes.
+
+All of these are fictional magical combat manifestations implemented through game-specific animation and hitbox systems.
+
+==================================================
+5. SUPERNATURAL FAMILIARS
+==================================================
+
+The character is accompanied by two supernatural entities and a crow-like messenger.
+
+--------------------------------------------------
+FAMILIAR 01 — CRIMSON SUCCUBUS
+--------------------------------------------------
+
+A small, elegant supernatural creature composed of magical crimson energy.
+
+Visual characteristics:
+
+- Dark crimson coloration.
+- Small bat-like wings.
+- Glowing red eyes.
+- Curved horns.
+- Shadow-like body.
+- Long flowing tail.
+- Small expressive movements.
+- Animated supernatural particles.
+
+The familiar appears following designated projectile attacks.
+
+It remains at a particular location on the battlefield and acts as a supernatural anchor.
+
+It is used for:
+
+- Teleportation.
+- Familiar targeting.
+- Delayed magical attacks.
+- Supernatural positioning.
+- Special projectile interactions.
+
+--------------------------------------------------
+FAMILIAR 02 — VIOLET SUCCUBUS
+--------------------------------------------------
+
+A second supernatural creature with a complementary visual design.
+
+Visual characteristics:
+
+- Dark violet coloration.
+- Black wings.
+- Glowing violet eyes.
+- Elegant curved horns.
+- Shadow particles.
+- Distinctive silhouette.
+- Independent expressive animations.
+
+This familiar appears more frequently during enhanced specials, cinematic supers, victory animations, and the ultimate install.
+
+Ordinary attacks should generally establish one active familiar anchor at a time.
+
+Both familiars may appear visually during cinematic attacks without automatically creating additional gameplay entities.
+
+--------------------------------------------------
+FAMILIAR 03 — RAVEN
+--------------------------------------------------
+
+A large supernatural black bird.
+
+Visual characteristics:
+
+- Black feathers.
+- Crimson glowing eyes.
+- Violet energy trails.
+- Long pointed wings.
+- Supernatural shadow effects.
+- Elegant aerial movement.
+- Trails of individual feathers.
+
+The raven functions as an independent magical attack and the primary method of applying Stain State.
+
+During idle animations, the raven may:
+
+- Rest on the character's shoulder.
+- Circle around them.
+- Land on their raised hand.
+- Disappear into feathers.
+- Reappear behind their hat.
+- React to victory poses.
+
+==================================================
+6. COLOR PALETTE AND VISUAL IDENTITY
+==================================================
+
+Hair: Deep black
+Hair highlights: Dark violet
+Skin: Pale ivory
+Eyes: Crimson red
+Hat: Black
+Hat band: Dark red
+Primary clothing: Black
+Interior fabric: Deep crimson
+Metallic accessories: Silver and gold
+Gloves: Black
+Boots: Glossy black
+Supernatural energy: Crimson and black
+Familiar energy: Crimson and violet
+Raven feathers: Black
+Stain State effects: Magenta and deep red
+Ultimate effects: Crimson, black, violet, and white
+
+The overall aesthetic should feel elegant, gothic, romantic, supernatural, and slightly unsettling.
+
+The character's attacks should create a strong contrast between their composed physical movement and the enormous supernatural destruction produced by their magical abilities.
+
+==================================================
+7. PERSONALITY
+==================================================
+
+They are an ancient supernatural individual who has experienced significant suffering, manipulation, conflict, and personal transformation.
+
+They were once forced into circumstances beyond their control.
+
+After overcoming their past, they developed a deep appreciation for ordinary life, personal freedom, companionship, peaceful activities, and the beauty of existence.
+
+Their personality is:
+
+- Elegant.
+- Sophisticated.
+- Calm.
+- Intelligent.
+- Compassionate.
+- Polite.
+- Patient.
+- Introspective.
+- Occasionally mischievous.
+- Quietly humorous.
+- Protective.
+- Emotionally mature.
+
+Despite their intimidating supernatural appearance, they possess an unexpectedly gentle disposition.
+
+They no longer seek destruction or conflict for its own sake.
+
+They enjoy peaceful activities and possess an extraordinary number of hobbies.
+
+Their interests may include:
+
+- Reading.
+- Gardening.
+- Cooking.
+- Tea preparation.
+- Fashion.
+- Painting.
+- Music.
+- Traveling.
+- Collecting antiques.
+- Caring for animals.
+- Learning unusual skills.
+- Spending time in nature.
+
+They possess a particular appreciation for ordinary human experiences.
+
+During combat, they remain composed and respectful.
+
+They occasionally make playful observations regarding their opponent's behavior.
+
+They may express disappointment when an opponent refuses to learn from their mistakes.
+
+Their dialogue should frequently concern:
+
+- Personal freedom.
+- Acceptance.
+- Enjoying life.
+- The beauty of ordinary experiences.
+- Nature.
+- Friendship.
+- Individual identity.
+- Overcoming one's past.
+- Appreciating the present.
+- The value of peace.
+
+VOICE DIRECTION
+
+- Smooth.
+- Refined.
+- Calm.
+- Mature.
+- Androgynous.
+- Warm.
+- Slightly playful.
+- Occasionally intimidating.
+
+Their voice should remain composed even during extremely powerful supernatural attacks.
+
+==================================================
+8. GAMEPLAY IDENTITY
+==================================================
+
+This character is a supernatural mid-range control specialist.
+
+Their primary objective is to establish a preferred distance where their enormous attack coverage creates constant danger.
+
+They excel at:
+
+- Controlling horizontal space.
+- Controlling aerial space.
+- Preventing careless approaches.
+- Establishing delayed attacks.
+- Applying supernatural status effects.
+- Converting stray hits into combos.
+- Maintaining pressure through familiars.
+- Teleporting to established locations.
+- Creating high/low mix-ups.
+- Manipulating opponent movement.
+
+Their defining gameplay mechanic is Stain State.
+
+After applying Stain State, the next eligible successful attack against the opponent creates an additional delayed supernatural impact.
+
+This additional impact can:
+
+- Increase hitstun.
+- Increase block pressure.
+- Extend combos.
+- Launch opponents.
+- Create offensive resets.
+- Allow repositioning.
+- Cover otherwise unsafe recovery.
+- Enable high-damage conversions.
+
+The opponent should feel increasingly uncomfortable after becoming stained.
+
+Ordinary attacks that would normally provide limited reward suddenly become extremely dangerous.
+
+The player must understand when to apply Stain State, when to preserve it, and when to consume it.
+
+==================================================
+9. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average fighter.
+
+Health: 100%
+Individual attack damage: 100%
+Stain-enhanced combo damage: 115%
+Forward walk speed: 95%
+Backward walk speed: 100%
+Forward dash speed: 95%
+Backdash speed: 100%
+Jump startup: Average
+Air dash speed: 95%
+Air acceleration: Moderate
+Gravity: Slightly below average
+Forward dash: Enabled
+Backdash: Enabled
+Air dash: Enabled
+Double jump: Enabled
+Super jump: Enabled
+Wall jump: Disabled
+Throw range: Average
+Physical attack range: Exceptional
+Projectile range: Long
+Combo length: Medium to long
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  8/10
+Health:                  6/10
+Physical attack range:  10/10
+Attack speed:            6/10
+Movement speed:          7/10
+Air mobility:            8/10
+Projectile control:      9/10
+Zoning:                  9/10
+Mid-range neutral:      10/10
+Setplay:                 9/10
+Rushdown:                7/10
+Corner pressure:         9/10
+Mix-up potential:        9/10
+Anti-air capability:    10/10
+Defense:                 5/10
+Combo versatility:       9/10
+Execution difficulty:    7/10
+Skill ceiling:          10/10
+
+Their ordinary attacks should provide strong control even without Stain State.
+
+Stain State dramatically increases the reward for successful positioning and offensive decisions.
+
+==================================================
+10. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Dust / Unique Action
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special
+SS = Stain State
+SP = Stain Pop
+GR = Grave Reaper
+UD = Unholy Diver
+AS = Arbiter Sign
+PS = Possession
+JC = Jump Cancel
+ADC = Air Dash Cancel
+
+==================================================
+11. CHARACTER-SPECIFIC BUTTON ADAPTATION
+==================================================
+
+The original character possesses distinct punch, kick, medium-range sweeping, heavy sweeping, and Dust attack categories.
+
+Adapt these categories into our five-button combat system.
+
+A BUTTON
+
+Quick hand strikes, defensive checks, compact supernatural attacks, and fast aerial attacks.
+
+B BUTTON
+
+Kicks, medium-range physical strikes, advancing attacks, and fast sweeping techniques.
+
+C BUTTON
+
+Large crimson energy arcs, extended heavy attacks, launchers, and powerful combo starters.
+
+D BUTTON
+
+Universal Shield and defensive mechanics.
+
+E BUTTON
+
+Dust, sweep, aerial heavy attacks, and character-specific familiar interactions.
+
+Suggested mapping:
+
+Standing Punch        = 5A
+Standing Kick         = 5B
+Close Slash           = c.C
+Far Slash             = f.C
+Standing Heavy Slash  = 4C
+Standing Dust         = 5E
+
+Crouching Punch       = 2A
+Crouching Kick        = 2B
+Crouching Slash       = 3B
+Crouching Heavy Slash = 2C
+Sweep                 = 2E
+
+Forward Punch         = 6A
+Forward Kick          = 6B
+Forward Heavy Slash   = 6C
+
+Jumping Punch         = j.A
+Jumping Kick          = j.B
+Jumping Slash         = j.C
+Jumping Heavy Slash   = j.2C
+Jumping Dust          = j.E
+
+This mapping preserves the character's important original attack categories while maintaining compatibility with our established controls.
+
+==================================================
+12. MOVEMENT MECHANICS
+==================================================
+
+--------------------------------------------------
+FORWARD WALK — 6
+--------------------------------------------------
+
+An elegant, controlled forward walk.
+
+They maintain an upright posture while carrying their crimson manifestation.
+
+Their long hair and clothing flow naturally behind them.
+
+--------------------------------------------------
+BACKWARD WALK — 4
+--------------------------------------------------
+
+A graceful backward movement.
+
+They maintain eye contact with the opponent while repositioning.
+
+--------------------------------------------------
+CROUCH — 2
+--------------------------------------------------
+
+They lower their body into an elegant crouching position.
+
+Their long hair and skirt panels spread across the floor.
+
+--------------------------------------------------
+FORWARD DASH — 66 OR A+B
+--------------------------------------------------
+
+A smooth, supernatural forward run.
+
+Black feathers and crimson energy particles briefly appear behind them.
+
+Their clothing and long hair react to acceleration.
+
+PROPERTIES:
+
+- Moderate acceleration.
+- Good horizontal movement.
+- Can transition into grounded attacks.
+- Can transition into jumps.
+- No automatic invulnerability.
+
+--------------------------------------------------
+BACKDASH — 44 OR 4+A+B
+--------------------------------------------------
+
+A graceful retreat accompanied by black feathers.
+
+PROPERTIES:
+
+- Universal backdash invulnerability.
+- Good horizontal displacement.
+- Moderate recovery.
+
+--------------------------------------------------
+NORMAL JUMP — 7, 8, 9
+--------------------------------------------------
+
+A controlled supernatural jump.
+
+Their body maintains elegant posture throughout the movement.
+
+--------------------------------------------------
+SUPER JUMP — 27, 28, 29
+--------------------------------------------------
+
+A higher jump accompanied by crimson magical energy.
+
+--------------------------------------------------
+DOUBLE JUMP
+--------------------------------------------------
+
+Enabled once per ordinary airborne sequence.
+
+A brief manifestation of dark crimson wings appears behind them.
+
+The wings disperse into feathers after the movement.
+
+--------------------------------------------------
+FORWARD AIR DASH
+--------------------------------------------------
+
+Input: j.66 or j.A+B
+
+They glide forward while leaving a trail of black feathers and crimson energy.
+
+--------------------------------------------------
+BACKWARD AIR DASH
+--------------------------------------------------
+
+Input: j.44 or j.4+A+B
+
+A smooth supernatural retreat.
+
+Useful for establishing aerial projectile spacing.
+
+--------------------------------------------------
+FAST FALL
+--------------------------------------------------
+
+Input: j.22 without an attack button.
+
+They accelerate downward while briefly surrounded by dark feathers.
+
+- Changes aerial landing timing.
+- Does not generate a damaging hitbox.
+- Limited to once per airborne sequence.
+
+==================================================
+13. UNIQUE CHARACTER MECHANIC — STAIN STATE
+==================================================
+
+Stain State is the defining mechanic of this character.
+
+It is a temporary status condition applied to the opponent through designated supernatural attacks.
+
+The character does not require a separate conventional resource gauge for their ordinary special moves.
+
+Their primary resource-management mechanic is the application, preservation, and consumption of Stain State.
+
+--------------------------------------------------
+STAIN APPLICATION
+--------------------------------------------------
+
+Stain State can be applied through:
+
+- Unholy Diver.
+- Enhanced Unholy Diver.
+- Nostrovia.
+- Certain enhanced familiar attacks.
+- Designated cinematic techniques.
+- Selected ultimate interactions.
+
+Ordinary Unholy Diver applies Stain State when it successfully hits or is conventionally blocked.
+
+Successful universal Shield or designated invulnerability can prevent application.
+
+When Stain State is applied:
+
+- A crimson and violet supernatural aura appears around the opponent.
+- Small dark particles circulate around their body.
+- A visible status icon appears near their health bar.
+- A subtle supernatural audio cue plays.
+- The opponent becomes eligible for Stain Pop.
+
+Suggested ordinary Stain duration:
+
+360 simulation frames.
+
+Approximately six seconds at 60 FPS.
+
+These are initial balancing values.
+
+--------------------------------------------------
+STAIN CONSUMPTION
+--------------------------------------------------
+
+The next eligible attack that successfully hits or is conventionally blocked by a stained opponent consumes Stain State.
+
+After a brief delay, an additional supernatural energy impact appears at the opponent's location.
+
+This secondary attack is called Stain Pop.
+
+Suggested Stain Pop delay:
+
+8-12 simulation frames following the triggering interaction.
+
+The delay should be adjustable by attack category.
+
+--------------------------------------------------
+STAIN POP PROPERTIES
+--------------------------------------------------
+
+When triggered on hit:
+
+- Additional magical damage.
+- Increased effective hitstun.
+- Launch or suspension where configured.
+- Improved combo conversion.
+- Additional corner carry.
+- Enables follow-up movement.
+- Enables previously unavailable combo routes.
+
+When triggered on block:
+
+- Additional blockstun.
+- Additional guard pressure.
+- Improved offensive positioning.
+- Opportunity to continue pressure.
+- Increased potential for strike/throw decisions.
+
+The secondary impact should be a mid attack.
+
+It must not create unavoidable simultaneous high/low situations.
+
+--------------------------------------------------
+ELIGIBLE STAIN TRIGGERS
+--------------------------------------------------
+
+- Standing normals.
+- Crouching normals.
+- Command normals.
+- Jumping normals.
+- Grave Reaper.
+- Arbiter Sign.
+- Designated enhanced specials.
+- Selected physical supernatural attacks.
+
+--------------------------------------------------
+INELIGIBLE STAIN TRIGGERS
+--------------------------------------------------
+
+- Attack whiffs.
+- Successful universal Shield.
+- Invulnerable interactions.
+- Ordinary throws.
+- Unholy Diver's own application hit.
+- Transformation cinematics.
+- Stain Pop itself.
+- Non-damaging teleportation.
+- Pure movement abilities.
+
+--------------------------------------------------
+STAIN SAFEGUARDS
+--------------------------------------------------
+
+- Only one ordinary Stain State may exist per opponent.
+- Reapplication refreshes the duration.
+- Reapplication cannot stack unlimited Stain Pops.
+- One eligible attack consumes Stain State once.
+- A multi-hit attack cannot trigger multiple Stain Pops from a single application.
+- Stain Pop cannot trigger itself.
+- Stain Pop contributes to combo scaling.
+- Stain Pop obeys universal hitstun deterioration.
+- Stain Pop must not infinitely reset aerial recovery.
+
+--------------------------------------------------
+STRATEGIC PURPOSE
+--------------------------------------------------
+
+Stain State changes how the opponent must interact with ordinary attacks.
+
+A normally low-reward long-range poke becomes a potentially damaging combo starter.
+
+A normally punishable attack can become covered by a delayed supernatural impact.
+
+An opponent who is stained must account for the character's enormous attack coverage, additional pressure, and improved conversion potential.
+
+This mechanic must receive dedicated visual, audio, and gameplay support.
+
+==================================================
+14. UNIQUE CHARACTER MECHANIC — FAMILIAR ANCHOR
+==================================================
+
+The character establishes a supernatural familiar at a specific position on the battlefield through Grave Reaper.
+
+The familiar acts as an anchor for:
+
+- Unholy Diver.
+- Possession.
+- Enhanced familiar techniques.
+- Selected supernatural attacks.
+- Position-based mix-ups.
+
+--------------------------------------------------
+FAMILIAR CREATION
+--------------------------------------------------
+
+When a designated Grave Reaper projectile reaches an eligible endpoint, a supernatural familiar appears at its location.
+
+The familiar remains suspended at that position.
+
+Its position depends on:
+
+- Grounded or airborne activation.
+- Input strength.
+- Whether the move was charged.
+- Projectile trajectory.
+- Eligible collision conditions.
+
+--------------------------------------------------
+FAMILIAR RULES
+--------------------------------------------------
+
+Maximum ordinary active familiar anchors:
+
+1.
+
+Maximum enhanced familiar anchors:
+
+2 during designated enhanced states or supers.
+
+Suggested ordinary familiar lifetime:
+
+420 simulation frames.
+
+Approximately seven seconds.
+
+When a new ordinary familiar is created:
+
+- Replace the previous ordinary familiar.
+- Safely remove the previous entity.
+- Update all targeting references.
+- Do not duplicate existing anchor effects.
+
+--------------------------------------------------
+FAMILIAR VISUAL BEHAVIOR
+--------------------------------------------------
+
+The familiar should:
+
+- Hover at its established position.
+- Move its wings subtly.
+- Look toward the opponent.
+- Produce small crimson particles.
+- React when Unholy Diver is activated.
+- React when Possession is selected.
+- Dissolve into feathers and energy when expiring.
+
+The familiar itself should remain visually distinguishable from a damaging projectile.
+
+--------------------------------------------------
+FAMILIAR POSITION INDICATOR
+--------------------------------------------------
+
+Provide a small visual indicator when the familiar is:
+
+- Active.
+- Offscreen.
+- Being targeted.
+- About to expire.
+- Selected for teleportation.
+
+The player must understand exactly where their teleportation destination is located.
+
+==================================================
+15. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — COURTEOUS TOUCH
+--------------------------------------------------
+
+Input: A
+
+A quick standing hand strike.
+
+ANIMATION:
+
+They extend one elegant gloved hand forward while producing a small crimson magical flash.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Short recovery.
+- Useful for defensive interruption.
+- Special-cancelable.
+- Reverse Beat enabled.
+- Can trigger Stain Pop.
+
+Suggested startup: 5 frames.
+
+PURPOSE:
+
+Their primary close-range defensive check.
+
+--------------------------------------------------
+5B — ELEGANT KICK
+--------------------------------------------------
+
+Input: B
+
+A quick standing forward kick.
+
+ANIMATION:
+
+They lift one leg with controlled elegance and strike toward the opponent's torso.
+
+PROPERTIES:
+
+- Good horizontal reach.
+- Hits mid.
+- Moderate startup.
+- Chains into sweep.
+- Can chain into heavier normals.
+- Special-cancelable.
+- Can trigger Stain Pop.
+
+Suggested startup: 7 frames.
+
+PURPOSE:
+
+A reliable close-to-medium-range attack and Stain confirmation tool.
+
+--------------------------------------------------
+c.C — CRIMSON ASCENSION
+--------------------------------------------------
+
+Input: C while close.
+
+A powerful close-range upward supernatural crescent attack.
+
+ANIMATION:
+
+They rotate their upper body and generate an enormous rising crimson energy arc.
+
+Their hair and clothing follow the motion.
+
+PROPERTIES:
+
+- High damage.
+- Excellent combo starter.
+- Advantageous on block.
+- Strong anti-jump coverage.
+- Launches slightly.
+- Jump-cancelable.
+- Special-cancelable.
+- Reverse Beat enabled.
+- Can trigger Stain Pop.
+
+Suggested startup: 8 frames.
+
+PURPOSE:
+
+Their primary close-range offensive normal.
+
+--------------------------------------------------
+f.C — REAPER'S REACH
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+A long-reaching horizontal supernatural crescent attack.
+
+ANIMATION:
+
+The crimson manifestation extends across a significant portion of the battlefield.
+
+A flowing trail of crimson energy remains briefly behind the attack.
+
+PROPERTIES:
+
+- Exceptional horizontal reach.
+- Hits mid.
+- Strong grounded poke.
+- Excellent whiff punishment.
+- Special-cancelable.
+- Can confirm into Grave Reaper.
+- Can trigger Stain Pop.
+- Significant recovery on whiff.
+
+Suggested startup: 11-13 frames.
+
+PURPOSE:
+
+One of the most important neutral attacks in their entire moveset.
+
+When the opponent is stained, this attack becomes an extremely threatening long-range combo starter.
+
+--------------------------------------------------
+4C — CRIMSON HARVEST
+--------------------------------------------------
+
+Input: Back + C
+
+An enormous horizontal heavy supernatural attack.
+
+ANIMATION:
+
+They pull the crimson manifestation backward before producing an extremely wide sweeping energy arc.
+
+PROPERTIES:
+
+- Extremely long horizontal reach.
+- High damage.
+- Strong counter-hit reward.
+- Excellent space control.
+- Significant knockback.
+- High wall damage.
+- Special-cancelable on contact.
+- Limited Reverse Beat.
+- Long recovery when missed.
+- Can trigger Stain Pop.
+
+PURPOSE:
+
+Preserves their traditional standing heavy attack within our five-button layout.
+
+--------------------------------------------------
+5E — BLOOD MOON
+--------------------------------------------------
+
+Input: E
+
+A standing overhead attack.
+
+ANIMATION:
+
+They elegantly raise one hand as a crimson crescent appears above the opponent and sweeps downward.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Chargeable.
+- Moderate damage.
+- Slow startup.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+5[E] — FULL BLOOD MOON
+--------------------------------------------------
+
+Input: Hold E, then release.
+
+A fully charged supernatural overhead.
+
+PROPERTIES:
+
+- Overhead.
+- High damage.
+- Launches opponents.
+- Enables aerial pursuit.
+- Extended startup.
+- Vulnerable to interruption.
+- Enhanced Stain conversion potential.
+
+==================================================
+16. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — LOWERED TOUCH
+--------------------------------------------------
+
+Input: Down + A
+
+A quick crouching hand strike.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+- Can trigger Stain Pop.
+
+Suggested startup: 5 frames.
+
+--------------------------------------------------
+2B — LOW COURTESY
+--------------------------------------------------
+
+Input: Down + B
+
+A quick crouching kick.
+
+PROPERTIES:
+
+- Hits low.
+- Must be blocked crouching.
+- Useful for low confirms.
+- Chains into 2E.
+- Special-cancelable.
+- Can trigger Stain Pop.
+
+Suggested startup: 6 frames.
+
+--------------------------------------------------
+3B — LOW CRIMSON CRESCENT
+--------------------------------------------------
+
+Input: Down-forward + B
+
+A long-reaching low supernatural sweeping attack.
+
+ANIMATION:
+
+They extend a crimson crescent close to the ground.
+
+PROPERTIES:
+
+- Hits low.
+- Excellent horizontal reach.
+- Useful against walking opponents.
+- Strong grounded neutral.
+- Can chain into designated heavy attacks.
+- Special-cancelable.
+- Can trigger Stain Pop.
+- Vulnerable to jumping attacks.
+
+PURPOSE:
+
+Preserves their original crouching medium-range sweeping attack.
+
+--------------------------------------------------
+2C — GRAVE ASCENSION
+--------------------------------------------------
+
+Input: Down + C
+
+A gigantic rising supernatural attack.
+
+ANIMATION:
+
+A massive crimson crescent erupts upward from the ground.
+
+Black feathers and crimson particles scatter around the attack.
+
+PROPERTIES:
+
+- Launches grounded opponents.
+- Exceptional vertical coverage.
+- Excellent anti-air capability.
+- High damage.
+- Jump-cancelable.
+- Special-cancelable.
+- Strong counter-hit conversion.
+- Can trigger Stain Pop.
+- Significant recovery when missed.
+
+PURPOSE:
+
+Their primary launcher and heavy anti-air normal.
+
+--------------------------------------------------
+2E — FINAL REST
+--------------------------------------------------
+
+Input: Down + E
+
+A low sweeping attack.
+
+ANIMATION:
+
+They produce a broad crimson crescent across the floor.
+
+PROPERTIES:
+
+- Hits low.
+- Causes hard knockdown.
+- Excellent horizontal reach.
+- Special-cancelable.
+- Can establish familiar setups.
+- Can trigger Stain Pop.
+
+PURPOSE:
+
+One of their most important knockdown and setplay starters.
+
+==================================================
+17. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — RAVEN'S REBUKE
+--------------------------------------------------
+
+Input: Forward + A
+
+A quick upward supernatural hand strike.
+
+ANIMATION:
+
+They raise one arm as a black wing-like energy formation appears above them.
+
+PROPERTIES:
+
+- Upper-body invulnerability during designated frames.
+- Strong anti-air capability.
+- Excellent against airborne approaches.
+- Can challenge selected high-reaching physical attacks.
+- Special-cancelable.
+- Can trigger Stain Pop.
+
+PURPOSE:
+
+Their standard universal anti-air.
+
+--------------------------------------------------
+6B — ELEGANT ADVANCE
+--------------------------------------------------
+
+Input: Forward + B
+
+An advancing supernatural kick.
+
+ANIMATION:
+
+They gracefully lift one leg and step toward the opponent with an extended attack.
+
+PROPERTIES:
+
+- Moves forward.
+- Hits mid.
+- Useful for closing small distances.
+- Can challenge selected low attacks.
+- Can establish close-range pressure.
+- Special-cancelable.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+6C — REAPER'S PROCESSION
+--------------------------------------------------
+
+Input: Forward + C
+
+A powerful advancing heavy crimson energy attack.
+
+ANIMATION:
+
+They move forward while generating a gigantic diagonal supernatural crescent.
+
+PROPERTIES:
+
+- High damage.
+- Extended horizontal reach.
+- Powerful counter-hit reward.
+- Strong corner carry.
+- Wall bounce on qualifying counter hit.
+- Special-cancelable on contact.
+- Long recovery on whiff.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+4B — GRACEFUL RETREAT
+--------------------------------------------------
+
+Input: Back + B
+
+A backward-moving kick.
+
+PROPERTIES:
+
+- Slight backward displacement.
+- Hits mid.
+- Useful for maintaining spacing.
+- Can counter predictable approaches.
+- Can transition into Grave Reaper.
+- Can trigger Stain Pop.
+
+This is an additional hybrid-system adaptation.
+
+--------------------------------------------------
+3C — CRIMSON UPRISING
+--------------------------------------------------
+
+Input: Down-forward + C
+
+A forward-reaching supernatural launcher.
+
+ANIMATION:
+
+A curved crimson energy formation emerges from the ground slightly in front of the character.
+
+PROPERTIES:
+
+- Launches opponents at a forward angle.
+- Covers additional horizontal distance.
+- Strong anti-air utility.
+- Good corner carry.
+- Jump-cancelable.
+- Can trigger Stain Pop.
+
+This is an additional hybrid-system adaptation.
+
+--------------------------------------------------
+6E — FAMILIAR COMMAND
+--------------------------------------------------
+
+Input: Forward + E
+
+A character-specific manual familiar interaction.
+
+When a familiar is active, the character gestures toward it.
+
+The familiar produces a small localized supernatural energy pulse.
+
+PROPERTIES:
+
+- Requires an active familiar.
+- Briefly occupies the familiar's current position.
+- Can trigger existing Stain State.
+- Does not independently apply new Stain.
+- Consumes a portion of familiar lifetime.
+- Possesses an internal cooldown.
+- Cannot activate repeatedly without commitment.
+
+PURPOSE:
+
+Provides additional creative familiar-based pressure for our hybrid system.
+
+--------------------------------------------------
+4E — FAMILIAR RECALL
+--------------------------------------------------
+
+Input: Back + E
+
+Recalls the currently active ordinary familiar.
+
+The familiar dissolves into crimson particles and returns to the character.
+
+PROPERTIES:
+
+- Removes the ordinary familiar anchor.
+- Has a brief recovery animation.
+- Does not perform a damaging attack.
+- Does not remove Stain State from the opponent.
+- Cannot recall an entity already committed to another action.
+
+==================================================
+18. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — AIRBORNE TOUCH
+--------------------------------------------------
+
+Input: A while airborne.
+
+A quick airborne hand strike.
+
+PROPERTIES:
+
+- Fast startup.
+- Strong air-to-air utility.
+- Can be repeated.
+- Chains into heavier aerial normals.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+j.B — FLOATING KICK
+--------------------------------------------------
+
+Input: B while airborne.
+
+A graceful horizontal aerial kick.
+
+PROPERTIES:
+
+- Good horizontal reach.
+- Strong air-to-air capability.
+- Can cross up at appropriate spacing.
+- Double-jump cancelable.
+- Air-dash cancelable on hit.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+j.C — MIDNIGHT CRESCENT
+--------------------------------------------------
+
+Input: C while airborne.
+
+A large horizontal supernatural energy attack.
+
+ANIMATION:
+
+They produce a crimson crescent extending horizontally through the surrounding air.
+
+PROPERTIES:
+
+- Excellent horizontal aerial coverage.
+- Strong air-to-air attack.
+- Useful for aerial combos.
+- Double-jump cancelable.
+- Special-cancelable.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+j.2C — FALLING REAPER
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+An enormous downward supernatural attack.
+
+ANIMATION:
+
+The crimson manifestation expands beneath the character and sweeps downward.
+
+PROPERTIES:
+
+- Large downward coverage.
+- Excellent jump-in attack.
+- High damage.
+- Strong blockstun.
+- Can initiate grounded combos.
+- Can trigger Stain Pop.
+
+PURPOSE:
+
+Preserves their powerful jumping heavy attack.
+
+--------------------------------------------------
+j.E — SPIRAL OF THORNS
+--------------------------------------------------
+
+Input: E while airborne.
+
+A broad rotating supernatural energy attack surrounding their body.
+
+PROPERTIES:
+
+- Large aerial coverage.
+- Multiple hits.
+- High knockback.
+- Useful for aerial combo endings.
+- Can ground bounce on qualifying hit.
+- Can trigger Stain Pop once per activation.
+- Limited repeated usage.
+
+--------------------------------------------------
+j.6C — SCARLET HORIZON
+--------------------------------------------------
+
+Input: Forward + C while airborne.
+
+An extended aerial energy strike.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- Strong wall damage.
+- High aerial knockback.
+- Can wall bounce on qualifying counter hit.
+- Can be canceled into airborne Grave Reaper.
+- Can trigger Stain Pop.
+
+==================================================
+19. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — AN ELEGANT FAREWELL
+--------------------------------------------------
+
+Input: 6+B+C
+
+They capture the opponent using a flowing crimson supernatural ribbon before projecting them forward.
+
+PROPERTIES:
+
+- Universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Creates familiar setup opportunities.
+- Preserves existing Stain State.
+
+--------------------------------------------------
+BACK THROW — A CHANGE OF PERSPECTIVE
+--------------------------------------------------
+
+Input: 4+B+C
+
+They open a small supernatural distortion, rotate around the opponent, and exchange positions.
+
+The opponent is thrown backward.
+
+PROPERTIES:
+
+- Reverses positioning.
+- Useful for escaping the corner.
+- Causes knockdown.
+- Preserves existing Stain State.
+
+--------------------------------------------------
+AIR THROW — FALLEN ANGEL
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+Dark crimson wings emerge as they capture an airborne opponent and project them toward the ground.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Strong aerial defensive option.
+- Can function as an aerial combo ender.
+- Creates opportunities for familiar placement.
+
+==================================================
+20. SPECIAL MOVES — GRAVE REAPER
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — GRAVE REAPER
+--------------------------------------------------
+
+Inputs:
+
+236A = Grounded version.
+236B = Angled version.
+236C = Heavy ascending version.
+
+Hold any corresponding attack button to charge.
+
+Type: Supernatural Projectile and Familiar Creation.
+
+Meter cost: None.
+
+This is one of the most important special moves in their entire moveset.
+
+ANIMATION:
+
+They gracefully move one arm forward.
+
+The crimson manifestation expands and forms an enormous supernatural energy arc.
+
+A dark crimson magical sphere resembling a supernatural skull emerges from the attack.
+
+The sphere travels along its designated trajectory.
+
+A small bat-like supernatural familiar appears near its endpoint.
+
+--------------------------------------------------
+LIGHT GRAVE REAPER — 236A
+--------------------------------------------------
+
+A horizontal grounded supernatural projectile.
+
+PROPERTIES:
+
+- Relatively fast activation.
+- Travels horizontally.
+- Controls grounded movement.
+- Moderate damage.
+- Establishes a familiar near its endpoint.
+- Can trigger Stain Pop.
+- Can be blocked.
+- Can be reflected as an eligible game projectile.
+
+PURPOSE:
+
+Their primary grounded projectile.
+
+--------------------------------------------------
+MEDIUM GRAVE REAPER — 236B
+--------------------------------------------------
+
+A slightly upward-angled supernatural projectile.
+
+PROPERTIES:
+
+- Covers intermediate aerial space.
+- Useful against hovering or jumping opponents.
+- Establishes a familiar at a different height.
+- Balanced startup and recovery.
+- Can trigger Stain Pop.
+
+PURPOSE:
+
+Provides an additional trajectory for our hybrid game's greater aerial freedom.
+
+--------------------------------------------------
+HEAVY GRAVE REAPER — 236C
+--------------------------------------------------
+
+An upward-traveling supernatural projectile.
+
+ANIMATION:
+
+They generate an enormous rising crimson crescent.
+
+A supernatural skull travels diagonally upward.
+
+PROPERTIES:
+
+- Strong anti-air coverage.
+- High damage.
+- Excellent vertical control.
+- Can catch opponents attempting to jump over grounded projectiles.
+- Establishes an elevated familiar.
+- Can trigger Stain Pop.
+- Longer recovery.
+
+PURPOSE:
+
+Controls aerial approaches and establishes elevated teleportation positions.
+
+--------------------------------------------------
+CHARGED GRAVE REAPER
+--------------------------------------------------
+
+Inputs:
+
+236[A]
+236[B]
+236[C]
+
+Holding the corresponding button increases the energy concentration.
+
+The character's familiar becomes visible inside the growing supernatural projectile.
+
+Suggested charge levels:
+
+Level 1:
+Immediate release.
+
+Level 2:
+20 frames.
+
+Level 3:
+40 frames.
+
+Maximum charged properties:
+
+- Larger initial energy arc.
+- Increased projectile size.
+- Increased hitstun.
+- Increased projectile durability.
+- Increased travel distance.
+- Improved familiar placement options.
+- Increased damage.
+- Greater startup commitment.
+
+Auto-release after the maximum permitted charge duration.
+
+Do not allow unrestricted permanent charge holding.
+
+==================================================
+21. AERIAL GRAVE REAPER
+==================================================
+
+--------------------------------------------------
+SPECIAL 02 — AIRBORNE GRAVE REAPER
+--------------------------------------------------
+
+Inputs:
+
+j.236A = Downward angle.
+j.236B = Horizontal angle.
+j.236C = Extended diagonal angle.
+
+Type: Airborne Supernatural Projectile.
+
+ANIMATION:
+
+While airborne, they extend one hand.
+
+The crimson manifestation appears beside them.
+
+A supernatural skull is released along the selected trajectory.
+
+Black feathers scatter around their body.
+
+--------------------------------------------------
+LIGHT AIRBORNE VERSION
+--------------------------------------------------
+
+- Travels diagonally downward.
+- Controls grounded movement.
+- Establishes a low familiar.
+- Can create landing pressure.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+MEDIUM AIRBORNE VERSION
+--------------------------------------------------
+
+- Travels horizontally.
+- Strong air-to-air control.
+- Can establish a floating familiar.
+- Useful for aerial positioning.
+- Can trigger Stain Pop.
+
+--------------------------------------------------
+HEAVY AIRBORNE VERSION
+--------------------------------------------------
+
+- Extended diagonal coverage.
+- Higher damage.
+- Greater aerial commitment.
+- Useful for long-range air control.
+- Can establish unusual teleport destinations.
+
+--------------------------------------------------
+CHARGED AIRBORNE VERSIONS
+--------------------------------------------------
+
+j.236[A]
+j.236[B]
+j.236[C]
+
+Holding the corresponding button temporarily modifies aerial momentum while concentrating supernatural energy.
+
+RESTRICTIONS:
+
+- Limited charge duration.
+- Cannot permanently suspend the character in the air.
+- Limited to one ordinary airborne Grave Reaper activation per aerial sequence unless an enhanced mechanic explicitly permits another.
+- Landing recovery applies where appropriate.
+
+==================================================
+22. SPECIAL MOVES — UNHOLY DIVER
+==================================================
+
+--------------------------------------------------
+SPECIAL 03 — UNHOLY DIVER
+--------------------------------------------------
+
+Input: 214A
+
+Type: Independent Raven Attack
+Meter cost: None.
+
+This is the primary method of applying Stain State.
+
+ANIMATION:
+
+They gracefully raise one gloved hand.
+
+A large supernatural raven emerges from black feathers behind them.
+
+The raven extends its wings.
+
+Its eyes illuminate crimson.
+
+It rapidly travels through the battlefield while leaving a trail of feathers and violet energy.
+
+--------------------------------------------------
+STANDARD VERSION WITH FAMILIAR
+--------------------------------------------------
+
+When a valid familiar anchor is active:
+
+The raven travels toward the familiar's established position.
+
+The trajectory is determined by the relative positions of:
+
+- The player.
+- The familiar.
+- The battlefield boundaries.
+
+When the raven reaches its destination or completes its valid attack:
+
+- Resolve the associated familiar interaction.
+- Consume or dismiss the linked ordinary familiar where designated.
+- Safely clear the targeting reference.
+
+PROPERTIES:
+
+- Independent supernatural attack.
+- Can travel horizontally or diagonally.
+- Can approach the opponent from unusual angles.
+- Applies Stain State on hit.
+- Applies Stain State on conventional block.
+- Does not consume the Stain it applies.
+- Can be countered through designated defensive mechanics.
+
+PURPOSE:
+
+Allows the player to convert Grave Reaper placement into a dangerous supernatural status effect.
+
+--------------------------------------------------
+HELD VERSION — 214[A]
+--------------------------------------------------
+
+Holding A causes the raven to ignore the existing ordinary familiar's location and travel horizontally.
+
+PROPERTIES:
+
+- Straight horizontal travel.
+- Reliable independent ranged attack.
+- Applies Stain State.
+- Preserves the existing familiar anchor where configured.
+- Useful when the familiar is located at an undesirable position.
+
+--------------------------------------------------
+NO FAMILIAR VERSION
+--------------------------------------------------
+
+If no valid ordinary familiar exists:
+
+The raven travels horizontally by default.
+
+The player retains access to the basic status-application mechanic.
+
+--------------------------------------------------
+AERIAL VERSION — j.214A
+--------------------------------------------------
+
+An additional hybrid-system adaptation.
+
+The raven emerges from the character's airborne position.
+
+It travels toward the current familiar where available.
+
+Otherwise, it travels horizontally.
+
+PROPERTIES:
+
+- Applies Stain State.
+- Occupies aerial space.
+- Uses a designated aerial-special allowance.
+- Has meaningful landing recovery.
+- Cannot provide infinite airborne movement.
+
+==================================================
+23. SPECIAL MOVES — POSSESSION
+==================================================
+
+--------------------------------------------------
+SPECIAL 04 — POSSESSION
+--------------------------------------------------
+
+Input: 214B
+
+Type: Position-Based Supernatural Teleportation.
+Meter cost: None.
+
+ANIMATION:
+
+Their body dissolves into black feathers and crimson magical particles.
+
+Their hat briefly remains suspended.
+
+They disappear from their original position.
+
+A crimson supernatural silhouette appears at the familiar's location.
+
+They reform elegantly.
+
+Their clothing and hair settle naturally as the teleport completes.
+
+--------------------------------------------------
+STANDARD VERSION WITH FAMILIAR
+--------------------------------------------------
+
+When a familiar anchor exists:
+
+Teleport to the familiar's established position.
+
+If the familiar is airborne:
+
+- Reappear in an airborne state.
+- Preserve appropriate aerial action restrictions.
+- Allow designated aerial follow-ups.
+
+If the familiar is near the ground:
+
+- Reappear grounded.
+- Apply ordinary teleport recovery.
+
+PROPERTIES:
+
+- Can reposition across significant distances.
+- Can change sides.
+- Can escape certain predictable approaches.
+- Cannot immediately attack during committed reappearance recovery.
+- Does not automatically provide a guaranteed mix-up.
+- Does not restore all aerial actions.
+- Has visible departure and arrival effects.
+
+--------------------------------------------------
+FEINT VERSION — 214[B]
+--------------------------------------------------
+
+They begin the disappearance animation.
+
+Their body becomes surrounded by black feathers.
+
+They briefly vanish.
+
+They reappear at their original location instead of traveling to the familiar.
+
+PROPERTIES:
+
+- Preserves the familiar.
+- Can bait defensive reactions.
+- Can alter opponent anti-air timing.
+- Has short but meaningful recovery.
+- Cannot be repeatedly looped without vulnerability.
+
+--------------------------------------------------
+NO FAMILIAR VERSION
+--------------------------------------------------
+
+If no familiar exists:
+
+Perform the stationary teleport feint.
+
+Do not teleport toward the opponent automatically.
+
+--------------------------------------------------
+AERIAL POSSESSION — j.214B
+--------------------------------------------------
+
+Available while airborne.
+
+Allows movement to a valid existing familiar anchor.
+
+PROPERTIES:
+
+- Can reposition from air to ground.
+- Can reposition from ground to air where supported.
+- Can alter aerial approach timing.
+- Preserves existing air-action consumption.
+- Limited to one ordinary teleport per airborne sequence.
+
+PURPOSE:
+
+One of the character's most creative abilities.
+
+It allows a player to establish a familiar through projectile placement and later use that familiar to alter their offensive or defensive positioning.
+
+==================================================
+24. SPECIAL MOVES — ARBITER SIGN
+==================================================
+
+--------------------------------------------------
+SPECIAL 05 — ARBITER SIGN: LOW
+--------------------------------------------------
+
+Input: 214C
+
+Type: Position-Based Low Supernatural Attack.
+Meter cost: None.
+
+ANIMATION:
+
+They gesture elegantly toward the opponent.
+
+A crimson magical sigil appears beneath the opponent's recorded position.
+
+A gigantic supernatural manifestation erupts from the ground.
+
+Dark branches, claws, and crimson energy briefly surround the affected area.
+
+PROPERTIES:
+
+- Hits low.
+- Must be blocked crouching.
+- Attacks a designated ground location.
+- Can threaten distant opponents.
+- Can trigger Stain Pop.
+- Can catch opponents walking backward.
+- Causes knockdown on qualifying hit.
+- Has visible startup.
+- Can be avoided through jumping or repositioning.
+
+PURPOSE:
+
+Provides a long-range low attack and a way to challenge passive standing defense.
+
+--------------------------------------------------
+SPECIAL 06 — ARBITER SIGN: OVERHEAD
+--------------------------------------------------
+
+Input: 214E
+
+Type: Position-Based Overhead Supernatural Attack.
+Meter cost: None.
+
+ANIMATION:
+
+They raise one hand above shoulder height.
+
+A large dark supernatural portal appears above the opponent's recorded position.
+
+A gigantic crimson claw-like manifestation descends.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Longer startup than the low version.
+- Large vertical visual effect.
+- Can trigger Stain Pop.
+- Can catch crouching defenders.
+- Strong counter-hit conversion.
+- Vulnerable to interruption.
+- Can be avoided through appropriate movement.
+
+PURPOSE:
+
+Creates long-range high/low pressure when combined with Arbiter Sign: Low.
+
+--------------------------------------------------
+TARGETING RULES
+--------------------------------------------------
+
+Both Arbiter Sign versions must record the opponent's intended game-space position during a defined startup frame.
+
+The attack must not follow the opponent indefinitely.
+
+Use a configured minimum and maximum targeting distance.
+
+The attack should remain avoidable through appropriate movement, attack interruption, or defensive recognition.
+
+When Stain State is active, either version can produce an extended offensive conversion.
+
+==================================================
+25. ADDITIONAL HYBRID SPECIAL MOVES
+==================================================
+
+The following attacks expand their moveset for our hybrid fighting game.
+
+--------------------------------------------------
+SPECIAL 07 — SCARLET THORN
+--------------------------------------------------
+
+Inputs:
+
+623A = Close eruption.
+623B = Medium eruption.
+623C = Heavy eruption.
+
+Type: Supernatural Anti-Air Special.
+
+ANIMATION:
+
+Several enormous crimson branches suddenly grow upward from a dark magical circle.
+
+Black feathers scatter around the rising formations.
+
+LIGHT VERSION:
+
+- Fast startup.
+- Short vertical reach.
+- Primarily targets nearby airborne opponents.
+- Upper-body protection during designated frames.
+
+MEDIUM VERSION:
+
+- Increased vertical coverage.
+- Launches opponents.
+- Strong anti-air conversion.
+
+HEAVY VERSION:
+
+- Multiple rising magical formations.
+- High damage.
+- Greater horizontal coverage.
+- Significant recovery.
+
+PROPERTIES:
+
+- Can trigger Stain Pop.
+- Useful during counter-hit conversions.
+- Cannot automatically defeat every grounded attack.
+- No ordinary unconditional full invulnerability.
+
+PURPOSE:
+
+Provides additional anti-air functionality against our roster's highly mobile aerial fighters.
+
+--------------------------------------------------
+SPECIAL 08 — GARDEN OF THORNS
+--------------------------------------------------
+
+Inputs:
+
+22A = Near placement.
+22B = Medium placement.
+22C = Far placement.
+
+Type: Delayed Grounded Magical Field.
+
+ANIMATION:
+
+A small crimson flower appears at the designated position.
+
+After a visible delay, several supernatural thorn-like energy formations emerge.
+
+PROPERTIES:
+
+- Delayed activation.
+- Small independent battlefield entity.
+- Hits mid.
+- Can interrupt predictable approaches.
+- Can trigger existing Stain State.
+- Cannot independently apply Stain.
+- Can create combo extensions.
+- Limited to one ordinary active field.
+
+Suggested active lifetime:
+
+180 frames.
+
+Suggested initial activation delay:
+
+40 frames.
+
+PURPOSE:
+
+Provides an additional setplay tool without replacing Grave Reaper or Unholy Diver.
+
+--------------------------------------------------
+SPECIAL 09 — FEATHERED RETREAT
+--------------------------------------------------
+
+Input: 421A
+
+Type: Short Supernatural Retreat.
+
+They briefly dissolve into black feathers and glide backward.
+
+PROPERTIES:
+
+- Short fixed displacement.
+- Brief upper-body evasion.
+- Vulnerable to low attacks.
+- Cannot automatically escape throws.
+- Preserves existing familiar position.
+- Moderate recovery.
+
+--------------------------------------------------
+SPECIAL 10 — SCARLET DANCE
+--------------------------------------------------
+
+Input: 421B
+
+Type: Advancing Supernatural Movement.
+
+They perform a graceful forward movement while surrounded by crimson energy ribbons.
+
+PROPERTIES:
+
+- Advances a fixed distance.
+- Can move through the opponent at appropriate spacing.
+- No automatic full invulnerability.
+- Visible movement trail.
+- Can transition into designated follow-ups.
+
+FOLLOW-UP A:
+
+A quick horizontal crimson energy attack.
+
+FOLLOW-UP B:
+
+An advancing low kick.
+
+FOLLOW-UP C:
+
+A committed overhead supernatural strike.
+
+NO FOLLOW-UP:
+
+Complete the movement and return to neutral after designated recovery.
+
+All attacking follow-ups can trigger Stain Pop.
+
+--------------------------------------------------
+SPECIAL 11 — CRIMSON FUNERAL
+--------------------------------------------------
+
+Input: 41236C
+
+Type: Massive Horizontal Supernatural Attack.
+
+ANIMATION:
+
+They extend one hand.
+
+The crimson manifestation grows into an enormous curved wave of supernatural energy.
+
+A large horizontal arc travels forward and dissipates into black feathers.
+
+PROPERTIES:
+
+- Long startup.
+- Exceptional horizontal coverage.
+- High damage.
+- Strong wall carry.
+- Powerful counter-hit reward.
+- Significant recovery.
+- Can trigger Stain Pop.
+- Useful as a heavy punish.
+
+--------------------------------------------------
+SPECIAL 12 — MIDNIGHT BLOOM
+--------------------------------------------------
+
+Input: 22E
+
+Type: Familiar Resource Interaction.
+
+When a familiar exists, the character causes it to transform into a brief stationary crimson flower-like effect.
+
+The flower blooms and creates a surrounding supernatural energy impact.
+
+PROPERTIES:
+
+- Requires a valid familiar anchor.
+- Consumes that familiar.
+- Produces a delayed localized attack.
+- Can trigger Stain Pop.
+- Cannot automatically reapply Stain.
+- Can create corner pressure.
+- Has a short recovery animation.
+
+PURPOSE:
+
+Allows the player to sacrifice teleport availability for immediate offensive setplay.
+
+==================================================
+26. EX SPECIAL MOVES
+==================================================
+
+All standard EX special attacks consume 25% universal super meter.
+
+--------------------------------------------------
+EX 01 — OVERDRIVE GRAVE REAPER
+--------------------------------------------------
+
+Input: 236A+C
+
+An enhanced supernatural skull projectile.
+
+PROPERTIES:
+
+- Larger projectile.
+- Increased durability.
+- Multiple hits.
+- Faster activation.
+- Increased damage.
+- Improved hitstun.
+- Creates an enhanced familiar anchor.
+- Can trigger existing Stain State.
+- Improved combo conversion.
+
+Airborne version:
+
+j.236A+C
+
+--------------------------------------------------
+EX 02 — OVERDRIVE UNHOLY DIVER
+--------------------------------------------------
+
+Input: 214A+C
+
+Two supernatural ravens emerge in sequence.
+
+One follows a horizontal path.
+
+The second follows the existing familiar where available.
+
+PROPERTIES:
+
+- Improved battlefield coverage.
+- Multiple delayed interactions.
+- Applies enhanced Stain duration.
+- Improved pressure.
+- Can support advanced familiar setups.
+
+The first raven may apply Stain.
+
+The second raven must not automatically consume and reapply Stain in an unlimited loop.
+
+Use a shared application group for the enhanced technique.
+
+--------------------------------------------------
+EX 03 — OVERDRIVE POSSESSION
+--------------------------------------------------
+
+Input: 214B+E
+
+An enhanced teleportation technique.
+
+PROPERTIES:
+
+- Faster disappearance.
+- Reduced reappearance recovery.
+- Brief designated invulnerability.
+- Can teleport to a valid enhanced anchor.
+- Can reposition while airborne.
+- Creates a temporary visual afterimage.
+- Cannot automatically guarantee a command throw.
+- Does not restore all air actions.
+
+--------------------------------------------------
+EX 04 — OVERDRIVE ARBITER SIGN
+--------------------------------------------------
+
+Input: 214C+E
+
+An enormous supernatural manifestation appears around the opponent's recorded position.
+
+PROPERTIES:
+
+- Multiple hits.
+- Large visual coverage.
+- Strong guard pressure.
+- Increased damage.
+- Launches on successful hit.
+- Can trigger Stain Pop.
+- Powerful corner conversion.
+
+The attack uses compatible guard properties.
+
+Do not create an unavoidable simultaneous low and overhead.
+
+--------------------------------------------------
+EX 05 — OVERDRIVE SCARLET THORN
+--------------------------------------------------
+
+Input: 623A+C
+
+A gigantic vertical eruption of crimson supernatural energy.
+
+PROPERTIES:
+
+- Invulnerable startup during designated frames.
+- Multiple hits.
+- Excellent vertical coverage.
+- High damage.
+- Launches opponents.
+- Can trigger Stain Pop.
+- Extremely punishable on block or whiff.
+
+PURPOSE:
+
+Their primary meter-dependent defensive reversal.
+
+--------------------------------------------------
+EX 06 — OVERDRIVE GARDEN OF THORNS
+--------------------------------------------------
+
+Input: 22A+C
+
+Several crimson flowers appear across a designated section of the battlefield.
+
+PROPERTIES:
+
+- Extended area coverage.
+- Multiple delayed impacts.
+- Increased hitstun.
+- Strong combo extension.
+- Improved corner pressure.
+- Limited lifetime.
+- Can trigger Stain once per eligible application.
+
+--------------------------------------------------
+EX 07 — OVERDRIVE SCARLET DANCE
+--------------------------------------------------
+
+Input: 421A+C
+
+An enhanced supernatural movement technique.
+
+PROPERTIES:
+
+- Faster movement.
+- Improved directional options.
+- Brief projectile protection.
+- Access to enhanced follow-ups.
+- Stronger combo conversion.
+- Cannot repeatedly cancel into itself.
+
+--------------------------------------------------
+EX 08 — ETERNAL FUNERAL
+--------------------------------------------------
+
+Input: 41236A+C
+
+An enhanced enormous horizontal crimson energy wave.
+
+PROPERTIES:
+
+- Increased damage.
+- Multiple hits.
+- Exceptional horizontal reach.
+- Wall bounce.
+- Can trigger Stain Pop.
+- Strong combo extension.
+- Significant wall damage.
+
+==================================================
+27. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — NOSTROVIA
+--------------------------------------------------
+
+Input: 236236A
+Cost: 50% universal super meter.
+
+Type: Independent Familiar Assault Super.
+
+This is one of their signature supernatural super attacks.
+
+ANIMATION:
+
+They gracefully raise one gloved hand.
+
+The battlefield darkens.
+
+Two large supernatural familiars emerge from glowing crimson and violet magical circles.
+
+Their wings spread outward.
+
+They exchange playful expressions.
+
+The character elegantly gestures toward the opponent.
+
+Both familiars rapidly travel across the battlefield, generating overlapping supernatural energy effects.
+
+The familiars perform a coordinated sequence of magical attacks before disappearing into black feathers and crimson particles.
+
+PROPERTIES:
+
+- Multiple hits.
+- Large horizontal coverage.
+- Independent traveling super entity.
+- Allows the character to move after designated recovery.
+- Can establish offensive pressure.
+- Strong corner carry.
+- Can apply Stain State.
+- Can leave the opponent stained after the final qualifying hit.
+- Can be blocked.
+- Can be Shielded under universal rules.
+- Strong setup potential.
+
+Suggested raw damage:
+
+20-27% of average health.
+
+PURPOSE:
+
+Provides an opportunity to establish overwhelming familiar-assisted pressure while applying Stain State.
+
+The player should be able to advance behind the familiar sequence after completing the designated recovery animation.
+
+IMPORTANT IMPLEMENTATION:
+
+Do not allow the familiars' repeated hits to automatically consume and reapply Stain indefinitely.
+
+The final eligible interaction should establish the intended remaining Stain State.
+
+--------------------------------------------------
+SUPER 02 — CALAMITY ONE
+--------------------------------------------------
+
+Input: 632146C
+Cost: 50% universal super meter.
+
+Type: Invulnerable Supernatural Reversal.
+
+ANIMATION:
+
+They calmly lower their head.
+
+Their crimson eyes illuminate.
+
+A gigantic supernatural magical circle appears beneath their feet.
+
+The ground becomes covered in supernatural crimson energy.
+
+A towering demonic manifestation erupts around them.
+
+Massive wings, curved energy formations, dark branches, claws, and glowing red supernatural shapes fill the immediate area.
+
+The final eruption produces an enormous crimson explosion of magical energy.
+
+The character gracefully returns to their ordinary stance.
+
+PROPERTIES:
+
+- Designated invulnerable startup.
+- Large surrounding attack coverage.
+- Excellent anti-air capability.
+- High damage.
+- Multiple hits.
+- Strong knockback.
+- Reliable defensive reversal when correctly timed.
+- Can convert from close-range combos.
+- Can consume Stain State once through configured interaction.
+- Significant recovery on block or whiff.
+
+Suggested raw damage:
+
+30-36% of average health.
+
+PURPOSE:
+
+Their strongest conventional defensive option.
+
+Provides a way to challenge opponents who overpower their close-range defense.
+
+--------------------------------------------------
+SUPER 03 — ETERNAL TWILIGHT
+--------------------------------------------------
+
+Input: 214214A
+Cost: 50% universal super meter.
+
+Type: Temporary Familiar Install.
+
+This is an additional hybrid-system adaptation.
+
+ANIMATION:
+
+They remove their hat and hold it in front of themselves.
+
+A flock of supernatural ravens emerges from the darkness inside it.
+
+Two enormous translucent wings appear behind their back.
+
+Their crimson eyes glow intensely.
+
+The two supernatural familiars appear on opposite sides of their body.
+
+DURATION:
+
+Approximately 480 simulation frames.
+
+Eight seconds at 60 FPS.
+
+ENHANCED PROPERTIES:
+
+- Maximum enhanced familiar anchors increased to two.
+- Improved Grave Reaper recovery.
+- Increased familiar lifetime.
+- Reduced Possession recovery.
+- Enhanced familiar command responsiveness.
+- Increased Stain duration.
+- Additional visual crimson energy effects.
+- Access to enhanced teleport destination selection.
+
+DUAL FAMILIAR SELECTION:
+
+214B:
+Teleport to the most recently established familiar.
+
+214[B]:
+Perform the ordinary teleport feint.
+
+214B followed by Forward:
+Select the farther eligible anchor.
+
+214B followed by Back:
+Select the nearer eligible anchor.
+
+Use explicit selection states and input timing.
+
+Avoid accidental automatic destination changes.
+
+RESTRICTIONS:
+
+- Stain does not become permanently active.
+- Stain Pop cannot trigger itself.
+- No infinite teleportation.
+- No unrestricted familiar creation.
+- No automatic armor.
+- No invulnerability outside designated movement frames.
+- Install cannot stack with itself.
+
+PURPOSE:
+
+Provides an advanced alternative to immediate damaging supers.
+
+Rewards players who master familiar positioning, delayed attacks, and supernatural movement.
+
+--------------------------------------------------
+SUPER 04 — GARDEN OF ETERNAL REST
+--------------------------------------------------
+
+Input: 236236C
+Cost: 50% universal super meter.
+
+Type: Persistent Battlefield Control Super.
+
+ANIMATION:
+
+The character raises their hand.
+
+Crimson flower petals begin falling.
+
+The battlefield gradually becomes covered in glowing supernatural floral patterns.
+
+Several enormous crimson flowers emerge across the ground.
+
+Dark branches and glowing energy formations attack in a sequence of predetermined waves.
+
+PROPERTIES:
+
+- Multiple delayed supernatural attacks.
+- Broad horizontal coverage.
+- Strong corner pressure.
+- Controls landing positions.
+- Can convert into grounded or aerial combos.
+- Can apply Stain on its final qualifying interaction.
+- Independent super entity group.
+- Limited duration.
+
+Suggested active duration:
+
+180 simulation frames.
+
+Approximately three seconds.
+
+All attacks use compatible guard properties.
+
+Do not create unavoidable simultaneous high/low pressure.
+
+==================================================
+28. ULTIMATE ATTACK
+==================================================
+
+--------------------------------------------------
+ULTIMATE — REQUIEM OF THE CRIMSON MOON
+--------------------------------------------------
+
+Input: 214214C
+Cost: 100% universal super meter.
+
+Type: Cinematic Supernatural Ultimate.
+
+This ultimate should communicate overwhelming supernatural power, elegance, melancholy, and beauty.
+
+ACTIVATION ANIMATION:
+
+The character slowly closes their eyes.
+
+The battlefield darkens.
+
+A single black feather falls toward the ground.
+
+They remove their top hat and hold it beside their body.
+
+A glowing crimson moon appears in the background.
+
+Both supernatural familiars emerge from enormous magical circles.
+
+The raven lands on their extended hand.
+
+They open their eyes.
+
+Their eyes glow bright crimson.
+
+An enormous horizontal supernatural energy formation attempts to capture the opponent.
+
+If the initial attack connects, begin the cinematic sequence.
+
+==================================================
+CINEMATIC SEQUENCE
+==================================================
+
+The battlefield transforms into an enormous supernatural gothic garden beneath a crimson moon.
+
+The ground is covered with dark reflective water.
+
+Thousands of crimson roses emerge across the environment.
+
+Black feathers float upward instead of falling.
+
+The opponent becomes suspended within an enormous circular magical formation.
+
+The character walks gracefully toward them.
+
+Their shoes create small ripples across the reflective surface.
+
+Their two supernatural familiars appear beside them.
+
+The raven flies overhead.
+
+The character raises their hand.
+
+Several enormous crimson crescents appear throughout the sky.
+
+The crescents begin rotating around the opponent.
+
+The camera follows their movement.
+
+The entire garden becomes surrounded by gigantic black wings.
+
+Crimson roses open simultaneously.
+
+The character gently closes their hand.
+
+The supernatural formations collapse inward in a brilliant sequence of crimson and violet energy impacts.
+
+The final impact produces an enormous silhouette resembling a winged supernatural entity.
+
+The crimson moon fractures into thousands of glowing petals.
+
+The screen briefly becomes white.
+
+==================================================
+FINISHING ANIMATION
+==================================================
+
+The ordinary battlefield returns.
+
+The opponent crashes to the ground.
+
+The character calmly replaces their hat.
+
+The raven lands on their shoulder.
+
+One of the familiars presents them with a single crimson rose.
+
+They accept the rose with a gentle smile.
+
+The remaining magical particles gradually disappear.
+
+PROPERTIES:
+
+- Requires full universal super meter.
+- Initial attack is blockable.
+- Can be confirmed from eligible combo states.
+- Extremely high damage.
+- Bonus visual sequence when initiated against a stained opponent.
+- Uses an additional configured damage bonus against existing Stain State.
+- Consumes existing Stain State during successful cinematic capture.
+- Removes ordinary persistent magical entities upon successful activation.
+- Cannot be Roman Canceled after cinematic commitment.
+- Significant recovery when avoided.
+
+Suggested raw damage:
+
+Without Stain:
+42-47% of average health.
+
+With Stain:
+47-52% of average health.
+
+Apply normal combo scaling when used as a combo ender.
+
+Do not allow ordinary Stain Pop and the ultimate's special Stain bonus to activate simultaneously unless explicitly balanced.
+
+==================================================
+29. ADVANCED CHARACTER MECHANICS
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — STAIN CONVERSION
+--------------------------------------------------
+
+A successful Stain application changes the conversion potential of several ordinary attacks.
+
+Example without Stain:
+
+f.C
+> Grave Reaper
+> Return to neutral
+
+Example with Stain:
+
+f.C
+> Stain Pop
+> Forward Dash
+> c.C
+> 2C
+> Aerial Combo
+
+The delayed impact provides a brief opportunity to transition into a follow-up attack.
+
+The engine must allow appropriate movement and cancel timing while the delayed impact resolves.
+
+--------------------------------------------------
+MECHANIC 02 — STAIN PRESSURE
+--------------------------------------------------
+
+When an opponent blocks an eligible attack while stained, the additional magical impact produces extended block pressure.
+
+Example:
+
+Opponent is stained.
+> f.C is blocked.
+> Stain Pop is blocked.
+> Character advances.
+> Close-range strike or throw opportunity.
+
+Stain pressure should reward successful application.
+
+It must not bypass universal throw protection or create guaranteed unavoidable damage.
+
+--------------------------------------------------
+MECHANIC 03 — FAMILIAR POSITIONING
+--------------------------------------------------
+
+Different Grave Reaper trajectories establish different familiar positions.
+
+Grounded familiar:
+
+- Supports horizontal raven attacks.
+- Creates grounded teleport opportunities.
+- Supports delayed ground pressure.
+
+Elevated familiar:
+
+- Supports diagonal raven approaches.
+- Creates airborne teleport opportunities.
+- Controls aerial movement.
+- Allows creative jump-in positioning.
+
+Corner familiar:
+
+- Restricts retreat.
+- Supports side-switch opportunities.
+- Creates dangerous corner pressure.
+
+The familiar's location should be strategically meaningful.
+
+--------------------------------------------------
+MECHANIC 04 — TELEPORT FEINTS
+--------------------------------------------------
+
+Possession allows the player to either teleport to their familiar or imitate the opening animation and remain in place.
+
+This creates a psychological interaction.
+
+The opponent may:
+
+- Turn toward the expected destination.
+- Attempt an anti-air.
+- Challenge the original position.
+- Jump.
+- Remain defensive.
+
+The player can exploit predictions through delayed attacks, feints, and familiar repositioning.
+
+Teleportation should never produce an unavoidable automatic follow-up.
+
+--------------------------------------------------
+MECHANIC 05 — CHARGED PROJECTILE TIMING
+--------------------------------------------------
+
+The player can hold Grave Reaper to manipulate:
+
+- Attack timing.
+- Projectile size.
+- Projectile durability.
+- Familiar endpoint.
+- Opponent movement.
+- Anti-air timing.
+- Pressure gaps.
+
+The input parser must track the original projectile strength and charge level.
+
+Releasing the held button must activate only the intended prepared attack.
+
+--------------------------------------------------
+MECHANIC 06 — INDEPENDENT RAVEN ENTITY
+--------------------------------------------------
+
+The raven must operate independently after the character completes its summoning commitment.
+
+Required data:
+
+- Unique entity ID.
+- Owner ID.
+- Current position.
+- Intended familiar ID.
+- Destination.
+- Velocity.
+- Remaining lifetime.
+- Attack activation state.
+- Stain application eligibility.
+- Projectile interaction rules.
+- Hit registration.
+- Destruction state.
+
+The raven must not change its destination unpredictably when the original familiar expires.
+
+Capture a valid destination upon commitment.
+
+If the anchor disappears before commitment, fall back to the appropriate ordinary attack behavior.
+
+--------------------------------------------------
+MECHANIC 07 — DELAYED ATTACK RESOLUTION
+--------------------------------------------------
+
+Stain Pop must be implemented as a separate scheduled combat event.
+
+Required data:
+
+- Unique activation ID.
+- Owner ID.
+- Target ID.
+- Triggering move ID.
+- Scheduled activation frame.
+- Damage.
+- Hitstun.
+- Blockstun.
+- Launch properties.
+- Combo scaling contribution.
+- Visual effect state.
+
+Do not implement Stain Pop as an immediate second damage event attached to the triggering normal.
+
+The delay is an essential part of the character's gameplay.
+
+==================================================
+30. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+The character possesses extensive Reverse Beat access inspired by MBAACC.
+
+Eligible grounded attack chains include:
+
+5A > 5B > c.C
+2A > 2B > 2E
+5B > f.C
+5B > 3B
+3B > 4C
+c.C > 3B > 2C
+c.C > 5B > 2A
+5B > 2A
+2B > 5A
+3B > 5A
+c.C > 2C
+
+Eligible aerial chains include:
+
+j.A > j.B > j.C
+j.B > j.C > j.2C
+j.C > j.B > j.A
+j.6C > j.B
+j.C > j.E
+
+Apply ordinary Reverse Beat damage penalties.
+
+SPECIAL-CANCELABLE NORMALS:
+
+5A
+5B
+c.C
+f.C
+4C
+2A
+2B
+3B
+2C
+2E
+6A
+6B
+6C
+3C
+
+JUMP-CANCELABLE NORMALS:
+
+c.C on hit.
+2C on hit.
+3C on hit.
+Selected Stain-enhanced hits.
+j.A.
+j.B.
+j.C.
+
+RESTRICT UNRESTRAINED CANCELS FROM:
+
+- Fully charged Dust.
+- 4C after designated commitment.
+- 6C on whiff.
+- Heavy Scarlet Thorn.
+- Heavy Crimson Funeral.
+- Failed teleport recovery.
+- Committed cinematic supers.
+- Ultimate attack.
+
+STAIN INTERACTION:
+
+A Stain Pop may enable designated follow-up cancel windows.
+
+It must not automatically reset the entire normal-chain system.
+
+Track previously used normals and apply the existing combo reset rules.
+
+==================================================
+31. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allows:
+
+- Extended Stain conversions.
+- Delayed projectile pressure.
+- Grave Reaper recovery cancellation.
+- Familiar placement manipulation.
+- Teleport recovery cancellation where permitted.
+- Aerial combo extension.
+- Extended high/low pressure.
+- Corner conversions.
+
+Roman Cancel must not automatically:
+
+- Duplicate familiar anchors.
+- Refresh Stain duration.
+- Reapply consumed Stain.
+- Duplicate the raven.
+- Trigger a second Stain Pop.
+- Regenerate expired familiars.
+- Restore all airborne actions.
+
+SHIELD
+
+Input: D
+
+The character raises one gloved hand.
+
+A circular crimson magical barrier appears.
+
+Black feathers and small geometric symbols surround the barrier.
+
+SHIELD COUNTER
+
+They produce a compact outward crimson energy crescent.
+
+The attack provides strong pushback and restores a favorable neutral distance.
+
+BURST
+
+Input: A+D
+
+An enormous pair of supernatural wings emerges behind the character.
+
+Crimson magical energy and black feathers expand outward.
+
+The opponent is repelled.
+
+FAULTLESS DEFENSE
+
+A translucent gothic magical barrier surrounds the character.
+
+COUNTER-HIT EFFECTS
+
+Heavy counter hits should produce:
+
+- Crimson impact flashes.
+- Dramatic hitstop.
+- Black feathers.
+- Dark supernatural distortion.
+- Brief rose-petal effects.
+- Deep resonating audio.
+
+WALL BREAK
+
+High wall-damage attacks include:
+
+- 4C.
+- 6C.
+- Heavy Grave Reaper.
+- Crimson Funeral.
+- Enhanced Scarlet Thorn.
+- Calamity One.
+- Ultimate attack.
+
+==================================================
+32. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended design routes for our hybrid implementation.
+
+Validate startup frames, cancel windows, projectile travel, hitstun, gravity, and Stain timing.
+
+Do not treat untested routes as guaranteed combos.
+
+BASIC LIGHT CONFIRM:
+
+5A > 5A > 5B > 236A
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC KNOCKDOWN SETUP:
+
+2B > 2E > 236A
+
+BASIC MEDIUM CONFIRM:
+
+5B > 3B > 4C > 236A
+
+BASIC CLOSE CONFIRM:
+
+c.C > 3B > 4C > 236A
+
+BASIC LAUNCHER:
+
+5A > 5B > c.C > 2C
+
+BASIC AERIAL COMBO:
+
+2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+EXTENDED AERIAL COMBO:
+
+c.C
+> 2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Double Jump
+> j.B > j.C > j.E
+
+JUMP-IN COMBO:
+
+j.2C
+> c.C
+> 3B
+> 4C
+> Grave Reaper
+
+ANTI-AIR CONVERSION:
+
+CH 6A
+> Heavy Grave Reaper
+> Airborne Follow-Up
+
+HEAVY COUNTER-HIT COMBO:
+
+CH 6C
+> Wall Bounce
+> Forward Dash
+> c.C
+> 2C
+> Aerial Combo
+
+==================================================
+33. STAIN STATE COMBO STRUCTURES
+==================================================
+
+These routes require Stain State to already be active.
+
+--------------------------------------------------
+STAIN COMBO 01 — LONG-RANGE CONFIRM
+--------------------------------------------------
+
+f.C
+> Stain Pop
+> Forward Dash
+> c.C
+> 2C
+> Aerial Combo
+
+--------------------------------------------------
+STAIN COMBO 02 — LOW CONFIRM
+--------------------------------------------------
+
+3B
+> Stain Pop
+> 5B
+> c.C
+> 4C
+> Grave Reaper
+
+--------------------------------------------------
+STAIN COMBO 03 — LIGHT ATTACK CONVERSION
+--------------------------------------------------
+
+5A
+> Stain Pop
+> c.C
+> 2C
+> Jump Cancel
+> j.B
+> j.C
+> Air Throw
+
+--------------------------------------------------
+STAIN COMBO 04 — HEAVY COUNTER HIT
+--------------------------------------------------
+
+CH 4C
+> Stain Pop
+> 6C
+> Wall Bounce
+> Scarlet Thorn
+
+--------------------------------------------------
+STAIN COMBO 05 — OVERHEAD CONVERSION
+--------------------------------------------------
+
+Arbiter Sign: Overhead
+> Stain Pop
+> Forward Dash
+> 5B
+> c.C
+> 2C
+
+--------------------------------------------------
+STAIN COMBO 06 — LOW ARBITER
+--------------------------------------------------
+
+Arbiter Sign: Low
+> Stain Pop
+> Heavy Grave Reaper
+> Familiar Setup
+
+--------------------------------------------------
+STAIN COMBO 07 — PROJECTILE CONVERSION
+--------------------------------------------------
+
+Grave Reaper
+> Stain Pop
+> Forward Dash
+> f.C
+> Enhanced Grave Reaper
+
+--------------------------------------------------
+STAIN COMBO 08 — CORNER CONVERSION
+--------------------------------------------------
+
+c.C
+> Stain Pop
+> 4C
+> Heavy Grave Reaper
+> Wall Bounce
+> 5B
+> 2C
+> j.C
+> j.E
+
+--------------------------------------------------
+STAIN COMBO 09 — ROMAN CANCEL
+--------------------------------------------------
+
+f.C
+> Stain Pop
+> 6C
+> Red Roman Cancel
+> Forward Dash
+> c.C
+> 2C
+> Aerial Combo
+
+--------------------------------------------------
+STAIN COMBO 10 — SUPER CONVERSION
+--------------------------------------------------
+
+c.C
+> Stain Pop
+> 4C
+> 632146C
+
+==================================================
+34. FAMILIAR AND TELEPORT COMBOS
+==================================================
+
+--------------------------------------------------
+FAMILIAR SETUP 01
+--------------------------------------------------
+
+2B
+> 2E
+> Grave Reaper
+> Familiar Established
+> Unholy Diver
+
+This sequence establishes offensive positioning and Stain pressure.
+
+--------------------------------------------------
+FAMILIAR SETUP 02
+--------------------------------------------------
+
+Heavy Grave Reaper
+> Elevated Familiar Established
+> Possession
+> j.2C
+> Grounded Combo
+
+--------------------------------------------------
+FAMILIAR SETUP 03
+--------------------------------------------------
+
+Charged Grave Reaper
+> Unholy Diver
+> Opponent Stained
+> Teleport Feint
+> Long-Range Heavy Attack
+
+--------------------------------------------------
+FAMILIAR SETUP 04
+--------------------------------------------------
+
+Grounded Grave Reaper
+> Familiar Behind Opponent
+> Possession
+> Low Attack or Throw
+
+--------------------------------------------------
+FAMILIAR SETUP 05
+--------------------------------------------------
+
+Elevated Familiar
+> Unholy Diver
+> Forward Dash
+> Close-Range Pressure
+
+--------------------------------------------------
+FAMILIAR SETUP 06
+--------------------------------------------------
+
+Grave Reaper
+> Familiar Established
+> Garden of Thorns
+> Delayed Familiar Command
+> Stain Conversion
+
+--------------------------------------------------
+FAMILIAR SETUP 07
+--------------------------------------------------
+
+Nostrovia
+> Advance Behind Familiars
+> c.C
+> 3B
+> Stain Pop
+> Combo Extension
+
+Respect universal hitstun, blockstun, and throw protection.
+
+Some of these sequences are pressure setups rather than true combos.
+
+==================================================
+35. METERED COMBOS
+==================================================
+
+EX PROJECTILE COMBO:
+
+5B
+> c.C
+> 4C
+> 236A+C
+> Forward Dash
+> 2C
+> Aerial Combo
+
+EX STAIN COMBO:
+
+Opponent Stained
+> f.C
+> Stain Pop
+> 41236A+C
+> Wall Bounce
+> 623B
+
+EX ANTI-AIR COMBO:
+
+CH 6A
+> 623A+C
+> Red Roman Cancel
+> Air Dash
+> j.B
+> j.C
+> Air Throw
+
+NOSTROVIA COMBO:
+
+c.C
+> 3B
+> 4C
+> 236236A
+> Familiar Follow-Up
+
+CALAMITY COMBO:
+
+j.2C
+> c.C
+> 2C
+> 632146C
+
+ULTIMATE COMBO:
+
+CH 4C
+> Stain Pop
+> 6C
+> Wall Bounce
+> 214214C
+
+DIRECT STAIN ULTIMATE:
+
+Apply Stain State
+> Obtain a qualifying punish opportunity
+> 214214C
+
+The direct ultimate interaction should preserve the configured special Stain damage bonus.
+
+==================================================
+36. ADVANCED PRESSURE AND SETPLAY
+==================================================
+
+--------------------------------------------------
+SETPLAY 01 — THE CLASSIC STAIN LOOP
+--------------------------------------------------
+
+Grave Reaper
+> Familiar Established
+> Unholy Diver
+> Stain Applied
+> Long-Range Normal
+> Stain Pop
+> Grave Reaper
+
+This is the fundamental offensive loop of the character.
+
+Prevent it from becoming an unavoidable permanent blockstring.
+
+--------------------------------------------------
+SETPLAY 02 — HIGH/LOW ARBITER
+--------------------------------------------------
+
+Apply Stain State.
+
+Choose:
+
+214C = Low Arbiter Sign.
+
+OR
+
+214E = Overhead Arbiter Sign.
+
+Both produce strong conversions if the opponent fails to defend correctly.
+
+--------------------------------------------------
+SETPLAY 03 — TELEPORT CROSS-UP
+--------------------------------------------------
+
+Grave Reaper
+> Familiar Established Behind Opponent
+> Possession
+> Close Heavy or Low Kick
+
+Respect universal cross-up protection.
+
+--------------------------------------------------
+SETPLAY 04 — TELEPORT FEINT
+--------------------------------------------------
+
+Grave Reaper
+> Familiar Behind Opponent
+> Held Possession
+> Remain in Original Position
+> f.C
+
+Punish opponents attempting to attack the expected teleport destination.
+
+--------------------------------------------------
+SETPLAY 05 — ELEVATED TELEPORT
+--------------------------------------------------
+
+Heavy Grave Reaper
+> Elevated Familiar
+> Possession
+> j.2C
+
+OR
+
+Empty Landing
+> 2B
+
+--------------------------------------------------
+SETPLAY 06 — DELAYED RAVEN
+--------------------------------------------------
+
+Charged Grave Reaper
+> Delay
+> Unholy Diver
+> Advance Behind Raven
+
+--------------------------------------------------
+SETPLAY 07 — MID-RANGE FRAME TRAP
+--------------------------------------------------
+
+f.C
+> Delayed 4C
+> Grave Reaper
+
+--------------------------------------------------
+SETPLAY 08 — REVERSE BEAT RESET
+--------------------------------------------------
+
+c.C
+> 3B
+> 2A
+> Delay
+> Throw or Heavy Strike
+
+--------------------------------------------------
+SETPLAY 09 — STAIN THROW PRESSURE
+--------------------------------------------------
+
+Opponent Stained
+> Forward Throw
+> Grave Reaper Setup
+> Preserve Existing Stain
+> Next Eligible Strike
+
+--------------------------------------------------
+SETPLAY 10 — CORNER GARDEN
+--------------------------------------------------
+
+Hard Knockdown
+> Garden of Thorns
+> Grave Reaper
+> Unholy Diver
+> High/Low Pressure
+
+--------------------------------------------------
+SETPLAY 11 — FAMILIAR SACRIFICE
+--------------------------------------------------
+
+Grave Reaper
+> Familiar Established
+> Opponent Approaches Familiar
+> Midnight Bloom
+> Forward Dash
+> Combo Conversion
+
+--------------------------------------------------
+SETPLAY 12 — DOUBLE FAMILIAR INSTALL
+--------------------------------------------------
+
+Activate Eternal Twilight
+> Establish Grounded Familiar
+> Establish Elevated Familiar
+> Select Teleport Destination
+> Delayed Raven
+> Ambiguous Approach
+
+The opponent must retain opportunities to interrupt, block, reposition, or escape.
+
+==================================================
+37. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — ESTABLISH PREFERRED RANGE
+
+Begin the round by establishing mid-range control.
+
+Primary tools:
+
+- f.C.
+- 4C.
+- 3B.
+- Grave Reaper.
+- 6A.
+- 2C.
+
+Use enormous attack coverage to discourage careless approaches.
+
+PHASE 2 — ESTABLISH A FAMILIAR
+
+Use grounded or airborne Grave Reaper to create a familiar at an advantageous location.
+
+Choose the familiar's position based on the opponent's behavior.
+
+Grounded opponents:
+
+- Low or horizontal familiar positioning.
+
+Airborne opponents:
+
+- Elevated familiar positioning.
+
+Retreating opponents:
+
+- Extended charged projectile positioning.
+
+Aggressive opponents:
+
+- Nearby defensive familiar positioning.
+
+PHASE 3 — APPLY STAIN STATE
+
+Use Unholy Diver.
+
+Choose between:
+
+- Familiar-targeted raven.
+- Horizontal raven.
+- Airborne raven.
+- Enhanced double raven.
+- Nostrovia.
+
+Once Stain State is active, the opponent becomes vulnerable to significantly more rewarding conversions.
+
+PHASE 4 — EXPLOIT STAIN STATE
+
+Threaten:
+
+- Long-reaching physical attacks.
+- Low supernatural sweeps.
+- Overhead Arbiter Sign.
+- Low Arbiter Sign.
+- Projectile conversions.
+- Teleport mix-ups.
+- Delayed familiar attacks.
+
+PHASE 5 — CONVERT
+
+When Stain Pop activates, choose the appropriate follow-up.
+
+Options include:
+
+- Forward Dash.
+- Close heavy attack.
+- Launcher.
+- Aerial combo.
+- Wall bounce.
+- Enhanced special.
+- Super attack.
+- Additional familiar setup.
+
+PHASE 6 — RESET THE BATTLEFIELD
+
+After completing the combo:
+
+- Cause knockdown.
+- Establish another familiar.
+- Reapply Stain.
+- Reclaim mid-range spacing.
+- Create another offensive interaction.
+
+==================================================
+38. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST OUR SUPER-HEAVYWEIGHT GRAPPLER
+
+Use enormous physical reach and supernatural projectiles to maintain distance.
+
+Establish elevated teleportation opportunities.
+
+Avoid becoming predictable with horizontal projectiles.
+
+Remain extremely vulnerable if the grappler successfully enters command-grab range.
+
+AGAINST OUR BEAST SUMMONER
+
+Use enormous sweeping energy attacks to contest independent creature coverage.
+
+Use familiar placement to navigate dangerous battlefield positions.
+
+Use Stain conversions to punish lengthy summoning recovery.
+
+The beast summoner should possess superior simultaneous creature coverage.
+
+This character should possess more immediate physical reach and stronger status-effect conversions.
+
+AGAINST OUR SUPERNATURAL MARTIAL ARTIST
+
+Control horizontal approaches with extended normals.
+
+Use elevated Grave Reaper against aerial projectile approaches.
+
+Respect invincible reversals.
+
+Use Stain State to capitalize on the opponent's lower health.
+
+AGAINST OUR RESOURCE-BASED MARKSMAN
+
+Use supernatural projectiles, teleportation, and delayed raven attacks to interrupt targeting stability.
+
+Use familiar placement to create unexpected approach angles.
+
+Avoid remaining stationary against sustained precision pressure.
+
+AGAINST OUR CYBERNETIC NINJA
+
+Use 6A, 2C, elevated Grave Reaper, and Scarlet Thorn to control aerial movement.
+
+Vary projectile timing to challenge reflection.
+
+Use teleport feints to bait high-speed approaches.
+
+Their exceptional anti-air capability should be particularly valuable in this matchup.
+
+AGAINST OUR CYBERNETIC BRUISER
+
+Avoid unnecessarily feeding his defensive absorption resource.
+
+Use delayed attacks and teleportation to challenge predictable charged movement.
+
+Use low attacks against designated armored approaches where applicable.
+
+Respect his wall-collision damage and explosive mobility.
+
+AGAINST OUR TRANSFORMING MECHANICAL FIGHTER
+
+Use teleportation to reposition around defensive barriers.
+
+Use Stain State to challenge both ordinary and transformed defensive pressure.
+
+Avoid becoming trapped inside gravitational fields.
+
+Maintain range against the heavyweight transformed form.
+
+AGAINST OUR CHAOTIC TRAP SPECIALIST
+
+Use familiar placement to navigate trap formations.
+
+Use long-range normals to interrupt setup.
+
+Use elevated projectiles to control aerial approaches.
+
+The trap specialist should possess more simultaneous delayed battlefield entities.
+
+This character should possess stronger direct neutral attacks, teleportation, and individual Stain-based conversions.
+
+==================================================
+39. ANIMATION AND GAME FEEL
+==================================================
+
+IDLE ANIMATION
+
+- Upright stance.
+- Relaxed shoulders.
+- Elegant hand positioning.
+- Subtle head movement.
+- Long hair moving gently.
+- Flowing fabric panels.
+- Occasional hat adjustment.
+- Raven resting on the shoulder.
+- Brief supernatural particles.
+- Calm, confident smile.
+
+WALKING ANIMATION
+
+- Graceful, deliberate footsteps.
+- Upright posture.
+- Minimal unnecessary movement.
+- Smooth hip and shoulder movement.
+- Natural hair follow-through.
+- Flowing skirt and fabric panels.
+
+RUNNING ANIMATION
+
+- Smooth supernatural acceleration.
+- Clothing trailing behind the body.
+- Black feathers following movement.
+- Crimson energy particles.
+- Refined posture.
+
+JUMP ANIMATION
+
+- Controlled takeoff.
+- Elegant airborne posture.
+- Long hair following movement.
+- Soft landing.
+- Subtle feather effects.
+
+DOUBLE-JUMP ANIMATION
+
+- Brief supernatural wing manifestation.
+- Violet and crimson energy.
+- Black feathers scattering outward.
+- Graceful midair rotation.
+
+NORMAL ATTACK ANIMATION
+
+Their attacks should communicate:
+
+- Elegance.
+- Precision.
+- Wide sweeping movement.
+- Supernatural reach.
+- Controlled momentum.
+- Fluid transitions.
+- Dramatic energy arcs.
+- Graceful recovery.
+
+The character's physical movements should often be smaller than the supernatural energy attacks they generate.
+
+GRAVE REAPER ANIMATION
+
+- Controlled gesture.
+- Expanding crimson manifestation.
+- Supernatural skull formation.
+- Flowing energy release.
+- Familiar appearing at the endpoint.
+- Black feather particles.
+- Elegant return to neutral.
+
+UNHOLY DIVER ANIMATION
+
+- Raised gloved hand.
+- Raven materialization.
+- Large wing movement.
+- Crimson eye illumination.
+- Directed supernatural flight.
+- Feather trail.
+- Distinct Stain application effect.
+
+POSSESSION ANIMATION
+
+- Body dissolves into feathers.
+- Hat briefly suspended.
+- Crimson magical distortion.
+- Familiar location illuminates.
+- Character reforms.
+- Clothing settles naturally.
+
+ARBITER SIGN ANIMATION
+
+Low version:
+
+- Ground sigil.
+- Crimson supernatural eruption.
+- Dark branches and claws.
+- Distinct low visual indicator.
+
+Overhead version:
+
+- Elevated supernatural portal.
+- Giant descending manifestation.
+- Dark wings and crimson energy.
+- Distinct overhead visual indicator.
+
+STAIN POP ANIMATION
+
+- Supernatural marking contracts.
+- Brief crimson flash.
+- Additional curved magical impact.
+- Small burst of black feathers.
+- Clear secondary hit feedback.
+- Distinct sound cue.
+
+DAMAGE ANIMATION
+
+- Restrained reactions to light attacks.
+- Dramatic clothing and hair movement.
+- Crimson energy disruption.
+- Supernatural feather dispersion.
+- Graceful but physically convincing knockback.
+
+DEFEAT ANIMATION
+
+Their supernatural manifestation gradually dissolves.
+
+The raven flies toward them.
+
+They lower themselves onto one knee.
+
+Their hat falls beside them.
+
+A small familiar approaches.
+
+They look at it with a gentle expression before the scene concludes.
+
+==================================================
+40. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield initially contains a small flock of black ravens.
+
+A glowing crimson rose emerges from the ground.
+
+A supernatural circle appears around it.
+
+The character materializes from a flowing collection of black feathers.
+
+They retrieve their hat from the air and place it upon their head.
+
+The raven lands on their shoulder.
+
+They smile politely toward the opponent.
+
+They summon their crimson manifestation and assume their fighting stance.
+
+VICTORY ANIMATION 01
+
+They dismiss their crimson manifestation.
+
+They retrieve a small teacup and calmly take a sip.
+
+One of the familiars appears beside them.
+
+They offer the familiar a small pastry.
+
+VICTORY ANIMATION 02
+
+A black raven lands on their extended hand.
+
+They gently stroke its feathers.
+
+The raven disappears into supernatural particles.
+
+They adjust their hat and turn away.
+
+VICTORY ANIMATION 03
+
+Both supernatural familiars appear.
+
+One presents them with a bouquet of crimson roses.
+
+They accept the bouquet with a warm smile.
+
+They briefly congratulate the opponent for providing an interesting encounter.
+
+VICTORY ANIMATION 04
+
+They sit on a temporarily manifested gothic garden bench.
+
+A book appears in their hands.
+
+They begin reading while the two familiars quietly settle beside them.
+
+SPECIAL ULTIMATE VICTORY
+
+If the opponent is defeated by Requiem of the Crimson Moon:
+
+Retain the supernatural gothic garden.
+
+The crimson moon remains visible.
+
+The raven lands on their shoulder.
+
+The character walks slowly through the roses.
+
+The camera pulls back as black feathers drift across the scene.
+
+==================================================
+41. SOUND DESIGN
+==================================================
+
+VOICE DIRECTION
+
+- Smooth.
+- Refined.
+- Mature.
+- Androgynous.
+- Calm.
+- Gentle.
+- Controlled.
+- Occasionally playful.
+- Exceptionally authoritative during supernatural attacks.
+
+NORMAL ATTACK SOUNDS
+
+- Flowing air displacement.
+- Supernatural energy arcs.
+- Elegant metallic resonance.
+- Deep impact sounds.
+- Soft fabric movement.
+
+CRIMSON ENERGY SOUNDS
+
+- Liquid-like supernatural resonance.
+- Crystalline magical impacts.
+- Deep gothic ambience.
+- Low-frequency energy pulses.
+- Brief reverberating echoes.
+
+FAMILIAR SOUNDS
+
+- Small wing movements.
+- Supernatural vocalizations.
+- Dark magical chimes.
+- Soft hovering effects.
+- Distinct activation and disappearance sounds.
+
+RAVEN SOUNDS
+
+- Wing flapping.
+- Raven calls.
+- Feather movement.
+- Sharp supernatural attack sound.
+- Distinct Stain application cue.
+
+TELEPORTATION SOUNDS
+
+- Reversed air movement.
+- Scattering feathers.
+- Spatial distortion.
+- Brief supernatural chime.
+- Elegant reappearance effect.
+
+STAIN STATE SOUNDS
+
+- Distinct application sound.
+- Subtle supernatural pulsing.
+- Clear expiration sound.
+- Strong secondary impact sound when consumed.
+
+SUPER ATTACK SOUNDS
+
+- Deep gothic orchestral accents.
+- Supernatural choir.
+- Resonating magical circles.
+- Large wing movements.
+- Dark energy eruptions.
+- Refined vocal declarations.
+
+ULTIMATE ATTACK SOUNDS
+
+- Sudden environmental silence.
+- Single falling feather.
+- Distant raven call.
+- Low supernatural choir.
+- Increasing orchestral intensity.
+- Crystalline magical impacts.
+- Enormous final supernatural eruption.
+- Gentle fading ambience.
+
+Use configurable sound intensity, screen shake, and flashing effects.
+
+==================================================
+42. USER INTERFACE REQUIREMENTS
+==================================================
+
+STAIN STATE INDICATOR
+
+Display a distinct status indicator near the affected opponent's health bar.
+
+The indicator should contain:
+
+- Crimson supernatural symbol.
+- Remaining status duration.
+- Pulsing effect when approaching expiration.
+- Distinct activation animation.
+- Distinct consumption animation.
+
+The opponent's body should also possess a visible but unobtrusive crimson and violet aura while stained.
+
+FAMILIAR INDICATOR
+
+Display:
+
+- Whether an ordinary familiar is active.
+- Familiar remaining lifetime.
+- Familiar location indicator where appropriate.
+- Enhanced anchor availability.
+- Selected teleport destination during the install.
+
+ETERNAL TWILIGHT INDICATOR
+
+Display:
+
+- Remaining install duration.
+- Number of active familiar anchors.
+- Additional teleport destination information.
+- Expiration warning.
+
+TRAINING MODE INFORMATION
+
+Allow the player to inspect:
+
+- Current Stain State.
+- Remaining Stain duration.
+- Stain Pop eligibility.
+- Scheduled Stain Pop activation frame.
+- Current familiar position.
+- Current familiar lifetime.
+- Current raven destination.
+- Grave Reaper charge level.
+- Available teleport destinations.
+- Current air-action availability.
+- Current cancel windows.
+- Current combo scaling.
+- Input history.
+- Active independent entity information.
+
+==================================================
+43. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Forward Walk
+4                Backward Walk
+2                Crouch
+66               Forward Dash
+A+B              Forward Dash Shortcut
+44               Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Jump
+27/28/29         Super Jump
+Air 7/8/9        Double Jump
+Air 66           Forward Air Dash
+Air 44           Backward Air Dash
+j.22             Fast Fall
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Courteous Touch
+5B               Elegant Kick
+c.C              Crimson Ascension
+f.C              Reaper's Reach
+4C               Crimson Harvest
+5E               Blood Moon
+5[E]             Full Blood Moon
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Lowered Touch
+2B               Low Courtesy
+3B               Low Crimson Crescent
+2C               Grave Ascension
+2E               Final Rest
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A               Raven's Rebuke
+6B               Elegant Advance
+6C               Reaper's Procession
+4B               Graceful Retreat
+3C               Crimson Uprising
+6E               Familiar Command
+4E               Familiar Recall
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Airborne Touch
+j.B              Floating Kick
+j.C              Midnight Crescent
+j.2C             Falling Reaper
+j.E              Spiral of Thorns
+j.6C             Scarlet Horizon
+
+THROWS
+--------------------------------------------------
+
+6+B+C            An Elegant Farewell
+4+B+C            A Change of Perspective
+j.6+B+C          Forward Fallen Angel
+j.4+B+C          Backward Fallen Angel
+
+GRAVE REAPER
+--------------------------------------------------
+
+236A             Grounded Grave Reaper
+236B             Angled Grave Reaper
+236C             Ascending Grave Reaper
+
+236[A]           Charged Grounded Grave Reaper
+236[B]           Charged Angled Grave Reaper
+236[C]           Charged Ascending Grave Reaper
+
+AERIAL GRAVE REAPER
+--------------------------------------------------
+
+j.236A           Downward Grave Reaper
+j.236B           Horizontal Grave Reaper
+j.236C           Extended Grave Reaper
+
+j.236[A]         Charged Downward Grave Reaper
+j.236[B]         Charged Horizontal Grave Reaper
+j.236[C]         Charged Extended Grave Reaper
+
+UNHOLY DIVER
+--------------------------------------------------
+
+214A             Familiar-Targeted Raven
+214[A]           Horizontal Raven
+j.214A           Airborne Raven
+
+POSSESSION
+--------------------------------------------------
+
+214B             Teleport to Familiar
+214[B]           Teleport Feint
+j.214B           Airborne Teleport
+j.214[B]         Airborne Teleport Feint
+
+ARBITER SIGN
+--------------------------------------------------
+
+214C             Low Arbiter Sign
+214E             Overhead Arbiter Sign
+
+ADDITIONAL SPECIAL MOVES
+--------------------------------------------------
+
+623A             Light Scarlet Thorn
+623B             Medium Scarlet Thorn
+623C             Heavy Scarlet Thorn
+
+22A              Near Garden of Thorns
+22B              Medium Garden of Thorns
+22C              Far Garden of Thorns
+
+421A             Feathered Retreat
+421B             Scarlet Dance
+41236C           Crimson Funeral
+22E              Midnight Bloom
+
+SCARLET DANCE FOLLOW-UPS
+--------------------------------------------------
+
+A                Horizontal Energy Strike
+B                Low Kick
+C                Overhead Energy Strike
+No Input         Empty Movement
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C           Overdrive Grave Reaper
+j.236A+C         Aerial Overdrive Grave Reaper
+214A+C           Overdrive Unholy Diver
+214B+E           Overdrive Possession
+214C+E           Overdrive Arbiter Sign
+623A+C           Overdrive Scarlet Thorn
+22A+C            Overdrive Garden of Thorns
+421A+C           Overdrive Scarlet Dance
+41236A+C         Eternal Funeral
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236A          Nostrovia
+632146C          Calamity One
+214214A          Eternal Twilight
+236236C          Garden of Eternal Rest
+
+ULTIMATE — 100% METER
+--------------------------------------------------
+
+214214C          Requiem of the Crimson Moon
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D                Shield
+2D               Low Shield
+j.D              Air Shield
+A+D              Burst
+A+B+C            Roman Cancel
+B+C              Throw
+
+==================================================
+44. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+Implement deterministic command recognition.
+
+Recommended priority:
+
+1. Legal universal defensive overrides.
+2. Completed ultimate motions.
+3. Completed super motions.
+4. Completed EX motions.
+5. Explicit teleport destination selection.
+6. Scarlet Dance follow-ups.
+7. Familiar-specific commands.
+8. Half-circle specials.
+9. Dragon-punch specials.
+10. Quarter-circle specials.
+11. Double-down specials.
+12. Universal button combinations.
+13. Directional normals.
+14. Proximity normals.
+15. Ordinary normals.
+
+INPUT CONFLICTS TO SOLVE
+
+236A must activate Grave Reaper.
+
+623A must activate Scarlet Thorn.
+
+Walking forward into a projectile motion must not automatically cause an unintended anti-air special.
+
+214A must activate Unholy Diver.
+
+Holding A during 214A must select the horizontal raven variant.
+
+214B must activate Possession.
+
+Holding B during 214B must select the teleport feint.
+
+The input parser must distinguish a tap from a hold before committing to an irreversible teleport destination.
+
+214C must activate low Arbiter Sign.
+
+214E must activate overhead Arbiter Sign.
+
+214C+E must activate enhanced Arbiter Sign.
+
+214B+E must activate enhanced Possession.
+
+The enhanced commands must consume their constituent buttons without activating additional ordinary attacks.
+
+41236C must activate Crimson Funeral.
+
+236C must remain Heavy Grave Reaper.
+
+632146C must activate Calamity One.
+
+22E must activate Midnight Bloom when a familiar is available.
+
+2E must activate Sweep.
+
+5E must activate Dust.
+
+6E must activate Familiar Command.
+
+4E must activate Familiar Recall.
+
+If a character-specific familiar command is unavailable, provide clear feedback without accidentally activating Dust.
+
+All charged actions must track press duration and release state independently.
+
+Do not consume universal meter until the parser commits to a legal action.
+
+==================================================
+45. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support:
+
+- Temporary opponent status effects.
+- Status application on hit or conventional block.
+- Delayed secondary attack scheduling.
+- Independent supernatural projectiles.
+- Familiar anchor entities.
+- Multiple familiar anchor states.
+- Familiar replacement.
+- Position-based teleportation.
+- Airborne teleportation.
+- Teleport feints.
+- Dynamic projectile charge levels.
+- Variable projectile trajectories.
+- Position-based low attacks.
+- Position-based overhead attacks.
+- Independent raven movement.
+- Delayed magical fields.
+- Enhanced familiar installs.
+- Stain-dependent combo conversions.
+- Persistent entity ownership.
+- Cinematic attack interactions.
+
+Every familiar, projectile, raven, and delayed supernatural attack must possess a unique activation ID.
+
+Use deterministic game simulation.
+
+Scheduled Stain Pop attacks must execute exactly once.
+
+The engine must distinguish:
+
+- Applying Stain.
+- Refreshing Stain.
+- Triggering Stain.
+- Consuming Stain.
+- Expiring Stain.
+- Resolving the delayed Stain Pop.
+
+Do not represent all of these operations through a single uncontrolled Boolean variable.
+
+Maintain explicit status data and scheduled event information.
+
+==================================================
+46. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Before implementing this character, inspect our existing project architecture, combat engine, animation systems, character configuration, input parser, collision systems, and resource management.
+
+Preserve all existing working functionality.
+
+Every move requires:
+
+- Move name.
+- Input command.
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Ground bounce.
+- Wall bounce.
+- Wall damage.
+- Projectile durability.
+- Entity lifetime.
+- Familiar placement.
+- Stain application eligibility.
+- Stain trigger eligibility.
+- Stain Pop delay.
+- Invulnerability.
+- Movement properties.
+- Cancel windows.
+- Resource costs.
+- Counter-hit properties.
+- Damage scaling.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+
+Use a consistent 60 FPS combat simulation unless our existing game establishes another standard.
+
+Keep all gameplay values configurable.
+
+Avoid hardcoding the entire combat engine around this character.
+
+The character must be fully playable, selectable by either player, compatible with the existing roster, and functional in mirror matches.
+
+==================================================
+47. BALANCING AND ANTI-INFINITE REQUIREMENTS
+==================================================
+
+Implement safeguards against:
+
+- Permanent Stain State.
+- Unlimited Stain reapplication.
+- Recursive Stain Pop activation.
+- Multiple Stain Pops from a single status.
+- Infinite Stain-based hitstun.
+- Permanent block pressure.
+- Unlimited familiar creation.
+- Familiar duplication through Roman Cancel.
+- Infinite teleportation.
+- Teleportation restoring exhausted aerial actions.
+- Unlimited airborne projectile stalling.
+- Repeated ground bounces.
+- Infinite Reverse Beat sequences.
+- Unavoidable simultaneous overhead and low attacks.
+- Unavoidable simultaneous left/right attacks.
+- Unlimited enhanced familiar duration.
+- Delayed attacks activating after their legal expiration.
+- Projectiles interacting with the wrong familiar during mirror matches.
+
+Stain State should make the character considerably more threatening.
+
+However, the opponent must retain legitimate counterplay.
+
+The opponent should be capable of:
+
+- Avoiding the raven.
+- Using appropriate defensive mechanics against Stain application.
+- Interrupting familiar establishment.
+- Avoiding delayed Arbiter Sign attacks.
+- Challenging teleport recovery.
+- Predicting teleport feints.
+- Punishing missed heavy attacks.
+- Using Burst during eligible combos.
+- Escaping pressure through proper defensive decisions.
+
+Do not balance this character by removing Stain State or familiar positioning.
+
+Balance them through status duration, projectile commitment, recovery, combo scaling, and defensive interaction.
+
+==================================================
+48. VALIDATION CHECKLIST
+==================================================
+
+Before considering this character complete, verify:
+
+- Every standing normal functions.
+- Every crouching normal functions.
+- Every command normal functions.
+- Every aerial normal functions.
+- Every throw functions.
+- Every Grave Reaper trajectory functions.
+- Charged Grave Reaper functions.
+- Airborne Grave Reaper functions.
+- Familiar placement corresponds to projectile behavior.
+- Familiar replacement works correctly.
+- Familiar expiration works correctly.
+- Familiar recall works correctly.
+- Familiar Command works correctly.
+- Midnight Bloom consumes the correct familiar.
+- Unholy Diver targets the correct familiar.
+- Held Unholy Diver travels horizontally.
+- Unholy Diver applies Stain correctly.
+- Possession teleports to the correct destination.
+- Possession feint preserves the original position.
+- Airborne teleportation preserves air-action restrictions.
+- Low Arbiter Sign is blocked crouching.
+- Overhead Arbiter Sign is blocked standing.
+- Stain State applies correctly on eligible interactions.
+- Stain State expires correctly.
+- Stain State can be refreshed.
+- Stain State is consumed exactly once.
+- Stain Pop executes at the correct scheduled frame.
+- Stain Pop cannot recursively activate itself.
+- Multiple hits cannot consume the same Stain twice.
+- Stain Pop contributes to combo scaling.
+- Every EX special consumes the appropriate meter.
+- Nostrovia functions correctly.
+- Calamity One functions correctly.
+- Eternal Twilight supports two valid anchors.
+- Eternal Twilight expires correctly.
+- Garden of Eternal Rest expires correctly.
+- The ultimate cinematic functions correctly.
+- Roman Cancel does not duplicate entities.
+- Reverse Beat restrictions function correctly.
+- Shield interacts correctly with supernatural attacks.
+- Burst interacts correctly with delayed status attacks.
+- No infinite combos exist.
+- No permanent blockstrings exist.
+- The character functions while facing either direction.
+- Mirror matches maintain correct familiar ownership.
+- The character interacts correctly with every existing fighter.
+- The command list matches the actual implementation.
+
+Report any incomplete or unverified features accurately.
+
+==================================================
+49. CORE BALANCE PHILOSOPHY
+==================================================
+
+This character's greatest strength is their ability to turn positional advantage into supernatural offensive advantage.
+
+Their ordinary attacks should possess exceptional reach.
+
+Their familiars should create positioning opportunities.
+
+Their raven should establish Stain State.
+
+Their Stain State should turn ordinary successful interactions into significantly more rewarding offensive sequences.
+
+PRESERVE THEIR STRENGTHS:
+
+- Enormous supernatural attack range.
+- Exceptional mid-range neutral.
+- Strong aerial attack coverage.
+- Reliable anti-air attacks.
+- Variable projectile trajectories.
+- Familiar positioning.
+- Position-based teleportation.
+- Teleport feints.
+- Delayed Stain conversions.
+- High/low supernatural pressure.
+- Strong counter-hit damage.
+- Excellent corner control.
+- Elegant movement.
+- Creative offensive expression.
+
+PRESERVE THEIR WEAKNESSES:
+
+- Below-average close-range scrambling.
+- Committed heavy attacks.
+- Vulnerability during projectile establishment.
+- Limited meterless defensive reversals.
+- Dependence on familiar positioning.
+- Reduced offensive reward without Stain.
+- Vulnerability to highly mobile opponents.
+- Predictable recovery when teleportation is misused.
+- Significant commitment during long-range high/low attacks.
+
+Do not turn this character into a conventional projectile-only zoner.
+
+Do not make them dependent on managing dozens of creatures.
+
+Their defining gameplay identity is the relationship between their physical reach, supernatural familiar, and Stain State.
+
+==================================================
+50. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel elegant, composed, powerful, and strategically creative.
+
+They should possess the ability to control considerable portions of the battlefield through graceful physical attacks and supernatural manifestations.
+
+Their gameplay should reward intelligent positioning more than constant aggression.
+
+Their ordinary attacks should feel refined and deliberate.
+
+Their supernatural attacks should feel enormous, beautiful, and intimidating.
+
+Their movement should feel graceful.
+
+Their familiars should feel alive.
+
+Their Stain State should create constant psychological pressure.
+
+Their teleportation should reward prediction and setup.
+
+Their ultimate should feel like a beautiful supernatural nightmare.
+
+Their fundamental gameplay loop is:
+
+ESTABLISH MID-RANGE CONTROL
+        ↓
+USE LONG-REACHING NORMALS
+        ↓
+RELEASE GRAVE REAPER
+        ↓
+ESTABLISH FAMILIAR POSITION
+        ↓
+USE UNHOLY DIVER
+        ↓
+APPLY STAIN STATE
+        ↓
+THREATEN EXTENDED NORMALS
+OR
+HIGH/LOW SUPERNATURAL ATTACKS
+OR
+TELEPORTATION MIX-UPS
+        ↓
+TRIGGER STAIN POP
+        ↓
+CONVERT INTO COMBO OR PRESSURE
+        ↓
+CREATE KNOCKDOWN
+        ↓
+REESTABLISH FAMILIAR
+        ↓
+REPEAT
+
+An inexperienced player should immediately appreciate the enormous attack range, graceful animations, supernatural projectiles, and powerful anti-air attacks.
+
+An experienced player should be capable of combining:
+
+- Grave Reaper charge timing.
+- Familiar positioning.
+- Stain application.
+- Delayed Stain Pop conversions.
+- Raven trajectory manipulation.
+- Teleport feints.
+- Airborne teleportation.
+- High/low Arbiter Sign pressure.
+- Reverse Beat.
+- Roman Cancels.
+- Enhanced familiar installs.
+- Independent supernatural attacks.
+- Precise corner positioning.
+
+An expert player should appear capable of controlling the entire pace of a match through seemingly effortless movements.
+
+Make their appearance elegant.
+
+Make their personality sophisticated.
+
+Make their supernatural abilities visually beautiful.
+
+Make their attack range intimidating.
+
+Make Stain State mechanically meaningful.
+
+Make their familiar interactions strategically deep.
+
+Make their teleportation expressive.
+
+Make their defensive weaknesses consequential.
+
+Make their ultimate unforgettable.
+
+Above all, preserve their identity as an elegant supernatural individual who has discovered the beauty of peaceful existence while retaining extraordinary destructive power.
+
+Proceed with implementing this character into our existing fighting game using this specification.

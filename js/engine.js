@@ -1,0 +1,274 @@
+/* ============================================================================
+   engine.js -- move data for the universal combat system (docs/combat-spec.md).
+   Characters are written in frames at 60 FPS; this turns them into the moves
+   the fight runs (timed in seconds), fills in the universal moves a character
+   doesn't define, and checks a character for mistakes (validate).
+
+   A character (roster.js):
+     name, title, role, hue, quote, look (whose body to build, default: its key),
+     stance (the idle stance and pose set: katana, sword, fists, staff, ...),
+     hp (1000 is standard), defMod (damage taken ×, 1 is standard),
+     archetype, strengths, weaknesses (text, shown in the move list),
+     ai: { style: 'rush' | 'zone' | 'grapple' | 'all' },
+     move: movement. walk, back (walk back speed), dash: 'run' | 'step' | 'none',
+       runV, dashV, backdash: 'hop' | 'flip' | 'blink' | 'none', jump (take-off
+       speed), jumpX (sideways speed), grav, jumps (total, the ground jump included:
+       2 = one double jump), airdash (how many per jump), airBack (back air dash
+       too), superJump (false to forbid), guard: 'normal' | 'strong'.
+     moves: { id: move, ... }
+     assist, chase, chases: the assist and its chases (unchanged from before).
+     resource: { name, max, start, regen, pause } an optional unique gauge (regen: frames per unit,
+       paused in hit/blockstun and for `pause` frames after a spend).
+     beasts: { key: creature } independent creatures a 'summon' move lets loose (game.js "creatures"):
+       name, model (beasts.js kind, or a group: [[kind, dx, dy, dz], ...]), path ('line' | 'dive' |
+       'charge' | 'crawl' | 'hound' | 'burrow' | 'pit'), at: [x, y] (where it appears, from the body),
+       emerge (frames before it acts), speed (m/s), vy, rise: [vx, vy] and climb (frames) (a dive's climb),
+       hover (frames it waits), wait (frames), hold: { btn, max } (it waits while the summon's button
+       stays held), place (metres ahead: a burrow), delay (frames before it erupts), act (active frames),
+       leap: { at, t } (a hound's leap: within `at` metres, over `t` frames), box: { w, y0, y1 } (hitbox:
+       half-width, height band from its position), hp (hits it takes), life (frames), gap (frames
+       between hits), cmd (6E commands it while it waits), keep (stays when the summoner is hit before
+       it commits), free (not a projectile: a decoy or anchor that never hits on its own), hit: a move (dmg,
+       lv, guard, hits, onHit, ...: compiled like any move).
+     Creatures are projectiles: the projectile rule (game.js projMove) lets a fighter have one unresolved
+     projectile at a time, whatever its kind.
+     size: { h, w } body size against a standard fighter (1, 1): height scales the
+       hurtbox, width the hurtbox, pushbox and the reach of throws at them. move also
+       takes pre (jump start-up frames), land (landing frames after a jump), bd: { vx,
+       vy, inv, dur } (a custom backdash: speeds, invulnerable frames, total frames),
+       heavy (big landings and footsteps), gait ('walk' | 'stomp' | 'prowl': how the legs move when
+       walking; game.js GAIT), step (metres a walking step covers; the legs cycle with the ground covered).
+     techniques: [{ name, cmd, desc }] notes for the move list (kara cancels, ...).
+
+   A move (all times in frames):
+     name, cmd: '236A' or a list of commands (see input.js), kind: 'normal' |
+       'command' | 'special' | 'ex' | 'super' | 'throw' | 'dust' (set from the
+       command when left out).
+     st, ac, rc: startup, active, recovery frames. hits: hits spread over ac.
+     dmg (per hit), chip (× dmg on block), lv (attack level 0-4), hitstun,
+       blockstun, hitstop (frames, override the level's).
+     guard: 'mid' | 'high' | 'low' | 'unblockable'. airOK: false = ground normals
+       that can't be air-blocked without Faultless Defense (the default for ground
+       normals).
+     reach, yLo, yHi (hitbox: forward reach and height band, in metres from the
+       feet), back (hits behind), both (both sides).
+     inv: { strike, throw, air, upper, proj: [from, to] } invulnerable frames (or inv: n
+       for frames 1-n, strike and throw; upper: air attacks and high-reaching hits).
+       lowProfile: [from, to]. armor: { hits, from, to, lows (false: a low breaks
+       through), dmg (damage taken ×, 1 by default: armour doesn't negate damage) }.
+       Throws, command grabs, Overdrives, Bursts, armorBreak moves and the hit after
+       the last armoured one go through.
+     onHit: what a hit does: kd: 'soft' | 'hard' (knockdown), launch: [vx, vy],
+       gb (ground bounce), wb (wall bounce), ws (wall splat), crumple (frames),
+       state ('launch' | 'lift' | 'down' | 'reel': the chase states), pull, push,
+       untech (frames), otg (hits a downed rival). onCH: the same, on a counter
+       hit. bigCH: dramatic counter-hit slowdown.
+     push (pushback), pro (initial proration), fpro (forced proration, each use),
+       wallDmg.
+     cancel: { chain, sp, su, jc, dc } (chain, sp, su: true | false | [ids]; jc: 'hit' |
+       'contact'), chainIn: false (nothing chains into it), rapid: n (repeats itself).
+     cost, gain (Tension), ultimate (100 Tension, outranks every other command),
+       fallback: id (an EX pressed without the Tension does this instead, never a
+       throw), type: 'hit' | 'shot' | 'drop' | 'trap' | 'blink' | 'counter' | 'buff' |
+       'grab' | 'reflect' (sends shots back on its active frames) | 'summon' (lets loose `beast`, from the
+       character's beasts; a resource cost is paid when it appears) | 'command' (sends the waiting creatures
+       that answer it) | 'recall' (takes back the creatures that haven't struck yet) | 'brake' (slides to a
+       stop), proj ('barrier': tall, slow, hits multi times, eats shots), speed, life,
+       n, gap, multi: { hits, gap } (projectiles),
+       lunge, vx, rise, dive, hop (movement), leap: { at, vx, vy } (a jump during
+       start-up; active until landing, then landRc frames), stopOnHit (a lunge stops
+       on contact), airHop (rise a little when an air move comes out), quake: { speed,
+       life } (a ground shockwave: unblockable, grounded rivals only, knocks down, no
+       damage), airOnly (only connects with airborne rivals), capture (a hit-grab: holds
+       them for the hit), ext: { len, from, to } (the hurtbox reaches forward on those
+       frames), stretch: { len, max, limb } (the limb extends len metres on the active frames, up
+       to max on contact; visual only; its gap filled with the character's stretchLook: the contact rule's answer to a long reach),
+       hipsIn (metres the hips may slide forward on contact; visual only), by ('legR' | 'legL' | 'armR' | 'armL' | 'head' |
+       'body': the striking limb contact is measured from; visual only), guardDmg (guard gauge taken on block), noRC (no Roman Cancel out of it once
+       it lands), scene ('buster' | 'skyfall' | 'apocalypse': a grab's cinematic), grabAir
+       (grabs airborne rivals only), grabY: [lo, hi], comboGrab (grabs rivals in hitstun),
+       range (a throw's reach), fd: { onBlock, onHit } (shown frame data, for moves whose
+       advantage depends on travel), follow: [ids] (follow-ups, window
+       fwin: [from, to]), only: 'follow', stance, toStance, hold: { btn, max,
+       lv2, at2 }, kara (frames its start-up can be cancelled into specials), karaInto:
+       [ids] (which), karaPush (m/s forward the special inherits through its start-up),
+       airOnce (true, or a name shared by several moves: once a jump, until landing), blinkInv (seconds a blink
+       leaves them invulnerable; 0.12 by default),
+       swallow (a press whose move can't be done for want of a creature or resource is used up, with a
+       pop-up saying why, rather than becoming another move), need: 'command' | 'recall' (a creature it can
+       act on), cancel.free: [ids] (cancels into these after its start-up, contact or not),
+       charge (frames a [4]6 command needs), neg (negative edge), flash (superflash; on for supers),
+       cine (a cinematic scene), wind, pose, alt (animation), fx, arc (slash
+       colour), shake, sfx, ai: ['poke', 'antiair', 'launcher', 'ender',
+       'reversal', 'zoning', 'mixup', 'approach'].
+   ========================================================================== */
+import { parseCmd, fr } from './input.js';
+
+// attack levels (frames): hitstop, blockstun, hitstun, air untech time, counter-hit bonuses, pushback
+export const LEVELS = [
+  { hs: 9, bs: 9, ht: 12, ut: 12, chHs: 0, chHt: 2, push: 0.12 },
+  { hs: 10, bs: 11, ht: 14, ut: 14, chHs: 2, chHt: 4, push: 0.15 },
+  { hs: 11, bs: 13, ht: 16, ut: 16, chHs: 4, chHt: 8, push: 0.2 },
+  { hs: 13, bs: 16, ht: 19, ut: 18, chHs: 8, chHt: 12, push: 0.28 },
+  { hs: 15, bs: 18, ht: 21, ut: 20, chHs: 12, chHt: 16, push: 0.36 },
+];
+// damage scaling and the infinite safeguards
+export const SCALE = { floor: 0.2, perHit: 0.07, after: 2, repeat: 0.8, rb: 0.9, rbStun: 0.85, rc: 0.8, ch: 1.1, autoTech: 8 };
+// Tension: costs and gains (gains per hit unless "per second")
+export const TENSION = { rc: 50, super: 50, ex: 25, shieldBs: 25, fd: 12, hit: 3, special: 5, blocked: 1.5, guard: 1, taken: 1, forward: 2.4, positive: 2, positiveT: 10 };
+// universal timings (frames)
+export const UNI = {
+  throwRange: 0.95, throwSt: 2, throwAc: 2, throwRc: 25, techWin: 9, throwProt: 6,
+  shieldAc: 10, shieldRc: 16, shieldWin: 15, fdBs: 2, fdPush: 1.6,
+  prox: 1.25, upgrade: 3, buffer: 9, homing: 24, chargeDust: 20,
+  rcFreeze: 14, rcSlow: { red: 42, purple: 18, blue: 48, yellow: 0 }, rcRadius: 3.6,
+  burstSt: 10, burstAc: 4, burstRc: 34, burstRange: 2.3, superFlash: 24,
+};
+export const STRENGTH = { A: 1, B: 2, C: 3, E: 4 };
+// the spec's command priority: system, follow-ups, (ultimates), EX, Overdrives, specials (command grabs, charge
+// and motions by their motion's score), throws, command normals, normals
+const KIND_ORDER = { system: 1000, follow: 900, ex: 850, super: 800, special: 600, throw: 500, shield: 400, dust: 150, command: 200, normal: 100 };
+
+// a character's universal moves, built from how they hold themselves (their stance) when they don't
+// define their own
+function universal(d) {
+  const r = d.reach || 1.15, fist = ['fists', 'tanto'].includes(d.stance);
+  return {
+    throw: { name: 'Throw', cmd: ['B+C', '6B+C'], kind: 'throw', st: UNI.throwSt, ac: UNI.throwAc, rc: UNI.throwRc, dmg: 80, lv: 3, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [6, 4.5], state: 'reel' }, ai: ['mixup'] },
+    backThrow: { name: 'Back throw', cmd: '4B+C', kind: 'throw', st: UNI.throwSt, ac: UNI.throwAc, rc: UNI.throwRc, dmg: 80, lv: 3, wind: 'collar', pose: 'collar', behind: true, onHit: { kd: 'hard', launch: [5, 4.5], state: 'reel' } },
+    airThrow: { name: 'Air throw', cmd: 'j.B+C', kind: 'throw', st: UNI.throwSt, ac: UNI.throwAc, rc: 20, dmg: 75, lv: 3, wind: 'leap', pose: 'chop', airThrow: true, onHit: { kd: 'hard', launch: [1.5, -9] } },
+    dust: { name: 'Dust', cmd: '5E', kind: 'dust', st: 22, ac: 4, rc: 24, dmg: 60, lv: 3, guard: 'high', reach: r + 0.2, wind: 'raise', pose: fist ? 'kick' : 'chop', hold: { btn: 'E', max: UNI.chargeDust, lv2: UNI.chargeDust }, homing: true, cancel: { chain: false, sp: false, su: true }, onHit: { launch: [0, 13], untech: 60, state: 'launch' }, onCharged: { guardCrush: true, onHit: { launch: [0, 14], untech: 70, state: 'launch' } }, ai: ['mixup'], shake: 0.2 },
+    sweep: { name: 'Sweep', cmd: '2E', kind: 'dust', st: 12, ac: 4, rc: 22, dmg: 55, lv: 3, guard: 'low', reach: r + 0.3, yHi: 0.8, wind: 'crouch', pose: fist ? 'palmLow' : 'low', cancel: { chain: false, sp: true, su: true }, onHit: { kd: 'hard', state: 'down' }, ai: ['ender', 'poke'] },
+    airDust: { name: 'Air dust', cmd: 'j.E', kind: 'dust', st: 14, ac: 5, rc: 18, dmg: 55, lv: 3, guard: 'high', reach: r + 0.1, yLo: -0.9, yHi: 1.3, wind: 'leap', pose: fist ? 'kick' : 'chop', cancel: { chain: false, sp: true, su: true }, onHit: { gb: true, state: 'down' }, ai: ['ender'] },
+    shield: { name: 'Shield', cmd: ['5D', '6D', '2D', '3D', 'j.D'], kind: 'shield', type: 'shield', st: 1, ac: UNI.shieldAc, rc: UNI.shieldRc, wind: 'bash', pose: 'bash', cancel: { chain: false, sp: false, su: false } },
+    shieldCounter: { name: 'Shield counter', cmd: 'D', kind: 'special', only: 'shield', st: 6, ac: 4, rc: 20, dmg: 50, lv: 3, inv: 8, reach: r + 0.25, wind: 'charge', pose: fist ? 'palmUp' : 'slashOut', onHit: { launch: [3, 6.5], state: 'lift' }, cancel: { chain: false, sp: true, su: true, jc: 'hit' } },
+  };
+}
+
+// one move's data to the fight's move: seconds, defaults by kind, the parsed commands
+function compileMove(id, s, d) {
+  const cmds = (Array.isArray(s.cmd) ? s.cmd : [s.cmd]).filter(Boolean).map(parseCmd);
+  if (s.charge) for (const c of cmds) if (c.motion && c.motion.type === 'charge') c.motion = { ...c.motion, need: s.charge };
+  const c0 = cmds[0] || {};
+  const air = !!c0.air;
+  let kind = s.kind;
+  if (!kind && s.only === 'follow') kind = 'special';
+  if (!kind) {
+    if (c0.btns && c0.btns.length > 1 && c0.btns.includes('B') && c0.btns.includes('C') && !c0.motion) kind = 'throw';
+    else if (c0.motion) kind = c0.btns.length > 1 ? 'ex' : 'special';
+    else if (c0.btns && c0.btns[0] === 'E') kind = 'dust';
+    else if (c0.dir && ![5, 2].includes(c0.dir) && !air) kind = 'command';
+    else kind = 'normal';
+  }
+  const btn = c0.btns ? c0.btns[c0.btns.length - 1] : 'A';
+  const normalish = kind === 'normal' || kind === 'command' || kind === 'dust';
+  const lv = s.lv ?? (normalish ? Math.min(4, (STRENGTH[btn] || 1) - 1 + (kind === 'dust' ? 0 : 0)) : 3);
+  const L = LEVELS[Math.max(0, Math.min(4, lv))];
+  const cancel = {
+    chain: normalish && kind !== 'dust', sp: normalish, su: true, jc: false, dc: false,
+    ...(kind === 'special' || kind === 'ex' ? { chain: false, sp: false } : {}),
+    ...(kind === 'super' || kind === 'throw' ? { chain: false, sp: false, su: false } : {}),
+    ...(s.cancel || {}),
+  };
+  const guard = s.guard || 'mid';
+  const m = {
+    ...s, id, cmds, kind, air, btn, lv, L, v2: true, pts: true,
+    st: fr(s.st ?? s.startup ?? 6), ac: fr(s.ac ?? s.active ?? 3), rc: fr(s.rc ?? s.recovery ?? 10),
+    stF: s.st ?? s.startup ?? 6, acF: s.ac ?? s.active ?? 3, rcF: s.rc ?? s.recovery ?? 10,
+    dmg: s.dmg ?? 0, hits: s.hits || 1,
+    chip: s.chip ?? (kind === 'super' ? 0.25 : kind === 'special' || kind === 'ex' ? 0.12 : 0),
+    hitstunF: s.hitstun ?? L.ht, blockstunF: s.blockstun ?? L.bs, hitstopF: s.hitstop ?? L.hs,
+    push: s.push ?? L.push, reach: s.reach ?? (d.reach || 1.15),
+    low: guard === 'low', oh: guard === 'high', unblock: guard === 'unblockable',
+    airOK: s.airOK ?? !(normalish && !air),
+    special: kind === 'special' || kind === 'ex' || kind === 'super',
+    heavy: lv >= 3, cancel, pose: s.pose, wind: s.wind, arcCol: s.arc,
+    cost: s.cost ?? (s.ultimate ? 100 : kind === 'super' ? TENSION.super : kind === 'ex' ? TENSION.ex : 0),
+    flash: s.flash ?? kind === 'super',
+    score: (KIND_ORDER[s.only === 'follow' ? 'follow' : kind] || 100) + Math.max(0, ...cmds.map(c => c.score)) + (c0.prox ? 25 : 0) + (c0.dir && c0.dir !== 5 ? 10 : 0) + (s.stance ? 300 : 0) + (s.ultimate ? 400 : 0),
+  };
+  if (typeof s.inv === 'number') m.invW = { strike: [1, s.inv], throw: [1, s.inv] };
+  else if (s.inv) m.invW = s.inv;
+  delete m.inv;
+  if (s.armor) m.armorW = typeof s.armor === 'number' ? { hits: s.armor, from: 1, to: m.stF + m.acF, lows: true, dmg: 1 } : { hits: 1, from: 1, to: m.stF + m.acF, lows: true, dmg: 1, ...s.armor };
+  delete m.armor;
+  if (m.type === 'shot' && !m.proj) m.proj = 'orb';
+  return m;
+}
+
+// a character, ready to fight: every move compiled, the universal ones filled in
+export function compileChar(key, d) {
+  const U = universal(d), src = { ...U, ...(d.moves || {}) };
+  // a character who maps something else onto a universal command drops that universal move
+  for (const [u, um] of Object.entries(U)) {
+    if (d.moves && d.moves[u]) continue;
+    const ucmds = new Set([].concat(um.cmd));
+    const clash = Object.entries(d.moves || {}).some(([, m]) => [].concat(m.cmd || []).some(c => ucmds.has(c)));
+    if (clash && u !== 'shield') delete src[u];
+  }
+  if (d.noUniversal) for (const u of d.noUniversal) delete src[u];
+  const moves = {};
+  for (const [id, s] of Object.entries(src)) moves[id] = compileMove(id, s, d);
+  const list = Object.values(moves).sort((a, b) => b.score - a.score);
+  // the creatures: each one's hit is a move like any other (levels, stun, scaling), never pressed
+  const beasts = {};
+  for (const [k, b] of Object.entries(d.beasts || {})) beasts[k] = { ...b, key: k, m: compileMove(k + '~hit', { kind: 'special', name: b.name, ...(b.hit || {}), cmd: null }, d) };
+  // the move whose start-up can be kara cancelled into specials (a character has at most one)
+  const kara = list.find(m => m.kara && m.karaInto) || null;
+  return { key, moves, list, kara, beasts };
+}
+
+// frame advantage when the first active frame connects (hitstop freezes both, so it doesn't count)
+export function frameData(m) {
+  const total = m.stF + m.acF + m.rcF, after = m.acF - 1 + m.rcF;
+  const hs = m.onHit && (m.onHit.kd || m.onHit.launch || m.onHit.gb || m.onHit.crumple) ? null : m.hitstunF - after;
+  const o = { startup: m.stF, active: m.acF, recovery: m.rcF, total, onHit: hs, onBlock: m.unblock || m.kind === 'throw' || m.type === 'grab' ? null : m.blockstunF - after };
+  // a leap, a shot or a long dash: the advantage depends on where it connects, so the data says it
+  if (m.fd) { if ('onBlock' in m.fd) o.onBlock = m.fd.onBlock; if ('onHit' in m.fd) o.onHit = m.fd.onHit; }
+  if (m.type === 'reflect' || m.type === 'brake' || m.type === 'shot') { if (!m.fd || !('onBlock' in m.fd)) o.onBlock = m.type === 'shot' ? o.onBlock : null; }
+  return o;
+}
+
+// chords the system keeps for itself (a move can only use them if it is the universal one)
+const RESERVED = { 'A+B': 'Dash', 'B+C': 'Throw', 'A+B+C': 'Roman Cancel', 'A+D': 'Burst' };
+const IS_UNI = new Set(['throw', 'backThrow', 'airThrow', 'airBackThrow', 'dust', 'sweep', 'airDust', 'shield', 'shieldCounter']);
+// a character's mistakes: commands that don't parse, two moves on one command, chords the system uses,
+// follow-ups and chains that point nowhere, moves that can never be done
+export function validate(key, d) {
+  const errors = [], warnings = [];
+  let C;
+  try { C = compileChar(key, d); } catch (e) { return { errors: [String(e.message || e)], warnings }; }
+  const seen = new Map(), parents = {};
+  for (const m of C.list) for (const f of [].concat(m.follow || [])) (parents[f] = parents[f] || []).push(m.id);
+  for (const m of C.list) {
+    for (const c of m.cmds) {
+      const btns = c.btns.slice().sort().join('+');
+      if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion) errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
+      // follow-ups only clash with follow-ups of the same move
+      const ctx = m.only === 'follow' ? (parents[m.id] || []).sort().join(',') : m.only || '';
+      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || ''].join('|');
+      if (seen.has(sig) && seen.get(sig) !== m.id) errors.push(`${m.id} and ${seen.get(sig)} share the command ${c.raw}`);
+      seen.set(sig, m.id);
+      if (c.btns.some(b => !'ABCDE'.includes(b))) errors.push(`${m.id}: ${c.raw} uses a button that doesn't exist`);
+    }
+    for (const f of [].concat(m.follow || [])) if (!C.moves[f]) errors.push(`${m.id}: follow-up ${f} doesn't exist`);
+    if (Array.isArray(m.cancel.chain)) for (const f of m.cancel.chain) if (!C.moves[f]) errors.push(`${m.id}: chains into ${f}, which doesn't exist`);
+    if (m.only === 'follow' && !C.list.some(x => [].concat(x.follow || []).includes(m.id))) errors.push(`${m.id} is a follow-up that nothing leads to`);
+    for (const k of [].concat(m.karaInto || [])) { if (!C.moves[k]) errors.push(`${m.id}: kara into ${k}, which doesn't exist`); else if (!C.moves[k].special && C.moves[k].type !== 'grab') errors.push(`${m.id}: kara into ${k}, which isn't a special`); }
+    if (m.karaInto && !m.kara) errors.push(`${m.id}: karaInto without a kara window`);
+    if (m.fallback && !C.moves[m.fallback]) errors.push(`${m.id}: fallback ${m.fallback} doesn't exist`);
+    if (m.type === 'summon' && !(C.beasts && C.beasts[m.beast])) errors.push(`${m.id}: summons ${m.beast}, which isn't in beasts`);
+    for (const k of ['sp', 'su']) if (Array.isArray(m.cancel[k])) for (const f of m.cancel[k]) if (!C.moves[f]) errors.push(`${m.id}: cancels into ${f}, which doesn't exist`);
+    if (m.charge && !m.cmds.some(c => c.motion && c.motion.type === 'charge')) warnings.push(`${m.id}: charge frames on a move with no charge command`);
+    if (m.ultimate && m.cost !== 100) warnings.push(`${m.id}: an ultimate that doesn't cost 100`);
+    if (!m.cmds.length) errors.push(`${m.id} has no command`);
+    if (m.cost < 0 || m.cost > 100) errors.push(`${m.id}: cost ${m.cost} is outside 0-100`);
+    if (m.stF < 1) errors.push(`${m.id}: startup must be at least 1 frame`);
+    if ((m.type || 'hit') === 'hit' && m.kind !== 'shield' && !m.dmg) warnings.push(`${m.id} does no damage`);
+  }
+  for (const b of Object.values(C.beasts || {})) {
+    if (!b.box) errors.push(`beast ${b.key}: no hitbox (box)`);
+    if (!b.m.dmg && b.path !== 'none') warnings.push(`beast ${b.key} does no damage`);
+  }
+  return { errors, warnings, C };
+}

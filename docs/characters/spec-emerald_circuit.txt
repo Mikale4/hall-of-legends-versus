@@ -1,0 +1,4213 @@
+I want you to implement a new cybernetic ninja character into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is an extraordinarily agile cybernetic martial artist who combines advanced technology, traditional ninja-inspired movement, supernatural spiritual energy, precise physical attacks, and extreme aerial mobility.
+
+His gameplay revolves around rapidly changing positions, overwhelming opponents through speed, redirecting supernatural projectiles, exploiting openings, and chaining offensive movements together.
+
+He should be one of the fastest and most mobile characters on the entire roster.
+
+His fighting style combines:
+
+- High-speed rushdown.
+- Aerial mobility.
+- Double jumping.
+- Wall climbing.
+- Wall jumping.
+- Projectile harassment.
+- Projectile deflection.
+- Rapid directional movement.
+- Dash-through attacks.
+- Conditional movement resets.
+- Cross-up pressure.
+- Technical combo extensions.
+- Cybernetic transformations.
+- Spiritual energy attacks.
+- A temporary offensive install.
+
+This character should reward mechanical execution, intelligent positioning, precise timing, rapid decision-making, and creative movement.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: EMERALD_CIRCUIT
+
+Gender: Male
+Species: Cybernetically enhanced human
+Apparent Age: Young to middle-aged adult
+Height: Approximately 173 cm
+Build: Lean, athletic, and cybernetically augmented
+
+Primary Archetype: High-Mobility Rushdown
+Secondary Archetype: Aerial Specialist
+Tertiary Archetype: Technical Reset Character
+
+Fighting Style:
+
+A combination of acrobatic martial arts, cybernetic movement, supernatural energy projections, rapid close-range attacks, and spiritual manifestation.
+
+Primary Strengths:
+
+- Exceptional movement speed.
+- Exceptional aerial mobility.
+- Double jumping.
+- Wall interaction.
+- Rapid approach options.
+- Multiple attack trajectories.
+- Projectile reflection.
+- High-speed cross-ups.
+- Strong combo conversion.
+- Conditional movement resets.
+- Strong corner escape options.
+- Powerful install transformation.
+- Excellent offensive momentum.
+- Exceptional skill expression.
+
+Primary Weaknesses:
+
+- Below-average health.
+- Low individual attack damage.
+- Limited conventional defensive reversals.
+- Dependence on movement.
+- Vulnerability when movement resources are exhausted.
+- Predictable consequences for poorly timed approaches.
+- Limited sustained long-range control.
+- High execution requirements.
+- Difficulty against opponents with superior anti-air coverage.
+
+Difficulty: Advanced
+Skill Ceiling: Extremely High
+
+This character should feel incredibly fast, fluid, precise, and responsive.
+
+An inexperienced player should immediately appreciate his mobility.
+
+An experienced player should be capable of chaining movement abilities, aerial normals, projectile pressure, reflection mechanics, and dash resets into elaborate offensive sequences.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+He possesses a lean, athletic cybernetic physique designed for extreme agility.
+
+- Moderate shoulder width.
+- Narrow waist.
+- Defined athletic torso.
+- Long muscular legs.
+- Compact upper-body musculature.
+- Articulated mechanical fingers.
+- Reinforced cybernetic joints.
+- Lightweight appearance.
+- Low center of gravity.
+- Flexible martial arts posture.
+
+He should appear physically capable without resembling a heavyweight fighter.
+
+His silhouette should communicate speed, precision, discipline, and advanced technology.
+
+CYBERNETIC BODY
+
+A substantial portion of his body has been replaced by advanced cybernetic components.
+
+His mechanical anatomy incorporates:
+
+- White and silver armor plating.
+- Dark gray internal components.
+- Black flexible joint surfaces.
+- Reinforced shoulder sections.
+- Segmented abdominal plating.
+- Mechanical forearms.
+- Cybernetic thighs.
+- Articulated lower legs.
+- Reinforced feet.
+- Exposed synthetic musculature.
+- Glowing emerald energy channels.
+
+The armor should fit closely against his body and preserve an athletic humanoid silhouette.
+
+His body should appear capable of extreme flexibility.
+
+HELMET
+
+His head is concealed beneath a sleek cybernetic helmet.
+
+The helmet features:
+
+- Smooth white or silver armor.
+- Dark metallic surfaces.
+- Angular cheek plates.
+- Narrow horizontal glowing visor.
+- Streamlined forehead plating.
+- Reinforced jaw.
+- Small mechanical ventilation details.
+- Sharp but elegant geometry.
+- Minimal exposed facial anatomy.
+
+The helmet should communicate a fusion of futuristic engineering and traditional ninja-inspired aesthetics.
+
+VISOR
+
+The visor is one of his most important recognizable visual elements.
+
+- Bright emerald-green illumination.
+- Narrow horizontal shape.
+- Increased brightness during powerful attacks.
+- Brief flickering when taking significant damage.
+- Strong reflections during cinematic sequences.
+
+His emotional state should primarily be communicated through body language and subtle changes in visor illumination.
+
+HEADBAND AND FABRIC
+
+He wears a dark fabric headband or scarf integrated into his helmet and neck area.
+
+The fabric extends behind him in several flowing sections.
+
+The fabric should:
+
+- Respond to acceleration.
+- Trail behind rapid movement.
+- Follow aerial rotations.
+- React naturally to landings.
+- Flow dramatically during transformation sequences.
+
+ARMOR DETAILS
+
+His armor features subtle decorative elements influenced by traditional Japanese visual design.
+
+- Angular geometric markings.
+- Emerald spiritual symbols.
+- Dark segmented plating.
+- Small metallic accents.
+- Minimalist decorative patterns.
+- Contrasting smooth and textured surfaces.
+
+SPIRITUAL ENERGY
+
+His supernatural energy manifests as bright emerald-green light.
+
+During stronger attacks, this energy forms:
+
+- Luminous arcs.
+- Circular energy patterns.
+- Brief dragon silhouettes.
+- Flowing spiritual ribbons.
+- Green electrical particles.
+- Translucent afterimages.
+- Distorted air.
+
+ENERGY PROJECTIONS
+
+His cybernetic systems can manifest several fictional energy constructs used exclusively within the game's combat system.
+
+These include:
+
+- Small rotating triangular energy projections.
+- Short-range luminous attack arcs.
+- Extended spiritual attack trails.
+- A large emerald energy manifestation during his ultimate.
+
+The physical attacks and energy effects should integrate naturally with his acrobatic body movements.
+
+COLOR PALETTE
+
+Primary armor: Pearl white
+Secondary armor: Silver
+Internal body: Gunmetal gray
+Flexible joints: Matte black
+Visor: Emerald green
+Energy channels: Neon green
+Fabric: Charcoal black
+Spiritual energy: Emerald and white
+Ultimate energy: Bright green and golden-white
+
+==================================================
+3. PERSONALITY
+==================================================
+
+He is a disciplined cybernetic warrior who has undergone a profound personal transformation.
+
+He was once impulsive, reckless, arrogant, and emotionally unstable.
+
+Following a traumatic transformation that replaced much of his human body, he struggled to accept his new existence.
+
+Through meditation, mentorship, spiritual training, and self-reflection, he eventually learned to reconcile his humanity with his cybernetic body.
+
+His current personality is:
+
+- Calm.
+- Disciplined.
+- Respectful.
+- Compassionate.
+- Introspective.
+- Humble.
+- Patient.
+- Spiritually aware.
+- Quietly confident.
+- Occasionally playful.
+
+He possesses tremendous respect for life.
+
+He does not consider his cybernetic body a limitation.
+
+He views it as another part of his existence.
+
+He fights with extraordinary determination while maintaining emotional control.
+
+His dialogue should frequently concern:
+
+- Balance.
+- Acceptance.
+- Discipline.
+- Harmony.
+- Spiritual growth.
+- Inner strength.
+- The relationship between humanity and technology.
+- Overcoming personal limitations.
+
+His voice should be calm and masculine with a subtle electronic resonance.
+
+During ordinary combat, he speaks in short, controlled phrases.
+
+During powerful supernatural techniques, his voice becomes considerably more forceful.
+
+==================================================
+4. GAMEPLAY IDENTITY
+==================================================
+
+This character is a high-mobility rushdown specialist who can rapidly transition between grounded combat, aerial offense, projectile harassment, defensive reflection, and movement-based mix-ups.
+
+His primary objective is to remain difficult to predict.
+
+He should rarely remain stationary during active offense.
+
+His gameplay revolves around:
+
+- Approaching from multiple angles.
+- Controlling aerial positioning.
+- Manipulating jump trajectories.
+- Throwing supernatural energy projections.
+- Punishing predictable projectiles.
+- Reflecting incoming supernatural attacks.
+- Crossing through opponents.
+- Resetting movement abilities.
+- Converting stray hits into extended combos.
+- Creating ambiguous landing situations.
+- Establishing overwhelming install pressure.
+
+He should remain capable of functioning at medium range.
+
+However, his strongest gameplay occurs when he can continuously move around the opponent and force rapid defensive decisions.
+
+Unlike conventional rushdown characters, his greatest strength is the ability to change his position repeatedly during offensive sequences.
+
+The opponent should feel as though they are trying to contain an extremely agile opponent who can appear above, behind, or directly in front of them.
+
+==================================================
+5. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average fighter.
+
+Health: 90%
+Individual attack damage: 90%
+Combo damage potential: 105%
+Forward walk speed: 120%
+Backward walk speed: 110%
+Forward dash speed: 130%
+Backward dash speed: 120%
+Jump startup: Fast
+Air dash speed: 125%
+Air acceleration: Above average
+Gravity: Slightly below average
+Forward dash: Enabled
+Backward dash: Enabled
+Air dash: Enabled
+Double jump: Enabled
+Super jump: Enabled
+Wall jump: Enabled
+Wall climb: Enabled
+Throw range: Slightly below average
+Physical attack range: Short to medium
+Projectile range: Long
+Combo length: Medium to long
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  7/10
+Health:                  4/10
+Attack speed:           10/10
+Movement speed:         10/10
+Air mobility:           10/10
+Rushdown:               10/10
+Mix-up potential:        9/10
+Projectile harassment:   8/10
+Projectile defense:     10/10
+Anti-air capability:     7/10
+Corner pressure:         9/10
+Corner escape:          10/10
+Defense:                 6/10
+Combo versatility:      10/10
+Comeback potential:      9/10
+Execution difficulty:    9/10
+Skill ceiling:          10/10
+
+His extraordinary movement must be balanced through low health, movement resource restrictions, and punishable recovery.
+
+==================================================
+6. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Dust / Unique Energy Projection
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special
+SS = Swift Strike
+DR = Dash Reset
+DC = Dash Cancel
+JC = Jump Cancel
+WJ = Wall Jump
+
+==================================================
+7. CHARACTER-SPECIFIC BUTTON ADAPTATION
+==================================================
+
+A BUTTON
+
+Fast martial arts attacks, quick punches, defensive interruptions, and compact aerial attacks.
+
+B BUTTON
+
+Medium kicks, advancing attacks, horizontal aerial attacks, and mobility-oriented techniques.
+
+C BUTTON
+
+Heavy physical attacks, cybernetic energy attacks, launchers, and powerful combo conversions.
+
+D BUTTON
+
+Universal Shield and character-specific reflection through motion inputs.
+
+E BUTTON
+
+Quick supernatural energy projections and directional Dust attacks.
+
+Suggested mapping:
+
+5A = Quick straight punch.
+5B = Standing martial arts kick.
+c.C = Close-range heavy energy strike.
+f.C = Extended energy attack.
+5E = Quick energy projection.
+6E = Standing Dust.
+6[E] = Charged Dust.
+2E = Sweep.
+j.E = Airborne energy projection.
+
+The E button should provide immediate access to his ranged harassment tools.
+
+Directional E inputs must preserve his access to universal Dust mechanics.
+
+==================================================
+8. MOVEMENT MECHANICS
+==================================================
+
+--------------------------------------------------
+FORWARD WALK — 6
+--------------------------------------------------
+
+A fast, controlled forward walk.
+
+He maintains a low martial arts stance.
+
+His cybernetic body adjusts smoothly with every step.
+
+--------------------------------------------------
+BACKWARD WALK — 4
+--------------------------------------------------
+
+A controlled backward movement.
+
+His posture remains defensive and balanced.
+
+--------------------------------------------------
+CROUCH — 2
+--------------------------------------------------
+
+He lowers his body into a compact cybernetic crouch.
+
+His flexible mechanical joints compress naturally.
+
+--------------------------------------------------
+FORWARD DASH — 66 OR A+B
+--------------------------------------------------
+
+An extremely fast forward run.
+
+ANIMATION:
+
+He leans forward aggressively.
+
+His arms move into an aerodynamic position.
+
+His scarf trails behind him.
+
+Small emerald energy particles appear beneath his feet.
+
+PROPERTIES:
+
+- Rapid acceleration.
+- Excellent horizontal movement.
+- Can transition into grounded normals.
+- Can transition into jumps.
+- Can transition into designated special moves.
+- No automatic invulnerability.
+
+--------------------------------------------------
+BACKDASH — 44 OR 4+A+B
+--------------------------------------------------
+
+A rapid backward evasive movement.
+
+PROPERTIES:
+
+- Universal backdash invulnerability.
+- Above-average displacement.
+- Brief airborne state where appropriate.
+- Punishable recovery if predicted.
+
+--------------------------------------------------
+NORMAL JUMP — 7, 8, 9
+--------------------------------------------------
+
+A fast, athletic jump.
+
+He compresses his cybernetic legs before launching upward.
+
+--------------------------------------------------
+SUPER JUMP — 27, 28, 29
+--------------------------------------------------
+
+A high-speed enhanced jump.
+
+Emerald energy appears beneath his feet.
+
+Provides increased height and horizontal travel.
+
+--------------------------------------------------
+DOUBLE JUMP
+--------------------------------------------------
+
+Input: 7, 8, or 9 while airborne.
+
+Enabled once per ordinary airborne sequence.
+
+ANIMATION:
+
+He performs a rapid midair rotation while redirecting his momentum.
+
+A concentrated burst of green energy appears beneath him.
+
+PROPERTIES:
+
+- Can change horizontal direction.
+- Can alter aerial timing.
+- Can extend aerial combos.
+- Can be performed after designated aerial normals.
+- Does not automatically restore air dash availability.
+
+--------------------------------------------------
+FORWARD AIR DASH
+--------------------------------------------------
+
+Input: j.66 or j.A+B
+
+A rapid horizontal aerial movement.
+
+PROPERTIES:
+
+- Extremely fast travel.
+- Short preparation.
+- Can transition into aerial normals.
+- Can be used to create cross-ups.
+- Limited by the universal air-action system.
+
+--------------------------------------------------
+BACKWARD AIR DASH
+--------------------------------------------------
+
+Input: j.44 or j.4+A+B
+
+A rapid airborne retreat.
+
+PROPERTIES:
+
+- Creates distance.
+- Allows aerial repositioning.
+- Can establish airborne projectile pressure.
+- Does not provide permanent invulnerability.
+
+--------------------------------------------------
+WALL CLIMB
+--------------------------------------------------
+
+Input: Hold toward a stage boundary while airborne.
+
+He attaches briefly to the wall and moves upward.
+
+ANIMATION:
+
+His cybernetic hands and feet establish contact with the wall while his body rapidly ascends.
+
+PROPERTIES:
+
+- Available near valid stage boundaries.
+- Can climb a limited vertical distance.
+- Can transition into Wall Jump.
+- Can transition into designated airborne attacks.
+- Cannot be maintained indefinitely.
+- Vulnerable to appropriately positioned opposing attacks.
+
+Suggested maximum climb duration: 30 frames.
+
+--------------------------------------------------
+WALL CLING
+--------------------------------------------------
+
+Input: Hold toward wall after entering Wall Climb.
+
+He briefly maintains his position against the wall.
+
+Suggested maximum cling duration: 24 frames.
+
+Available options:
+
+- Wall Jump.
+- Airborne projectile.
+- Swift Strike.
+- Drop toward ground.
+- Designated aerial normal.
+
+--------------------------------------------------
+WALL JUMP
+--------------------------------------------------
+
+Input: Away from wall + Jump.
+
+He launches himself away from the stage boundary.
+
+PROPERTIES:
+
+- Redirects momentum.
+- Creates offensive and defensive opportunities.
+- Can transition into aerial attacks.
+- Limited to one Wall Jump per airborne sequence by default.
+- Does not automatically restore every aerial resource.
+
+--------------------------------------------------
+FAST FALL
+--------------------------------------------------
+
+Input: j.22 without an attack button.
+
+He rapidly redirects his momentum downward.
+
+PROPERTIES:
+
+- Accelerates descent.
+- Allows unpredictable landing timing.
+- Does not produce a damaging hitbox.
+- Cannot immediately cancel every aerial recovery.
+- Limited to once per airborne sequence.
+
+==================================================
+9. UNIQUE CHARACTER RESOURCES
+==================================================
+
+This character possesses two additional gameplay systems alongside the universal super meter and Burst gauge.
+
+--------------------------------------------------
+RESOURCE 01 — CYBERNETIC DASH CHARGE
+--------------------------------------------------
+
+Maximum charges: 1
+Starting charges: 1
+
+This charge governs his signature Swift Strike special move.
+
+When Swift Strike is performed, consume the available charge.
+
+The charge normally regenerates after a cooldown.
+
+Suggested base cooldown:
+
+180 simulation frames.
+
+Approximately three seconds at 60 FPS.
+
+The charge can also be restored early through designated successful combat conditions.
+
+These conditions are explained in the Dash Reset section.
+
+RESOURCE DISPLAY:
+
+Display a glowing emerald diamond beneath the health bar.
+
+When the charge is available, the diamond is fully illuminated.
+
+When depleted, the diamond gradually refills.
+
+When a reset is earned, the diamond flashes brightly.
+
+--------------------------------------------------
+RESOURCE 02 — REFLECTION COOLDOWN
+--------------------------------------------------
+
+The character's enhanced supernatural reflection ability uses a separate cooldown.
+
+Suggested base cooldown:
+
+150 simulation frames.
+
+Approximately 2.5 seconds.
+
+This resource is separate from universal Shield.
+
+Ordinary Shield remains available according to the game's standard rules.
+
+The character-specific reflection ability provides extended protection against designated projectile attacks and must contain meaningful recovery.
+
+RESOURCE DISPLAY:
+
+Display a smaller circular emerald indicator beside the dash resource.
+
+Do not clutter or obscure the universal meter.
+
+==================================================
+10. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — CYBERNETIC JAB
+--------------------------------------------------
+
+Input: A
+
+A quick straight punch.
+
+ANIMATION:
+
+He rapidly extends one cybernetic fist toward the opponent.
+
+PROPERTIES:
+
+- Extremely fast startup.
+- Hits mid.
+- Can be repeated.
+- Short recovery.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 4 frames.
+
+PURPOSE:
+
+His fastest conventional defensive attack.
+
+--------------------------------------------------
+5B — CIRCUIT KICK
+--------------------------------------------------
+
+Input: B
+
+A quick horizontal martial arts kick.
+
+PROPERTIES:
+
+- Hits mid.
+- Moderate horizontal reach.
+- Effective grounded poke.
+- Can chain into C attacks.
+- Special-cancelable.
+- Jump-cancelable on hit.
+- Reverse Beat enabled.
+
+Suggested startup: 6 frames.
+
+PURPOSE:
+
+A reliable medium-range offensive button.
+
+--------------------------------------------------
+c.C — EMERALD FANG
+--------------------------------------------------
+
+Input: C while close.
+
+A powerful close-range upward energy strike.
+
+ANIMATION:
+
+He rotates his upper body and generates a short emerald arc directly in front of himself.
+
+PROPERTIES:
+
+- High damage.
+- Strong combo starter.
+- Advantageous on block.
+- Launches slightly.
+- Jump-cancelable.
+- Special-cancelable.
+- Enables Swift Strike conversions.
+- Strong counter-hit reward.
+
+Suggested startup: 7 frames.
+
+PURPOSE:
+
+His primary close-range heavy attack.
+
+--------------------------------------------------
+f.C — HORIZON BREAK
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+An extended horizontal energy attack.
+
+ANIMATION:
+
+He rapidly moves his upper body forward while producing a luminous emerald attack arc.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- Hits mid.
+- Strong whiff punishment.
+- Special-cancelable on contact.
+- Can convert into Swift Strike.
+- Extended recovery when missed.
+
+PURPOSE:
+
+His primary medium-range heavy attack.
+
+--------------------------------------------------
+5E — QUICK PROJECTION
+--------------------------------------------------
+
+Input: E
+
+He produces a small rotating triangular energy projection that travels horizontally.
+
+PROPERTIES:
+
+- Fast startup.
+- Low damage.
+- Hits mid.
+- Limited hitstun.
+- Moderate recovery.
+- Useful for interrupting movement.
+- Can be reflected.
+- Subject to projectile durability rules.
+- Does not consume Swift Strike charge.
+
+PURPOSE:
+
+Provides immediate access to ranged harassment without requiring a motion input.
+
+Apply a short repeat restriction to prevent unrestricted projectile spam.
+
+--------------------------------------------------
+6E — DESCENDING CRESCENT
+--------------------------------------------------
+
+Input: Forward + E
+
+A standing overhead physical attack enhanced by emerald energy.
+
+ANIMATION:
+
+He performs a rapid forward rotation before bringing his heel downward.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Moderate damage.
+- Chargeable.
+- Can lead into aerial pursuit when fully charged.
+
+--------------------------------------------------
+6[E] — CHARGED DESCENDING CRESCENT
+--------------------------------------------------
+
+Input: Hold Forward + E, then release.
+
+A fully charged overhead attack.
+
+PROPERTIES:
+
+- Overhead.
+- High damage.
+- Launches opponents.
+- Enables aerial pursuit.
+- Significant startup.
+- Vulnerable to interruption.
+
+==================================================
+11. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — LOW CIRCUIT JAB
+--------------------------------------------------
+
+Input: Down + A
+
+A fast crouching punch.
+
+PROPERTIES:
+
+- Extremely fast startup.
+- Hits mid.
+- Can be repeated.
+- Useful for defensive interruption.
+- Reverse Beat enabled.
+- Special-cancelable.
+
+--------------------------------------------------
+2B — LOW ASCENT
+--------------------------------------------------
+
+Input: Down + B
+
+A quick crouching kick.
+
+PROPERTIES:
+
+- Hits low.
+- Must be blocked crouching.
+- Useful for low confirms.
+- Chains into 2E.
+- Special-cancelable.
+- Strong tick-throw setup.
+
+Suggested startup: 5 frames.
+
+--------------------------------------------------
+2C — RISING DRAGON
+--------------------------------------------------
+
+Input: Down + C
+
+A powerful upward cybernetic strike.
+
+ANIMATION:
+
+He rises explosively from a crouching position while generating a rising green energy arc.
+
+PROPERTIES:
+
+- Launches grounded opponents.
+- Excellent vertical coverage.
+- Strong anti-air potential.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Strong aerial combo conversion.
+- Punishable on whiff.
+
+PURPOSE:
+
+His primary launcher.
+
+--------------------------------------------------
+2E — SWEEPING WIND
+--------------------------------------------------
+
+Input: Down + E
+
+A rapid low sweeping kick.
+
+PROPERTIES:
+
+- Hits low.
+- Causes hard knockdown.
+- Strong horizontal reach.
+- Can be canceled into designated mobility specials.
+- Creates wake-up pressure opportunities.
+
+--------------------------------------------------
+3B — SLIDING STEP
+--------------------------------------------------
+
+Input: Down-forward + B
+
+A low advancing sliding kick.
+
+PROPERTIES:
+
+- Hits low.
+- Moves forward.
+- Low-profile movement.
+- Can pass beneath designated high attacks.
+- Useful for approaching from medium range.
+- Punishable when blocked at close distance.
+- Special-cancelable on hit.
+
+==================================================
+12. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — SKYWARD INTERCEPT
+--------------------------------------------------
+
+Input: Forward + A
+
+A fast upward physical strike.
+
+PROPERTIES:
+
+- Upper-body invulnerability during designated frames.
+- Standard universal anti-air.
+- Special-cancelable.
+- Can convert into aerial movement.
+- Moderate damage.
+
+--------------------------------------------------
+6B — CYBERNETIC KNEE
+--------------------------------------------------
+
+Input: Forward + B
+
+An advancing knee strike.
+
+PROPERTIES:
+
+- Moves forward.
+- Hits mid.
+- Useful for closing short distances.
+- Can challenge selected low attacks.
+- Chains into heavy normals.
+- Special-cancelable.
+- Jump-cancelable on hit.
+
+--------------------------------------------------
+6C — FLASHING HORIZON
+--------------------------------------------------
+
+Input: Forward + C
+
+A powerful advancing energy strike.
+
+ANIMATION:
+
+He lunges forward while leaving an emerald crescent of energy across his movement path.
+
+PROPERTIES:
+
+- Extended forward reach.
+- High counter-hit reward.
+- Strong wall damage.
+- Can be canceled into Swift Strike.
+- Significant recovery on whiff.
+- Restricted Reverse Beat access.
+
+--------------------------------------------------
+4B — RETREATING TALON
+--------------------------------------------------
+
+Input: Back + B
+
+A backward-moving kick.
+
+PROPERTIES:
+
+- Slight backward movement.
+- Hits mid.
+- Can create space.
+- Can transition into airborne movement on hit.
+- Useful for baiting aggressive opponents.
+
+--------------------------------------------------
+4C — SPIRAL CRESCENT
+--------------------------------------------------
+
+Input: Back + C
+
+A powerful spinning energy attack.
+
+PROPERTIES:
+
+- Multiple hits.
+- Covers a broad area around the character.
+- Strong close-range combo extension.
+- Can catch opponents attempting to cross over.
+- Limited aerial launch.
+- Significant commitment.
+
+--------------------------------------------------
+3C — ASCENDING CURRENT
+--------------------------------------------------
+
+Input: Down-forward + C
+
+An advancing upward energy attack.
+
+PROPERTIES:
+
+- Launches opponents at a forward angle.
+- Strong corner carry.
+- Special-cancelable.
+- Jump-cancelable.
+- Can transition into airborne Swift Strike.
+- Slower than ordinary 2C.
+
+==================================================
+13. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — AIR JAB
+--------------------------------------------------
+
+Input: A while airborne.
+
+A quick airborne punch.
+
+PROPERTIES:
+
+- Very fast startup.
+- Strong air-to-air utility.
+- Can be repeated.
+- Chains into j.B or j.C.
+- Air-action cancelable.
+
+--------------------------------------------------
+j.B — FLYING CRESCENT
+--------------------------------------------------
+
+Input: B while airborne.
+
+A rapid horizontal kick.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- Strong air-to-air interaction.
+- Can cross up at appropriate spacing.
+- Double-jump cancelable.
+- Air-dash cancelable on hit.
+- Chains into j.C.
+
+--------------------------------------------------
+j.C — DESCENDING FANG
+--------------------------------------------------
+
+Input: C while airborne.
+
+A powerful downward emerald energy attack.
+
+PROPERTIES:
+
+- High damage.
+- Strong downward coverage.
+- Excellent jump-in attack.
+- Strong blockstun.
+- Can initiate grounded combos.
+- Special-cancelable.
+
+--------------------------------------------------
+j.2B — DIVING TALON
+--------------------------------------------------
+
+Input: Down + B while airborne.
+
+A diagonal diving kick.
+
+PROPERTIES:
+
+- Changes aerial trajectory.
+- Hits overhead.
+- Variable frame advantage based on contact height.
+- Can catch grounded opponents.
+- Minimum activation height.
+- Once per airborne sequence.
+
+--------------------------------------------------
+j.2C — FALLING COMET
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+A heavy descending cybernetic strike.
+
+PROPERTIES:
+
+- Accelerates downward.
+- High damage.
+- Ground bounce on qualifying hit.
+- Strong aerial combo ender.
+- Significant landing recovery.
+- Once per ordinary airborne sequence.
+
+--------------------------------------------------
+j.6C — AERIAL HORIZON
+--------------------------------------------------
+
+Input: Forward + C while airborne.
+
+A horizontal emerald energy arc.
+
+PROPERTIES:
+
+- Strong horizontal attack coverage.
+- High aerial knockback.
+- Wall bounce on qualifying counter hit.
+- Can transition into Swift Strike.
+- Useful for aerial corner carry.
+
+--------------------------------------------------
+j.E — AIRBORNE PROJECTION
+--------------------------------------------------
+
+Input: E while airborne.
+
+A small emerald energy projection travels diagonally downward.
+
+PROPERTIES:
+
+- Low damage.
+- Controls grounded movement.
+- Slightly alters aerial momentum.
+- Can be reflected.
+- Can assist aerial approaches.
+- Limited to two ordinary activations per airborne sequence.
+
+==================================================
+14. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — FLOWING CURRENT
+--------------------------------------------------
+
+Input: 6+B+C
+
+He rapidly captures the opponent's balance, rotates his body, and throws them forward.
+
+PROPERTIES:
+
+- Standard universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Good corner positioning.
+- Creates movement-based wake-up pressure.
+
+--------------------------------------------------
+BACK THROW — REVERSAL OF FORTUNE
+--------------------------------------------------
+
+Input: 4+B+C
+
+He rapidly changes positions with the opponent before throwing them behind himself.
+
+PROPERTIES:
+
+- Reverses positioning.
+- Causes knockdown.
+- Useful for escaping the corner.
+
+--------------------------------------------------
+AIR THROW — SKYFALL
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+He captures the airborne opponent and rapidly descends before throwing them toward the ground.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Strong aerial defensive utility.
+- Can function as an aerial combo ender.
+- Direction-dependent positioning.
+
+==================================================
+15. SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — TRIAD PROJECTION
+--------------------------------------------------
+
+Input: 236A
+
+Type: Sequential Supernatural Projectile
+Meter cost: None
+
+ANIMATION:
+
+He rapidly moves one cybernetic arm forward.
+
+Three small triangular emerald energy constructs are projected sequentially toward the opponent.
+
+PROPERTIES:
+
+- Three sequential projectiles.
+- Straight horizontal travel.
+- Moderate travel speed.
+- Long effective range.
+- Low individual damage.
+- Moderate combined damage.
+- Can be blocked.
+- Can be Shielded.
+- Can be reflected.
+- Interacts with projectile durability.
+- Meaningful recovery.
+- Useful for confirming into Swift Strike.
+
+PURPOSE:
+
+His primary long-range harassment tool.
+
+The sequential timing allows him to occupy a narrow horizontal area for an extended moment.
+
+--------------------------------------------------
+SPECIAL 02 — FAN PROJECTION
+--------------------------------------------------
+
+Input: 236B
+
+Type: Simultaneous Spread Projectile
+Meter cost: None
+
+ANIMATION:
+
+He generates three emerald energy constructs that travel along separate trajectories.
+
+PROPERTIES:
+
+- Three simultaneous projections.
+- One downward trajectory.
+- One horizontal trajectory.
+- One upward trajectory.
+- Excellent close-to-medium-range coverage.
+- Can intercept airborne movement.
+- Greater combined damage at close spacing.
+- Reduced consistency at long distances.
+- Special-cancelable into Swift Strike on qualifying contact.
+
+PURPOSE:
+
+His primary close-range projectile conversion and approach-control technique.
+
+--------------------------------------------------
+SPECIAL 03 — PIERCING PROJECTION
+--------------------------------------------------
+
+Input: 236C
+
+Type: Heavy Supernatural Projectile
+Meter cost: None
+
+ANIMATION:
+
+He concentrates several smaller energy constructs into one luminous emerald projection.
+
+PROPERTIES:
+
+- Slower startup.
+- Increased damage.
+- Increased projectile durability.
+- Strong hitstun.
+- High counter-hit reward.
+- Significant recovery.
+- Can be charged.
+
+HOLD VERSION:
+
+236[C]
+
+The energy projection grows larger and brighter.
+
+On full charge:
+
+- Increased damage.
+- Increased projectile durability.
+- Additional hit.
+- Knockdown on clean connection.
+- Increased wall damage.
+
+This is an additional hybrid-system technique.
+
+--------------------------------------------------
+SPECIAL 04 — AERIAL TRIAD PROJECTION
+--------------------------------------------------
+
+Input: j.236A
+
+Type: Airborne Sequential Projectile
+
+ANIMATION:
+
+While airborne, he rapidly produces three energy projections directed diagonally downward.
+
+PROPERTIES:
+
+- Three sequential projections.
+- Controls grounded movement.
+- Slightly slows descent.
+- Useful for approach pressure.
+- Can be followed by designated aerial actions.
+- Limited by airborne projectile usage.
+
+--------------------------------------------------
+SPECIAL 05 — AERIAL FAN PROJECTION
+--------------------------------------------------
+
+Input: j.236B
+
+Type: Airborne Spread Projectile
+
+ANIMATION:
+
+He produces three simultaneous energy projections at different downward angles.
+
+PROPERTIES:
+
+- Broad downward coverage.
+- Excellent at close aerial distances.
+- Useful for confirming into aerial Swift Strike.
+- Alters aerial momentum.
+- Can be reflected.
+- Limited aerial repetition.
+
+--------------------------------------------------
+SPECIAL 06 — AERIAL PIERCING PROJECTION
+--------------------------------------------------
+
+Input: j.236C
+
+Type: Airborne Heavy Projectile
+
+ANIMATION:
+
+He creates one concentrated emerald energy projection while suspended briefly in the air.
+
+PROPERTIES:
+
+- Strong downward coverage.
+- Increased hitstun.
+- Higher damage.
+- Brief aerial commitment.
+- Significant landing recovery.
+- Consumes an aerial projectile action.
+
+==================================================
+16. SIGNATURE MOBILITY SPECIAL
+==================================================
+
+--------------------------------------------------
+SPECIAL 07 — SWIFT STRIKE
+--------------------------------------------------
+
+Inputs:
+
+623A = Horizontal Swift Strike
+623B = Rising Swift Strike
+623C = Extended Swift Strike
+
+Airborne versions are available.
+
+Cost: 1 Cybernetic Dash Charge.
+
+This is the foundation of his offensive mobility and one of the most important abilities in his entire character design.
+
+ANIMATION:
+
+He lowers his stance for a brief moment.
+
+Emerald energy collects around his cybernetic body.
+
+He rapidly moves through a designated line in game space.
+
+A luminous emerald streak remains along his movement path.
+
+A brief afterimage appears at his original position.
+
+The energy trail dissipates as he resumes his combat stance.
+
+--------------------------------------------------
+HORIZONTAL SWIFT STRIKE
+--------------------------------------------------
+
+Input: 623A
+
+PROPERTIES:
+
+- Extremely fast horizontal travel.
+- Passes through opponents at appropriate spacing.
+- Produces one damaging energy-trail interaction.
+- Can reverse positioning.
+- Can be used during combos.
+- Can be performed from the ground or air.
+- Does not possess automatic full invulnerability.
+- Punishable if blocked or avoided.
+
+PURPOSE:
+
+His principal horizontal approach and combo-extension tool.
+
+--------------------------------------------------
+RISING SWIFT STRIKE
+--------------------------------------------------
+
+Input: 623B
+
+PROPERTIES:
+
+- Travels diagonally upward.
+- Can catch airborne opponents.
+- Launches grounded opponents.
+- Can transition into aerial combo states.
+- Strong vertical mobility.
+- Can escape certain corner situations.
+- Punishable during recovery.
+
+PURPOSE:
+
+His principal vertical combo extension and aerial repositioning technique.
+
+--------------------------------------------------
+EXTENDED SWIFT STRIKE
+--------------------------------------------------
+
+Input: 623C
+
+PROPERTIES:
+
+- Increased horizontal travel.
+- Slight upward movement.
+- Higher damage.
+- Strong corner carry.
+- Can cross through opponents.
+- Longer recovery.
+- Greater commitment.
+
+PURPOSE:
+
+Allows rapid traversal across a significant portion of the battlefield.
+
+--------------------------------------------------
+AIRBORNE SWIFT STRIKE
+--------------------------------------------------
+
+Inputs:
+
+j.623A = Horizontal
+j.623B = Upward diagonal
+j.623C = Downward diagonal
+
+PROPERTIES:
+
+- Changes aerial trajectory.
+- Can approach from unconventional angles.
+- Can cross through airborne opponents.
+- Can extend aerial combos.
+- Can transition into controlled landing situations.
+- Consumes the same shared Dash Charge.
+- Cannot automatically bypass air-action limits.
+
+DOWNWARD VERSION:
+
+j.623C
+
+Travels diagonally downward.
+
+Can connect against grounded opponents.
+
+Produces a ground bounce when used during an eligible aerial combo.
+
+Has meaningful landing recovery when avoided.
+
+==================================================
+17. SIGNATURE DASH RESET SYSTEM
+==================================================
+
+The character's original movement identity relies heavily on rapidly refreshing his signature movement ability.
+
+In our fighting game, adapt that concept into a conditional combo and counter-hit reset system.
+
+Do not require defeating an opponent to activate every reset because ordinary matches primarily involve one opponent.
+
+--------------------------------------------------
+RESET CONDITION 01 — CLEAN COUNTER HIT
+--------------------------------------------------
+
+If Swift Strike successfully registers a Counter Hit:
+
+Immediately restore one Dash Charge after the attack has completed its required contact frames.
+
+Limit this activation to once per combo.
+
+--------------------------------------------------
+RESET CONDITION 02 — AERIAL CONFIRM
+--------------------------------------------------
+
+After spending Swift Strike, successfully complete a designated aerial sequence consisting of at least three eligible aerial attacks.
+
+Example:
+
+Rising Swift Strike
+> j.A
+> j.B
+> j.C
+
+Restore one Dash Charge.
+
+Limit to one aerial-confirm reset per combo.
+
+Projectiles cannot individually satisfy every requirement.
+
+--------------------------------------------------
+RESET CONDITION 03 — PERFECT REFLECTION
+--------------------------------------------------
+
+Successfully perform a precisely timed supernatural reflection that causes the returned game projectile to connect with the opponent.
+
+Restore the Dash Charge once.
+
+Apply a short internal reset cooldown.
+
+--------------------------------------------------
+RESET CONDITION 04 — WALL BREAK
+--------------------------------------------------
+
+When the character successfully triggers a Wall Break:
+
+Restore one Dash Charge.
+
+--------------------------------------------------
+RESET CONDITION 05 — INSTALL ACTIVATION
+--------------------------------------------------
+
+Activating his spiritual transformation immediately restores one Dash Charge.
+
+--------------------------------------------------
+RESET CONDITION 06 — ROUND VICTORY
+--------------------------------------------------
+
+Restore the Dash Charge upon round transition.
+
+--------------------------------------------------
+RESET LIMITATIONS
+--------------------------------------------------
+
+Maximum earned Dash Resets per ordinary combo: 2.
+
+Maximum ordinary Swift Strike uses per combo: 3, assuming the character begins with a full charge.
+
+Every additional Swift Strike increases combo scaling and gravity.
+
+Repeated Swift Strike usage must never create infinite combos.
+
+Only successful qualifying interactions may restore the charge.
+
+Do not restore ordinary charges from:
+
+- Blocked attacks.
+- Whiffed attacks.
+- Ordinary movement.
+- Repeated projectile contacts.
+- Unsuccessful reflection attempts.
+- Unconfirmed movement cancels.
+
+RESOURCE FEEDBACK:
+
+Whenever a reset is earned:
+
+- Flash the Dash Charge indicator.
+- Play a distinct emerald energy pulse.
+- Produce a short confirmation sound.
+- Briefly display a subtle reset symbol.
+
+The player should immediately recognize when another Swift Strike becomes available.
+
+==================================================
+18. SIGNATURE REFLECTION SPECIAL
+==================================================
+
+--------------------------------------------------
+SPECIAL 08 — DEFLECT
+--------------------------------------------------
+
+Input: 214D
+
+Alternative input: 214A
+
+Cost: Reflection cooldown.
+
+Type: Temporary Supernatural Counter Stance.
+
+ANIMATION:
+
+He assumes a concentrated defensive stance.
+
+Emerald energy forms a rapidly shifting geometric barrier around his upper body.
+
+His visor illuminates intensely.
+
+Incoming eligible magical projectiles are converted into reflected game projectiles.
+
+PROPERTIES:
+
+- Reflects designated fictional projectiles.
+- Can interact with selected magical attacks.
+- Can negate designated physical attack properties without automatically returning physical damage.
+- Cannot automatically counter throws.
+- Cannot reflect explicitly unreflectable supers.
+- Cannot reflect command grabs.
+- Cannot provide permanent invulnerability.
+- Has committed recovery after expiration.
+- Uses a cooldown independent of universal Shield.
+
+Suggested ordinary duration: 30 frames.
+
+Suggested maximum extended duration: 60 frames.
+
+HOLD VERSION:
+
+214[D] or 214[A]
+
+Extends the active stance up to its configured maximum duration.
+
+The longer the stance is maintained, the greater the resulting recovery.
+
+PURPOSE:
+
+Provides a distinctive answer to projectile-heavy characters.
+
+Successful reflection should create an opportunity to seize offensive momentum.
+
+--------------------------------------------------
+PERFECT DEFLECT
+--------------------------------------------------
+
+If the character successfully reflects an eligible attack during the opening precision window:
+
+- Produce enhanced visual feedback.
+- Reduce the reflection recovery.
+- Improve the returned projectile's game-specific hit properties.
+- Permit a conditional Dash Charge reset if the returned effect connects with the opponent.
+
+Suggested precision window: 4 frames.
+
+The timing is a fighting-game system mechanic measured entirely in simulation frames.
+
+--------------------------------------------------
+DEFLECT FOLLOW-UP — EMERALD REPRISAL
+--------------------------------------------------
+
+Input: B during successful Deflect recovery window.
+
+He rapidly advances with an emerald palm strike.
+
+PROPERTIES:
+
+- Only available after a successful qualifying reflection.
+- Moderate damage.
+- Can confirm into close-range normals.
+- Can lead into Swift Strike.
+- Does not independently restore additional Dash Charges.
+
+--------------------------------------------------
+DEFLECT FOLLOW-UP — PHANTOM EXIT
+--------------------------------------------------
+
+Input: 4+B during successful Deflect recovery window.
+
+He rapidly retreats while leaving an emerald afterimage.
+
+PROPERTIES:
+
+- Creates space.
+- No damaging hitbox.
+- Allows safer repositioning.
+- Does not regenerate Reflection cooldown.
+
+==================================================
+19. ADDITIONAL SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 09 — CYBERNETIC ASCENT
+--------------------------------------------------
+
+Input: 214B
+Meter cost: None
+
+Type: Aerial Repositioning Special
+
+ANIMATION:
+
+He performs a rapid forward somersault enhanced by cybernetic propulsion.
+
+PROPERTIES:
+
+- Travels in a forward arc.
+- Can pass over low attacks.
+- Can move behind opponents.
+- Has no automatic damaging hitbox.
+- Can transition into designated follow-ups.
+- Vulnerable to anti-air attacks.
+
+PURPOSE:
+
+Creates aerial mix-ups without spending his signature Dash Charge.
+
+--------------------------------------------------
+ASCENT FOLLOW-UP 01 — EMERALD PALM
+--------------------------------------------------
+
+Input: A during Cybernetic Ascent.
+
+A quick downward palm attack.
+
+PROPERTIES:
+
+- Overhead.
+- Fast follow-up.
+- Can initiate grounded pressure.
+- Variable block advantage.
+
+--------------------------------------------------
+ASCENT FOLLOW-UP 02 — DIVING TALON
+--------------------------------------------------
+
+Input: B during Cybernetic Ascent.
+
+A rapid descending kick.
+
+PROPERTIES:
+
+- Overhead.
+- Alters descent timing.
+- Can cross over appropriately positioned opponents.
+- Punishable when poorly spaced.
+
+--------------------------------------------------
+ASCENT FOLLOW-UP 03 — SPIRIT CRASH
+--------------------------------------------------
+
+Input: C during Cybernetic Ascent.
+
+A heavier descending energy attack.
+
+PROPERTIES:
+
+- Overhead.
+- High damage.
+- Ground bounce on counter hit.
+- Significant landing recovery.
+
+--------------------------------------------------
+ASCENT FOLLOW-UP 04 — AERIAL PROJECTION
+--------------------------------------------------
+
+Input: E during Cybernetic Ascent.
+
+He performs a quick diagonal energy projection.
+
+PROPERTIES:
+
+- Alters expected approach timing.
+- Consumes an aerial projectile action.
+- Can create landing pressure.
+
+--------------------------------------------------
+ASCENT FOLLOW-UP 05 — EMPTY LANDING
+--------------------------------------------------
+
+Input: No follow-up.
+
+He completes the somersault and lands without attacking.
+
+Can transition into:
+
+- Low attack.
+- Throw.
+- Backdash.
+- Shield.
+- Delayed normal.
+
+Respect the designated landing recovery.
+
+--------------------------------------------------
+SPECIAL 10 — SPIRITUAL CRESCENT
+--------------------------------------------------
+
+Input: 214C
+Meter cost: None
+
+Type: Heavy Energy Arc
+
+ANIMATION:
+
+He rapidly rotates and generates a broad emerald crescent around his body.
+
+PROPERTIES:
+
+- Multiple hits.
+- Strong horizontal coverage.
+- Can catch close airborne opponents.
+- High damage.
+- Causes knockdown.
+- Strong combo ender.
+- Punishable on block.
+
+PURPOSE:
+
+Provides a meterless damaging special that does not require the Dash Charge.
+
+--------------------------------------------------
+SPECIAL 11 — PHANTOM STEP
+--------------------------------------------------
+
+Input: 22A
+Meter cost: None
+
+Type: Short-Range Movement Feint
+
+ANIMATION:
+
+He abruptly changes his position while leaving a brief translucent cybernetic afterimage.
+
+PROPERTIES:
+
+- Short backward displacement.
+- Upper-body evasion during designated frames.
+- No damaging hitbox.
+- Vulnerable to low attacks.
+- Cannot be repeatedly chained.
+- Does not restore Dash Charge.
+
+PURPOSE:
+
+Baits counterattacks and creates whiff-punish opportunities.
+
+--------------------------------------------------
+SPECIAL 12 — WALL REBOUND
+--------------------------------------------------
+
+Input: 236B while attached to wall.
+
+Type: Wall-Based Offensive Movement
+
+ANIMATION:
+
+He launches himself diagonally away from the wall and generates an emerald energy trail.
+
+PROPERTIES:
+
+- Requires a valid wall state.
+- Travels diagonally toward the opponent.
+- Hits overhead against grounded opponents.
+- Can be anti-aired.
+- Does not consume Dash Charge.
+- Ends ordinary Wall Climb eligibility for the current airborne sequence.
+
+--------------------------------------------------
+SPECIAL 13 — SPIRITUAL MEDITATION
+--------------------------------------------------
+
+Input: 22C
+
+Type: Resource Recovery
+
+ANIMATION:
+
+He assumes a brief meditative posture.
+
+An emerald spiritual circle appears beneath him.
+
+The cybernetic energy channels across his body begin glowing.
+
+PROPERTIES:
+
+- Accelerates Dash Charge recovery.
+- Accelerates Reflection cooldown recovery.
+- Has no damaging hitbox.
+- Cannot regenerate health.
+- Vulnerable during the committed recovery.
+- Cannot activate during airborne states.
+
+HOLD VERSION:
+
+22[C]
+
+Continues resource recovery up to a maximum duration.
+
+Suggested full commitment: 60 frames.
+
+PURPOSE:
+
+Creates a tactical decision between continuing offensive pressure and restoring movement resources.
+
+==================================================
+20. EX SPECIAL MOVES
+==================================================
+
+All standard EX specials cost 25% of the universal super meter.
+
+--------------------------------------------------
+EX 01 — EMERALD STORM
+--------------------------------------------------
+
+Input: 236A+C
+Cost: 25% meter
+
+An enhanced sequence of supernatural energy projections.
+
+PROPERTIES:
+
+- Increased projectile count.
+- Multiple trajectories.
+- Increased projectile durability.
+- Strong hitstun.
+- Strong approach coverage.
+- Can confirm into Swift Strike.
+- Significant recovery when avoided.
+
+--------------------------------------------------
+EX 02 — AERIAL EMERALD STORM
+--------------------------------------------------
+
+Input: j.236A+C
+Cost: 25% meter
+
+An enhanced airborne projectile sequence.
+
+PROPERTIES:
+
+- Broad diagonal coverage.
+- Multiple hits.
+- Strong air-to-ground pressure.
+- Improved combo conversion.
+- Consumes aerial projectile availability.
+- Cannot be used to restore additional air actions.
+
+--------------------------------------------------
+EX 03 — PHANTOM STRIKE
+--------------------------------------------------
+
+Input: 623A+C
+Cost: 25% meter
+
+An enhanced Swift Strike.
+
+PROPERTIES:
+
+- Does not require an available ordinary Dash Charge.
+- Enhanced movement speed.
+- Improved hitstun.
+- Multiple visual afterimages.
+- Increased damage.
+- Can cross through opponents.
+- Can extend designated combos.
+- Counts toward combo dash-use limitations.
+- Does not automatically restore the ordinary Dash Charge.
+
+Airborne version available:
+
+j.623A+C
+
+--------------------------------------------------
+EX 04 — ABSOLUTE REFLECTION
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% meter
+
+An enhanced supernatural counter stance.
+
+PROPERTIES:
+
+- Faster activation.
+- Broader eligible attack interactions.
+- Improved defensive coverage.
+- Can counter eligible close physical strikes with an automatic supernatural energy response.
+- Remains vulnerable to throws.
+- Cannot reflect designated cinematic attacks.
+- Significant recovery on failure.
+- Activates Reflection cooldown.
+
+PURPOSE:
+
+Provides a meter-dependent defensive alternative to conventional invincible reversals.
+
+--------------------------------------------------
+EX 05 — EMERALD ASCENT
+--------------------------------------------------
+
+Input: 421A+C
+Cost: 25% meter
+
+An enhanced version of Cybernetic Ascent.
+
+PROPERTIES:
+
+- Faster initial movement.
+- Enhanced trajectory control.
+- Greater horizontal travel.
+- Access to all Ascent follow-ups.
+- Improved follow-up damage.
+- Brief projectile invulnerability.
+- Cannot automatically avoid every anti-air attack.
+
+--------------------------------------------------
+EX 06 — DRAGON'S CRESCENT
+--------------------------------------------------
+
+Input: 41236A+C
+Cost: 25% meter
+
+An enhanced circular spiritual energy attack.
+
+PROPERTIES:
+
+- Multiple hits.
+- Increased damage.
+- Improved surrounding coverage.
+- Wall bounce on qualifying hit.
+- Strong combo extension.
+- High wall damage.
+- Punishable if blocked without a cancel.
+
+--------------------------------------------------
+EX 07 — OVERCLOCK
+--------------------------------------------------
+
+Input: 22A+C
+Cost: 25% meter
+
+An immediate cybernetic resource restoration technique.
+
+PROPERTIES:
+
+- Restores one Dash Charge.
+- Reduces remaining Reflection cooldown by 50%.
+- Brief committed activation.
+- Cannot stack charges beyond maximum.
+- Does not reset combo Dash Reset restrictions.
+- Cannot be repeatedly canceled for free resources.
+
+PURPOSE:
+
+Allows the player to spend universal meter to regain mobility during a critical situation.
+
+==================================================
+21. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — THOUSAND EMERALD STARS
+--------------------------------------------------
+
+Input: 236236A
+Cost: 50% super meter
+
+Type: Multi-Hit Projectile Super
+
+ANIMATION:
+
+The battlefield darkens.
+
+He raises both cybernetic hands.
+
+An enormous circular formation of emerald energy constructs materializes behind him.
+
+His visor illuminates intensely.
+
+He rapidly releases the entire formation across the battlefield.
+
+Each projection produces a bright emerald impact.
+
+The final concentrated energy construct creates a large spiritual explosion.
+
+PROPERTIES:
+
+- Multiple hits.
+- Full-screen horizontal coverage.
+- Strong projectile durability.
+- High damage.
+- Excellent combo ender.
+- Strong corner carry.
+- Can punish distant commitments.
+- Can be blocked.
+- Can be Shielded under universal rules.
+- Does not generate excessive Dash Resets.
+
+Suggested raw damage: 26-32% of average health.
+
+--------------------------------------------------
+SUPER 02 — PHANTOM EXECUTION
+--------------------------------------------------
+
+Input: 236236B
+Cost: 50% super meter
+
+Type: High-Speed Cinematic Rush Super
+
+ANIMATION:
+
+He lowers his stance.
+
+The environment briefly desaturates.
+
+His emerald visor glows intensely.
+
+He disappears into a streak of green energy.
+
+If the initial attack connects, the cinematic begins.
+
+He rapidly moves around the opponent from multiple directions.
+
+Each movement leaves an emerald energy arc suspended in the air.
+
+Several afterimages appear simultaneously.
+
+He finishes the sequence above the opponent before descending in a powerful spiritual explosion.
+
+The accumulated energy arcs collapse into a single impact.
+
+PROPERTIES:
+
+- Advancing initial attack.
+- High damage.
+- Multiple hits.
+- Strong corner carry.
+- Can confirm from Swift Strike.
+- Can confirm from grounded heavy attacks.
+- Cinematic begins only after successful contact.
+- Restores one Dash Charge upon successful completion.
+- Punishable on failure.
+
+Suggested raw damage: 30-35% of average health.
+
+--------------------------------------------------
+SUPER 03 — SPIRITUAL TRANSCENDENCE
+--------------------------------------------------
+
+Input: 214214A
+Cost: 50% super meter
+
+Type: Temporary Cybernetic Install
+
+This is an original hybrid-system adaptation.
+
+ANIMATION:
+
+He briefly closes his eyes.
+
+Emerald energy flows across his cybernetic body.
+
+His spiritual and mechanical systems synchronize.
+
+A translucent dragon silhouette circles behind him.
+
+DURATION:
+
+Approximately 480 simulation frames.
+Equivalent to 8 seconds at 60 FPS.
+
+EFFECTS:
+
+- Improved movement speed.
+- Reduced Dash Charge cooldown.
+- Reduced Reflection cooldown.
+- Enhanced aerial acceleration.
+- Improved Swift Strike combo conversions.
+- Additional emerald afterimages.
+- Immediate recovery of one Dash Charge.
+
+RESTRICTIONS:
+
+- Does not grant infinite movement.
+- Does not remove defensive recovery.
+- Does not grant permanent invulnerability.
+- Does not restore health.
+- Cannot stack with his ultimate transformation.
+- Maximum combo Dash Resets remain enforced.
+
+PURPOSE:
+
+Provides a mobility-focused alternative to his damaging supers.
+
+==================================================
+22. SIGNATURE ULTIMATE TRANSFORMATION
+==================================================
+
+--------------------------------------------------
+ULTIMATE — DRAGONBLADE
+--------------------------------------------------
+
+Input: 214214C
+Cost: 100% universal super meter.
+
+Type: Temporary Spiritual Transformation Install
+
+This is his most important transformation and should dramatically change his gameplay.
+
+ACTIVATION ANIMATION:
+
+The battlefield briefly darkens.
+
+He lowers his head.
+
+The emerald channels across his cybernetic body illuminate simultaneously.
+
+His visor glows with intense spiritual energy.
+
+He reaches behind himself and manifests a large, luminous spiritual energy form.
+
+An enormous translucent emerald dragon emerges behind him and coils around his body.
+
+He releases a powerful declaration.
+
+The dragon roars.
+
+The character assumes a new combat stance.
+
+His ordinary combat animations temporarily transform into broad spiritual energy attacks.
+
+DURATION:
+
+Suggested duration: 420 simulation frames.
+
+Approximately 7 seconds at 60 FPS.
+
+The timer pauses during designated cinematic sequences and universal super freeze.
+
+ACTIVATION EFFECTS:
+
+- Immediately restores one Dash Charge.
+- Changes selected normal attacks.
+- Increases attack range.
+- Increases individual attack damage.
+- Enhances Swift Strike.
+- Enhances visual effects.
+- Enables unique follow-up attacks.
+- Changes idle animation.
+- Changes movement animation.
+- Adds an emerald spiritual dragon aura.
+
+RESTRICTIONS:
+
+- No permanent invulnerability.
+- No automatic health regeneration.
+- No unlimited Swift Strike usage.
+- No infinite combo loops.
+- Ordinary ranged projectile options are restricted during the transformation.
+- Transformation ends when its duration expires or designated finishing attack is performed.
+
+The transformation should shift his gameplay away from projectile harassment and toward extremely aggressive close-range spiritual attacks.
+
+==================================================
+23. TRANSFORMATION MOVESET
+==================================================
+
+The following attacks temporarily replace selected normal attacks while Dragonblade is active.
+
+--------------------------------------------------
+TRANSFORMED 5A — EMERALD FLASH
+--------------------------------------------------
+
+Input: A
+
+A rapid close-range spiritual energy arc.
+
+PROPERTIES:
+
+- Fast startup.
+- Increased reach compared to ordinary 5A.
+- Moderate damage.
+- Can chain into transformed B and C.
+- Limited repetition.
+
+--------------------------------------------------
+TRANSFORMED 5B — DRAGON'S HORIZON
+--------------------------------------------------
+
+Input: B
+
+A broad horizontal spiritual energy attack.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- High damage.
+- Strong hitstun.
+- Can be canceled into Swift Strike.
+- Can be jump-canceled on hit.
+
+--------------------------------------------------
+TRANSFORMED 5C — HEAVENLY REND
+--------------------------------------------------
+
+Input: C
+
+A large, highly committed spiritual energy attack.
+
+PROPERTIES:
+
+- Extremely high damage.
+- Large attack coverage.
+- Strong counter-hit reward.
+- Powerful wall damage.
+- Can launch opponents.
+- Considerable recovery on whiff.
+
+--------------------------------------------------
+TRANSFORMED 2A — LOW FLASH
+--------------------------------------------------
+
+Input: Down + A
+
+A quick crouching energy strike.
+
+PROPERTIES:
+
+- Hits mid.
+- Fast startup.
+- Increased range.
+- Special-cancelable.
+
+--------------------------------------------------
+TRANSFORMED 2B — EARTH DIVIDER
+--------------------------------------------------
+
+Input: Down + B
+
+A horizontal spiritual energy attack along the floor.
+
+PROPERTIES:
+
+- Hits low.
+- Excellent horizontal reach.
+- Strong combo starter.
+- Can chain into transformed 2C.
+
+--------------------------------------------------
+TRANSFORMED 2C — ASCENDING DRAGON
+--------------------------------------------------
+
+Input: Down + C
+
+A gigantic rising emerald energy arc.
+
+PROPERTIES:
+
+- Launches opponents.
+- Excellent vertical coverage.
+- High damage.
+- Jump-cancelable on hit.
+- Can transition into aerial Swift Strike.
+
+--------------------------------------------------
+TRANSFORMED 5E — SPIRIT WAVE
+--------------------------------------------------
+
+Input: E
+
+A short-range traveling spiritual energy wave.
+
+PROPERTIES:
+
+- Greater coverage than ordinary quick projection.
+- Shorter travel distance.
+- Increased damage.
+- Limited repeat frequency.
+- Strong pressure tool.
+
+--------------------------------------------------
+TRANSFORMED 6C — DRAGON'S ADVANCE
+--------------------------------------------------
+
+Input: Forward + C
+
+An advancing spiritual energy attack.
+
+PROPERTIES:
+
+- Significant forward movement.
+- High damage.
+- Strong corner carry.
+- Can transition into Swift Strike.
+- Punishable when avoided.
+
+--------------------------------------------------
+TRANSFORMED j.B — SKY CRESCENT
+--------------------------------------------------
+
+Input: B while airborne.
+
+A horizontal aerial spiritual energy attack.
+
+PROPERTIES:
+
+- Excellent aerial coverage.
+- Strong air-to-air priority.
+- Jump-cancelable on hit.
+
+--------------------------------------------------
+TRANSFORMED j.C — HEAVEN'S DESCENT
+--------------------------------------------------
+
+Input: C while airborne.
+
+A gigantic downward spiritual energy arc.
+
+PROPERTIES:
+
+- Excellent jump-in.
+- High damage.
+- Strong blockstun.
+- Ground bounce on qualifying counter hit.
+
+--------------------------------------------------
+TRANSFORMED j.2C — DRAGONFALL
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+He descends rapidly surrounded by an enormous spiritual dragon silhouette.
+
+PROPERTIES:
+
+- Strong downward movement.
+- High damage.
+- Ground bounce.
+- Powerful landing effect.
+- Significant recovery if avoided.
+
+--------------------------------------------------
+TRANSFORMED SWIFT STRIKE
+--------------------------------------------------
+
+Inputs:
+
+623A
+623B
+623C
+j.623A
+j.623B
+j.623C
+
+Enhanced properties:
+
+- Increased spiritual energy trail.
+- Increased damage.
+- Improved combo conversion.
+- Reduced cooldown.
+- Additional visual dragon silhouette.
+
+During transformation, allow one additional earned Dash Reset per combo.
+
+Maximum earned Dash Resets during transformation: 3.
+
+Maximum ordinary Swift Strike activations during one transformed combo: 4.
+
+Continue applying increasing damage scaling and gravity.
+
+==================================================
+24. ULTIMATE FINISHER
+==================================================
+
+--------------------------------------------------
+DRAGONBLADE FINISHER — THE DRAGON'S JUDGMENT
+--------------------------------------------------
+
+Input: 236236C while Dragonblade is active.
+
+Cost: All remaining Dragonblade duration.
+
+Type: Cinematic Spiritual Finisher
+
+ANIMATION:
+
+He gathers all remaining spiritual energy.
+
+The enormous emerald dragon rises behind him.
+
+The battlefield becomes dark.
+
+He rapidly advances toward the opponent.
+
+If the initial attack connects, initiate the cinematic.
+
+CINEMATIC SEQUENCE:
+
+The opponent is suspended within a circular field of emerald energy.
+
+The character disappears.
+
+Several green afterimages appear throughout the battlefield.
+
+A gigantic spiritual dragon passes between the afterimages.
+
+The camera follows its movement through the air.
+
+The final afterimage becomes the real character.
+
+He delivers one enormous spiritual energy impact.
+
+The dragon converges with the impact.
+
+A massive green and white explosion illuminates the entire battlefield.
+
+He lands calmly and returns to his ordinary cybernetic stance.
+
+PROPERTIES:
+
+- Requires active Dragonblade transformation.
+- Consumes all remaining install duration.
+- Initial attack is blockable.
+- Can be used as a scaled combo ender.
+- High damage.
+- Strong wall-break properties.
+- Cannot be Roman Canceled after commitment.
+- Transformation ends even if the attack misses.
+
+Suggested damage:
+
+20-32% of average health before combo scaling.
+
+Damage may scale moderately with remaining transformation time.
+
+PURPOSE:
+
+Allows the player to choose between continuing enhanced offensive pressure or sacrificing the remaining install for a powerful cinematic finisher.
+
+==================================================
+25. UNIQUE CANCEL AND MOVEMENT SYSTEM
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — DASH CANCELING
+--------------------------------------------------
+
+Selected normal attacks may be canceled into Swift Strike when the character possesses an available Dash Charge.
+
+Eligible attacks:
+
+5A on hit
+5B
+c.C
+f.C
+2A on hit
+2B
+2C
+3C
+6B
+6C
+j.A on hit
+j.B
+j.C
+j.6C
+
+Projectile follow-up canceling is permitted during designated contact frames.
+
+Do not allow every missed normal to automatically become a safe Swift Strike.
+
+--------------------------------------------------
+MECHANIC 02 — SWIFT STRIKE FOLLOW-UP
+--------------------------------------------------
+
+Following a successful Swift Strike:
+
+Allow designated follow-ups based on the current movement state.
+
+Grounded successful connection:
+
+- Light normal.
+- Medium normal.
+- Jump cancel.
+- Designated special.
+- Super cancel.
+
+Airborne successful connection:
+
+- Aerial light attack.
+- Aerial medium attack.
+- Aerial heavy attack.
+- Available double jump.
+- Available air dash.
+- Eligible reset Swift Strike.
+
+Blocked or missed Swift Strike:
+
+- Apply its configured recovery.
+- Prevent unrestricted attack cancellation.
+- Allow eligible Roman Cancel where balanced.
+
+--------------------------------------------------
+MECHANIC 03 — AIR ACTION MANAGEMENT
+--------------------------------------------------
+
+Track the following resources independently:
+
+- Double jump availability.
+- Air dash availability.
+- Wall Jump availability.
+- Wall Climb availability.
+- Diving Talon usage.
+- Falling Comet usage.
+- Airborne projectile usage.
+- Swift Strike availability.
+- Earned Dash Resets.
+
+Do not automatically restore all aerial actions after every special move.
+
+Air actions should normally refresh upon a valid grounded landing.
+
+Prevent rapid artificial landing loops.
+
+--------------------------------------------------
+MECHANIC 04 — CROSS-UP PROTECTION
+--------------------------------------------------
+
+Swift Strike, Cybernetic Ascent, and Wall Jump may rapidly change the character's side relative to the opponent.
+
+Implement consistent defensive direction rules.
+
+The opponent must have a legitimate opportunity to defend.
+
+Prevent attacks from requiring physically impossible simultaneous left/right blocking.
+
+Facing direction should update at a consistent simulation point.
+
+Buffered motions should retain their intended direction where appropriate.
+
+--------------------------------------------------
+MECHANIC 05 — SPIRITUAL ENERGY TRAILS
+--------------------------------------------------
+
+Swift Strike produces a visible energy trail.
+
+Implement the trail as a configured temporary gameplay hitbox where appropriate.
+
+Ensure:
+
+- Each activation has a unique attack ID.
+- A single opponent cannot receive unlimited repeated hits from one trail.
+- Visual afterimages do not generate additional unintended hitboxes.
+- Trail collision remains synchronized with movement.
+- Trail duration is clearly configured.
+
+==================================================
+26. REVERSE BEAT SYSTEM
+==================================================
+
+This character possesses extensive Reverse Beat access inspired by MBAACC.
+
+Eligible normal attack chains include:
+
+5A > 5B > c.C
+2A > 2B > 2C
+5B > f.C
+c.C > 5B > 2A
+5B > 2A
+2B > 5A
+c.C > 2B > 2C
+6B > c.C
+3B > 2C
+
+Aerial Reverse Beat examples:
+
+j.C > j.B > j.A
+j.B > j.A
+j.C > j.A
+j.6C > j.B
+
+Apply universal Reverse Beat damage penalties.
+
+Prevent repeated use of exhausted normals within the same chain unless a legitimate chain reset occurs.
+
+Restrict unrestricted Reverse Beat cancellation from:
+
+- Fully charged Dust.
+- Committed Sliding Step recovery.
+- Falling Comet.
+- Swift Strike whiff recovery.
+- Failed Deflect recovery.
+- Heavy transformation attacks after commitment.
+- Cinematic supers.
+
+==================================================
+27. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allows:
+
+- Extended aerial combos.
+- Swift Strike conversions.
+- Projectile confirmations.
+- Movement trajectory changes.
+- Wall rebound conversions.
+- Transformation combo extensions.
+- Offensive pressure resets.
+
+Roman Cancel must not automatically restore:
+
+- Dash Charge.
+- Reflection cooldown.
+- Double jump.
+- Wall Jump.
+- Exhausted aerial moves.
+
+SHIELD
+
+Input: D
+
+He assumes a compact cybernetic defensive stance.
+
+A brief circular emerald barrier appears when Shield succeeds.
+
+SHIELD COUNTER
+
+He performs a rapid forward palm strike surrounded by emerald energy.
+
+The universal Shield Counter must remain mechanically distinct from his character-specific Deflect ability.
+
+BURST
+
+Input: A+D
+
+He releases an expanding wave of supernatural emerald energy.
+
+A brief dragon silhouette appears as the opponent is repelled.
+
+FAULTLESS DEFENSE
+
+A translucent geometric emerald barrier surrounds his body.
+
+COUNTER-HIT EFFECTS
+
+Heavy counter hits should produce:
+
+- Emerald sparks.
+- Impact slowdown.
+- Strong hitstop.
+- Cybernetic sound accents.
+- Brief spiritual energy arcs.
+
+WALL BREAK
+
+High wall-damage attacks include:
+
+- 6C.
+- j.6C.
+- Spiritual Crescent.
+- Dragon's Crescent.
+- Extended Swift Strike.
+- Phantom Execution.
+- Transformed heavy attacks.
+- Dragon's Judgment.
+
+==================================================
+28. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended combo routes for our hybrid implementation.
+
+Test and tune their frame data, cancel windows, gravity, hitstun, and resource requirements.
+
+Do not treat them as guaranteed until verified in-engine.
+
+BASIC LIGHT CONFIRM:
+
+5A > 5A > 5B > 214C
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC LAUNCHER:
+
+5A > 5B > c.C > 2C
+
+BASIC AERIAL COMBO:
+
+2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+EXTENDED AERIAL COMBO:
+
+5B > c.C > 2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Double Jump
+> j.B > j.C
+> j.2C
+
+PROJECTILE CONFIRM:
+
+236B
+> 623A
+> c.C
+> 214C
+
+GROUND-TO-AIR SWIFT STRIKE:
+
+5A > 5B > c.C
+> 623B
+> j.A > j.B > j.C
+> Air Throw
+
+DIVE KICK CONFIRM:
+
+j.2B
+> 2A > 5B > c.C
+> 214C
+
+COUNTER-HIT CONVERSION:
+
+CH 6C
+> 623A
+> 5B > 2C
+> Aerial Combo
+
+CORNER COMBO:
+
+j.C > 5B > c.C
+> 214C
+> Red Roman Cancel
+> 2C
+> j.B > j.C > j.6C
+> Wall Bounce
+> 623A
+
+EX COMBO:
+
+5A > 5B > c.C
+> 41236A+C
+> 2C
+> j.B > j.C > j.2C
+
+METERED COMBO:
+
+5B > c.C
+> 623A
+> 236236B
+
+PROJECTILE SUPER COMBO:
+
+2A > 2B > 5B
+> 236B
+> 236236A
+
+==================================================
+29. ADVANCED DASH RESET COMBOS
+==================================================
+
+DR = Earned Dash Reset
+
+--------------------------------------------------
+RESET COMBO 01
+--------------------------------------------------
+
+5B > c.C
+> Rising Swift Strike
+> j.A > j.B > j.C
+> DR
+> Horizontal Air Swift Strike
+> j.B > j.C
+> Air Throw
+
+--------------------------------------------------
+RESET COMBO 02
+--------------------------------------------------
+
+CH Horizontal Swift Strike
+> DR
+> c.C > 2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Rising Air Swift Strike
+> j.B > j.2C
+
+--------------------------------------------------
+RESET COMBO 03
+--------------------------------------------------
+
+Perfect Deflect
+> Reflected Projectile Connects
+> DR
+> Horizontal Swift Strike
+> c.C
+> Rising Current
+> Aerial Combo
+
+--------------------------------------------------
+RESET COMBO 04
+--------------------------------------------------
+
+236B
+> Horizontal Swift Strike
+> 2C
+> j.A > j.B > j.C
+> DR
+> Downward Air Swift Strike
+> Ground Bounce
+> 5B > 214C
+
+--------------------------------------------------
+RESET COMBO 05 — ADVANCED CORNER
+--------------------------------------------------
+
+j.C
+> 5B > c.C > 3C
+> Rising Swift Strike
+> j.A > j.B > j.C
+> DR
+> Air Swift Strike
+> Red Roman Cancel
+> j.B > j.6C
+> Wall Bounce
+> EX Swift Strike
+> Phantom Execution
+
+Apply appropriate meter requirements.
+
+Validate whether the sequence is possible within the universal super meter maximum.
+
+Do not permit a route that requires more meter than the character can legally possess or generate during the sequence.
+
+==================================================
+30. TRANSFORMATION COMBO STRUCTURES
+==================================================
+
+TRANSFORMATION ACTIVATION:
+
+Hard Knockdown
+> Dragonblade
+> Forward Dash
+> Transformed Pressure
+
+BASIC TRANSFORMED COMBO:
+
+5A > 5B > 5C
+> Horizontal Swift Strike
+> Transformed 5B
+> Transformed 2C
+
+TRANSFORMED AERIAL COMBO:
+
+2B > 2C
+> Jump Cancel
+> j.B > j.C
+> Rising Air Swift Strike
+> j.B > j.C
+> Dragonfall
+
+TRANSFORMED RESET COMBO:
+
+5B > 5C
+> Rising Swift Strike
+> j.A > j.B > j.C
+> DR
+> Downward Swift Strike
+> Ground Bounce
+> 5B > 6C
+
+TRANSFORMED FINISHER:
+
+5A > 5B > 5C
+> Horizontal Swift Strike
+> 236236C
+> The Dragon's Judgment
+
+TRANSFORMATION EXPIRATION RULES:
+
+If the install expires during an attack, allow the current attack to finish using the state captured at startup.
+
+Do not abruptly invalidate existing hitboxes or animations midway through an attack.
+
+Return remaining actions to the ordinary moveset after the current committed action reaches its legal transition point.
+
+==================================================
+31. ADVANCED PRESSURE AND MIX-UPS
+==================================================
+
+--------------------------------------------------
+PRESSURE 01 — PROJECTILE APPROACH
+--------------------------------------------------
+
+236A
+> Forward Dash
+> 5B
+> c.C
+> Low or Throw
+
+Approach while the opponent respects the sequential energy projections.
+
+--------------------------------------------------
+PRESSURE 02 — FAN PROJECTION CONFIRM
+--------------------------------------------------
+
+5A
+> 5B
+> 236B
+> Swift Strike on successful contact
+
+--------------------------------------------------
+PRESSURE 03 — AIRBORNE CROSS-UP
+--------------------------------------------------
+
+Forward Jump
+> Double Jump
+> Forward Air Dash
+> j.B
+
+Manipulate aerial positioning before initiating pressure.
+
+--------------------------------------------------
+PRESSURE 04 — EMPTY LANDING LOW
+--------------------------------------------------
+
+Cybernetic Ascent
+> Empty Landing
+> 2B
+> 2C
+
+--------------------------------------------------
+PRESSURE 05 — ASCENT OVERHEAD
+--------------------------------------------------
+
+214B
+> B
+
+OR
+
+214B
+> C
+
+Force the opponent to account for multiple aerial attack timings.
+
+--------------------------------------------------
+PRESSURE 06 — THROW THREAT
+--------------------------------------------------
+
+5A
+> Delay
+> Forward Throw
+
+--------------------------------------------------
+PRESSURE 07 — SWIFT STRIKE CROSS-UP
+--------------------------------------------------
+
+5B
+> Swift Strike
+> Reposition Behind Opponent
+> Delayed Ground Attack
+
+Respect configured recovery and cross-up protection.
+
+--------------------------------------------------
+PRESSURE 08 — PROJECTILE BAIT
+--------------------------------------------------
+
+Backward Air Dash
+> Airborne Projection
+> Land
+> Deflect anticipated projectile
+> Swift Strike following successful reflection
+
+--------------------------------------------------
+PRESSURE 09 — WALL ESCAPE
+--------------------------------------------------
+
+Wall Climb
+> Wall Jump
+> Airborne Fan Projection
+> Swift Strike
+> Reposition
+
+--------------------------------------------------
+PRESSURE 10 — REVERSE BEAT RESET
+--------------------------------------------------
+
+c.C
+> 5B
+> 2A
+> Delay
+> Throw or Advancing Knee
+
+--------------------------------------------------
+PRESSURE 11 — TRANSFORMATION OFFENSE
+--------------------------------------------------
+
+Dragonblade
+> Transformed 5B
+> Transformed 5C
+> Swift Strike
+> New Position
+> Transformed 2B or Throw
+
+--------------------------------------------------
+PRESSURE 12 — MOVEMENT FEINT
+--------------------------------------------------
+
+Forward Dash
+> Phantom Step
+> Opponent Whiffs
+> 6C
+> Swift Strike Confirmation
+
+==================================================
+32. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — CONTROL MOVEMENT
+
+Begin by testing the opponent's reactions.
+
+Use:
+
+- Quick Projection.
+- Triad Projection.
+- Forward movement.
+- Double jumps.
+- Air dashes.
+- Short physical attacks.
+- Movement feints.
+
+Avoid unnecessary commitment.
+
+PHASE 2 — IDENTIFY DEFENSIVE HABITS
+
+If the opponent repeatedly uses projectiles:
+
+- Deflect.
+- Jump.
+- Wall movement.
+- Air dash.
+- Swift Strike.
+
+If the opponent repeatedly anti-airs:
+
+- Double jump.
+- Aerial projectile.
+- Fast Fall.
+- Delayed Cybernetic Ascent.
+- Empty landing.
+
+If the opponent remains defensive:
+
+- Throw.
+- Low attacks.
+- Overheads.
+- Cross-ups.
+- Reverse Beat.
+
+If the opponent repeatedly attacks:
+
+- Backdash.
+- Phantom Step.
+- Shield.
+- Counter-hit confirms.
+
+PHASE 3 — ESTABLISH OFFENSIVE MOMENTUM
+
+Once the opponent becomes uncertain, begin close-range pressure.
+
+Use:
+
+- 5A.
+- 5B.
+- c.C.
+- 2B.
+- Cybernetic Ascent.
+- Swift Strike.
+- Grounded and airborne energy projections.
+
+PHASE 4 — EXECUTE DASH RESETS
+
+Convert successful physical attacks into movement-based combos.
+
+Earn Dash Resets through eligible interactions.
+
+Use the restored movement to:
+
+- Extend combos.
+- Change sides.
+- Preserve corner positioning.
+- Pursue airborne opponents.
+- Escape dangerous positioning.
+
+PHASE 5 — MANAGE COOLDOWNS
+
+When Swift Strike and Deflect are unavailable, rely on:
+
+- Ordinary movement.
+- Universal Shield.
+- Physical attacks.
+- Projectile harassment.
+- Backdash.
+- Wall Jump.
+- Spiritual Meditation when safe.
+
+The character must remain functional without his signature abilities while becoming considerably less threatening.
+
+PHASE 6 — ACTIVATE SPIRITUAL TRANSFORMATION
+
+When sufficient meter is available, choose between:
+
+- Spending meter on EX attacks.
+- Using a damaging super.
+- Activating the mobility install.
+- Saving full meter for Dragonblade.
+
+During Dragonblade, aggressively capitalize on the limited transformation duration.
+
+==================================================
+33. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST GRAPPLERS
+
+Use superior movement to remain outside command-grab range.
+
+Harass with energy projections.
+
+Avoid predictable aerial approaches.
+
+The grappler should be capable of inflicting devastating damage if the cybernetic character becomes careless.
+
+AGAINST SUMMONERS
+
+Use aerial movement and Swift Strike to navigate independent creature coverage.
+
+Challenge summon startup.
+
+Use Deflect only against summons explicitly categorized as reflectable projectiles.
+
+Do not automatically reflect independent creatures with physical collision bodies.
+
+AGAINST RESOURCE ZONERS
+
+Use mobility to disrupt targeting stability.
+
+Use Deflect against eligible supernatural effects.
+
+Punish vulnerable resource recovery.
+
+Distinguish between reflectable traveling projectiles and instantaneous magical attacks.
+
+AGAINST MARTIAL ARTS ALL-ROUNDERS
+
+Use unpredictable aerial trajectories to challenge traditional projectile and anti-air patterns.
+
+Respect invincible reversals.
+
+Avoid predictable jump-ins.
+
+AGAINST OTHER RUSHDOWN CHARACTERS
+
+Rely on:
+
+- Fast light attacks.
+- Strong movement.
+- Universal Shield.
+- Backdash.
+- Aerial repositioning.
+- Counter-hit Dash Resets.
+
+His low health should make careless close-range exchanges dangerous.
+
+==================================================
+34. ANIMATION AND GAME FEEL
+==================================================
+
+IDLE ANIMATION
+
+- Low athletic stance.
+- Slightly bent knees.
+- Relaxed shoulders.
+- Controlled breathing.
+- Subtle cybernetic movement.
+- Small emerald energy pulses.
+- Flowing scarf.
+- Occasional visor illumination.
+- Calm head movement.
+
+WALKING ANIMATION
+
+- Precise and controlled footwork.
+- Minimal unnecessary movement.
+- Smooth mechanical articulation.
+- Slight scarf movement.
+- Balanced posture.
+
+RUNNING ANIMATION
+
+- Explosive acceleration.
+- Strong forward lean.
+- Rapid foot movement.
+- Aerodynamic upper-body posture.
+- Emerald trails beneath his feet.
+- Scarf following his acceleration.
+
+JUMP ANIMATION
+
+- Visible leg compression.
+- Rapid upward propulsion.
+- Athletic rotation.
+- Controlled aerial posture.
+- Soft, precise landing.
+
+DOUBLE-JUMP ANIMATION
+
+- Midair body rotation.
+- Emerald energy burst.
+- Distinct direction change.
+- Secondary movement of scarf and armor.
+
+WALL CLIMB ANIMATION
+
+- Rapid alternating limb movement.
+- Hands and feet maintaining visual contact with the wall.
+- Controlled vertical progression.
+- Scarf trailing downward.
+- Clear transition into Wall Jump.
+
+NORMAL ATTACK ANIMATION
+
+Every physical attack should communicate:
+
+- Speed.
+- Precision.
+- Balance.
+- Controlled acceleration.
+- Proper body rotation.
+- Athletic flexibility.
+- Cybernetic efficiency.
+
+Avoid excessive windup on light attacks.
+
+Heavy attacks should feature stronger anticipation, visible momentum, and pronounced recovery.
+
+SWIFT STRIKE ANIMATION
+
+- Brief preparation.
+- Sudden acceleration.
+- Emerald afterimage.
+- Luminous movement trail.
+- Visible end position.
+- Precise recovery pose.
+- Additional glow when a reset is earned.
+
+DEFLECT ANIMATION
+
+- Immediate focused stance.
+- Bright emerald protective energy.
+- Rapid geometric energy movement.
+- Distinct visual response on successful interaction.
+- Visible cooldown transition.
+
+TRANSFORMATION ANIMATION
+
+- Dramatic camera movement.
+- Emerald spiritual aura.
+- Dragon manifestation.
+- Intensified visor glow.
+- Increased energy-trail length.
+- Altered idle posture.
+- Stronger movement audio.
+- New normal attack animations.
+
+DAMAGE ANIMATION
+
+- Light impacts produce brief cybernetic stagger.
+- Heavy impacts produce visible armor sparks.
+- Large counter hits destabilize the emerald energy channels.
+- Airborne knockback respects physical momentum.
+- Landing produces mechanical impact effects.
+
+DEFEAT ANIMATION
+
+He attempts to maintain his stance.
+
+His visor flickers.
+
+He lowers himself onto one knee.
+
+His spiritual energy gradually fades.
+
+He bows his head as the round concludes.
+
+==================================================
+35. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield initially appears empty.
+
+An emerald afterimage moves rapidly across the screen.
+
+The character descends from above and lands in a controlled crouch.
+
+A small circular burst of emerald energy appears beneath him.
+
+He slowly stands.
+
+His cybernetic visor illuminates.
+
+He briefly bows toward the opponent before assuming his fighting stance.
+
+VICTORY ANIMATION 01
+
+He returns to a relaxed standing posture.
+
+He places his hands together.
+
+He bows respectfully toward the opponent.
+
+His emerald visor dims slightly.
+
+VICTORY ANIMATION 02
+
+He assumes a meditative pose.
+
+A small translucent emerald dragon circles around him.
+
+The dragon gradually dissolves into floating particles.
+
+VICTORY ANIMATION 03
+
+He rapidly disappears from the battlefield.
+
+Several emerald afterimages remain behind.
+
+He reappears standing calmly at the opposite side of the screen.
+
+SPECIAL TRANSFORMATION VICTORY
+
+If the opponent is defeated during Dragonblade:
+
+Retain the emerald spiritual aura.
+
+The dragon appears behind him.
+
+He calmly dismisses the spiritual energy.
+
+The dragon dissolves into the surrounding environment.
+
+He returns to his neutral stance and bows.
+
+==================================================
+36. SOUND DESIGN
+==================================================
+
+VOICE DIRECTION
+
+- Calm.
+- Masculine.
+- Controlled.
+- Disciplined.
+- Respectful.
+- Subtle cybernetic resonance.
+- Powerful spiritual declarations during transformations.
+
+NORMAL ATTACK SOUNDS
+
+- Sharp martial arts impacts.
+- Mechanical joint movement.
+- Metallic accents.
+- Rapid air displacement.
+- Compressed energy bursts.
+
+MOVEMENT SOUNDS
+
+- Lightweight mechanical footsteps.
+- Rapid acceleration.
+- Cybernetic movement tones.
+- Cloth movement.
+- Subtle electronic pulses.
+
+ENERGY PROJECTION SOUNDS
+
+- Short high-frequency supernatural pulses.
+- Rapid crystalline energy movement.
+- Bright impact effects.
+- Different sounds for blocked and successful contact.
+
+SWIFT STRIKE SOUNDS
+
+- Brief energy buildup.
+- Sudden accelerating sound.
+- High-speed displacement.
+- Emerald energy resonance.
+- Distinct Dash Reset confirmation.
+
+DEFLECT SOUNDS
+
+- Bright supernatural resonance.
+- Crystalline impact.
+- Short metallic accents.
+- Higher-pitched Perfect Deflect confirmation.
+
+TRANSFORMATION SOUNDS
+
+- Low spiritual resonance.
+- Rising emerald energy.
+- Deep dragon vocalization.
+- Intense musical accent.
+- Powerful character declaration.
+- Sustained low-frequency spiritual ambience.
+
+ULTIMATE FINISHER SOUNDS
+
+- Environmental audio suppression.
+- Brief dramatic silence.
+- Rapid supernatural movement.
+- Dragon roar.
+- Massive final impact.
+- Gradual energy dissipation.
+
+Use configurable camera shake, flashing intensity, and hitstop.
+
+Ensure high-speed attacks remain readable.
+
+==================================================
+37. USER INTERFACE REQUIREMENTS
+==================================================
+
+DASH CHARGE INDICATOR
+
+- Emerald diamond symbol.
+- Clearly visible available state.
+- Depleted state.
+- Gradual recovery animation.
+- Bright flash when a Dash Reset is earned.
+- Optional exact cooldown display in training mode.
+
+REFLECTION INDICATOR
+
+- Circular emerald symbol.
+- Cooldown progress.
+- Distinct available state.
+- Perfect Deflect feedback.
+
+TRANSFORMATION GAUGE
+
+When Dragonblade is activated:
+
+- Display a temporary emerald duration gauge.
+- Show remaining transformation time.
+- Display finisher availability.
+- Use a clear expiration warning.
+- Change the character portrait's energy effects.
+
+TRAINING MODE INFORMATION
+
+Display:
+
+- Remaining Dash Charge cooldown.
+- Remaining Reflection cooldown.
+- Current Dash Reset count.
+- Remaining earned resets.
+- Double jump availability.
+- Air dash availability.
+- Wall Climb availability.
+- Wall Jump availability.
+- Airborne projectile uses.
+- Current transformation duration.
+- Current cancel windows.
+- Current movement velocity.
+- Current combo scaling.
+- Input history.
+
+==================================================
+38. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Forward Walk
+4                Backward Walk
+2                Crouch
+66               Forward Dash
+A+B              Forward Dash Shortcut
+44               Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Jump
+27/28/29         Super Jump
+Air 7/8/9        Double Jump
+Air 66           Forward Air Dash
+Air 44           Backward Air Dash
+Toward Wall      Wall Climb
+Hold Toward Wall Wall Cling
+Away + Jump      Wall Jump
+j.22             Fast Fall
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Cybernetic Jab
+5B               Circuit Kick
+c.C              Emerald Fang
+f.C              Horizon Break
+5E               Quick Projection
+6E               Descending Crescent
+6[E]             Charged Descending Crescent
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Low Circuit Jab
+2B               Low Ascent
+2C               Rising Dragon
+2E               Sweeping Wind
+3B               Sliding Step
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A               Skyward Intercept
+6B               Cybernetic Knee
+6C               Flashing Horizon
+4B               Retreating Talon
+4C               Spiral Crescent
+3C               Ascending Current
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Air Jab
+j.B              Flying Crescent
+j.C              Descending Fang
+j.2B             Diving Talon
+j.2C             Falling Comet
+j.6C             Aerial Horizon
+j.E              Airborne Projection
+
+THROWS
+--------------------------------------------------
+
+6+B+C            Flowing Current
+4+B+C            Reversal of Fortune
+j.6+B+C          Forward Skyfall
+j.4+B+C          Backward Skyfall
+
+GROUNDED PROJECTILES
+--------------------------------------------------
+
+236A             Triad Projection
+236B             Fan Projection
+236C             Piercing Projection
+236[C]           Charged Piercing Projection
+
+AERIAL PROJECTILES
+--------------------------------------------------
+
+j.236A           Aerial Triad Projection
+j.236B           Aerial Fan Projection
+j.236C           Aerial Piercing Projection
+
+SWIFT STRIKE
+--------------------------------------------------
+
+623A             Horizontal Swift Strike
+623B             Rising Swift Strike
+623C             Extended Swift Strike
+j.623A           Horizontal Air Swift Strike
+j.623B           Rising Air Swift Strike
+j.623C           Descending Air Swift Strike
+
+DEFLECT
+--------------------------------------------------
+
+214D             Deflect
+214A             Alternate Deflect
+214[D]           Extended Deflect
+214[A]           Alternate Extended Deflect
+B after success  Emerald Reprisal
+4B after success Phantom Exit
+
+ADDITIONAL SPECIALS
+--------------------------------------------------
+
+214B             Cybernetic Ascent
+214C             Spiritual Crescent
+22A              Phantom Step
+22C              Spiritual Meditation
+22[C]            Extended Meditation
+236B at Wall     Wall Rebound
+
+CYBERNETIC ASCENT FOLLOW-UPS
+--------------------------------------------------
+
+A                Emerald Palm
+B                Diving Talon
+C                Spirit Crash
+E                Aerial Projection
+No Input         Empty Landing
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C           Emerald Storm
+j.236A+C         Aerial Emerald Storm
+623A+C           Phantom Strike
+j.623A+C         Aerial Phantom Strike
+214A+C           Absolute Reflection
+421A+C           Emerald Ascent
+41236A+C         Dragon's Crescent
+22A+C            Overclock
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236A          Thousand Emerald Stars
+236236B          Phantom Execution
+214214A          Spiritual Transcendence
+
+ULTIMATE — 100% METER
+--------------------------------------------------
+
+214214C          Dragonblade
+
+TRANSFORMATION NORMALS
+--------------------------------------------------
+
+5A               Emerald Flash
+5B               Dragon's Horizon
+5C               Heavenly Rend
+2A               Low Flash
+2B               Earth Divider
+2C               Ascending Dragon
+5E               Spirit Wave
+6C               Dragon's Advance
+j.B              Sky Crescent
+j.C              Heaven's Descent
+j.2C             Dragonfall
+
+TRANSFORMATION FINISHER
+--------------------------------------------------
+
+236236C          The Dragon's Judgment
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D                Shield
+2D               Low Shield
+Aerial D         Air Shield
+A+D              Burst
+A+B+C            Roman Cancel
+B+C              Throw
+
+==================================================
+39. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+Implement reliable command recognition.
+
+Recommended priority:
+
+1. Legal universal defensive overrides.
+2. Active transformation finisher.
+3. Completed ultimate motion.
+4. Completed super motions.
+5. Completed EX motions.
+6. Successful Deflect follow-ups.
+7. Cybernetic Ascent follow-ups.
+8. Wall-specific commands.
+9. Swift Strike motions.
+10. Other special motions.
+11. Universal button combinations.
+12. Command normals.
+13. Proximity normals.
+14. Standard normals.
+
+INPUT CONFLICTS TO SOLVE
+
+236A must activate Triad Projection.
+
+623A must activate Horizontal Swift Strike.
+
+Walking forward before performing a projectile must not automatically cause an unintended Swift Strike.
+
+214A must activate Deflect.
+
+214D must provide an alternate Deflect input.
+
+Ordinary D must remain universal Shield.
+
+214A+C must activate Absolute Reflection.
+
+The EX command must not accidentally activate ordinary Deflect.
+
+236B near a wall must activate Wall Rebound only when the character is genuinely attached to the wall.
+
+236B elsewhere must activate Fan Projection.
+
+22A must activate Phantom Step.
+
+22C must activate Spiritual Meditation.
+
+j.22 without a button must activate Fast Fall.
+
+6E must activate Dust.
+
+5E must activate Quick Projection.
+
+2E must activate Sweep.
+
+236236C must activate the transformation finisher only when the transformation is active.
+
+214214C must activate Dragonblade when sufficient meter is available.
+
+B+C during ordinary gameplay must activate universal throw.
+
+A+B+C must retain Roman Cancel priority.
+
+If Swift Strike is unavailable because the charge is depleted, provide clear visual feedback.
+
+Do not silently consume meter or replace an unavailable action with an unrelated dangerous move.
+
+==================================================
+40. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support:
+
+- Directional movement specials.
+- Grounded-to-air transitions.
+- Airborne-to-ground transitions.
+- Movement through opposing character collision.
+- Conditional movement resets.
+- Character-specific cooldown resources.
+- Wall detection.
+- Wall climbing.
+- Wall hanging.
+- Wall jumping.
+- Ground bounce.
+- Wall bounce.
+- Supernatural projectile reflection.
+- Projectile ownership transfer.
+- Projectile durability.
+- Independent aerial action tracking.
+- Temporary install transformations.
+- Alternate normal attack tables.
+- Dynamic animation sets.
+- Temporary character property modifications.
+- Cinematic finishers.
+- Combo-specific reset limits.
+
+Use reusable engine components wherever practical.
+
+All Swift Strike movement must be handled by deterministic simulation.
+
+Avoid moving the character solely through visual animation offsets.
+
+Synchronize movement, collision detection, attack resolution, and animation.
+
+Prevent tunneling through opponents, stage boundaries, or collision geometry without resolving the intended gameplay interactions.
+
+==================================================
+41. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Inspect our existing character architecture, combat engine, animation systems, input parser, collision systems, resource management, and universal combat mechanics before beginning implementation.
+
+Preserve all existing working functionality.
+
+Each move requires:
+
+- Move name.
+- Input command.
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Ground bounce.
+- Wall bounce.
+- Wall damage.
+- Invulnerability.
+- Movement distance.
+- Movement velocity.
+- Cancel windows.
+- Resource consumption.
+- Resource regeneration.
+- Cooldown interactions.
+- Counter-hit properties.
+- Damage scaling.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+
+Use a consistent 60 FPS combat simulation unless our existing game establishes another standard.
+
+Keep all character-specific values configurable.
+
+Avoid hardcoding the entire combat engine around this character.
+
+The character must be fully playable, selectable by either player, compatible with the existing roster, and functional in mirror matches.
+
+==================================================
+42. BALANCING AND ANTI-INFINITE REQUIREMENTS
+==================================================
+
+This character should possess extraordinary mobility without producing unavoidable or infinite situations.
+
+Implement safeguards against:
+
+- Infinite Swift Strike resets.
+- Repeated aerial movement without landing.
+- Infinite Wall Jump loops.
+- Infinite Wall Climb loops.
+- Unlimited aerial projectile stalling.
+- Repeated ground bounces.
+- Unlimited wall bounces.
+- Infinite Reverse Beat loops.
+- Permanent Deflect protection.
+- Repeated projectile reflection resource generation.
+- Free resource generation through Roman Cancel.
+- Unlimited Dragonblade duration.
+- Duplicate transformation activation.
+- Instant cooldown restoration through animation interruption.
+- Unavoidable left/right blocking situations.
+
+Every additional movement reset during the same combo should introduce increasing scaling and gravity.
+
+The opponent must retain meaningful opportunities to:
+
+- Anti-air.
+- Block.
+- Shield.
+- Throw.
+- Interrupt movement.
+- Punish failed Deflect.
+- Punish exhausted movement resources.
+- Escape corner pressure.
+- Avoid predictable aerial approaches.
+- Punish missed Swift Strikes.
+
+==================================================
+43. VALIDATION CHECKLIST
+==================================================
+
+Before considering the character complete, verify:
+
+- Every standing normal functions.
+- Every crouching normal functions.
+- Every command normal functions.
+- Every aerial normal functions.
+- Every throw functions.
+- Every energy projection functions.
+- Grounded and airborne projections remain distinct.
+- Double jumping works correctly.
+- Air dashing works correctly.
+- Fast Fall works correctly.
+- Wall Climb works correctly.
+- Wall Cling works correctly.
+- Wall Jump works correctly.
+- Wall Rebound works correctly.
+- Every Swift Strike direction functions.
+- Swift Strike correctly consumes its charge.
+- Swift Strike cooldown regenerates correctly.
+- Successful qualifying resets restore the charge.
+- Blocked Swift Strikes do not generate unintended resets.
+- The combo reset limit is enforced.
+- Deflect interacts correctly with eligible game projectiles.
+- Deflect does not automatically negate throws.
+- Perfect Deflect works correctly.
+- Deflect cooldown functions independently of Shield.
+- Cybernetic Ascent follow-ups function.
+- Every EX special consumes the appropriate meter.
+- Every super attack functions.
+- Dragonblade activates correctly.
+- Dragonblade replaces the appropriate normal attacks.
+- Transformation duration expires correctly.
+- Transformation expiration does not corrupt active animations.
+- The ultimate finisher functions correctly.
+- Roman Cancel does not duplicate movement resources.
+- Reverse Beat restrictions function correctly.
+- Shield remains mechanically distinct from Deflect.
+- No infinite movement sequences exist.
+- No infinite combos exist.
+- The character functions while facing either direction.
+- Mirror matches function correctly.
+- The character interacts correctly with every existing fighter.
+- The complete command list matches the actual implementation.
+
+Accurately report any incomplete, unimplemented, or unverified features.
+
+==================================================
+44. CORE BALANCE PHILOSOPHY
+==================================================
+
+This character's greatest strength is his ability to reposition himself rapidly and repeatedly.
+
+His speed should make him intimidating.
+
+His low health should make every incorrect decision consequential.
+
+PRESERVE HIS STRENGTHS:
+
+- Exceptional movement.
+- Double jumping.
+- Wall climbing.
+- Wall jumping.
+- Multiple projectile patterns.
+- Supernatural projectile reflection.
+- Swift Strike.
+- Conditional Dash Resets.
+- Extended aerial combos.
+- Strong cross-up potential.
+- Offensive versatility.
+- Rapid approach options.
+- Powerful offensive transformation.
+- High technical skill ceiling.
+
+PRESERVE HIS WEAKNESSES:
+
+- Below-average health.
+- Lower individual damage.
+- Resource-dependent mobility.
+- Cooldown-dependent reflection.
+- Punishable missed approaches.
+- Vulnerability to strong anti-air attacks.
+- Limited conventional defensive reversals.
+- Increased difficulty when movement resources are depleted.
+- High execution requirements.
+
+Do not allow his movement to eliminate every defensive answer.
+
+Do not allow his reflection ability to invalidate entire character archetypes.
+
+Do not allow his transformation to produce guaranteed victories.
+
+Do not reduce his speed simply because advanced movement is difficult to implement.
+
+Balance the character through meaningful commitment, resource management, recovery, damage scaling, and defensive counterplay.
+
+==================================================
+45. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like they possess extraordinary freedom of movement.
+
+They should be able to rapidly transition between:
+
+RANGED HARASSMENT
+        ↓
+AERIAL REPOSITIONING
+        ↓
+PROJECTILE DEFLECTION
+        ↓
+EXPLOSIVE APPROACH
+        ↓
+CLOSE-RANGE PRESSURE
+        ↓
+SWIFT STRIKE
+        ↓
+AERIAL COMBO
+        ↓
+DASH RESET
+        ↓
+POSITION CHANGE
+        ↓
+CONTINUED OFFENSE
+
+His defining quality is momentum.
+
+A skilled player should be able to maintain offensive momentum through precise movement, successful conversions, intelligent resource management, and well-earned Dash Resets.
+
+His gameplay should feel fluid, technical, acrobatic, and exceptionally responsive.
+
+An inexperienced player should enjoy his speed, energy projections, movement abilities, and supernatural transformation.
+
+An experienced player should be capable of chaining together Wall Jumps, Double Jumps, Air Dashes, Swift Strikes, projectile confirmations, Reverse Beat, Roman Cancels, and conditional Dash Resets.
+
+An expert player should appear almost impossible to contain while still remaining vulnerable to intelligent predictions and disciplined defense.
+
+Make his movement extraordinary.
+
+Make his cybernetic animations precise.
+
+Make his energy effects visually striking.
+
+Make his projectile reflection satisfying.
+
+Make his Dash Resets rewarding.
+
+Make his transformation feel spiritually overwhelming.
+
+Make his defensive weaknesses meaningful.
+
+Make his advanced movement mechanically deep.
+
+Above all, ensure that the character rewards the player's ability to continuously adapt and maintain momentum.
+
+Proceed with implementing this character into our existing fighting game using this specification.

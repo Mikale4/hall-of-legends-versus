@@ -1,0 +1,3601 @@
+I want you to implement a new supernatural marksman character into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is an eccentric, supernatural individual possessing extraordinary magical knowledge, an unpredictable personality, and an extremely unconventional fighting style.
+
+His primary gameplay mechanic involves independently controlling a supernatural targeting system while simultaneously performing normal attacks, moving, managing resources, and manipulating the opponent's defensive decisions.
+
+He should be one of the most technically complex, mechanically unique, and creatively expressive characters on the entire roster.
+
+His fighting style combines:
+
+- Precision-based zoning.
+- Resource management.
+- Independent ranged attacks.
+- Negative-edge inputs.
+- Rushdown.
+- Frame traps.
+- Guard pressure.
+- Movement manipulation.
+- Delayed attacks.
+- Unconventional combo extensions.
+- Psychological warfare.
+- Unpredictable defensive decisions.
+
+This character must receive dedicated gameplay systems that accurately support his unique fighting style.
+
+Do not simplify him into a conventional projectile character.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: AZURE_HERETIC
+
+Gender: Male
+Species: Supernatural humanoid
+Apparent Age: Young adult
+Actual Age: Extremely ancient
+Height: Approximately 179 cm
+Build: Lean, athletic, and unusually relaxed
+
+Primary Archetype: Technical Resource Zoner
+Secondary Archetype: Rushdown
+Tertiary Archetype: Setplay / Precision Specialist
+
+Fighting Style:
+
+Unorthodox physical combat combined with supernatural targeting, instantaneous magical attacks, reality manipulation, evasive movement, and independent offensive actions.
+
+Primary Strengths:
+
+- Exceptional full-screen control.
+- Attacking independently of conventional attack animations.
+- Extremely flexible combo routes.
+- Powerful offensive pressure.
+- Delayed ranged attacks.
+- Excellent whiff punishment.
+- Strong counter-hit conversions.
+- Unconventional movement.
+- Strong guard pressure.
+- Exceptional offensive improvisation.
+- Ability to convert stray hits from almost anywhere.
+
+Primary Weaknesses:
+
+- Extremely demanding resource management.
+- High execution requirements.
+- Limited conventional defensive reversals.
+- Poor defensive options when maintaining his targeting state.
+- Vulnerability during resource recovery.
+- Reduced effectiveness when resources are depleted.
+- Dependence on player concentration and timing.
+
+Difficulty: Extremely Advanced
+Skill Ceiling: Exceptional
+
+This character should feel like the player is controlling two interconnected combat systems simultaneously.
+
+One system controls the character's physical body.
+
+The other controls his supernatural targeting and ranged attacks.
+
+Mastering the interaction between these two systems is the foundation of his gameplay.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+He possesses a relatively tall, lean, athletic humanoid physique.
+
+- Broad but relaxed shoulders.
+- Narrow waist.
+- Defined abdominal muscles.
+- Long arms.
+- Long legs.
+- Slender hands.
+- Athletic musculature.
+- Unusually flexible posture.
+- Slightly exaggerated relaxed movements.
+
+He should appear physically capable without possessing the enormous musculature of a heavyweight fighter.
+
+His physical presence communicates confidence, eccentricity, and complete disregard for conventional combat discipline.
+
+SKIN
+
+His most immediately recognizable physical characteristic is his unnatural skin coloration.
+
+- Bright cyan-blue skin.
+- Slightly darker blue shadows.
+- Turquoise highlights.
+- Smooth supernatural appearance.
+- Subtle glowing undertones during magical attacks.
+
+FACIAL FEATURES
+
+- Narrow masculine face.
+- Angular jawline.
+- Sharp cheekbones.
+- Exaggerated smile.
+- Expressive eyebrows.
+- Slightly pointed teeth.
+- Highly animated facial expressions.
+- Occasionally unsettling eye movements.
+
+His expressions should shift rapidly between amusement, boredom, excitement, curiosity, and apparent madness.
+
+HAIR
+
+- Bright white or silver-white hair.
+- Medium length.
+- Wild, uneven strands.
+- Messy swept-back sections.
+- Loose strands surrounding his forehead.
+- Slightly spiked silhouette.
+- Strong secondary movement during exaggerated animations.
+
+HORNS
+
+A pair of prominent supernatural horns extends from his head.
+
+They should have:
+
+- Dark coloration.
+- Curved or irregular shapes.
+- An organic supernatural appearance.
+- Subtle contrasting highlights.
+- Integration with his hair silhouette.
+
+HALO
+
+A supernatural golden halo floats above his head.
+
+The halo should:
+
+- Hover independently.
+- Follow his body with slight delayed movement.
+- Tilt during exaggerated gestures.
+- Rotate slowly during idle animations.
+- Distort during reality-altering techniques.
+- Intensify during super attacks.
+- Remain visually separate from his hair.
+
+EYEWEAR
+
+He wears unusual tinted sunglasses.
+
+- Sharp, exaggerated frames.
+- Bright orange or yellow-tinted lenses.
+- Dark supporting frame.
+- Expressive reflections.
+- Slightly angular silhouette.
+
+He occasionally adjusts his glasses during idle animations, taunts, intros, and victory poses.
+
+CLOTHING
+
+His clothing combines contemporary street fashion with supernatural eccentricity.
+
+His outfit includes:
+
+- An open black leather-style jacket.
+- Exposed blue torso.
+- Dark markings across his chest.
+- White or light-colored contrasting details.
+- Loose dark trousers.
+- Multiple belts.
+- Metallic accessories.
+- Decorative straps.
+- Chains.
+- Casual dark footwear.
+- Unusual geometric designs.
+
+The jacket should move independently during rapid attacks and exaggerated gestures.
+
+BODY MARKINGS
+
+His torso contains prominent dark supernatural markings.
+
+The central design incorporates intersecting geometric shapes and heart-like imagery.
+
+These markings may glow subtly when using concentration-based abilities.
+
+SUPERNATURAL FOCUS DEVICES
+
+He carries two ornate, asymmetrical fantasy casting devices that channel his supernatural energy.
+
+One acts as his primary magical focus.
+
+The second is associated with his more powerful techniques and cinematic attacks.
+
+Their visual designs should communicate:
+
+- Ancient supernatural craftsmanship.
+- Ornate dark metal.
+- Pale contrasting surfaces.
+- Glowing magical symbols.
+- Impossible geometry.
+- Reality-distortion effects.
+
+These are fictional magical instruments.
+
+Their attacks operate entirely through the game's supernatural targeting system.
+
+COLOR PALETTE
+
+Skin: Bright cyan blue
+Hair: White
+Horns: Dark gray or black
+Halo: Golden yellow
+Glasses: Orange-yellow
+Jacket: Black
+Trousers: Dark gray
+Accessories: Silver and dark metal
+Targeting effects: Red, gold, and white
+Supernatural energy: Cyan, violet, and gold
+
+==================================================
+3. PERSONALITY
+==================================================
+
+This character is an extraordinarily intelligent supernatural being who possesses an almost incomprehensible understanding of existence, magic, history, human behavior, and reality.
+
+Despite his immense knowledge, he behaves like an eccentric, irresponsible troublemaker.
+
+His personality is:
+
+- Chaotic.
+- Playful.
+- Philosophical.
+- Unpredictable.
+- Theatrical.
+- Sarcastic.
+- Curious.
+- Extremely intelligent.
+- Emotionally inconsistent.
+- Occasionally childish.
+- Strangely charismatic.
+- Completely unconcerned with conventional morality.
+
+He treats conflict as a form of entertainment.
+
+He is fascinated by dramatic tension, unexpected outcomes, human ambition, and the stories created by people's decisions.
+
+He may deliberately disadvantage himself if doing so makes a situation more interesting.
+
+He does not consistently distinguish between heroes and villains.
+
+He is capable of supporting opposing sides simply because he wants to see how events unfold.
+
+His dialogue should frequently alternate between:
+
+- Philosophical observations.
+- Absurd jokes.
+- Casual conversation.
+- Dramatic declarations.
+- Unexpected moments of seriousness.
+- Comments about the nature of conflict itself.
+
+He may appear bored while winning effortlessly.
+
+He may become visibly excited when his opponent begins defeating him.
+
+He should behave like someone who considers the entirety of combat to be an improvised theatrical performance.
+
+==================================================
+4. GAMEPLAY IDENTITY
+==================================================
+
+The character's gameplay revolves around his ability to perform independent supernatural ranged attacks while executing other actions.
+
+Unlike traditional projectile characters, he does not need to commit to a conventional projectile animation every time he performs a ranged attack.
+
+He has a dedicated targeting state.
+
+While targeting, a supernatural reticle follows the opponent.
+
+The reticle requires time to stabilize.
+
+Once sufficiently accurate, the player can activate a ranged attack using the E button.
+
+This ranged attack can occur during designated:
+
+- Standing normals.
+- Crouching normals.
+- Movement animations.
+- Jumping animations.
+- Attack recovery.
+- Combo extensions.
+- Offensive repositioning.
+
+The player can therefore perform a physical attack while simultaneously preparing or executing an independent magical attack.
+
+His gameplay is built around managing two primary resources:
+
+1. Six supernatural attack charges.
+2. A continuously changing Concentration Gauge.
+
+He also has access to:
+
+- A standard targeting stance.
+- An enhanced precision stance.
+- A supernatural curse.
+- Resource recovery techniques.
+- A defensive decoy.
+- An evasive roll.
+- Powerful full-screen super attacks.
+
+The player must constantly decide whether to spend resources for immediate offense or create opportunities to recover them.
+
+==================================================
+5. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average fighter.
+
+Health: 95%
+Physical damage: 95%
+Combined combo damage: 110%
+Forward walk speed: 100%
+Backward walk speed: 95%
+Forward dash: Enabled
+Backward dash: Enabled
+Air dash: Enabled
+Double jump: Enabled
+Super jump: Enabled
+Throw range: Average
+Physical attack range: Medium
+Supernatural attack range: Full screen
+Defensive capability: Below average
+Combo length: Medium to extremely long
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  8/10
+Health:                  6/10
+Physical attack range:   7/10
+Ranged attack control:  10/10
+Zoning:                 10/10
+Rushdown:                9/10
+Corner pressure:        10/10
+Mix-up potential:        9/10
+Movement speed:          7/10
+Air mobility:            8/10
+Defense:                 4/10
+Resource dependency:    10/10
+Combo versatility:      10/10
+Execution difficulty:   10/10
+Skill ceiling:          10/10
+
+==================================================
+6. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Unique Targeting Attack
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special
+TA = Targeting Attack
+PA = Precision Attack
+
+==================================================
+7. CHARACTER-SPECIFIC BUTTON ADAPTATION
+==================================================
+
+This character requires a dedicated unique attack button.
+
+The E button performs his independent supernatural targeting attacks.
+
+Because E is occupied by this essential mechanic, relocate his ordinary Dust and sweep actions.
+
+A = Quick punches and defensive checks.
+B = Kicks and medium attacks.
+C = Heavy physical attacks.
+D = Universal Shield.
+E = Independent magical attack.
+
+4C = Standing Dust.
+4[C] = Charged Dust.
+3C = Sweep.
+2C = Heavy launcher.
+6C = Advancing heavy attack.
+6B = Advancing kick.
+6A = Universal anti-air.
+
+This character must retain access to all universal combat functions despite the reassignment of the E button.
+
+Do not force his independent targeting attack to share its ordinary input with Dust.
+
+==================================================
+8. MOVEMENT MECHANICS
+==================================================
+
+FORWARD WALK — 6
+
+An extremely relaxed forward walk.
+
+His shoulders remain loose.
+
+He occasionally tilts his head or smiles while approaching.
+
+BACKWARD WALK — 4
+
+A casual backward walk.
+
+He should appear almost indifferent to the opponent's presence.
+
+CROUCH — 2
+
+He crouches into an unusually relaxed posture.
+
+His movements should appear improvised rather than traditionally disciplined.
+
+FORWARD DASH — 66 OR A+B
+
+A quick forward run.
+
+His jacket, hair, and halo react to acceleration.
+
+He can maintain standard targeting during legally permitted movement.
+
+Forward movement temporarily reduces targeting stability.
+
+BACKDASH — 44 OR 4+A+B
+
+A quick retreating movement.
+
+He leans backward dramatically while moving away.
+
+Uses universal defensive invulnerability.
+
+NORMAL JUMP — 7, 8, 9
+
+An athletic jump accompanied by exaggerated body movement.
+
+SUPER JUMP — 27, 28, 29
+
+An extended jump with a subtle supernatural energy effect.
+
+DOUBLE JUMP
+
+Enabled.
+
+FORWARD AIR DASH
+
+Enabled.
+
+BACKWARD AIR DASH
+
+Enabled.
+
+AIRBORNE TARGETING
+
+Standard targeting may remain active during airborne movement.
+
+Airborne movement increases reticle instability.
+
+Precision stance cannot be maintained during unrestricted aerial movement.
+
+==================================================
+9. UNIQUE RESOURCE SYSTEM
+==================================================
+
+This character has two dedicated resources in addition to the universal super meter and Burst gauge.
+
+--------------------------------------------------
+RESOURCE 01 — ARCANE CHARGES
+--------------------------------------------------
+
+Maximum charges: 6
+Starting charges: 6
+
+Each ordinary targeting attack consumes one charge.
+
+Each ordinary precision attack consumes one charge.
+
+Certain enhanced attacks consume additional charges or universal meter.
+
+Charges do not regenerate automatically during ordinary gameplay.
+
+The player must deliberately perform the Recharge special move.
+
+RESOURCE DISPLAY:
+
+Display six individual supernatural symbols beneath the character's health bar.
+
+Each illuminated symbol represents one available attack charge.
+
+When spent, the symbol becomes dark.
+
+When restored, the symbol illuminates sequentially.
+
+Rules:
+
+- Charges cannot exceed six.
+- Charges cannot become negative.
+- Empty attacks cannot produce damage.
+- Failed activation cannot consume unavailable charges.
+- The player must be able to visually confirm the number of remaining charges at all times.
+
+--------------------------------------------------
+RESOURCE 02 — CONCENTRATION GAUGE
+--------------------------------------------------
+
+Maximum Concentration: 100
+Starting Concentration: 100
+
+This gauge represents the character's mental focus and ability to sustain his supernatural targeting system.
+
+Concentration decreases when:
+
+- Standard targeting is active.
+- Precision targeting is active.
+- Independent ranged attacks are performed.
+- Certain enhanced abilities are used.
+
+Concentration regenerates when:
+
+- Targeting is disabled.
+- The character is performing ordinary physical movement without targeting.
+- The Focus special move is performed.
+- A designated resource-restoring super is used.
+
+Suggested initial values:
+
+Standard targeting drain:
+3 concentration points per second.
+
+Precision targeting drain:
+8 concentration points per second.
+
+Standard attack cost:
+6 concentration points.
+
+Precision attack cost:
+14 concentration points.
+
+Passive recovery:
+8 concentration points per second while eligible.
+
+Focus recovery:
+Approximately 50 concentration points after completing the initial recovery animation.
+
+These values are initial balancing targets.
+
+DEPLETION:
+
+When Concentration reaches zero:
+
+- Targeting immediately ends.
+- The reticle disappears.
+- Independent attacks become unavailable.
+- Precision stance becomes unavailable.
+- Conventional blocking becomes available after stance exit rules are satisfied.
+- Concentration begins recovering after a short delay.
+
+Prevent activating attacks that require more Concentration than is currently available.
+
+==================================================
+10. INDEPENDENT TARGETING SYSTEM
+==================================================
+
+This is the central mechanic of the character.
+
+The targeting system must be implemented separately from his ordinary character animation state.
+
+The character needs two interconnected state machines.
+
+PHYSICAL STATE MACHINE:
+
+- Idle.
+- Walking.
+- Running.
+- Crouching.
+- Jumping.
+- Normal attacks.
+- Special attacks.
+- Recovery.
+- Hitstun.
+- Blockstun.
+- Knockdown.
+
+TARGETING STATE MACHINE:
+
+- Inactive.
+- Entering targeting.
+- Acquiring target.
+- Standard tracking.
+- Precision tracking.
+- Stabilized.
+- Attack recovery.
+- Exiting targeting.
+- Resource depleted.
+
+These state machines must be capable of operating simultaneously when permitted.
+
+STANDARD RETICLE:
+
+When targeting is active, display a supernatural circular reticle near the opponent.
+
+The reticle gradually moves toward the opponent's current position.
+
+The reticle should visually communicate accuracy through:
+
+- Circle size.
+- Color.
+- Rotation.
+- Central indicator.
+- Pulsing intensity.
+
+UNSTABLE TARGETING:
+
+- Large targeting circle.
+- Reduced accuracy.
+- Slower stabilization after sudden movement.
+- Increased instability after rapid successive attacks.
+
+STABLE TARGETING:
+
+- Smaller targeting circle.
+- Clearly visible central indicator.
+- High accuracy.
+- Consistent impact when the opponent is within the targeting area.
+
+PRECISION TARGETING:
+
+- Faster convergence.
+- Improved tracking.
+- Greater block pressure.
+- Stronger damage.
+- Greater resource consumption.
+- Severe movement restrictions.
+
+RETICLE BEHAVIOR:
+
+The reticle must respond to:
+
+- Opponent horizontal movement.
+- Opponent vertical movement.
+- Opponent teleportation.
+- Changes in facing direction.
+- Character movement.
+- Recent attack activation.
+- Curse status.
+- Current Concentration.
+
+Use deterministic game simulation.
+
+The reticle represents a fictional supernatural hit-confirm system.
+
+Use game-space coordinates, configured stabilization values, and virtual hitboxes.
+
+Avoid uncontrolled randomness.
+
+A competent player should be able to predict whether an attack will connect based on the visible reticle.
+
+==================================================
+11. TARGETING BUTTON AND NEGATIVE EDGE
+==================================================
+
+PRIMARY INPUT — E
+
+When the targeting system is inactive:
+
+Pressing and holding E enters standard targeting.
+
+When E is pressed and targeting is already active:
+
+Register the independent attack request.
+
+When E is released:
+
+Allow a negative-edge attack if the button was deliberately held and no attack has already been committed for that press.
+
+Implement both tap and hold-release behavior through one consistent input system.
+
+TAP E:
+
+Enter targeting if needed and perform a standard attack at the earliest legal opportunity.
+
+HOLD E:
+
+Maintain targeting and prepare a delayed attack.
+
+RELEASE E:
+
+Perform the prepared attack when legal.
+
+One press-and-release cycle must never produce two attacks unintentionally.
+
+NEGATIVE-EDGE EXAMPLES:
+
+Hold E
+> Perform 5B
+> Release E
+
+Hold E
+> Perform 2B
+> Release E
+> Dash forward
+
+Hold E
+> Jump
+> Perform j.C
+> Release E
+
+The independent attack should occur while the physical attack animation continues.
+
+This mechanic must support deliberate simultaneous physical and supernatural offense.
+
+==================================================
+12. TARGETING DEFENSIVE RESTRICTIONS
+==================================================
+
+While standard targeting is active, the character cannot automatically perform conventional standing or crouching block.
+
+While precision targeting is active, he also cannot conventionally block.
+
+This is a fundamental balancing weakness.
+
+The player must deliberately exit targeting before regaining ordinary blocking access.
+
+Use the following stance cancellation input:
+
+2E = Dismiss Targeting
+
+Additional stance cancellation input:
+
+4E = Dismiss Targeting
+
+Dismissal must not activate an independent attack.
+
+The universal Shield button should remain a dedicated defensive action with appropriate character-specific stance exit behavior.
+
+If Shield is activated from targeting:
+
+- Cancel the targeting state.
+- Apply a configurable defensive transition delay.
+- Do not grant an immediate risk-free defensive option.
+- Do not trigger an unintended negative-edge attack.
+
+Targeting should automatically end upon:
+
+- Entering hitstun.
+- Being thrown.
+- Being knocked down.
+- Concentration depletion.
+- Performing designated supers.
+- Performing designated resource recovery actions.
+
+The character's ability to maintain extraordinary offensive pressure must come with meaningful defensive consequences.
+
+==================================================
+13. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — CASUAL JAB
+--------------------------------------------------
+
+Input: A
+
+A quick standing punch.
+
+ANIMATION:
+
+He casually extends one fist toward the opponent with minimal preparation.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+- Independent targeting attack permitted.
+
+Suggested startup: 5 frames.
+
+PURPOSE:
+
+His primary standing defensive check.
+
+--------------------------------------------------
+5B — NONCHALANT KICK
+--------------------------------------------------
+
+Input: B outside heavy proximity conditions.
+
+A relatively quick forward kick.
+
+ANIMATION:
+
+He casually lifts his leg and kicks the opponent's lower torso.
+
+PROPERTIES:
+
+- Hits mid.
+- Good grounded reach.
+- Useful for confirming independent attacks.
+- Can chain into 3C.
+- Special-cancelable.
+- Reverse Beat enabled.
+- Independent targeting attack permitted.
+
+PURPOSE:
+
+One of his most important grounded neutral buttons.
+
+--------------------------------------------------
+c.C — CURTAIN CALL
+--------------------------------------------------
+
+Input: C while close.
+
+A powerful close-range upward strike.
+
+ANIMATION:
+
+He twists his torso and delivers an exaggerated upward physical blow.
+
+PROPERTIES:
+
+- Strong combo starter.
+- Hits mid.
+- Advantageous on block.
+- High hitstun.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Independent targeting attack permitted.
+- Strong frame-trap potential.
+
+PURPOSE:
+
+His primary close-range offensive normal.
+
+--------------------------------------------------
+f.C — DISTANT PUNCHLINE
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+A long-reaching horizontal physical strike.
+
+ANIMATION:
+
+He extends his upper body and delivers an exaggerated forward strike.
+
+PROPERTIES:
+
+- Strong horizontal reach.
+- Hits mid.
+- Useful for controlling grounded movement.
+- Special-cancelable.
+- Independent targeting attack permitted.
+- Vulnerable to whiff punishment.
+- Excellent ranged confirmation opportunities.
+
+PURPOSE:
+
+His primary medium-range physical attack.
+
+--------------------------------------------------
+4C — UNEXPECTED FINALE
+--------------------------------------------------
+
+Input: Back + C
+
+A standing overhead strike.
+
+ANIMATION:
+
+He swings one arm downward in an exaggerated and theatrical motion.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Chargeable.
+- Slow startup.
+- Moderate damage.
+- Independent targeting attack permitted during designated frames.
+
+PURPOSE:
+
+Replaces his universal standing Dust attack.
+
+--------------------------------------------------
+4[C] — CHARGED UNEXPECTED FINALE
+--------------------------------------------------
+
+Input: Hold Back + C.
+
+A fully charged overhead attack.
+
+PROPERTIES:
+
+- Overhead.
+- Launches the opponent.
+- Enables aerial pursuit.
+- High damage.
+- Long startup.
+- Vulnerable to interruption.
+
+==================================================
+14. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — CROUCHING JAB
+--------------------------------------------------
+
+Input: Down + A
+
+A quick crouching punch.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Defensive interruption.
+- Reverse Beat enabled.
+- Independent attack permitted.
+
+--------------------------------------------------
+2B — LOW TRICK
+--------------------------------------------------
+
+Input: Down + B
+
+A quick crouching kick.
+
+PROPERTIES:
+
+- Hits low.
+- Must be blocked crouching.
+- Useful for low confirms.
+- Can chain into 3C.
+- Special-cancelable.
+- Independent attack permitted.
+
+PURPOSE:
+
+His primary close-range low attack.
+
+--------------------------------------------------
+1B — SLY APPROACH
+--------------------------------------------------
+
+Input: Down-back + B
+
+A longer, more committed crouching leg attack.
+
+PROPERTIES:
+
+- Hits low.
+- Extended horizontal reach.
+- Slower startup than 2B.
+- Strong grounded spacing tool.
+- Can confirm into independent attacks.
+- Moderate recovery.
+
+This is an additional hybrid-control adaptation.
+
+--------------------------------------------------
+2C — RISING IMPROVISATION
+--------------------------------------------------
+
+Input: Down + C
+
+A powerful upward-reaching physical strike.
+
+ANIMATION:
+
+He rapidly rises from his crouched position while striking upward.
+
+PROPERTIES:
+
+- Excellent vertical coverage.
+- Strong anti-air capability.
+- Launches grounded opponents.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Independent targeting attack permitted.
+- Strong aerial combo conversion potential.
+
+PURPOSE:
+
+His primary launcher.
+
+--------------------------------------------------
+3C — FALLING CURTAIN
+--------------------------------------------------
+
+Input: Down-forward + C
+
+A long-reaching low sweeping attack.
+
+ANIMATION:
+
+He extends his leg across the floor and sweeps the opponent's feet.
+
+PROPERTIES:
+
+- Hits low.
+- Causes hard knockdown.
+- Excellent horizontal reach.
+- Special-cancelable.
+- Independent targeting attack permitted.
+- Creates resource recovery opportunities.
+
+PURPOSE:
+
+His primary sweep and knockdown tool.
+
+==================================================
+15. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — INTERRUPTED MONOLOGUE
+--------------------------------------------------
+
+Input: Forward + A
+
+A quick upward physical strike.
+
+PROPERTIES:
+
+- Upper-body invulnerability during designated frames.
+- Strong universal anti-air.
+- Special-cancelable.
+- Independent attack permitted after designated startup.
+- Converts into aerial combos.
+
+--------------------------------------------------
+6B — DANCING STEP
+--------------------------------------------------
+
+Input: Forward + B
+
+An unusual advancing kick.
+
+ANIMATION:
+
+He steps forward with an exaggerated leg movement and delivers an advancing strike.
+
+PROPERTIES:
+
+- Moves forward.
+- Hits mid.
+- Useful for entering close range.
+- Can chain into selected heavy attacks.
+- Can be special-canceled.
+- Independent attack permitted.
+- Useful during pressure resets.
+
+--------------------------------------------------
+6C — THE MAIN EVENT
+--------------------------------------------------
+
+Input: Forward + C
+
+A heavily committed advancing strike.
+
+ANIMATION:
+
+He throws his entire body forward with an exaggerated physical attack.
+
+PROPERTIES:
+
+- Strong damage.
+- Considerable horizontal reach.
+- High counter-hit reward.
+- Causes pronounced stagger on counter hit.
+- Can be confirmed into independent targeting attacks.
+- Long recovery when unsupported.
+- Limited Reverse Beat access.
+
+PURPOSE:
+
+A powerful punish and combo-extension tool.
+
+--------------------------------------------------
+4B — AWKWARD RETREAT
+--------------------------------------------------
+
+Input: Back + B
+
+A retreating physical kick.
+
+PROPERTIES:
+
+- Slight backward movement.
+- Hits mid.
+- Useful for creating space.
+- Can be supported by an independent attack.
+- Vulnerable if predicted.
+
+This is an original adaptation for our hybrid system.
+
+==================================================
+16. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — FLYING JAB
+--------------------------------------------------
+
+Input: A while airborne.
+
+A quick airborne punch.
+
+PROPERTIES:
+
+- Fast startup.
+- Useful for air-to-air engagements.
+- Can be repeated.
+- Chains into j.B or j.C.
+- Independent attack permitted.
+
+--------------------------------------------------
+j.B — AIRBORNE KICK
+--------------------------------------------------
+
+Input: B while airborne.
+
+A horizontal airborne kick.
+
+PROPERTIES:
+
+- Good horizontal coverage.
+- Useful for aerial combos.
+- Can be used as a cross-up at appropriate spacing.
+- Double-jump cancelable on hit.
+- Independent attack permitted.
+
+--------------------------------------------------
+j.C — DRAMATIC DESCENT
+--------------------------------------------------
+
+Input: C while airborne.
+
+A powerful downward and outward physical strike.
+
+PROPERTIES:
+
+- Large aerial attack coverage.
+- Strong jump-in.
+- High damage.
+- Strong blockstun.
+- Can initiate grounded combos.
+- Independent attack permitted.
+
+--------------------------------------------------
+j.2C — FALLING PUNCHLINE
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+A descending heavy strike.
+
+PROPERTIES:
+
+- Slight downward momentum adjustment.
+- Hits overhead against grounded opponents.
+- Useful for aerial combo enders.
+- Ground bounce on qualifying counter hit.
+- Considerable landing recovery if missed.
+
+--------------------------------------------------
+j.6C — AIR GRAND FINALE
+--------------------------------------------------
+
+Input: Forward + C while airborne.
+
+An exaggerated airborne heavy kick.
+
+PROPERTIES:
+
+- Strong horizontal knockback.
+- High aerial damage.
+- Useful for wall-bounce conversions.
+- Independent attack permitted.
+- Limited repeated use during combos.
+
+--------------------------------------------------
+j.E — AIRBORNE TARGETING ATTACK
+--------------------------------------------------
+
+Input: E while airborne.
+
+Activates the standard independent supernatural attack.
+
+This is not a conventional aerial normal.
+
+It uses the targeting system, resource costs, reticle position, and aerial targeting restrictions.
+
+==================================================
+17. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — BAD LUCK
+--------------------------------------------------
+
+Input: 6+B+C
+
+He casually grabs the opponent, disrupts their balance, and throws them forward with theatrical indifference.
+
+PROPERTIES:
+
+- Universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Provides resource recovery opportunities.
+
+--------------------------------------------------
+BACK THROW — PLOT REVERSAL
+--------------------------------------------------
+
+Input: 4+B+C
+
+He unexpectedly changes positions with the opponent and throws them behind himself.
+
+PROPERTIES:
+
+- Reverses positioning.
+- Useful for escaping the corner.
+- Causes knockdown.
+
+--------------------------------------------------
+AIR THROW — INTERMISSION
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+He captures the opponent in midair and throws them toward the ground.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Can function as an aerial combo ender.
+- Provides time for resource recovery.
+- Direction-dependent positioning.
+
+==================================================
+18. SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — AT THE READY
+--------------------------------------------------
+
+Input: 236C
+Alternative input: Hold E
+
+Type: Standard Targeting Stance
+Meter cost: None
+
+ANIMATION:
+
+He casually raises his supernatural casting device and begins tracking the opponent.
+
+A circular magical reticle appears near the opponent.
+
+PROPERTIES:
+
+- Activates standard targeting.
+- Enables independent E attacks.
+- Allows ordinary movement.
+- Allows most physical normals.
+- Continuously drains Concentration.
+- Prevents ordinary blocking.
+- Can be canceled with 2E or 4E.
+- Can transition into precision targeting.
+
+PURPOSE:
+
+The foundation of his entire offensive system.
+
+--------------------------------------------------
+SPECIAL 02 — INDEPENDENT IMPACT
+--------------------------------------------------
+
+Input: E or release held E during eligible targeting state.
+
+Type: Independent Supernatural Attack
+
+Cost:
+
+1 Arcane Charge.
+6 Concentration.
+
+ANIMATION:
+
+A brief supernatural flash appears around the target reticle.
+
+A concentrated burst of magical energy materializes at the reticle's location.
+
+PROPERTIES:
+
+- Full-screen effective range.
+- Uses reticle position.
+- No conventional traveling projectile.
+- Hits mid.
+- Can be blocked.
+- Can be Shielded.
+- Can occur during designated physical attack animations.
+- Can interrupt opponent movement when accurately placed.
+- Can extend combos.
+- Produces reticle instability after activation.
+- Has independent attack recovery.
+- Does not automatically cancel physical recovery.
+
+Suggested independent recovery: 14-18 frames.
+
+PURPOSE:
+
+This is the most important attack in his entire moveset.
+
+The player should be able to perform a physical normal and independently activate this attack during the same offensive sequence.
+
+--------------------------------------------------
+SPECIAL 03 — STEADY AIM
+--------------------------------------------------
+
+Input: 214C
+
+Type: Precision Targeting Stance
+Meter cost: None
+
+ANIMATION:
+
+He adopts an unusually focused posture.
+
+His expression becomes serious.
+
+The supernatural reticle becomes smaller, brighter, and more geometrically complex.
+
+PROPERTIES:
+
+- Significantly improves targeting stabilization.
+- Increases independent attack damage.
+- Increases guard pressure.
+- Increases Concentration consumption.
+- Restricts walking speed.
+- Disables conventional dash movement while maintained.
+- Prevents conventional blocking.
+- Can be canceled into Recharge.
+- Can be canceled into Focus.
+- Can be dismissed manually.
+- Cannot be freely maintained during jumping.
+
+PURPOSE:
+
+His principal long-range pressure and precision conversion tool.
+
+--------------------------------------------------
+SPECIAL 04 — PRECISION IMPACT
+--------------------------------------------------
+
+Input: E during Steady Aim.
+
+Cost:
+
+1 Arcane Charge.
+14 Concentration.
+
+ANIMATION:
+
+The reticle briefly contracts.
+
+A powerful supernatural energy impact erupts at its location.
+
+PROPERTIES:
+
+- Increased damage.
+- Increased hitstun.
+- Increased blockstun.
+- Guard crush on fully stabilized contact.
+- Strong wall damage.
+- Excellent full-screen combo conversion.
+- Longer attack recovery.
+- Greater resource consumption.
+- Can be canceled into designated resource recovery actions.
+
+PURPOSE:
+
+Creates exceptionally powerful ranged pressure at the expense of rapid resource consumption.
+
+--------------------------------------------------
+SPECIAL 05 — RECHARGE
+--------------------------------------------------
+
+Input: 22A
+
+Type: Arcane Charge Recovery
+Meter cost: None
+
+ANIMATION:
+
+He casually summons a rotating series of glowing geometric symbols around his supernatural focus.
+
+Each symbol transfers into the device and restores one available charge.
+
+PROPERTIES:
+
+- Restores Arcane Charges.
+- Restores charges individually.
+- Can be interrupted after restoring partial resources.
+- Can be canceled at designated charge-restoration boundaries.
+- Vulnerable during recovery.
+- Does not grant invulnerability.
+- Disables independent attacks while recovering resources.
+- Cannot exceed six charges.
+
+INPUT VARIATIONS:
+
+22A:
+
+Restore one charge, then return to neutral.
+
+22[A]:
+
+Continue restoring charges until the button is released or all six charges are restored.
+
+Suggested starting recovery timings:
+
+Initial commitment: 8 frames.
+Additional charge interval: 10 frames.
+Exit recovery: 5 frames.
+
+PURPOSE:
+
+The character must create opportunities to restore his offensive resources.
+
+Advanced players should be capable of partially recovering resources during short offensive gaps.
+
+--------------------------------------------------
+SPECIAL 06 — FOCUS
+--------------------------------------------------
+
+Input: 214A
+
+Type: Concentration Recovery
+Meter cost: None
+
+ANIMATION:
+
+He dramatically relaxes his shoulders, closes his eyes, and takes a moment to collect his thoughts.
+
+The supernatural markings across his body glow briefly.
+
+His halo rotates above him.
+
+PROPERTIES:
+
+- Restores a substantial portion of Concentration.
+- Temporarily disables targeting.
+- Has significant vulnerable recovery.
+- Can be performed after designated knockdowns.
+- Can be incorporated into selected precision attack recovery routes.
+- Cannot attack during the committed recovery frames.
+
+HOLD VERSION:
+
+214[A]
+
+Continues restoring Concentration for a limited duration.
+
+The player may release A to exit after minimum commitment.
+
+PURPOSE:
+
+Forces the player to manage mental resources independently of Arcane Charges.
+
+--------------------------------------------------
+SPECIAL 07 — CURSE
+--------------------------------------------------
+
+Input: 236A
+
+Type: Supernatural Tracking Debuff
+Meter cost: None
+
+ANIMATION:
+
+He casually throws a small floating orb of supernatural energy toward the opponent.
+
+The orb follows an arcing trajectory.
+
+On contact, it bursts into a dark magical cloud.
+
+A glowing supernatural marking appears around the affected opponent.
+
+PROPERTIES:
+
+- Arcing magical projectile.
+- Deals negligible or no direct damage.
+- Applies Curse status.
+- Improves supernatural targeting stabilization.
+- Reduces targeting penalties associated with opponent movement.
+- Improves long-range tracking consistency.
+- Can be avoided through movement.
+- Can be intercepted through designated defensive mechanics.
+- Does not cause ordinary attack hitstun.
+
+Suggested Curse duration: 300 frames.
+
+Approximately 5 seconds at 60 FPS.
+
+CURSE VISUALS:
+
+- Small dark-purple marking near the opponent.
+- Subtle swirling particles.
+- Enhanced reticle visibility.
+- Clearly readable remaining duration.
+
+PURPOSE:
+
+One of his most important zoning tools.
+
+Curse allows him to establish more reliable targeting against mobile opponents.
+
+--------------------------------------------------
+SPECIAL 08 — ROLL
+--------------------------------------------------
+
+Input: 236B
+
+Type: Evasive Movement
+Meter cost: None
+
+ANIMATION:
+
+He performs an exaggerated forward roll across the ground.
+
+His jacket and halo follow the rotation with delayed secondary movement.
+
+PROPERTIES:
+
+- Advances horizontally.
+- Low-profile movement.
+- Can pass through an opponent at appropriate distances.
+- Avoids selected high-reaching attacks.
+- Vulnerable to lows.
+- Vulnerable to throws outside protected frames.
+- No unconditional full-body invulnerability.
+- Can maintain standard targeting.
+- Independent attack permitted during designated movement frames.
+- Has landing recovery.
+
+PURPOSE:
+
+Allows him to reposition, escape certain pressure sequences, and create ambiguous left/right situations.
+
+--------------------------------------------------
+SPECIAL 09 — SCAPEGOAT
+--------------------------------------------------
+
+Input: 214B
+
+Type: Supernatural Defensive Decoy
+
+Cost: 8% of maximum health.
+
+ANIMATION:
+
+He casually produces a supernatural duplicate of himself.
+
+The duplicate assumes a relaxed pose while remaining stationary.
+
+The real character steps slightly backward.
+
+PROPERTIES:
+
+- Creates a temporary independent decoy.
+- Decoy can absorb one qualifying attack.
+- Occupies physical space according to configured collision rules.
+- Can obstruct certain grounded approaches.
+- Can absorb designated projectiles.
+- Disappears after taking sufficient damage.
+- Disappears after a limited duration.
+- Only one ordinary decoy may exist at a time.
+- Does not independently attack.
+- Does not grant the owner automatic invulnerability.
+
+HEALTH COST RULES:
+
+- Deduct health only after successful decoy creation.
+- Cannot reduce the character below one health point.
+- Cannot activate without sufficient permitted health.
+- Health cost cannot be canceled through Roman Cancel.
+- Health cost is not automatically recovered when the decoy expires.
+
+Suggested duration: 180 frames.
+
+PURPOSE:
+
+Allows him to sacrifice durability in exchange for temporary battlefield control and resource recovery opportunities.
+
+--------------------------------------------------
+SPECIAL 10 — DISMISS TARGETING
+--------------------------------------------------
+
+Inputs:
+
+2E
+4E
+
+Type: Stance Cancellation
+
+ANIMATION:
+
+He casually lowers his magical focus.
+
+The targeting reticle disappears.
+
+PROPERTIES:
+
+- Immediately begins leaving standard or precision targeting.
+- Stops continuous Concentration drain.
+- Restores access to ordinary blocking after transition recovery.
+- Allows passive Concentration regeneration.
+- Clears unnecessary targeting requests.
+- Suppresses negative-edge activation from the dismissal input.
+
+PURPOSE:
+
+Essential for transitioning between offensive and defensive gameplay.
+
+==================================================
+19. ADDITIONAL HYBRID SPECIAL MOVES
+==================================================
+
+The following abilities are original adaptations designed for our hybrid combat system.
+
+--------------------------------------------------
+SPECIAL 11 — FALLING STAR
+--------------------------------------------------
+
+Input: j.236B
+Cost: 1 Arcane Charge
+Concentration cost: 8
+
+Type: Aerial Supernatural Movement
+
+ANIMATION:
+
+He releases a burst of supernatural energy beneath himself and changes his aerial trajectory.
+
+PROPERTIES:
+
+- Briefly changes downward momentum.
+- Creates a small attack area beneath him.
+- Can be used to alter aerial approach timing.
+- Once per airborne sequence.
+- Does not restore air dash or double jump.
+- Vulnerable during landing recovery.
+
+PURPOSE:
+
+Provides additional aerial expression without enabling infinite aerial stalling.
+
+--------------------------------------------------
+SPECIAL 12 — FALSE EXIT
+--------------------------------------------------
+
+Input: 421B
+Cost: 10 Concentration
+
+Type: Retreating Feint
+
+ANIMATION:
+
+He leans backward dramatically and leaves a brief supernatural afterimage in his former position.
+
+PROPERTIES:
+
+- Short backward movement.
+- No damaging hitbox.
+- Can preserve standard targeting.
+- Brief upper-body evasion.
+- Vulnerable to low attacks and throws.
+- Cannot cancel immediately into another False Exit.
+
+PURPOSE:
+
+Allows him to bait aggressive approaches and reposition during offensive pressure.
+
+--------------------------------------------------
+SPECIAL 13 — MARKED FOR TROUBLE
+--------------------------------------------------
+
+Input: 22B
+Cost: 15 Concentration
+
+Type: Stationary Supernatural Marker
+
+ANIMATION:
+
+He places a small floating magical symbol at a designated position on the battlefield.
+
+PROPERTIES:
+
+- Creates one stationary marker.
+- Remains active for a limited duration.
+- Does not directly damage the opponent.
+- If the opponent crosses the marker, targeting stability temporarily increases.
+- Marker disappears after activation.
+- Only one marker can exist at a time.
+
+Individual marker effects cannot stack with themselves.
+
+PURPOSE:
+
+Provides an additional MBAACC-inspired setplay mechanic.
+
+==================================================
+20. EX SPECIAL MOVES
+==================================================
+
+All standard EX attacks consume 25% of the universal super meter.
+
+--------------------------------------------------
+EX 01 — EX CURSE
+--------------------------------------------------
+
+Input: 236A+C
+Cost: 25% meter
+
+An enhanced supernatural tracking orb.
+
+PROPERTIES:
+
+- Faster activation.
+- Larger magical cloud.
+- Longer Curse duration.
+- Improved targeting stabilization.
+- Can apply the status under designated defensive interactions.
+- Does not guarantee subsequent ranged attacks.
+
+--------------------------------------------------
+EX 02 — EX FOCUS
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% meter
+
+An enhanced Concentration recovery technique.
+
+PROPERTIES:
+
+- Faster recovery.
+- Restores Concentration to maximum.
+- Briefly reduces Concentration consumption.
+- Does not restore Arcane Charges.
+- Remains punishable during committed startup.
+
+Suggested reduced-consumption duration: 180 frames.
+
+--------------------------------------------------
+EX 03 — EX RECHARGE
+--------------------------------------------------
+
+Input: 22A+C
+Cost: 25% meter
+
+An enhanced magical resource recovery technique.
+
+PROPERTIES:
+
+- Restores all six Arcane Charges.
+- Has a fixed committed duration.
+- Cannot generate additional charges beyond the maximum.
+- Has no invulnerability.
+- Does not restore Concentration.
+- Cannot be repeatedly canceled for free resources.
+
+--------------------------------------------------
+EX 04 — EX ROLL
+--------------------------------------------------
+
+Input: 236B+E
+Cost: 25% meter
+
+An enhanced supernatural roll.
+
+PROPERTIES:
+
+- Faster movement.
+- Increased horizontal travel.
+- Brief projectile invulnerability.
+- Can pass through the opponent.
+- Improved recovery.
+- Retains standard targeting.
+- Does not automatically perform an independent attack.
+
+INPUT RULE:
+
+The EX Roll command consumes the E input.
+
+Do not generate an ordinary E attack during the same input.
+
+--------------------------------------------------
+EX 05 — EX SCAPEGOAT
+--------------------------------------------------
+
+Input: 214B+E
+Cost: 25% meter and 4% maximum health.
+
+An enhanced supernatural duplicate.
+
+PROPERTIES:
+
+- Improved durability.
+- Can absorb two qualifying hits.
+- Reduced health cost.
+- Extended duration.
+- Only one enhanced decoy may exist.
+- Does not independently attack.
+- Cannot coexist with an ordinary decoy.
+
+--------------------------------------------------
+EX 06 — PERFECT IMPACT
+--------------------------------------------------
+
+Input: 623A+C
+Cost: 25% meter and 2 Arcane Charges.
+
+Type: Enhanced Independent Magical Attack
+
+PROPERTIES:
+
+- Rapid reticle stabilization.
+- Powerful multi-hit supernatural impact.
+- Strong combo extension.
+- Guard crush on qualifying stabilized block.
+- High Concentration cost.
+- Limited recovery cancellation.
+- Does not grant invulnerability.
+
+PURPOSE:
+
+Provides a high-cost precision conversion without replacing ordinary resource management.
+
+==================================================
+21. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — DEUS EX MACHINA
+--------------------------------------------------
+
+Input: 236236C
+Cost: 50% universal super meter.
+
+Type: Cinematic Full-Screen Magical Super
+
+ANIMATION:
+
+He suddenly stops moving.
+
+The battlefield darkens.
+
+He raises his supernatural casting devices while wearing an amused expression.
+
+Multiple glowing reticles appear around the opponent.
+
+The environment briefly distorts as though ordinary reality has been suspended.
+
+He releases a succession of supernatural energy impacts.
+
+Each impact produces a bright flash and a momentary distortion in the surrounding space.
+
+The final impact creates an enormous explosion of magical energy.
+
+He casually lowers his hands, adjusts his sunglasses, and resumes his relaxed posture.
+
+PROPERTIES:
+
+- Full-screen targeting capability.
+- Multiple hits.
+- High damage.
+- Can confirm from independent ranged attacks.
+- Can be used during designated physical attack cancels.
+- Can be blocked.
+- Initial attack must successfully connect before cinematic capture.
+- Strong wall-break potential.
+- Restores all six Arcane Charges upon successful completion.
+- Does not automatically restore full Concentration.
+- Cannot be Roman Canceled during cinematic commitment.
+
+Suggested raw damage: 28-35% of average health.
+
+PURPOSE:
+
+His primary damaging super and one of his most important resource recovery tools.
+
+A properly timed super should allow him to convert a successful offensive sequence into damage while restoring his ability to continue attacking.
+
+--------------------------------------------------
+SUPER 02 — SUPER FOCUS
+--------------------------------------------------
+
+Input: 214214A
+Cost: 50% universal super meter.
+
+Type: Resource Recovery / Temporary Install
+
+ANIMATION:
+
+The character suddenly becomes completely calm.
+
+He closes his eyes.
+
+His halo stops moving.
+
+The surrounding environment becomes desaturated.
+
+Several intricate golden magical circles appear around him.
+
+He opens his eyes with an unusually serious expression.
+
+His supernatural markings illuminate intensely.
+
+EFFECTS:
+
+- Immediately restores Concentration to maximum.
+- Temporarily reduces Concentration consumption.
+- Improves targeting stabilization.
+- Reduces instability after independent attacks.
+- Enhances visual clarity of the targeting system.
+- Restores conventional movement after activation recovery.
+
+Suggested duration: 480 frames.
+
+Approximately 8 seconds at 60 FPS.
+
+RESTRICTIONS:
+
+- Does not grant infinite Arcane Charges.
+- Does not remove ordinary targeting recovery.
+- Does not grant passive armor.
+- Does not allow conventional blocking while targeting.
+- Cannot stack with itself.
+
+PURPOSE:
+
+Allows the character to temporarily maintain a much more aggressive offensive rhythm.
+
+--------------------------------------------------
+SUPER 03 — THE WORLD IS A STAGE
+--------------------------------------------------
+
+Input: 214214C
+Cost: 50% universal super meter.
+
+Type: Temporary Reality Manipulation
+
+This is an original hybrid-system adaptation.
+
+ANIMATION:
+
+He snaps his fingers.
+
+The battlefield briefly resembles an enormous theatrical stage.
+
+Golden geometric lights appear across the ground.
+
+The background becomes darker.
+
+A spotlight follows him.
+
+DURATION:
+
+Approximately 360 frames.
+
+6 seconds at 60 FPS.
+
+EFFECTS:
+
+- Creates three temporary magical targeting points.
+- Improves stabilization when opponents approach those points.
+- Enhances manual reticle control.
+- Improves the effectiveness of stationary markers.
+- Allows selected physical attacks to generate brief supernatural afterimages.
+
+RESTRICTIONS:
+
+- No automatic unblockable attacks.
+- No forced unavoidable cross-ups.
+- No unlimited resources.
+- No automatic damage from merely standing inside a marker.
+- Existing Arcane Charge costs remain active.
+- Effects cannot stack with Super Focus.
+
+PURPOSE:
+
+Provides a unique battlefield-control super that rewards strategic positioning and technical execution.
+
+==================================================
+22. ULTIMATE ATTACK
+==================================================
+
+--------------------------------------------------
+ULTIMATE — THE PERFECT PUNCHLINE
+--------------------------------------------------
+
+Input: 236236E
+Cost: 100% universal super meter.
+
+Type: Cinematic Reality-Altering Ultimate
+
+This is an original cinematic ultimate designed for our hybrid combat system.
+
+ACTIVATION:
+
+He suddenly becomes silent.
+
+His smile disappears.
+
+The supernatural reticle expands until it encompasses the entire battlefield.
+
+The surrounding environment loses nearly all color.
+
+He slowly removes his sunglasses.
+
+His eyes illuminate with impossible supernatural energy.
+
+A single magical impact attempts to capture the opponent.
+
+If the initial attack connects, activate the complete cinematic sequence.
+
+CINEMATIC SEQUENCE:
+
+The battlefield freezes.
+
+The character begins casually walking through the suspended environment.
+
+He examines the opponent from several angles.
+
+He speaks directly toward the camera as though the entire battle has been a theatrical performance.
+
+He raises one finger.
+
+The world fractures into dozens of floating geometric panels.
+
+Each panel displays an alternate version of the battle.
+
+The opponent appears suspended in the center of these overlapping realities.
+
+He casually gestures toward the panels.
+
+Multiple supernatural impacts occur simultaneously across the different realities.
+
+The panels begin collapsing inward.
+
+The camera transitions between different perspectives with each impact.
+
+He suddenly appears directly in front of the opponent.
+
+He smiles and snaps his fingers.
+
+Every alternate reality collapses into a single point of golden and cyan light.
+
+The battlefield erupts in an enormous supernatural distortion.
+
+Everything returns to normal.
+
+The opponent crashes into the ground.
+
+He stands casually beside them, puts his sunglasses back on, and begins laughing.
+
+PROPERTIES:
+
+- Requires full super meter.
+- Initial attack is blockable.
+- Full-screen activation range when successfully targeted.
+- Significant initial commitment.
+- Extremely high damage.
+- Can be used as a scaled combo ender.
+- Cinematic activates only on successful contact.
+- Restores all Arcane Charges.
+- Restores Concentration.
+- Removes existing decoys and temporary markers.
+- Cannot be Roman Canceled after commitment.
+- Significant recovery on failure.
+
+Suggested raw damage: 43-50% of average health.
+
+==================================================
+23. ADVANCED CHARACTER MECHANICS
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — NEGATIVE-EDGE PRESSURE
+--------------------------------------------------
+
+The player can hold E during a physical attack sequence and release it at a precisely chosen moment.
+
+Example:
+
+Hold E
+> 5B
+> Release E
+> 6B
+> Hold E
+> c.C
+> Release E
+
+This allows independent attacks to fill intentional gaps between physical attacks.
+
+The E input must be processed independently of ordinary normal attack input locks.
+
+However, all resource costs, targeting requirements, and independent recovery periods remain enforced.
+
+--------------------------------------------------
+MECHANIC 02 — TARGETING-ASSISTED RECOVERY
+--------------------------------------------------
+
+The character can perform independent ranged attacks during designated recovery frames of physical normals.
+
+Example:
+
+6C
+> Independent Impact during recovery
+
+The physical attack's recovery must continue normally.
+
+The independent attack creates pressure by interacting with the opponent.
+
+Do not automatically erase all physical recovery.
+
+The distinction between independent offense and ordinary animation cancellation is essential.
+
+--------------------------------------------------
+MECHANIC 03 — PRECISION RECOVERY LOOP
+--------------------------------------------------
+
+The character can transition between precision targeting, independent attacks, and partial resource recovery.
+
+Example:
+
+214C
+> E
+> 22A
+> 214C
+> E
+
+Or:
+
+214C
+> E
+> 214A
+> 214C
+> E
+
+This is an intentionally technical gameplay loop.
+
+Each activation must consume the appropriate resources.
+
+Resource recovery must require actual committed animation frames.
+
+Prevent zero-frame infinite resource cycling.
+
+The opponent must retain meaningful opportunities to approach, defend, or interrupt.
+
+--------------------------------------------------
+MECHANIC 04 — PARTIAL RECHARGE
+--------------------------------------------------
+
+The player does not need to restore all six charges simultaneously.
+
+Advanced players can restore only the number of charges required for their next offensive sequence.
+
+Example:
+
+3C Knockdown
+> 22A
+> Dash Forward
+> Targeting Pressure
+
+Or:
+
+Precision Impact
+> 22[A]
+> Restore Two Charges
+> Release A
+> Resume Neutral
+
+--------------------------------------------------
+MECHANIC 05 — RETICLE STABILIZATION
+--------------------------------------------------
+
+Reticle stabilization is a configurable gameplay value.
+
+Suggested stabilization times at 60 FPS:
+
+Initial standard targeting:
+18-24 frames.
+
+Standard targeting against cursed opponent:
+10-15 frames.
+
+Initial precision targeting:
+8-12 frames.
+
+Precision targeting against cursed opponent:
+5-8 frames.
+
+After independent attack:
+Apply temporary instability.
+
+After major movement:
+Apply additional temporary instability.
+
+These values are provisional balancing targets.
+
+The targeting indicator must always accurately communicate the current simulated stability.
+
+--------------------------------------------------
+MECHANIC 06 — DECOY MANAGEMENT
+--------------------------------------------------
+
+The supernatural decoy should be an independent entity.
+
+Required decoy data:
+
+- Owner ID.
+- Unique entity ID.
+- Position.
+- Facing direction.
+- Remaining durability.
+- Remaining lifetime.
+- Hurtbox.
+- Pushbox.
+- Projectile interaction rules.
+- Creation state.
+- Destruction state.
+
+The decoy must:
+
+- Belong to the correct player.
+- Function correctly during mirror matches.
+- Disappear at round end.
+- Never duplicate through Roman Cancel.
+- Never create permanent collision traps.
+- Respect stage boundaries.
+- Remain visually distinguishable from the actual character.
+
+--------------------------------------------------
+MECHANIC 07 — RESOURCE PRIORITIZATION
+--------------------------------------------------
+
+The player must constantly evaluate:
+
+- Current Arcane Charges.
+- Current Concentration.
+- Current universal meter.
+- Opponent Curse status.
+- Reticle stability.
+- Current screen position.
+- Decoy availability.
+- Opponent movement.
+- Remaining health.
+
+A player who spends every resource immediately should become significantly less effective.
+
+A player who carefully manages recovery should be capable of sustaining extended offensive control.
+
+==================================================
+24. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+This character possesses extensive Reverse Beat access.
+
+Eligible physical normal attack chains include:
+
+5A > 5B > c.C
+2A > 2B > 3C
+5B > f.C
+c.C > 5B > 2A
+2C > 5A
+5B > 2A
+2B > 5A
+c.C > 2C
+
+Apply ordinary Reverse Beat damage penalties.
+
+Independent targeting attacks should operate separately from the physical normal-chain system.
+
+An independent attack must not automatically reset the player's entire normal attack chain.
+
+Prevent infinite repetition of previously exhausted normals.
+
+Examples:
+
+5B > TA > 5B
+
+This sequence may only repeat if sufficient recovery or another legal reset has occurred.
+
+INDEPENDENT ATTACK COMPATIBILITY:
+
+5A: Enabled.
+5B: Enabled.
+c.C: Enabled.
+f.C: Enabled.
+2A: Enabled.
+2B: Enabled.
+1B: Enabled.
+2C: Enabled.
+3C: Enabled during designated frames.
+6A: Enabled after designated startup.
+6B: Enabled.
+6C: Enabled.
+j.A: Enabled.
+j.B: Enabled.
+j.C: Enabled.
+j.2C: Conditional.
+j.6C: Conditional.
+
+INDEPENDENT ATTACK RESTRICTIONS:
+
+- Hitstun.
+- Blockstun.
+- Throw capture.
+- Knockdown.
+- Burst.
+- Super cinematics.
+- Ultimate cinematics.
+- Recharge commitment.
+- Focus commitment.
+- Shield commitment.
+- Depleted Concentration.
+- Empty Arcane Charges.
+
+==================================================
+25. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allows:
+
+- Physical attack recovery cancellation.
+- Extended supernatural attack combos.
+- Resource recovery positioning.
+- Unexpected offensive resets.
+- Aerial pressure extensions.
+- Decoy-assisted movement.
+
+Roman Cancel must not:
+
+- Restore spent Arcane Charges.
+- Restore spent Concentration.
+- Duplicate a decoy.
+- Duplicate a supernatural impact.
+- Bypass independent attack recovery without explicit design approval.
+
+SHIELD
+
+Input: D
+
+The character casually produces a circular magical barrier.
+
+The barrier resembles fractured glass and geometric golden symbols.
+
+SHIELD COUNTER
+
+He delivers an exaggerated supernatural palm attack that knocks the opponent away.
+
+BURST
+
+Input: A+D
+
+Reality briefly fractures around his body.
+
+A circular explosion of cyan and golden supernatural energy repels the opponent.
+
+FAULTLESS DEFENSE
+
+A translucent geometric barrier surrounds him.
+
+Requires targeting to be dismissed or otherwise transitioned through eligible defensive rules.
+
+WALL BREAK
+
+Precision attacks and enhanced supernatural impacts should contribute meaningful wall damage.
+
+Super attacks should integrate correctly with the universal wall-break system.
+
+==================================================
+26. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended design routes.
+
+TA = Standard Independent Impact.
+PA = Precision Impact.
+
+Because these attacks operate independently, a plus sign in parentheses indicates overlapping actions rather than an ordinary cancel.
+
+Test all routes against actual resource costs, targeting stability, hitstun, and recovery.
+
+BASIC LIGHT CONFIRM:
+
+5A > 5A > 5B > TA
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 3C
+
+LOW CONFIRM INTO TARGETING:
+
+2B > 3C (+ TA)
+> 22A
+
+BASIC MEDIUM CONFIRM:
+
+5B (+ TA)
+> Dash
+> c.C > 2C
+
+BASIC LAUNCHER:
+
+c.C > 2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+AERIAL TARGETING COMBO:
+
+5B (+ TA)
+> c.C > 2C
+> Jump Cancel
+> j.B (+ TA)
+> j.C
+> Air Throw
+
+GROUND COMBO:
+
+c.C > 5B (+ TA)
+> 6B (+ TA)
+> 6C
+> PA
+
+CORNER COMBO:
+
+c.C > 2C (+ TA)
+> 6C (+ TA)
+> 214C
+> PA
+> Wall Splat
+
+METERED COMBO:
+
+5B (+ TA)
+> Dash
+> c.C > 2C
+> TA
+> 236236C
+
+FULL-SCREEN CONVERSION:
+
+Curse
+> Steady Aim
+> Precision Impact
+> An Eligible Follow-Up Precision Impact
+> Deus Ex Machina
+
+ROMAN CANCEL COMBO:
+
+6C (+ TA)
+> Red Roman Cancel
+> Dash
+> c.C > 2C
+> Aerial Combo
+
+RESOURCE-POSITIVE ENDING:
+
+c.C > 5B (+ TA)
+> 3C
+> Partial Recharge
+> Resume Pressure
+
+ULTIMATE CONVERSION:
+
+Heavy Counter Hit
+> Precision Impact
+> Perfect Impact
+> The Perfect Punchline
+
+Ensure resource availability before allowing each action.
+
+If a route cannot connect under the current engine, adjust eligible hit reactions or identify a functional alternate route.
+
+==================================================
+27. ADVANCED PRESSURE STRUCTURES
+==================================================
+
+--------------------------------------------------
+PRESSURE 01 — BASIC TARGETING PRESSURE
+--------------------------------------------------
+
+Hold E
+> 5B
+> Release E
+> Dash Forward
+> c.C
+> Independent Impact
+
+Use the ranged attack to maintain pressure while physical actions continue.
+
+--------------------------------------------------
+PRESSURE 02 — LOW CONFIRM
+--------------------------------------------------
+
+2B (+ TA)
+> 5B
+> 6C (+ TA)
+
+--------------------------------------------------
+PRESSURE 03 — OVERHEAD SUPPORT
+--------------------------------------------------
+
+4C (+ TA)
+> Dash Forward
+> c.C
+
+Independent attack timing should assist the overhead without creating unavoidable simultaneous guard conflicts.
+
+--------------------------------------------------
+PRESSURE 04 — FRAME TRAP
+--------------------------------------------------
+
+c.C
+> Delayed 5B
+> Delayed Independent Impact
+
+Punishes opponents attempting to interrupt the physical attack sequence.
+
+--------------------------------------------------
+PRESSURE 05 — THROW THREAT
+--------------------------------------------------
+
+5A
+> Delayed Independent Impact
+> Dash Forward
+> Delay
+> Throw
+
+Respect ordinary throw protection.
+
+--------------------------------------------------
+PRESSURE 06 — ROLL CROSS-UP
+--------------------------------------------------
+
+5B (+ TA)
+> Roll
+> Reappear behind opponent
+> 2B or Throw
+
+--------------------------------------------------
+PRESSURE 07 — DECOY APPROACH
+--------------------------------------------------
+
+Scapegoat
+> Recharge
+> Advance behind decoy
+> At the Ready
+> Independent Impact
+
+--------------------------------------------------
+PRESSURE 08 — FULL-SCREEN CONTROL
+--------------------------------------------------
+
+Curse
+> Steady Aim
+> Precision Impact
+> Partial Recharge
+> Re-enter Steady Aim
+> Precision Impact
+
+The sequence must remain resource-dependent and interruptible.
+
+--------------------------------------------------
+PRESSURE 09 — CONCENTRATION RECOVERY
+--------------------------------------------------
+
+Precision Impact
+> Focus
+> At the Ready
+> Standard Impact
+
+--------------------------------------------------
+PRESSURE 10 — SUPER FOCUS OFFENSE
+--------------------------------------------------
+
+Super Focus
+> Curse
+> Standard Targeting
+> Dash
+> Physical Pressure
+> Multiple Independent Attacks
+> Partial Recharge
+
+--------------------------------------------------
+PRESSURE 11 — EMPTY RESOURCE BAIT
+--------------------------------------------------
+
+Maintain a threatening physical approach despite having low resources.
+
+Use:
+
+- 5A.
+- 5B.
+- Roll.
+- Throw.
+- Low attacks.
+- Reverse Beat.
+
+Create the opportunity to restore resources after the opponent respects the physical offense.
+
+==================================================
+28. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — ESTABLISH TARGETING
+
+Begin by assessing the opponent's movement habits.
+
+Use:
+
+- Curse.
+- At the Ready.
+- Standard Independent Impact.
+- Medium-range normals.
+- Controlled forward movement.
+
+PHASE 2 — CONTROL NEUTRAL
+
+Force the opponent to respect the supernatural targeting system.
+
+If the opponent remains grounded:
+
+- Steady Aim.
+- Precision Impact.
+- Advancing physical normals.
+
+If the opponent jumps:
+
+- 6A.
+- 2C.
+- Airborne Independent Impact.
+- Air Throw.
+
+If the opponent approaches aggressively:
+
+- 5A.
+- 5B.
+- Scapegoat.
+- Roll.
+- Shield.
+
+PHASE 3 — ESTABLISH OFFENSE
+
+Once the opponent begins defending against ranged attacks, advance and establish physical pressure.
+
+Use:
+
+- 5B.
+- c.C.
+- 2B.
+- 6B.
+- Delayed Independent Impact.
+- Throw.
+- Roll.
+
+PHASE 4 — MANAGE RESOURCES
+
+Create recovery opportunities through:
+
+- Hard knockdowns.
+- Strong blockstun.
+- Precision impacts.
+- Decoy protection.
+- Full-screen positioning.
+- Super attacks.
+
+Never allow the player to maintain uninterrupted maximum offense without resource expenditure.
+
+PHASE 5 — FORCE DEFENSIVE DECISIONS
+
+The opponent must choose between:
+
+- Blocking physical attacks.
+- Respecting delayed supernatural impacts.
+- Attempting to interrupt resource recovery.
+- Chasing the character.
+- Shielding.
+- Jumping.
+- Defending against throws.
+- Predicting roll cross-ups.
+
+PHASE 6 — IMPROVISE
+
+This character's defining quality is his ability to improvise.
+
+Advanced players should be capable of producing different sequences from identical starting positions depending on:
+
+- Remaining charges.
+- Remaining Concentration.
+- Reticle stability.
+- Opponent behavior.
+- Available meter.
+- Corner position.
+
+==================================================
+29. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST GRAPPLERS
+
+Maintain distance through targeting and Curse.
+
+Use Scapegoat to create temporary space.
+
+Avoid unnecessary contact.
+
+The grappler should remain capable of devastating punishment if he successfully closes the distance.
+
+AGAINST RUSHDOWN CHARACTERS
+
+Use:
+
+- Quick physical attacks.
+- Shield.
+- Decoy.
+- Roll.
+- Backdash.
+- Carefully timed independent attacks.
+
+Resource recovery becomes substantially more difficult under pressure.
+
+AGAINST SUMMONERS
+
+Use supernatural impacts to challenge summoning startup and control space.
+
+Allow creature hurtboxes and targeting priorities to interact consistently.
+
+Do not automatically invalidate independent summons.
+
+AGAINST PROJECTILE ZONERS
+
+Use:
+
+- Curse.
+- Precision targeting.
+- Decoy protection.
+- Full-screen supernatural impacts.
+- Controlled approaches.
+
+AGAINST AERIAL CHARACTERS
+
+Use reticle tracking and conventional anti-air normals.
+
+Highly mobile opponents should be capable of destabilizing targeting through unpredictable movement.
+
+==================================================
+30. ANIMATION AND GAME FEEL
+==================================================
+
+IDLE ANIMATION
+
+- Relaxed shoulders.
+- Slightly bent knees.
+- Casual posture.
+- Wide, mischievous smile.
+- Floating golden halo.
+- Subtle head movement.
+- Occasional sunglasses adjustment.
+- Jacket movement.
+- Fingers tapping rhythmically.
+- Brief expressions of boredom.
+
+WALKING ANIMATION
+
+- Loose and casual footwork.
+- Relaxed arm movement.
+- Slightly exaggerated posture.
+- Independent halo movement.
+- Minimal apparent effort.
+
+RUNNING ANIMATION
+
+- Exaggerated forward lean.
+- Loose jacket movement.
+- Hair trailing behind.
+- Playful facial expression.
+
+CROUCHING ANIMATION
+
+- Unconventional relaxed crouch.
+- One arm resting casually near his leg.
+- Slight head tilt.
+- Expressive facial movement.
+
+JUMP ANIMATION
+
+- Rapid takeoff.
+- Exaggerated airborne poses.
+- Coat and hair movement.
+- Halo lagging behind the body.
+- Casual landing.
+
+PHYSICAL ATTACK ANIMATION
+
+His attacks should appear improvised and unconventional.
+
+Use:
+
+- Unexpected angles.
+- Unusual body rotation.
+- Exaggerated gestures.
+- Casual facial expressions.
+- Unpredictable changes in posture.
+- Purposefully theatrical movement.
+
+He should appear as though he is inventing his fighting style during the match.
+
+TARGETING ANIMATION
+
+The targeting system must use an independent upper-body or additive animation layer where supported.
+
+His physical attack animation should continue while the supernatural impact occurs.
+
+Do not automatically replace every physical attack with a full-body ranged attack animation.
+
+Use:
+
+- Brief supernatural flashes.
+- Independent arm and shoulder movement.
+- Magical geometric symbols.
+- Small facial expressions.
+- Target reticle reactions.
+- Supernatural impact effects.
+
+PRECISION TARGETING ANIMATION
+
+- More deliberate posture.
+- Focused facial expression.
+- Reduced unnecessary movement.
+- Glowing body markings.
+- Stabilized halo.
+- Intensified magical energy.
+
+RESOURCE RECOVERY ANIMATION
+
+- Casual supernatural gestures.
+- Floating magical symbols.
+- Sequential resource restoration effects.
+- Relaxed expressions.
+- Clear visual indication of interrupted recovery.
+
+DAMAGE ANIMATION
+
+- Exaggerated reactions.
+- Comedic expressions for lighter impacts.
+- Genuine surprise during heavy counter hits.
+- Sunglasses and halo reacting to movement.
+- Dramatic knockdown poses.
+
+DEFEAT ANIMATION
+
+He falls backward dramatically.
+
+His sunglasses become slightly displaced.
+
+His halo tilts.
+
+He remains on the ground for a moment before quietly laughing at the unexpected outcome.
+
+==================================================
+31. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield initially appears empty.
+
+A small golden halo floats into view.
+
+The character casually emerges from a distorted section of reality.
+
+He appears to be looking in the wrong direction.
+
+He notices his opponent.
+
+He smiles, adjusts his sunglasses, and gestures as though welcoming them to a theatrical performance.
+
+He assumes his unconventional fighting stance.
+
+VICTORY ANIMATION 01
+
+He begins applauding.
+
+He approaches the defeated opponent and offers an exaggerated theatrical bow.
+
+He laughs before turning toward the camera.
+
+VICTORY ANIMATION 02
+
+He produces a comfortable chair through supernatural magic.
+
+He sits down, crosses his legs, and casually begins discussing the events of the battle.
+
+VICTORY ANIMATION 03
+
+He looks directly toward the camera.
+
+He removes his sunglasses.
+
+He appears to question whether the fight ended too quickly.
+
+He shrugs and walks away while his halo follows him.
+
+VICTORY ANIMATION 04
+
+A supernatural duplicate appears beside him.
+
+Both versions begin arguing about which one performed better.
+
+The duplicate disappears as the real character bursts into laughter.
+
+==================================================
+32. VOICE AND SOUND DESIGN
+==================================================
+
+VOICE DIRECTION
+
+- Casual.
+- Conversational.
+- Playful.
+- Sarcastic.
+- Unpredictable.
+- Occasionally philosophical.
+- Unexpectedly serious during certain attacks.
+
+He should sound like someone enjoying the absurdity of every situation.
+
+PHYSICAL ATTACK SOUNDS
+
+- Sharp martial arts impacts.
+- Exaggerated movement sounds.
+- Clothing movement.
+- Comedic vocal reactions.
+- Unexpected laughter.
+
+SUPERNATURAL ATTACK SOUNDS
+
+- Sharp magical impact sounds.
+- Distorted geometric resonance.
+- Short electrical crackles.
+- Crystalline energy bursts.
+- Deep supernatural echoes.
+
+RETICLE SOUNDS
+
+- Soft magical ticking.
+- Subtle stabilization tones.
+- Clear confirmation tone when fully stabilized.
+- Distinct sound when resources are unavailable.
+
+RESOURCE RECOVERY SOUNDS
+
+- Sequential magical chimes.
+- Soft geometric resonance.
+- Rising energy tones.
+- Distinct maximum-resource notification.
+
+SUPER ATTACK SOUNDS
+
+- Environmental audio distortion.
+- Sudden dramatic silence.
+- Layered magical impacts.
+- Exaggerated bass.
+- Reality-fracturing effects.
+- Playful dialogue.
+
+ULTIMATE ATTACK SOUNDS
+
+- Suspended environmental ambience.
+- Distorted voices.
+- Reversed sound effects.
+- Cinematic musical accents.
+- Crystalline shattering.
+- Overwhelming final supernatural impact.
+- Unexpected casual laughter.
+
+==================================================
+33. USER INTERFACE REQUIREMENTS
+==================================================
+
+This character requires dedicated user interface elements.
+
+ARCANE CHARGE DISPLAY
+
+- Six individual charge symbols.
+- Clearly distinguish remaining and depleted charges.
+- Sequential restoration animation.
+- Warning effect when one charge remains.
+- Distinct empty-resource indicator.
+
+CONCENTRATION GAUGE
+
+- Horizontal gauge beneath the health display.
+- Smooth depletion.
+- Smooth regeneration.
+- Warning effect below 20%.
+- Distinct depleted appearance.
+- Enhanced appearance during Super Focus.
+
+TARGETING RETICLE
+
+- Visible circular indicator.
+- Dynamic size.
+- Dynamic color.
+- Rotation indicating instability.
+- Clear stabilized state.
+- Different appearance during precision targeting.
+- Additional visual marker when Curse is active.
+
+CURSE INDICATOR
+
+- Visible status icon.
+- Remaining duration display.
+- Subtle supernatural marking around the opponent.
+
+INSTALL INDICATOR
+
+- Visible Super Focus duration.
+- Visible reality manipulation duration.
+- Clear expiration effects.
+
+TRAINING MODE INFORMATION
+
+Allow the player to inspect:
+
+- Remaining Arcane Charges.
+- Exact Concentration value.
+- Current targeting state.
+- Current reticle instability.
+- Remaining independent attack recovery.
+- Curse duration.
+- Decoy durability.
+- Decoy lifetime.
+- Negative-edge input history.
+- Available cancel windows.
+- Physical attack recovery.
+- Current resource regeneration state.
+
+==================================================
+34. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Forward Walk
+4                Backward Walk
+2                Crouch
+66               Forward Dash
+A+B              Forward Dash Shortcut
+44               Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Jump
+27/28/29         Super Jump
+Air 7/8/9        Double Jump
+Air 66           Forward Air Dash
+Air 44           Backward Air Dash
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Casual Jab
+5B               Nonchalant Kick
+c.C              Curtain Call
+f.C              Distant Punchline
+4C               Unexpected Finale
+4[C]             Charged Unexpected Finale
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Crouching Jab
+2B               Low Trick
+1B               Sly Approach
+2C               Rising Improvisation
+3C               Falling Curtain
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A               Interrupted Monologue
+6B               Dancing Step
+6C               The Main Event
+4B               Awkward Retreat
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Flying Jab
+j.B              Airborne Kick
+j.C              Dramatic Descent
+j.2C             Falling Punchline
+j.6C             Air Grand Finale
+j.E              Airborne Targeting Attack
+
+THROWS
+--------------------------------------------------
+
+6+B+C            Bad Luck
+4+B+C            Plot Reversal
+j.6+B+C          Forward Intermission
+j.4+B+C          Backward Intermission
+
+TARGETING MECHANICS
+--------------------------------------------------
+
+236C             At the Ready
+Hold E           Enter Standard Targeting
+Tap E            Independent Impact
+Release E        Negative-Edge Impact
+214C             Steady Aim
+E during 214C    Precision Impact
+2E               Dismiss Targeting
+4E               Dismiss Targeting
+
+RESOURCE RECOVERY
+--------------------------------------------------
+
+22A              Single Recharge
+22[A]            Continuous Recharge
+214A             Focus
+214[A]           Extended Focus
+
+SPECIAL MOVES
+--------------------------------------------------
+
+236A             Curse
+236B             Roll
+214B             Scapegoat
+j.236B           Falling Star
+421B             False Exit
+22B              Marked for Trouble
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C           EX Curse
+214A+C           EX Focus
+22A+C            EX Recharge
+236B+E           EX Roll
+214B+E           EX Scapegoat
+623A+C           Perfect Impact
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236C          Deus Ex Machina
+214214A          Super Focus
+214214C          The World Is a Stage
+
+ULTIMATE ATTACK — 100% METER
+--------------------------------------------------
+
+236236E          The Perfect Punchline
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D                Shield
+2D               Low Shield
+j.D              Air Shield
+A+D              Burst
+A+B+C            Roman Cancel
+B+C              Throw
+
+==================================================
+35. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+This character requires a particularly sophisticated input parser.
+
+The E button must support:
+
+- Press detection.
+- Held state.
+- Release detection.
+- Negative-edge activation.
+- Stance activation.
+- Stance dismissal.
+- Simultaneous button combinations.
+- Input consumption.
+- Suppression of unintended duplicate attacks.
+
+Recommended input priority:
+
+1. Legal universal defensive overrides.
+2. Completed ultimate attack.
+3. Completed super motions.
+4. Completed EX motions.
+5. Explicit targeting dismissal.
+6. Special move commands.
+7. Universal button combinations.
+8. Independent targeting attacks.
+9. Command normals.
+10. Proximity normals.
+11. Ordinary normals.
+
+IMPORTANT INPUT CONFLICTS
+
+236236E must activate the ultimate when eligible.
+
+It must not release an ordinary independent attack first.
+
+236B+E must activate EX Roll.
+
+214B+E must activate EX Scapegoat.
+
+2E and 4E must dismiss targeting.
+
+Releasing E following dismissal must not generate an independent attack.
+
+If the player holds E during a physical attack, the physical attack must remain available.
+
+If the player releases E during designated physical attack frames, the independent attack must activate without interrupting the physical animation.
+
+Holding E must not interfere with A+B dash, B+C throw, A+D Burst, or A+B+C Roman Cancel.
+
+The targeting system must recognize when a button input has already been consumed by a higher-priority command.
+
+Do not allow one E press-and-release cycle to accidentally produce multiple attacks.
+
+Provide an optional dedicated negative-edge training indicator.
+
+==================================================
+36. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support the following:
+
+- Independent physical and targeting state machines.
+- Simultaneous attack processing.
+- Negative-edge inputs.
+- Character-specific resource gauges.
+- Multiple resource consumption conditions.
+- Partial resource recovery.
+- Independent attack recovery timers.
+- Dynamic supernatural targeting reticles.
+- Tracking debuffs.
+- Deterministic targeting stabilization.
+- Character-specific defensive restrictions.
+- Independent decoy entities.
+- Additive animation layers.
+- Conditional movement permissions.
+- Temporary install mechanics.
+- Full-screen magical attack resolution.
+- Resource-dependent attack canceling.
+
+PHYSICAL AND TARGETING SIMULATION
+
+The physical character state and targeting state must update independently every simulation frame.
+
+A physical attack must not prevent an independent targeting update unless explicitly configured.
+
+A targeting attack must not automatically restart or replace the current physical animation.
+
+Each attack must retain its own:
+
+- Startup.
+- Active frames.
+- Recovery.
+- Hit detection.
+- Damage.
+- Resource expenditure.
+- Hitstop.
+- Hitstun.
+- Blockstun.
+- Combo contribution.
+
+Use deterministic simulation to ensure consistency during mirror matches, replays, and rollback networking if supported.
+
+==================================================
+37. FRAME DATA AND IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Before implementing this character, inspect our existing project architecture, combat engine, animation system, input parser, collision system, character configuration, and resource management.
+
+Preserve all existing working functionality.
+
+Every physical and supernatural attack must contain:
+
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes where applicable.
+- Throwboxes where applicable.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Wall bounce.
+- Ground bounce.
+- Wall damage.
+- Invulnerability.
+- Cancel windows.
+- Resource costs.
+- Resource regeneration.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+- Counter-hit properties.
+- Damage scaling.
+- Independent attack compatibility.
+
+Use a consistent 60 FPS combat simulation unless our existing game establishes another standard.
+
+Keep character-specific data configurable.
+
+Avoid hardcoding mechanics that should belong to reusable combat systems.
+
+==================================================
+38. BALANCING AND ANTI-INFINITE REQUIREMENTS
+==================================================
+
+This character must possess extraordinary offensive flexibility without creating unavoidable or infinite situations.
+
+Implement safeguards against:
+
+- Infinite full-screen guard pressure.
+- Infinite partial resource recovery loops.
+- Zero-frame resource restoration.
+- Negative-edge attack duplication.
+- Multiple impacts from a single consumed charge.
+- Independent attacks during hitstun.
+- Infinite reticle stabilization.
+- Decoy duplication.
+- Repeated unavoidable left/right situations.
+- Permanent targeting while Concentration is depleted.
+- Unlimited concentrated attacks.
+- Infinite aerial movement.
+- Endless Reverse Beat sequences.
+- Unscaled independent attack damage.
+- Free resource generation through Roman Cancel.
+
+Independent supernatural impacts must contribute to:
+
+- Combo scaling.
+- Hitstun deterioration.
+- Wall damage.
+- Guard pressure.
+- Resource consumption.
+- Defensive escape eligibility.
+
+The opponent must retain opportunities to:
+
+- Block.
+- Shield.
+- Jump.
+- Approach.
+- Interrupt resource recovery.
+- Punish predictable targeting.
+- Destroy the decoy.
+- Punish unsafe movement.
+- Exploit resource depletion.
+
+Do not balance this character by removing his defining independent targeting mechanic.
+
+Balance him through resource costs, recovery, stability, defensive restrictions, and opponent counterplay.
+
+==================================================
+39. VALIDATION CHECKLIST
+==================================================
+
+Before considering the character complete, verify:
+
+- Every standing normal functions.
+- Every crouching normal functions.
+- Every command normal functions.
+- Every aerial normal functions.
+- Every throw functions.
+- Standard targeting activates correctly.
+- Precision targeting activates correctly.
+- Standard targeting can be dismissed.
+- Precision targeting can be dismissed.
+- The reticle tracks the correct opponent.
+- Reticle stability changes correctly.
+- Curse improves stabilization.
+- Curse expires correctly.
+- Independent attacks work during eligible normals.
+- Independent attacks work during eligible movement.
+- Independent attacks work during eligible aerial actions.
+- Negative-edge attacks activate correctly.
+- E inputs cannot generate unintended duplicate attacks.
+- Every attack consumes the appropriate resources.
+- Arcane Charges cannot become negative.
+- Arcane Charges cannot exceed six.
+- Concentration cannot become negative.
+- Concentration cannot exceed 100.
+- Depleted Concentration disables targeting.
+- Partial Recharge functions correctly.
+- Continuous Recharge functions correctly.
+- Focus functions correctly.
+- Super Focus expires correctly.
+- Scapegoat consumes the appropriate health.
+- Scapegoat cannot accidentally defeat its owner.
+- Decoys disappear correctly.
+- Defensive restrictions function correctly.
+- Blocking returns after targeting dismissal.
+- Roll cross-ups function correctly.
+- EX attacks consume the appropriate meter.
+- Super attacks function correctly.
+- The ultimate cinematic functions correctly.
+- Roman Cancel does not duplicate resources.
+- Shield interactions work correctly.
+- Burst interactions work correctly.
+- Cross-up protection functions correctly.
+- No infinite resource loops exist.
+- No unavoidable permanent blockstrings exist.
+- The character functions while facing either direction.
+- Mirror matches function correctly.
+- Each player sees the correct targeting indicators.
+- The character interacts correctly with every existing fighter.
+- The command list matches the actual implementation.
+
+Report incomplete or unverified features accurately.
+
+==================================================
+40. CORE BALANCE PHILOSOPHY
+==================================================
+
+This character should be one of the most difficult characters to master and one of the most rewarding characters for technically skilled players.
+
+PRESERVE HIS STRENGTHS:
+
+- Independent supernatural ranged attacks.
+- Exceptional full-screen control.
+- Powerful close-range pressure.
+- Negative-edge execution.
+- Flexible combo routes.
+- Strong precision attack conversions.
+- Delayed attack timing.
+- Resource recovery techniques.
+- Unconventional movement.
+- Decoy-assisted defense.
+- High offensive creativity.
+- Extraordinary skill expression.
+
+PRESERVE HIS WEAKNESSES:
+
+- Dependence on two separate resources.
+- Limited defensive options while targeting.
+- Vulnerable resource recovery.
+- No conventional invincible meterless reversal.
+- Dependence on targeting stability.
+- High execution requirements.
+- Limited effectiveness when depleted.
+- Health sacrifice for defensive decoys.
+- Significant punishment for incorrect resource decisions.
+
+An inexperienced player should be able to perform ordinary physical attacks and basic supernatural attacks.
+
+An advanced player should be capable of independently controlling movement, physical attacks, targeting, resource recovery, and supernatural offense.
+
+An expert player should appear to be improvising entirely new offensive sequences during every match.
+
+==================================================
+41. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like they are directing an unpredictable supernatural performance while simultaneously solving a complex resource-management puzzle.
+
+The opponent should feel threatened from virtually every distance whenever the character possesses sufficient resources.
+
+However, the opponent should also recognize moments when the character is vulnerable and must recover those resources.
+
+The defining gameplay loop is:
+
+ESTABLISH TARGETING
+        ↓
+APPLY CURSE
+        ↓
+STABILIZE THE RETICLE
+        ↓
+CONTROL OPPONENT MOVEMENT
+        ↓
+APPROACH WITH INDEPENDENT ATTACKS
+        ↓
+ESTABLISH PHYSICAL PRESSURE
+        ↓
+LAYER NEGATIVE-EDGE ATTACKS
+        ↓
+CONVERT INTO COMBOS
+        ↓
+CREATE RESOURCE RECOVERY OPPORTUNITIES
+        ↓
+RECHARGE AND RESTORE CONCENTRATION
+        ↓
+IMPROVISE AND REPEAT
+
+His defining characteristic is his ability to perform actions that would normally require separate turns or separate animations.
+
+Make him unpredictable.
+
+Make him theatrical.
+
+Make him technically demanding.
+
+Make his physical attacks feel unconventional.
+
+Make his supernatural attacks feel precise and powerful.
+
+Make resource management essential.
+
+Make his targeting system visually readable.
+
+Make his offensive creativity extraordinary.
+
+Make his defensive weaknesses meaningful.
+
+Above all, preserve the player's ability to improvise.
+
+Proceed with implementing this character into our existing fighting game using this specification.

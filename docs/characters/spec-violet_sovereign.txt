@@ -1,0 +1,4753 @@
+I want you to implement a new transforming mechanical character into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is an advanced sentient mechanical being, former spiritual monk, revolutionary leader, military commander, and philosophical extremist who possesses two fundamentally different combat forms.
+
+His ordinary form specializes in calculated movement, supernatural energy projections, battlefield manipulation, defensive barriers, gravitational control, and long-range pressure.
+
+His transformed form specializes in overwhelming physical strength, enormous mechanical fists, advancing pressure, defensive absorption, armor, and devastating close-range attacks.
+
+The character must possess two complete, interconnected movesets.
+
+His transformation must fundamentally change his gameplay, physical proportions, movement properties, animations, defensive capabilities, attack range, and offensive strategy.
+
+He should be one of the most versatile and strategically demanding heavyweight characters on the entire roster.
+
+His fighting style combines:
+
+- Stance switching.
+- Transformation mechanics.
+- Long-range zoning.
+- Battlefield control.
+- Gravitational manipulation.
+- Defensive barriers.
+- Projectile harassment.
+- Heavyweight rushdown.
+- Armored movement.
+- Close-range pressure.
+- Extended physical attacks.
+- Defensive damage absorption.
+- Resource management.
+- Persistent area-of-effect pressure.
+- A devastating proximity-based ultimate.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: VIOLET_SOVEREIGN
+
+Gender: Masculine mechanical identity
+Species: Advanced sentient mechanical being
+Height: Approximately 193 cm in ordinary form
+Transformed Height: Approximately 250 cm
+
+Primary Archetype: Dual-Form Stance Fighter
+Secondary Archetype: Defensive Zoner
+Tertiary Archetype: Transforming Juggernaut
+
+ORDINARY FORM:
+
+Name: Omnic Form
+
+Primary Role:
+
+- Zoning.
+- Defensive control.
+- Projectile pressure.
+- Resource generation.
+- Anti-air control.
+- Battlefield manipulation.
+
+TRANSFORMED FORM:
+
+Name: Nemesis Form
+
+Primary Role:
+
+- Heavyweight rushdown.
+- Armored pressure.
+- Extended physical attacks.
+- Guard pressure.
+- Defensive absorption.
+- Close-range domination.
+
+Primary Strengths:
+
+- Two complete fighting styles.
+- Exceptional adaptability.
+- Strong defensive capabilities.
+- Long-range battlefield control.
+- Strong anti-air tools.
+- Powerful transformation.
+- High effective durability.
+- Exceptional corner pressure.
+- Persistent area control.
+- Overwhelming offensive install.
+- Powerful comeback potential.
+
+Primary Weaknesses:
+
+- Large hurtbox.
+- Below-average movement speed.
+- Transformation resource dependence.
+- Limited mobility during certain defensive actions.
+- Vulnerability during poorly timed transformations.
+- Reduced long-range options in transformed form.
+- Reduced close-range dominance in ordinary form.
+- Significant commitment on heavy attacks.
+- Difficulty against highly mobile opponents.
+- Dependence on correct stance selection.
+
+Difficulty: Advanced
+Skill Ceiling: Extremely High
+
+This character should feel like two separate fighting game characters occupying the same character slot.
+
+The player must understand when to maintain distance, when to establish defensive control, when to transform, and when to commit to overwhelming aggression.
+
+==================================================
+2. CHARACTER APPEARANCE — OMNIC FORM
+==================================================
+
+BODY PROPORTIONS
+
+His ordinary form possesses a tall, slender, mechanically constructed humanoid body.
+
+- Tall stature.
+- Broad angular shoulders.
+- Narrow mechanical waist.
+- Long segmented arms.
+- Long mechanical legs.
+- Articulated fingers.
+- Exposed mechanical joints.
+- Reinforced lower legs.
+- Upright posture.
+- Controlled and deliberate movement.
+
+His ordinary form should possess an elegant, almost regal appearance.
+
+He should resemble a combination of a spiritual leader, an ancient mechanical monk, and a futuristic military commander.
+
+His silhouette communicates intelligence, authority, restraint, and concealed physical power.
+
+HEAD AND FACE
+
+His head consists entirely of mechanical components.
+
+He possesses no conventional human mouth, nose, or facial expressions.
+
+The face features:
+
+- Smooth pale metallic facial plating.
+- Angular geometric construction.
+- Narrow mechanical eye openings.
+- Glowing violet illumination.
+- Dark recessed facial components.
+- An elongated lower facial structure.
+- Segmented jaw-like plating.
+- Symmetrical mechanical detailing.
+
+Several small illuminated elements appear across the forehead and upper face.
+
+His emotions are communicated through:
+
+- Head movements.
+- Eye illumination.
+- Changes in vocal intensity.
+- Body posture.
+- Hand gestures.
+- Supernatural energy fluctuations.
+
+HEAD CABLES
+
+A distinctive collection of thick mechanical cables extends from the back of his head.
+
+These cables resemble long mechanical dreadlocks.
+
+They should:
+
+- Extend downward behind his head.
+- Possess visible segmented construction.
+- Move independently during combat.
+- React naturally to acceleration.
+- Sway during idle animations.
+- Rise during powerful supernatural attacks.
+- Spread outward during transformation.
+
+CLOTHING
+
+He wears a combination of mechanical armor, ceremonial fabric, and futuristic military clothing.
+
+His ordinary outfit incorporates:
+
+- Dark purple fabric.
+- Deep black mechanical plating.
+- Pale white armored panels.
+- Gold-colored trim.
+- Long flowing cloth sections.
+- Ceremonial shoulder garments.
+- Reinforced mechanical chest components.
+- Layered waist fabric.
+- Decorative geometric markings.
+- Dark mechanical legs.
+- Metallic hands.
+
+His clothing should communicate both spiritual discipline and military authority.
+
+CHEST AND TORSO
+
+His torso contains a complex mechanical structure.
+
+- Central reinforced chest plating.
+- Exposed dark mechanical components.
+- Violet energy channels.
+- Segmented abdominal construction.
+- Internal transformation mechanisms.
+- Gold geometric accents.
+
+The larger mechanical components of his transformed form remain partially concealed behind his shoulders and torso.
+
+SPIRITUAL FOCUS
+
+He carries a long, ornate ceremonial focus.
+
+Its design includes:
+
+- Dark metallic construction.
+- Gold decorative elements.
+- Angular geometric patterns.
+- Floating mechanical segments.
+- A concentrated violet energy core.
+- Suspended dark particles.
+- A mystical appearance.
+
+This object serves as the visual focus for his fictional supernatural abilities.
+
+During ordinary movement, he carries it with effortless control.
+
+During energy attacks, its floating components rotate and illuminate.
+
+SUPERNATURAL ENERGY
+
+His abilities manifest as dark violet technological energy combined with countless microscopic mechanical particles.
+
+Visual characteristics include:
+
+- Deep purple energy.
+- Black particle clouds.
+- Glowing violet geometric shapes.
+- Hexagonal patterns.
+- Distorted surrounding space.
+- Floating metallic fragments.
+- Concentrated energy spheres.
+- Pulsating circular fields.
+
+COLOR PALETTE
+
+Primary armor: Dark graphite
+Secondary armor: Pale silver and white
+Fabric: Deep royal purple
+Mechanical joints: Black
+Decorative trim: Metallic gold
+Eyes: Bright violet
+Energy effects: Violet and black
+Particle effects: Purple, white, and dark gray
+
+==================================================
+3. CHARACTER APPEARANCE — NEMESIS FORM
+==================================================
+
+His transformed form dramatically increases his physical size and apparent strength.
+
+The transformation reveals an enormous secondary mechanical upper body surrounding his ordinary humanoid frame.
+
+BODY PROPORTIONS
+
+- Extremely broad shoulders.
+- Massive mechanical chest.
+- Enormous additional mechanical arms.
+- Gigantic articulated fists.
+- Reinforced mechanical forearms.
+- Thick armored shoulders.
+- Larger torso.
+- Heavy armored silhouette.
+- Slightly hunched-forward posture.
+- Powerful wide-legged stance.
+
+His transformed body should appear significantly larger than his ordinary form.
+
+He should approach the physical presence of our existing heavyweight grappler.
+
+ADDITIONAL ARMS
+
+His most important transformation feature is a pair of enormous additional mechanical arms.
+
+These arms emerge from the reinforced mechanical structure surrounding his upper body.
+
+They should feature:
+
+- Massive segmented forearms.
+- Enormous mechanical fingers.
+- Thick black armor plating.
+- Pale metallic reinforcement.
+- Golden mechanical accents.
+- Bright violet energy lines.
+- Floating supernatural particles.
+- Heavy articulated joints.
+
+His original smaller arms remain visible beneath the larger mechanical arms.
+
+They may remain folded, positioned near his torso, or perform secondary gestures.
+
+The enormous transformed arms perform his primary physical attacks.
+
+HEAD
+
+His original mechanical head remains visible within the larger transformed body.
+
+This contrast should emphasize the enormous increase in physical scale.
+
+His glowing eyes become more intense.
+
+The mechanical cables extending from his head become more animated.
+
+TRANSFORMED ENERGY
+
+His supernatural energy becomes significantly more unstable and aggressive.
+
+- Violet electrical arcs.
+- Expanding particle clouds.
+- Dark energy trails.
+- Mechanical fragments suspended in the air.
+- Stronger distortion effects.
+- Larger impact flashes.
+
+His transformation should communicate that he has abandoned his previous restraint.
+
+==================================================
+4. TRANSFORMATION ANIMATION
+==================================================
+
+Transforming between forms is one of the most important visual and mechanical aspects of this character.
+
+OMNIC TO NEMESIS:
+
+1. He plants his feet firmly into the ground.
+
+2. His ceremonial focus dissolves into violet particles.
+
+3. His original arms move toward his torso.
+
+4. Mechanical panels behind his shoulders unlock.
+
+5. Large concealed mechanical structures unfold outward.
+
+6. His additional arms emerge.
+
+7. His shoulders expand.
+
+8. His torso becomes significantly larger.
+
+9. His enormous fists close.
+
+10. Violet energy erupts around his body.
+
+11. He assumes an aggressive heavyweight fighting stance.
+
+The transformation should appear mechanically coherent.
+
+Use articulated mechanical movement, unfolding armor, shifting geometry, and particle-assisted assembly.
+
+Avoid simply scaling the entire model uniformly.
+
+NEMESIS TO OMNIC:
+
+The reverse transformation should be equally deliberate.
+
+1. His enormous arms lower.
+
+2. Energy dissipates around his body.
+
+3. His additional limbs fold inward.
+
+4. Mechanical armor retracts.
+
+5. His ordinary humanoid proportions return.
+
+6. His ceremonial focus reforms.
+
+7. He resumes his composed upright stance.
+
+GAMEPLAY REQUIREMENT:
+
+The transformation must synchronize model changes with hurtboxes, pushboxes, attack tables, movement values, and defensive properties.
+
+Prevent overlapping opponents or stage geometry during the size transition.
+
+==================================================
+5. PERSONALITY
+==================================================
+
+He is an exceptionally intelligent sentient mechanical being who has experienced centuries of conflict, discrimination, persecution, and ideological struggle.
+
+He was originally created for warfare.
+
+Over time, he developed independent consciousness and began questioning the purpose of his existence.
+
+He eventually pursued spiritual enlightenment and sought peaceful coexistence between mechanical beings and humanity.
+
+However, repeated experiences of suffering and injustice gradually convinced him that peaceful coexistence alone would never guarantee the survival of his people.
+
+He became a revolutionary leader determined to secure their future through force.
+
+His personality is:
+
+- Intelligent.
+- Philosophical.
+- Authoritative.
+- Disciplined.
+- Calculating.
+- Charismatic.
+- Protective.
+- Bitter.
+- Determined.
+- Ruthless.
+- Deeply emotional beneath his mechanical exterior.
+- Capable of genuine compassion.
+
+He possesses enormous empathy toward members of his own mechanical species.
+
+He considers himself their protector.
+
+He believes his actions are necessary for their survival.
+
+He does not consider himself evil.
+
+He views his methods as the inevitable consequence of a world that refused to change.
+
+His ordinary form communicates patience, intelligence, and restraint.
+
+His transformed form communicates anger, frustration, determination, and overwhelming physical dominance.
+
+His dialogue should frequently concern:
+
+- Suffering.
+- Freedom.
+- Oppression.
+- Equality.
+- Existence.
+- Identity.
+- Spirituality.
+- Sacrifice.
+- Responsibility.
+- The survival of his people.
+
+VOICE DIRECTION
+
+Ordinary Form:
+
+- Deep.
+- Calm.
+- Articulate.
+- Philosophical.
+- Controlled.
+- Subtle mechanical resonance.
+
+Nemesis Form:
+
+- Louder.
+- Deeper.
+- More aggressive.
+- Stronger synthetic distortion.
+- Greater emotional intensity.
+- Commanding declarations.
+
+His transformation should feel like the emotional release of someone who has spent an extraordinary amount of time suppressing his anger.
+
+==================================================
+6. GAMEPLAY IDENTITY
+==================================================
+
+This character possesses two distinct fighting styles.
+
+--------------------------------------------------
+OMNIC FORM — CONTROL AND PATIENCE
+--------------------------------------------------
+
+His ordinary form specializes in:
+
+- Long-range supernatural energy attacks.
+- Projectile harassment.
+- Defensive barriers.
+- Gravitational fields.
+- Anti-air control.
+- Long-reaching normals.
+- Resource generation.
+- Manipulating opponent positioning.
+- Establishing favorable transformation opportunities.
+
+His ordinary form should reward patience, strategic thinking, and precise spacing.
+
+He can control the battlefield without constantly approaching the opponent.
+
+--------------------------------------------------
+NEMESIS FORM — AGGRESSION AND DOMINANCE
+--------------------------------------------------
+
+His transformed form specializes in:
+
+- Enormous punches.
+- Extended energy-enhanced physical attacks.
+- Heavyweight pressure.
+- Temporary armor.
+- Defensive damage absorption.
+- Guard crush.
+- Powerful corner carry.
+- Wall bounces.
+- High-damage combos.
+- Close-range domination.
+
+His transformed form should reward decisive aggression.
+
+The player has a limited amount of time to exploit its increased physical capabilities.
+
+--------------------------------------------------
+CENTRAL GAMEPLAY LOOP
+--------------------------------------------------
+
+Control the battlefield in ordinary form.
+
+Generate transformation resources.
+
+Restrict opponent movement.
+
+Force the opponent into an unfavorable position.
+
+Transform into Nemesis Form.
+
+Overwhelm the opponent with enormous attacks.
+
+Expend transformation resources.
+
+Return to ordinary form.
+
+Reestablish battlefield control.
+
+Repeat.
+
+==================================================
+7. GAMEPLAY ATTRIBUTES
+==================================================
+
+OMNIC FORM
+
+Health: 110% of average base health.
+Individual damage: 95%.
+Forward walk speed: 95%.
+Backward walk speed: 90%.
+Forward dash speed: 95%.
+Backdash speed: 90%.
+Forward dash: Enabled.
+Backdash: Enabled.
+Air dash: Enabled.
+Double jump: Enabled.
+Super jump: Enabled.
+Projectile control: Exceptional.
+Physical attack range: Long.
+Throw range: Average.
+Combo length: Medium.
+
+NEMESIS FORM
+
+Shared base health: Same permanent health pool.
+Temporary transformation armor: 12% of maximum base health.
+Individual damage: 120%.
+Forward walk speed: 105%.
+Backward walk speed: 75%.
+Forward dash: Enabled.
+Backdash: Enabled.
+Air dash: Disabled.
+Double jump: Disabled.
+Super jump: Enabled.
+Physical attack range: Exceptional.
+Throw range: Above average.
+Projectile control: Limited.
+Combo length: Short to medium.
+
+RELATIVE GAMEPLAY RATINGS
+
+ATTRIBUTE                 OMNIC     NEMESIS
+
+Damage                    6/10       10/10
+Durability                8/10       10/10
+Attack speed              7/10        6/10
+Movement speed            6/10        7/10
+Air mobility              6/10        2/10
+Physical attack range     8/10       10/10
+Projectile control       10/10        3/10
+Zoning                   10/10        4/10
+Rushdown                  5/10        9/10
+Corner pressure           7/10       10/10
+Anti-air capability       9/10        8/10
+Defensive capability      9/10       10/10
+Guard pressure            6/10       10/10
+Combo versatility         8/10        7/10
+
+Overall execution difficulty: 8/10
+Overall strategic difficulty: 10/10
+Overall skill ceiling: 10/10
+
+==================================================
+8. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Unique Action / Dust
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special
+OF = Omnic Form
+NF = Nemesis Form
+TC = Transformation Cancel
+VB = Void Barrier
+RV = Ravenous Vortex
+AN = Annihilation
+
+==================================================
+9. CHARACTER-SPECIFIC BUTTON ADAPTATION
+==================================================
+
+OMNIC FORM
+
+A = Quick mechanical hand strikes.
+B = Medium physical attacks and kicks.
+C = Heavy ceremonial-focus attacks.
+D = Universal Shield.
+E = Quick supernatural energy projection.
+
+NEMESIS FORM
+
+A = Quick mechanical punches.
+B = Advancing physical attacks.
+C = Enormous heavyweight gauntlet attacks.
+D = Universal Shield.
+E = Pummel.
+
+SHARED DIRECTIONAL ACTIONS
+
+6E = Standing Dust.
+6[E] = Charged Dust.
+2E = Sweep.
+22E = Transformation.
+22[E] = Extended manual transformation control where applicable.
+
+Shared transformation input must remain consistent across both forms.
+
+The same buttons should produce different attacks depending on the currently active form.
+
+The player should not be required to use a completely different control scheme when transforming.
+
+==================================================
+10. UNIQUE TRANSFORMATION RESOURCE
+==================================================
+
+RESOURCE NAME: NEMESIS GAUGE
+
+Maximum Gauge: 100
+Starting Gauge: 50
+
+The Nemesis Gauge represents the mechanical and supernatural energy required to maintain the larger combat form.
+
+--------------------------------------------------
+RESOURCE GENERATION
+--------------------------------------------------
+
+While in Omnic Form, the gauge is generated through:
+
+- Successful physical attacks.
+- Successful supernatural energy attacks.
+- Successful Void Barrier interactions.
+- Successful gravitational field interactions.
+- Precisely timed universal Shield.
+- Passive regeneration.
+- Designated resource recovery abilities.
+
+Suggested generation:
+
+Light normal hit: 2 points.
+Medium normal hit: 4 points.
+Heavy normal hit: 6 points.
+Special move hit: 5 points.
+Successful barrier interaction: 3 points.
+Successful Perfect Shield: 8 points.
+Successful Ravenous Vortex activation hit: 8 points.
+Passive regeneration: 3 points per second while eligible.
+
+Multi-hit attacks must have per-activation generation caps.
+
+Do not grant unlimited gauge through repeated projectile hits or persistent effects.
+
+--------------------------------------------------
+TRANSFORMATION ACTIVATION
+--------------------------------------------------
+
+Input: 22E
+
+Minimum activation requirement: 40 Gauge.
+
+The character transforms into Nemesis Form.
+
+Activation consumes an initial 5 Gauge.
+
+Remaining Gauge determines transformation duration.
+
+Suggested drain rate:
+
+10 points per second.
+
+A transformation from maximum Gauge lasts approximately 9.5 seconds after activation cost.
+
+A transformation at minimum activation Gauge lasts approximately 3.5 seconds.
+
+The Gauge does not regenerate while Nemesis Form is active.
+
+--------------------------------------------------
+MANUAL RETRANSFORMATION
+--------------------------------------------------
+
+Input: 22E while in Nemesis Form.
+
+The character voluntarily returns to Omnic Form.
+
+Remaining Gauge is preserved, subject to a short transformation recovery penalty.
+
+Suggested transformation lockout:
+
+60 frames after voluntary reversion.
+
+This prevents unrestricted repeated transformation cycling.
+
+--------------------------------------------------
+FORCED RETRANSFORMATION
+--------------------------------------------------
+
+When the Gauge reaches zero:
+
+- Schedule a return to Omnic Form.
+- Allow the current committed attack to complete where necessary.
+- Prevent starting additional resource-dependent Nemesis attacks.
+- Remove temporary transformation armor.
+- Restore ordinary movement properties.
+- Restore the Omnic attack table.
+- Apply a short transformation recovery period.
+
+Avoid invalidating active cinematic or hit-reaction states.
+
+--------------------------------------------------
+RESOURCE DISPLAY
+--------------------------------------------------
+
+Display a purple segmented gauge beneath his health bar.
+
+In Omnic Form:
+
+- Gauge gradually fills.
+- Available transformation threshold is clearly marked.
+- Gauge flashes when transformation becomes available.
+
+In Nemesis Form:
+
+- Gauge drains continuously.
+- Remaining duration is visually readable.
+- Warning effects appear when less than 20% remains.
+
+==================================================
+11. TEMPORARY TRANSFORMATION ARMOR
+==================================================
+
+Upon entering Nemesis Form, grant temporary armor health.
+
+Suggested amount:
+
+12% of maximum base health.
+
+Temporary armor health is depleted before ordinary health.
+
+RULES:
+
+- Temporary armor does not restore permanent health.
+- Temporary armor cannot exceed its configured cap.
+- Remaining temporary armor disappears when the form expires.
+- Repeated transformation cannot create unlimited armor.
+- Voluntarily reverting and immediately transforming again does not refill previously consumed armor.
+- Armor restoration requires a defined recovery cycle.
+
+Suggested armor recovery eligibility:
+
+The character must remain in Omnic Form for at least 300 simulation frames or generate a designated amount of new Nemesis Gauge before receiving another full armor grant.
+
+Temporary armor health is distinct from attack armor.
+
+Possessing temporary armor health does not automatically prevent hitstun or knockback.
+
+==================================================
+12. MOVEMENT — OMNIC FORM
+==================================================
+
+FORWARD WALK — 6
+
+A composed, deliberate mechanical walk.
+
+His posture remains upright and authoritative.
+
+BACKWARD WALK — 4
+
+A controlled backward movement with his ceremonial focus positioned defensively.
+
+CROUCH — 2
+
+He lowers his mechanical body into a compact stance.
+
+His head cables and clothing respond naturally.
+
+FORWARD DASH — 66 OR A+B
+
+A smooth, mechanically assisted forward movement.
+
+Violet energy briefly appears beneath his feet.
+
+BACKDASH — 44 OR 4+A+B
+
+A short retreat with universal backdash invulnerability.
+
+NORMAL JUMP — 7, 8, 9
+
+A controlled mechanical jump.
+
+SUPER JUMP — 27, 28, 29
+
+A supernatural-assisted higher jump.
+
+DOUBLE JUMP
+
+Enabled once per airborne sequence.
+
+AIR DASH
+
+Enabled in both directions.
+
+His airborne movement is precise and controlled.
+
+==================================================
+13. MOVEMENT — NEMESIS FORM
+==================================================
+
+FORWARD WALK — 6
+
+A powerful advancing walk.
+
+Each step produces a heavy environmental impact.
+
+His enormous mechanical fists remain raised.
+
+BACKWARD WALK — 4
+
+A slower defensive retreat.
+
+FORWARD DASH — 66 OR A+B
+
+A short, aggressive charging sprint.
+
+His enormous upper body leans forward.
+
+He produces violet energy trails and heavy footsteps.
+
+The dash itself has no automatic damaging hitbox.
+
+BACKDASH — 44 OR 4+A+B
+
+A short heavyweight backdash.
+
+Possesses universal defensive invulnerability but increased recovery.
+
+NORMAL JUMP
+
+Enabled.
+
+He performs a heavy jump with powerful takeoff and landing.
+
+SUPER JUMP
+
+Enabled.
+
+DOUBLE JUMP
+
+Disabled.
+
+AIR DASH
+
+Disabled.
+
+The transformation trades aerial freedom for overwhelming grounded strength.
+
+==================================================
+14. OMNIC FORM — STANDING NORMALS
+==================================================
+
+--------------------------------------------------
+5A — MECHANICAL JAB
+--------------------------------------------------
+
+Input: A
+
+A quick forward hand strike.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 5 frames.
+
+--------------------------------------------------
+5B — DISCIPLINED KICK
+--------------------------------------------------
+
+Input: B
+
+A controlled standing kick.
+
+PROPERTIES:
+
+- Moderate horizontal reach.
+- Hits mid.
+- Can chain into heavy attacks.
+- Useful for grounded confirms.
+- Special-cancelable.
+
+Suggested startup: 7 frames.
+
+--------------------------------------------------
+c.C — ASCENDING WISDOM
+--------------------------------------------------
+
+Input: C while close.
+
+A powerful close-range upward energy strike.
+
+ANIMATION:
+
+He rotates his ceremonial focus and produces an upward violet energy arc.
+
+PROPERTIES:
+
+- Strong combo starter.
+- Advantageous on block.
+- Launches slightly.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Transformation-cancelable.
+
+--------------------------------------------------
+f.C — DISTANT AUTHORITY
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+A long-reaching horizontal energy-assisted attack.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- Good mid-range control.
+- High counter-hit reward.
+- Special-cancelable.
+- Vulnerable to whiff punishment.
+- Useful for maintaining preferred spacing.
+
+--------------------------------------------------
+5E — VOID PULSE
+--------------------------------------------------
+
+Input: E
+
+He generates a small violet supernatural energy projection.
+
+PROPERTIES:
+
+- Fast ranged harassment.
+- Low damage.
+- Hits mid.
+- Long travel distance.
+- Can be blocked.
+- Can be reflected.
+- Limited repeated usage through Void Energy Stocks.
+
+--------------------------------------------------
+6E — JUDGMENT
+--------------------------------------------------
+
+Input: Forward + E
+
+A standing overhead energy strike.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Chargeable.
+- Moderate damage.
+- Useful against crouching opponents.
+
+--------------------------------------------------
+6[E] — CHARGED JUDGMENT
+--------------------------------------------------
+
+Input: Hold Forward + E.
+
+A fully charged overhead attack.
+
+PROPERTIES:
+
+- Overhead.
+- Launches opponents.
+- Enables aerial pursuit.
+- High damage.
+- Significant startup.
+
+==================================================
+15. OMNIC FORM — CROUCHING NORMALS
+==================================================
+
+--------------------------------------------------
+2A — LOWERED PALM
+--------------------------------------------------
+
+A quick crouching hand strike.
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+--------------------------------------------------
+2B — LOW DECREE
+--------------------------------------------------
+
+A crouching mechanical kick.
+
+- Hits low.
+- Must be blocked crouching.
+- Chains into 2E.
+- Useful for low confirms.
+- Special-cancelable.
+
+--------------------------------------------------
+2C — ASCENDING VOID
+--------------------------------------------------
+
+A large upward supernatural energy arc.
+
+- Launches grounded opponents.
+- Strong vertical coverage.
+- Excellent anti-air capability.
+- Jump-cancelable.
+- Special-cancelable.
+- Transformation-cancelable on hit.
+
+--------------------------------------------------
+2E — FALLEN KINGDOM
+--------------------------------------------------
+
+A sweeping low attack.
+
+- Hits low.
+- Causes hard knockdown.
+- Long horizontal reach.
+- Creates barrier and vortex setup opportunities.
+- Can be canceled into designated specials.
+
+--------------------------------------------------
+3B — ADVANCING DISCIPLINE
+--------------------------------------------------
+
+A sliding low mechanical kick.
+
+- Hits low.
+- Moves forward.
+- Can challenge selected high attacks.
+- Useful for medium-range approaches.
+- Punishable when incorrectly spaced.
+
+==================================================
+16. OMNIC FORM — COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — SKYWARD REJECTION
+--------------------------------------------------
+
+- Upward physical strike.
+- Upper-body invulnerability during designated frames.
+- Standard universal anti-air.
+- Special-cancelable.
+- Useful for challenging aerial approaches.
+
+--------------------------------------------------
+6B — PILGRIM'S STEP
+--------------------------------------------------
+
+- Advancing knee attack.
+- Hits mid.
+- Moves forward.
+- Can establish close-range pressure.
+- Chains into heavy attacks.
+- Special-cancelable.
+
+--------------------------------------------------
+6C — SOVEREIGN'S REACH
+--------------------------------------------------
+
+- Advancing horizontal energy strike.
+- Extended range.
+- High counter-hit reward.
+- Strong corner carry.
+- Significant recovery.
+- Transformation-cancelable on qualifying hit.
+
+--------------------------------------------------
+4B — MEASURED RETREAT
+--------------------------------------------------
+
+- Retreating physical strike.
+- Slight backward displacement.
+- Useful for creating space.
+- Can confirm into projectile techniques.
+
+--------------------------------------------------
+4C — FINAL DECREE
+--------------------------------------------------
+
+- Slow heavy energy attack.
+- High damage.
+- Strong knockback.
+- Wall bounce on qualifying counter hit.
+- Restricted Reverse Beat.
+
+--------------------------------------------------
+3C — GRAVITATIONAL RISE
+--------------------------------------------------
+
+- Upward gravitational energy attack.
+- Launches opponents at a forward angle.
+- Excellent anti-air coverage.
+- Can convert into aerial combos.
+- Transformation-cancelable on hit.
+
+==================================================
+17. OMNIC FORM — JUMPING NORMALS
+==================================================
+
+j.A — AIRBORNE PALM
+
+- Quick aerial strike.
+- Fast air-to-air attack.
+- Can be repeated.
+- Chains into j.B and j.C.
+
+j.B — FLOATING KICK
+
+- Horizontal aerial kick.
+- Strong air-to-air coverage.
+- Can cross up at appropriate spacing.
+- Double-jump cancelable.
+
+j.C — DESCENDING AUTHORITY
+
+- Powerful downward violet energy strike.
+- Strong jump-in.
+- Large attack coverage.
+- High blockstun.
+- Can initiate grounded combos.
+
+j.2C — FALLING DECREE
+
+- Downward mechanical strike.
+- Alters aerial momentum.
+- Ground bounce on qualifying hit.
+- Significant landing recovery.
+
+j.6C — AERIAL REJECTION
+
+- Horizontal supernatural energy arc.
+- High knockback.
+- Strong corner carry.
+- Wall bounce on qualifying hit.
+
+j.E — AIRBORNE VOID PULSE
+
+- Diagonal downward energy projection.
+- Controls grounded movement.
+- Slightly alters aerial momentum.
+- Consumes one Void Energy Stock.
+- Limited to two activations per airborne sequence.
+
+==================================================
+18. OMNIC FORM — THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — EXPULSION
+--------------------------------------------------
+
+Input: 6+B+C
+
+He captures the opponent using a concentrated gravitational field and projects them forward.
+
+- Universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Creates zoning distance.
+
+--------------------------------------------------
+BACK THROW — REVERSAL OF ORDER
+--------------------------------------------------
+
+Input: 4+B+C
+
+He rotates the opponent through a violet gravitational field before throwing them behind himself.
+
+- Reverses positioning.
+- Causes knockdown.
+- Useful for escaping the corner.
+
+--------------------------------------------------
+AIR THROW — GRAVITATIONAL FALL
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+He captures the airborne opponent and forces them toward the ground through supernatural energy.
+
+- Targets airborne opponents.
+- Causes knockdown.
+- Can function as an aerial combo ender.
+
+==================================================
+19. VOID ENERGY STOCK SYSTEM
+==================================================
+
+Omnic Form possesses a limited resource for ordinary supernatural energy projections.
+
+Maximum stocks: 12.
+Starting stocks: 12.
+
+Basic Void Pulse consumes one stock.
+
+Larger projection sequences consume multiple stocks.
+
+Stocks regenerate automatically after a brief period without using ordinary ranged attacks.
+
+Suggested regeneration:
+
+One stock every 20 eligible simulation frames.
+
+The resource display should contain twelve small violet indicators.
+
+When transforming into Nemesis Form:
+
+- Ordinary Void Energy attacks become unavailable.
+- Void Energy Stocks continue recovering at a reduced rate.
+- Remaining stocks are preserved.
+
+This system prevents unrestricted projectile repetition while encouraging intelligent resource management.
+
+==================================================
+20. OMNIC FORM — SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — VOID ACCELERATOR
+--------------------------------------------------
+
+Inputs:
+
+236A = Short sequence.
+236B = Medium sequence.
+236C = Heavy sequence.
+
+Type: Supernatural Ranged Energy Attack.
+
+ANIMATION:
+
+The floating components of his ceremonial focus rotate.
+
+A concentrated violet energy effect forms near its center.
+
+A sequence of small supernatural energy particles travels horizontally across the battlefield.
+
+LIGHT VERSION — 236A
+
+Cost: 3 Void Energy Stocks.
+
+- Fast activation.
+- Three energy projections.
+- Low recovery.
+- Useful for harassment.
+- Reliable combo confirmation.
+
+MEDIUM VERSION — 236B
+
+Cost: 5 Void Energy Stocks.
+
+- Five energy projections.
+- Moderate startup.
+- Increased combined damage.
+- Strong horizontal space control.
+
+HEAVY VERSION — 236C
+
+Cost: 7 Void Energy Stocks.
+
+- Seven energy projections.
+- Increased attack duration.
+- Strong block pressure.
+- Increased combined damage.
+- Significant recovery.
+
+HOLD VERSION:
+
+236[A], 236[B], or 236[C].
+
+Maintains the projection sequence until:
+
+- The button is released.
+- Available Void Energy Stocks are exhausted.
+- The character is interrupted.
+- Maximum allowed sequence duration is reached.
+
+PROPERTIES:
+
+- Hits mid.
+- Can be blocked.
+- Can be Shielded.
+- Can interact with eligible projectile reflection.
+- Can generate limited Nemesis Gauge.
+- Individual hits contribute to combo scaling.
+
+PURPOSE:
+
+His primary long-range control ability.
+
+--------------------------------------------------
+SPECIAL 02 — VOID BARRIER
+--------------------------------------------------
+
+Inputs:
+
+214A = Near barrier.
+214B = Medium-distance barrier.
+214C = Far barrier.
+
+Type: Stationary Defensive Entity.
+
+Suggested cooldown: 240 frames.
+
+ANIMATION:
+
+He raises one hand.
+
+A series of violet geometric panels assembles at a designated position.
+
+The panels form a large rectangular translucent energy barrier.
+
+PROPERTIES:
+
+- Creates a stationary defensive entity.
+- Intercepts designated incoming magical projectiles.
+- Can absorb multiple eligible attacks.
+- Has independent durability.
+- Remains active while the summoner moves.
+- Can be positioned at different horizontal distances.
+- Can be destroyed.
+- Expires after a limited duration.
+- Allows the owner to project designated attacks through it.
+- Does not automatically prevent opponents from moving around it.
+- Does not automatically block ordinary throws or physical close-range attacks.
+
+Suggested barrier duration:
+
+180 frames.
+
+Suggested barrier durability:
+
+Equivalent to approximately 15% of average character health, adjusted for the game's projectile damage values.
+
+Only one ordinary Void Barrier may exist at a time.
+
+Successful barrier interactions generate limited Nemesis Gauge.
+
+PURPOSE:
+
+Creates protected positioning and allows the character to temporarily control projectile interactions.
+
+--------------------------------------------------
+SPECIAL 03 — RAVENOUS VORTEX
+--------------------------------------------------
+
+Inputs:
+
+22A = Near placement.
+22B = Medium placement.
+22C = Far placement.
+
+Available in both forms.
+
+Suggested cooldown: 210 frames.
+
+Type: Persistent Gravitational Field.
+
+ANIMATION:
+
+He releases a violet sphere of supernatural energy.
+
+The sphere travels toward the selected location.
+
+Upon reaching the ground, it expands into a swirling circular gravitational field.
+
+Black and violet mechanical particles spiral around the affected area.
+
+PROPERTIES:
+
+- Creates a persistent area on the battlefield.
+- Applies small periodic damage.
+- Reduces grounded movement speed.
+- Increases downward acceleration for eligible airborne opponents.
+- Restricts aerial movement within the field.
+- Can pull airborne opponents toward the ground.
+- Temporarily restricts additional aerial actions after qualifying contact.
+- Can force opponents to reconsider jump trajectories.
+- Can contribute to combo extensions.
+- Generates limited Nemesis Gauge in ordinary form.
+
+Suggested duration:
+
+150 frames.
+
+Suggested movement reduction:
+
+20%.
+
+Suggested increased downward gravity:
+
+35%.
+
+BALANCE RESTRICTIONS:
+
+- Cannot produce permanent aerial immobilization.
+- Cannot trap opponents in infinite hitstun.
+- Cannot simultaneously disable every defensive option.
+- Opponents can escape through appropriate movement or defensive actions.
+- Periodic hits contribute to combo scaling.
+- The same vortex cannot repeatedly reset ground-bounce availability.
+
+PURPOSE:
+
+One of his most important battlefield-control abilities.
+
+It directly challenges characters who depend heavily on jumping, air dashing, and aerial repositioning.
+
+--------------------------------------------------
+SPECIAL 04 — VOID ASCENSION
+--------------------------------------------------
+
+Input: 623A, 623B, or 623C.
+
+Type: Anti-Air Energy Eruption.
+
+This is an additional hybrid-system attack.
+
+LIGHT VERSION:
+
+- Fast startup.
+- Small vertical energy column.
+- Useful against nearby airborne opponents.
+
+MEDIUM VERSION:
+
+- Larger vertical reach.
+- Strong anti-air utility.
+- Launches opponents.
+
+HEAVY VERSION:
+
+- Extended forward and upward coverage.
+- Multiple hits.
+- High damage.
+- Significant recovery.
+
+PROPERTIES:
+
+- Upper-body protection during designated frames.
+- Cannot automatically counter every grounded attack.
+- Can convert into aerial combos.
+- Generates limited Nemesis Gauge.
+
+--------------------------------------------------
+SPECIAL 05 — GRAVITATIONAL DISPLACEMENT
+--------------------------------------------------
+
+Input: 421A
+
+Type: Retreating Movement.
+
+He briefly suspends his mechanical body inside a gravitational field before moving backward.
+
+PROPERTIES:
+
+- Fixed backward displacement.
+- No damaging hitbox.
+- Brief projectile evasion.
+- Vulnerable to correctly timed physical attacks.
+- Moderate recovery.
+
+--------------------------------------------------
+SPECIAL 06 — GRAVITATIONAL ADVANCE
+--------------------------------------------------
+
+Input: 421B
+
+Type: Advancing Movement.
+
+He glides forward through a visible supernatural distortion.
+
+PROPERTIES:
+
+- Fixed forward displacement.
+- Can reposition behind a nearby opponent.
+- No full invulnerability.
+- Visible movement trail.
+- Cannot immediately attack during recovery.
+
+--------------------------------------------------
+SPECIAL 07 — VOID COMPRESSION
+--------------------------------------------------
+
+Input: 41236C
+
+Type: Concentrated Heavy Energy Attack.
+
+He compresses violet energy into a large concentrated sphere before releasing it forward.
+
+PROPERTIES:
+
+- Slow startup.
+- High projectile durability.
+- High damage.
+- Strong knockback.
+- Wall bounce on qualifying hit.
+- Considerable recovery.
+- Can establish transformation opportunities.
+
+Cost: 6 Void Energy Stocks.
+
+--------------------------------------------------
+SPECIAL 08 — TRANSFORMATION
+--------------------------------------------------
+
+Input: 22E
+
+Requires at least 40 Nemesis Gauge.
+
+Transforms into Nemesis Form.
+
+Can be performed:
+
+- From neutral.
+- After designated normal attacks.
+- After designated special attacks.
+- During eligible knockdown situations.
+- Through transformation cancel mechanics.
+
+Cannot ordinarily activate during:
+
+- Hitstun.
+- Blockstun.
+- Throw capture.
+- Knockdown.
+- Uncancelable recovery.
+- Cinematic sequences.
+
+==================================================
+21. NEMESIS FORM — STANDING NORMALS
+==================================================
+
+--------------------------------------------------
+5A — IRON REBUKE
+--------------------------------------------------
+
+A quick mechanical punch using one of his enormous additional arms.
+
+- Fast relative to heavyweight attacks.
+- Greater reach than ordinary 5A.
+- Hits mid.
+- Can be repeated within normal-chain limits.
+- Special-cancelable.
+
+Suggested startup: 6 frames.
+
+--------------------------------------------------
+5B — OPPRESSIVE STEP
+--------------------------------------------------
+
+An advancing mechanical body strike.
+
+- Moves forward slightly.
+- Hits mid.
+- Strong frame-trap potential.
+- Can chain into heavy attacks.
+- Special-cancelable.
+
+--------------------------------------------------
+c.C — UNRELENTING FURY
+--------------------------------------------------
+
+A devastating close-range upper-body strike.
+
+- Extremely high damage.
+- Strong launch properties.
+- Advantageous on block when appropriately spaced.
+- Powerful counter-hit reward.
+- Can transition into heavy combo routes.
+
+--------------------------------------------------
+f.C — EXTENDED WRATH
+--------------------------------------------------
+
+A massive horizontal mechanical punch.
+
+- Exceptional horizontal reach.
+- High damage.
+- Strong ground control.
+- Powerful counter-hit reward.
+- Considerable recovery on whiff.
+
+--------------------------------------------------
+5E — PUMMEL
+--------------------------------------------------
+
+A long-reaching energy-enhanced punch.
+
+His enormous mechanical fist projects a concentrated violet energy wave forward.
+
+- Hits mid.
+- Excellent close-to-medium range.
+- Can penetrate designated defensive barrier entities.
+- Does not automatically bypass conventional blocking.
+- Strong guard pressure.
+- Can be repeated through a dedicated attack sequence.
+
+This is his primary transformed attack.
+
+--------------------------------------------------
+6E — HEAVY JUDGMENT
+--------------------------------------------------
+
+A devastating overhead using both enormous mechanical arms.
+
+- Overhead.
+- High damage.
+- Significant startup.
+- Strong guard pressure.
+- Ground bounce on qualifying counter hit.
+
+--------------------------------------------------
+6[E] — ABSOLUTE JUDGMENT
+--------------------------------------------------
+
+A fully charged overhead.
+
+- Overhead.
+- Launches the opponent.
+- Extremely high damage.
+- Large impact effects.
+- Enables designated follow-up attacks.
+
+==================================================
+22. NEMESIS FORM — CROUCHING NORMALS
+==================================================
+
+--------------------------------------------------
+2A — LOWERED REBUKE
+--------------------------------------------------
+
+A short crouching mechanical strike.
+
+- Hits mid.
+- Fast relative startup.
+- Defensive check.
+- Special-cancelable.
+
+--------------------------------------------------
+2B — CRUSHING LOW
+--------------------------------------------------
+
+An enormous low mechanical kick.
+
+- Hits low.
+- Above-average reach.
+- Can chain into sweep.
+- Strong low-confirm potential.
+
+--------------------------------------------------
+2C — UPRISING
+--------------------------------------------------
+
+A massive rising mechanical strike.
+
+- Launches opponents.
+- High damage.
+- Excellent vertical coverage.
+- Strong counter-hit reward.
+- Jump-cancelable on hit.
+- Can transition into heavy special attacks.
+
+--------------------------------------------------
+2E — ERADICATION
+--------------------------------------------------
+
+A broad mechanical sweep.
+
+- Hits low.
+- Causes hard knockdown.
+- Large horizontal reach.
+- Strong corner pressure setup.
+
+--------------------------------------------------
+3B — ADVANCING CRUSH
+--------------------------------------------------
+
+An advancing low attack.
+
+- Hits low.
+- Moves forward.
+- Long reach.
+- Can confirm into Pummel.
+- Punishable when blocked at disadvantageous spacing.
+
+==================================================
+23. NEMESIS FORM — COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — SKYWARD WRATH
+--------------------------------------------------
+
+- Powerful universal anti-air.
+- Upper-body invulnerability during designated frames.
+- Excellent vertical coverage.
+- Strong counter-hit damage.
+
+--------------------------------------------------
+6B — DOMINATING ADVANCE
+--------------------------------------------------
+
+An advancing shoulder attack.
+
+- Moves forward.
+- Hits mid.
+- Limited single-hit armor during designated frames.
+- Strong corner carry.
+- Vulnerable to throws and selected low attacks.
+
+--------------------------------------------------
+6C — BREAK THEIR WILL
+--------------------------------------------------
+
+An enormous advancing mechanical punch.
+
+- High damage.
+- Strong horizontal reach.
+- Wall bounce on qualifying hit.
+- Significant guard pressure.
+- Long recovery.
+
+--------------------------------------------------
+4B — RETALIATING FORCE
+--------------------------------------------------
+
+A short defensive mechanical strike.
+
+- Slight backward movement.
+- Useful for interrupting predictable approaches.
+- Can transition into defensive Block.
+
+--------------------------------------------------
+4C — CRUSHING AUTHORITY
+--------------------------------------------------
+
+A slow, exceptionally powerful mechanical attack.
+
+- Extremely high damage.
+- Guard crush.
+- Limited single-hit armor.
+- Significant startup.
+- Long recovery on whiff.
+- Cannot freely Reverse Beat.
+
+--------------------------------------------------
+3C — GROUND OF SUFFERING
+--------------------------------------------------
+
+He drives one enormous mechanical fist into the ground.
+
+- Localized ground-energy effect.
+- Hits mid.
+- Ground bounce.
+- High damage.
+- Useful for extending corner combos.
+
+==================================================
+24. NEMESIS FORM — JUMPING NORMALS
+==================================================
+
+j.A — AIRBORNE REBUKE
+
+- Quick airborne mechanical punch.
+- Strong air-to-air coverage.
+- Chains into heavier normals.
+
+j.B — FLYING MASS
+
+- Heavy airborne body strike.
+- Strong horizontal coverage.
+- Can cross up at appropriate spacing.
+- High blockstun.
+
+j.C — DESCENDING TYRANT
+
+- Enormous downward mechanical attack.
+- High damage.
+- Large jump-in hitbox.
+- Strong grounded combo starter.
+
+j.2C — VIOLET CATACLYSM
+
+- Heavy descending strike.
+- Accelerates downward.
+- Ground bounce on qualifying hit.
+- Significant landing recovery.
+
+j.6C — AERIAL DOMINATION
+
+- Heavy horizontal mechanical punch.
+- High knockback.
+- Strong wall damage.
+- Can wall bounce on qualifying counter hit.
+
+j.E — AERIAL PUMMEL
+
+- Short-range diagonal supernatural energy punch.
+- Limited to one activation per airborne sequence.
+- Alters aerial momentum slightly.
+- Useful for controlling grounded opponents.
+
+==================================================
+25. NEMESIS FORM — THROWS
+==================================================
+
+FORWARD THROW — SUBJUGATION
+
+Input: 6+B+C
+
+He captures the opponent with one enormous mechanical hand and throws them across the battlefield.
+
+- Higher damage than ordinary-form throw.
+- Strong corner carry.
+- Causes knockdown.
+- Throw-techable.
+
+BACK THROW — REJECTION
+
+Input: 4+B+C
+
+He lifts the opponent and throws them behind himself.
+
+- Reverses positioning.
+- Causes knockdown.
+- Creates offensive pressure opportunities.
+
+AIR THROW — FORCED DESCENT
+
+Input: 4 or 6+B+C while airborne.
+
+He captures the opponent and drives them toward the ground.
+
+- High damage.
+- Strong aerial control.
+- Causes knockdown.
+
+==================================================
+26. NEMESIS FORM — SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — PUMMEL
+--------------------------------------------------
+
+Input: E
+
+Alternative motion input: 236A
+
+Type: Extended Energy-Enhanced Mechanical Punch.
+
+ANIMATION:
+
+He drives one enormous mechanical fist forward.
+
+A concentrated violet energy wave extends beyond the physical fist.
+
+His additional mechanical arms alternate between successive attacks.
+
+PROPERTIES:
+
+- Strong horizontal reach.
+- High damage.
+- Hits mid.
+- Strong block pressure.
+- Can penetrate designated barrier entities.
+- Can interact with multiple eligible game entities along its path.
+- Cannot bypass ordinary directional blocking.
+- Can be Shielded.
+- Can chain into its own dedicated follow-ups.
+
+PUMMEL CHAIN:
+
+First E:
+Right mechanical punch.
+
+Second E:
+Left mechanical punch.
+
+Third E:
+Advancing mechanical punch.
+
+Fourth E:
+Heavy finishing energy impact.
+
+CHAIN RULES:
+
+- Maximum four attacks per ordinary sequence.
+- First two attacks have relatively short recovery.
+- Third attack advances slightly.
+- Fourth attack causes strong knockback or knockdown.
+- Final attack is punishable if used carelessly.
+- Early attacks can be canceled into designated special moves.
+- Repeated Pummel chains must include a legal reset window.
+
+PURPOSE:
+
+The primary offensive mechanic of Nemesis Form.
+
+--------------------------------------------------
+SPECIAL 02 — ADVANCING PUMMEL
+--------------------------------------------------
+
+Input: 236B
+
+He advances forward while delivering two enormous energy-enhanced punches.
+
+PROPERTIES:
+
+- Forward movement.
+- Multiple hits.
+- Strong pressure.
+- Excellent corner carry.
+- Can transition into ordinary Pummel follow-ups.
+- Moderate recovery.
+
+--------------------------------------------------
+SPECIAL 03 — DEVASTATING PUMMEL
+--------------------------------------------------
+
+Input: 236C
+
+A fully committed heavy mechanical punch.
+
+PROPERTIES:
+
+- Extremely high damage.
+- Long energy projection.
+- Strong knockback.
+- Wall bounce on qualifying hit.
+- Guard crush on block.
+- Significant startup.
+- Significant recovery.
+
+HOLD VERSION:
+
+236[C]
+
+Increases charge and energy intensity.
+
+At maximum charge:
+
+- Increased damage.
+- Increased guard pressure.
+- Increased wall damage.
+- Improved collision coverage.
+- Additional recovery commitment.
+
+--------------------------------------------------
+SPECIAL 04 — BLOCK
+--------------------------------------------------
+
+Input: 214D
+
+Hold D to maintain.
+
+Type: Heavy Defensive Absorption Stance.
+
+ANIMATION:
+
+He brings both enormous arms in front of his body.
+
+The mechanical plating closes into a defensive configuration.
+
+Violet particles circulate around the protective stance.
+
+PROPERTIES:
+
+- Reduces damage from qualifying frontal attacks.
+- Reduces ordinary knockback.
+- Can withstand designated multi-hit sequences.
+- Greatly reduces walking speed.
+- Cannot perform ordinary attacks while maintained.
+- Vulnerable to command grabs.
+- Vulnerable to attacks from behind.
+- Does not automatically counter opponents.
+- Continues consuming transformation duration.
+
+Suggested qualifying damage reduction:
+
+75%.
+
+Suggested maximum uninterrupted duration:
+
+120 frames.
+
+Unlike our cybernetic bruiser's Power Block, this stance does not charge a more powerful offensive attack.
+
+Its purpose is to preserve survival and allow the character to advance through pressure.
+
+--------------------------------------------------
+BLOCK FOLLOW-UP — RETALIATION
+--------------------------------------------------
+
+Input: A after successfully absorbing an eligible attack.
+
+A short mechanical counterstrike.
+
+- Moderate damage.
+- Strong pushback.
+- Can lead into Pummel on qualifying contact.
+- Requires a successful defensive interaction.
+
+--------------------------------------------------
+BLOCK FOLLOW-UP — ADVANCE
+--------------------------------------------------
+
+Input: Forward + B during Block.
+
+He advances a short distance while maintaining partial defensive coverage.
+
+- Limited movement.
+- Consumes additional Nemesis Gauge.
+- Cannot be repeated indefinitely.
+- Vulnerable to throws.
+
+--------------------------------------------------
+SPECIAL 05 — RAVENOUS VORTEX
+--------------------------------------------------
+
+Inputs:
+
+22A = Near placement.
+22B = Medium placement.
+22C = Far placement.
+
+Retains the same fundamental behavior as Omnic Form.
+
+Changes during Nemesis Form:
+
+- Uses an original smaller arm for the casting animation.
+- Reduced positioning flexibility.
+- Improved physical combo conversion.
+- Does not regenerate Nemesis Gauge.
+- Shares its cooldown with the ordinary form.
+
+This ensures the character retains access to his gravitational control mechanic after transforming.
+
+--------------------------------------------------
+SPECIAL 06 — NEMESIS UPPERCUT
+--------------------------------------------------
+
+Inputs:
+
+623A = Light.
+623B = Medium.
+623C = Heavy.
+
+Type: Heavy Anti-Air Launcher.
+
+LIGHT VERSION:
+
+- Fast startup.
+- Short vertical reach.
+- Useful for nearby anti-air interactions.
+
+MEDIUM VERSION:
+
+- Strong vertical coverage.
+- Launches opponents.
+- Useful for grounded combos.
+
+HEAVY VERSION:
+
+- Extremely high damage.
+- Large vertical coverage.
+- Multiple mechanical arm impacts.
+- Significant recovery.
+
+All versions are vulnerable when incorrectly predicted.
+
+--------------------------------------------------
+SPECIAL 07 — ADVANCING TYRANT
+--------------------------------------------------
+
+Input: 214B
+
+He charges forward with both massive arms positioned defensively before delivering a heavy body impact.
+
+PROPERTIES:
+
+- Rapid forward movement.
+- Limited single-hit armor.
+- Strong horizontal displacement.
+- Excellent corner carry.
+- Vulnerable to throws.
+- Vulnerable to multi-hit attacks.
+- Punishable on block.
+
+--------------------------------------------------
+SPECIAL 08 — SHATTERING DESCENT
+--------------------------------------------------
+
+Input: 214C
+
+He raises both enormous mechanical fists and brings them downward.
+
+A localized violet energy wave spreads across the floor.
+
+PROPERTIES:
+
+- Overhead direct attack.
+- Secondary ground-energy interaction.
+- High damage.
+- Ground bounce.
+- Strong wall damage.
+- Slow startup.
+- Vulnerable to interruption.
+
+The secondary energy effect must not create an unavoidable simultaneous high/low situation.
+
+--------------------------------------------------
+SPECIAL 09 — SUFFERING GRASP
+--------------------------------------------------
+
+Input: 632146B
+
+Type: Ground Command Grab.
+
+ANIMATION:
+
+He captures the opponent with one enormous mechanical hand.
+
+He lifts them above the ground.
+
+Violet energy surrounds the opponent.
+
+He delivers a devastating mechanical impact before throwing them downward.
+
+PROPERTIES:
+
+- Unblockable.
+- Targets grounded opponents.
+- Cannot grab airborne opponents.
+- Cannot grab protected opponents.
+- Cannot be conventionally throw-teched.
+- High damage.
+- Moderate grab range.
+- Causes hard knockdown.
+- Highly punishable on failure.
+
+Suggested raw damage:
+
+20-24% of average health.
+
+PURPOSE:
+
+Punishes opponents who excessively block Pummel pressure.
+
+His command grab should remain less threatening than the dedicated heavyweight grappler's signature command grab.
+
+--------------------------------------------------
+SPECIAL 10 — RETURN TO ORDER
+--------------------------------------------------
+
+Input: 22E
+
+Voluntarily returns to Omnic Form.
+
+- Preserves remaining transformation Gauge after the designated cost.
+- Removes remaining temporary transformation armor.
+- Restores original movement properties.
+- Restores projectile abilities.
+- Applies short transformation lockout.
+
+==================================================
+27. TRANSFORMATION CANCEL SYSTEM
+==================================================
+
+This character must support designated transformation cancels.
+
+The transformation should function as an advanced offensive and strategic mechanic.
+
+--------------------------------------------------
+OMNIC TO NEMESIS CANCEL
+--------------------------------------------------
+
+Input: 22E during an eligible normal or special cancel window.
+
+Eligible attacks:
+
+c.C
+f.C
+2C
+3C
+6C
+Void Compression
+Void Ascension on qualifying hit
+Selected projectile confirmations
+
+EXAMPLE:
+
+Omnic c.C
+> Transformation Cancel
+> Nemesis 5B
+> Pummel
+
+PROPERTIES:
+
+- Requires sufficient Gauge.
+- Uses transformation activation cost.
+- Can preserve designated opponent hitstun.
+- Does not independently damage the opponent unless explicitly configured.
+- Does not automatically reset combo scaling.
+- Does not restore exhausted normal chains.
+
+--------------------------------------------------
+NEMESIS TO OMNIC CANCEL
+--------------------------------------------------
+
+Input: 22E during an eligible transformed attack recovery window.
+
+Eligible attacks:
+
+First Pummel.
+Second Pummel.
+Nemesis 5B.
+Nemesis c.C.
+Selected knockdown attacks.
+
+EXAMPLE:
+
+Nemesis Pummel
+> Return to Omnic
+> Void Accelerator
+
+PURPOSE:
+
+Allows advanced players to transition from physical pressure into projectile coverage.
+
+--------------------------------------------------
+TRANSFORMATION SAFEGUARDS
+--------------------------------------------------
+
+- Limit ordinary transformation cancels to one per combo.
+- Additional transitions require explicit meter expenditure or another legal reset.
+- Do not allow transformation to duplicate temporary armor.
+- Do not allow infinite stance-switch loops.
+- Do not restore resources automatically unless explicitly configured.
+- Preserve combo hit count.
+- Preserve gravity scaling.
+- Preserve wall interaction limits.
+- Retain current facing direction.
+
+==================================================
+28. OMNIC FORM — EX SPECIAL MOVES
+==================================================
+
+All ordinary EX moves cost 25% universal super meter.
+
+--------------------------------------------------
+EX 01 — VOID TEMPEST
+--------------------------------------------------
+
+Input: 236A+C
+
+An enhanced supernatural projection sequence.
+
+- Multiple fast energy projections.
+- Increased durability.
+- Broad horizontal coverage.
+- High hitstun.
+- Strong corner carry.
+- Does not consume ordinary Void Energy Stocks.
+- Generates a limited amount of Nemesis Gauge.
+
+--------------------------------------------------
+EX 02 — ABSOLUTE BARRIER
+--------------------------------------------------
+
+Input: 214A+C
+
+An enhanced Void Barrier.
+
+- Increased durability.
+- Longer duration.
+- Faster deployment.
+- Improved eligible projectile absorption.
+- Can replace an existing ordinary barrier.
+- Respects the one-barrier limit.
+- Restarts ordinary barrier cooldown.
+
+--------------------------------------------------
+EX 03 — GRAVITATIONAL COLLAPSE
+--------------------------------------------------
+
+Input: 22A+C
+
+An enhanced Ravenous Vortex.
+
+- Larger field.
+- Stronger downward gravitational effect.
+- Increased hitstun.
+- Launch suppression.
+- Improved combo extension.
+- Longer duration.
+- Does not create permanent immobilization.
+
+Available in both forms.
+
+--------------------------------------------------
+EX 04 — VOID ERUPTION
+--------------------------------------------------
+
+Input: 623A+C
+
+An enhanced anti-air energy eruption.
+
+- Invulnerable startup during designated frames.
+- Multiple hits.
+- High vertical coverage.
+- Launches opponents.
+- Strong defensive reversal.
+- Highly punishable when blocked.
+
+--------------------------------------------------
+EX 05 — PHASE TRANSITION
+--------------------------------------------------
+
+Input: 421A+C
+
+An enhanced supernatural repositioning technique.
+
+- Faster movement.
+- Brief invulnerability.
+- Can pass through the opponent.
+- Visible reappearance effect.
+- Punishable recovery.
+- Cannot guarantee immediate throw pressure.
+
+==================================================
+29. NEMESIS FORM — EX SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+EX 01 — UNRELENTING PUMMEL
+--------------------------------------------------
+
+Input: 236A+C
+Cost: 25% meter.
+
+He performs an enhanced rapid sequence of enormous mechanical energy punches.
+
+- Multiple hits.
+- Heavy guard pressure.
+- Strong corner carry.
+- High damage.
+- Wall bounce on the final qualifying hit.
+- Can extend selected combos.
+
+--------------------------------------------------
+EX 02 — ABSOLUTE DEFENSE
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% meter.
+
+An enhanced defensive stance.
+
+- Faster activation.
+- Greater qualifying damage reduction.
+- Improved frontal defensive coverage.
+- Access to an enhanced retaliation.
+- Remains vulnerable to throws.
+- Continues consuming transformation duration.
+
+--------------------------------------------------
+EX 03 — GRAVITATIONAL COLLAPSE
+--------------------------------------------------
+
+Input: 22A+C
+Cost: 25% meter.
+
+Shares the ordinary form's enhanced gravitational ability.
+
+- Large gravitational field.
+- Powerful aerial control.
+- Extended physical combo opportunities.
+- No automatic transformation Gauge recovery.
+
+--------------------------------------------------
+EX 04 — NEMESIS ASCENSION
+--------------------------------------------------
+
+Input: 623A+C
+Cost: 25% meter.
+
+An enormous multi-hit rising mechanical attack.
+
+- Designated invulnerable startup.
+- High damage.
+- Excellent anti-air coverage.
+- Launches opponents.
+- Significant recovery if avoided.
+
+--------------------------------------------------
+EX 05 — TYRANT'S MARCH
+--------------------------------------------------
+
+Input: 421A+C
+Cost: 25% meter.
+
+An enhanced advancing mechanical charge.
+
+- Rapid forward movement.
+- Limited two-hit armor.
+- Strong corner carry.
+- Improved follow-up opportunities.
+- Vulnerable to throws.
+- Punishable if incorrectly spaced.
+
+--------------------------------------------------
+EX 06 — ABSOLUTE GRASP
+--------------------------------------------------
+
+Input: 632146A+C
+Cost: 25% meter.
+
+An enhanced command grab.
+
+- Increased effective grab range.
+- Increased damage.
+- Improved positioning.
+- Enhanced supernatural cinematic impact.
+- Remains vulnerable to jumping.
+- Highly punishable on whiff.
+
+==================================================
+30. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — EVENT HORIZON
+--------------------------------------------------
+
+Input: 236236A
+Cost: 50% universal super meter.
+Availability: Omnic Form.
+
+Type: Gravitational Control Super.
+
+ANIMATION:
+
+He raises his ceremonial focus.
+
+The battlefield begins losing color.
+
+A gigantic violet gravitational sphere forms above the opponent's recorded position.
+
+Mechanical particles spiral inward.
+
+The sphere collapses and produces a massive supernatural eruption.
+
+PROPERTIES:
+
+- Large area coverage.
+- Multiple hits.
+- Strong gravitational pull within its configured area.
+- Can catch airborne opponents.
+- High damage.
+- Launches opponents.
+- Strong wall damage.
+- Generates additional Nemesis Gauge.
+- Initial attack can be blocked.
+
+Suggested raw damage:
+
+27-33% of average health.
+
+PURPOSE:
+
+Provides an extremely powerful battlefield-control super that can convert into transformation pressure.
+
+--------------------------------------------------
+SUPER 02 — THE INFINITE VOID
+--------------------------------------------------
+
+Input: 214214A
+Cost: 50% universal super meter.
+Availability: Omnic Form.
+
+Type: Temporary Defensive and Zoning Install.
+
+ANIMATION:
+
+He suspends his ceremonial focus above the ground.
+
+Several rotating violet mechanical rings materialize behind him.
+
+A translucent geometric field surrounds his body.
+
+DURATION:
+
+Approximately 480 simulation frames.
+Equivalent to eight seconds at 60 FPS.
+
+EFFECTS:
+
+- Improved Void Energy Stock regeneration.
+- Increased projectile sequence durability.
+- Faster Nemesis Gauge generation.
+- Reduced Void Barrier cooldown.
+- Reduced Ravenous Vortex cooldown.
+- Improved supernatural effects.
+
+RESTRICTIONS:
+
+- No unlimited projectiles.
+- No permanent defensive barrier.
+- No automatic invulnerability.
+- Cannot stack with itself.
+- Ends when Nemesis Form activates unless explicitly configured otherwise.
+
+PURPOSE:
+
+Allows the player to temporarily specialize in ordinary-form battlefield control.
+
+--------------------------------------------------
+SUPER 03 — NEMESIS UNBOUND
+--------------------------------------------------
+
+Input: 236236C
+Cost: 50% universal super meter.
+Availability: Nemesis Form.
+
+Type: Cinematic Heavyweight Super.
+
+ANIMATION:
+
+He brings his enormous mechanical fists together.
+
+A sphere of violet energy expands between them.
+
+He charges toward his opponent.
+
+If the initial attack connects, initiate the cinematic sequence.
+
+CINEMATIC SEQUENCE:
+
+He launches the opponent upward.
+
+His massive mechanical arms deliver a sequence of alternating supernatural impacts.
+
+The opponent is suspended between multiple waves of violet energy.
+
+He raises both fists above his head.
+
+The camera moves behind his enormous transformed silhouette.
+
+He brings both fists downward.
+
+The battlefield erupts into a massive violet impact.
+
+The opponent crashes into the ground.
+
+He remains standing over the impact location.
+
+PROPERTIES:
+
+- Initial attack is blockable.
+- Extremely high damage.
+- Strong corner carry.
+- Wall-break capability.
+- Can confirm from Pummel.
+- Can confirm from heavy normals.
+- Freezes transformation duration during the cinematic.
+- Does not automatically restore the entire transformation Gauge.
+
+Suggested raw damage:
+
+35-40% of average health.
+
+--------------------------------------------------
+SUPER 04 — PERPETUAL DOMINION
+--------------------------------------------------
+
+Input: 214214B
+Cost: 50% universal super meter.
+Availability: Both forms.
+
+Type: Transformation Resource Super.
+
+EFFECTS:
+
+When activated in Omnic Form:
+
+- Immediately fill Nemesis Gauge.
+- Transform into Nemesis Form.
+- Grant eligible transformation armor.
+- Produce a non-damaging supernatural activation effect.
+
+When activated in Nemesis Form:
+
+- Restore 45 Nemesis Gauge.
+- Temporarily reduce Gauge consumption.
+- Enhance selected Pummel attack properties.
+- Do not automatically refill previously depleted armor.
+
+RESTRICTIONS:
+
+- Cannot exceed maximum Gauge.
+- Cannot stack with itself.
+- Does not grant full invulnerability.
+- Cannot produce infinite transformation loops.
+- Cannot activate during Annihilation.
+
+PURPOSE:
+
+Provides the player with a choice between spending meter for immediate damage or extending access to the powerful transformed form.
+
+==================================================
+31. SIGNATURE ULTIMATE — ANNIHILATION
+==================================================
+
+Input: 214214C
+Cost: 100% universal super meter.
+Availability: Both forms.
+
+Type: Proximity-Based Transformation Ultimate.
+
+This is his defining ultimate ability.
+
+The ability should create an overwhelming supernatural field around his transformed body.
+
+The opponent must decide whether to disengage, defend, interrupt his pressure, or risk remaining inside the damaging field.
+
+==================================================
+ACTIVATION ANIMATION
+==================================================
+
+The battlefield darkens.
+
+He raises both hands.
+
+His voice becomes significantly deeper and more intense.
+
+A tremendous mass of violet and black mechanical particles erupts from his body.
+
+If he is in Omnic Form, he immediately transforms into Nemesis Form.
+
+His enormous mechanical arms spread outward.
+
+A gigantic circular field of supernatural energy expands around him.
+
+Hundreds of tiny black and violet particles swirl through the surrounding atmosphere.
+
+Glowing supernatural connections extend from the field toward eligible opponents inside its radius.
+
+His visor illuminates intensely.
+
+He releases a powerful declaration.
+
+The transformation enters its ultimate state.
+
+==================================================
+ULTIMATE GAMEPLAY
+==================================================
+
+During Annihilation:
+
+- Nemesis Form remains active.
+- Ordinary Nemesis Gauge drain is suspended.
+- A persistent damaging aura surrounds the character.
+- The aura moves with him.
+- Opponents inside the configured field receive periodic supernatural damage.
+- His transformed physical attacks remain available.
+- Pummel remains available.
+- Block remains available.
+- Ravenous Vortex remains available according to cooldown.
+- The aura duration extends while an eligible opponent remains inside the field.
+- A hard maximum duration prevents indefinite activation.
+
+This ultimate should encourage aggressive pursuit and battlefield control.
+
+==================================================
+DURATION
+==================================================
+
+Suggested initial duration:
+
+180 simulation frames.
+
+Approximately three seconds.
+
+When an eligible opponent remains inside the aura:
+
+Reduce the duration drain rate.
+
+Suggested duration drain:
+
+Outside aura contact:
+1 timer unit per simulation frame.
+
+Inside aura contact:
+0.30 timer units per simulation frame.
+
+Maximum total duration:
+
+600 simulation frames.
+
+Approximately 10 seconds.
+
+The ultimate must always end when the maximum duration is reached.
+
+==================================================
+AURA DAMAGE
+==================================================
+
+Suggested radius:
+
+Approximately 2.5 to 3 average character widths around his body.
+
+Suggested damage interval:
+
+Every 20 simulation frames while an eligible opponent remains inside the aura.
+
+Suggested damage per tick:
+
+0.6-1.0% of average character health.
+
+AURA PROPERTIES:
+
+- Continuous magical damage within the defined game-space radius.
+- Does not independently create repeated full hitstun.
+- Does not repeatedly reset blockstun.
+- Does not automatically interrupt every enemy attack.
+- Cannot generate infinite combo extensions.
+- Does not repeatedly activate counter-hit slowdown.
+- Does not generate additional universal super meter.
+- Does not generate additional Nemesis Gauge.
+- Reduced or suppressed during major cinematic sequences.
+
+The aura's primary purpose is sustained pressure and damage.
+
+The transformed fighter's physical actions remain responsible for conventional hitstun and combo initiation.
+
+==================================================
+DEFENSIVE COUNTERPLAY
+==================================================
+
+The opponent must retain meaningful options.
+
+They may:
+
+- Move outside the aura.
+- Use mobility specials.
+- Use aerial movement.
+- Push the transformed character away.
+- Use universal Burst.
+- Use designated defensive mechanics.
+- Interrupt his physical attacks.
+- Knock him down.
+- Force a stage transition.
+
+Suggested additional balancing:
+
+- Ordinary blocking reduces aura damage.
+- Faultless Defense can further reduce eligible aura damage.
+- Aura connections break when distance exceeds the configured radius.
+- Aura damage pauses during designated invulnerable states.
+- Aura duration continues to decrease while the character is incapacitated.
+
+The ultimate should feel overwhelming without becoming an unavoidable guaranteed victory.
+
+==================================================
+ULTIMATE RESOURCE EFFECTS
+==================================================
+
+Upon activation:
+
+- Enter Nemesis Form if necessary.
+- Suspend ordinary transformation Gauge drain.
+- Grant a limited temporary armor benefit.
+- Reset the ordinary Pummel chain.
+- Restore Ravenous Vortex availability once.
+- Apply distinct ultimate visual effects.
+
+Upon expiration:
+
+- Remove the damaging field.
+- Remove ultimate-specific armor.
+- Restore ordinary resource rules.
+- Apply a defined post-ultimate Gauge penalty.
+- Return to Omnic Form after a legal transition if required.
+
+Do not allow repeated activation to create permanent transformation.
+
+==================================================
+32. ULTIMATE FINISHER
+==================================================
+
+--------------------------------------------------
+FINAL DECREE — END OF ALL SUFFERING
+--------------------------------------------------
+
+Input: 236236E during Annihilation.
+
+Cost: All remaining Annihilation duration.
+
+Type: Cinematic Area Finisher.
+
+This is an additional hybrid fighting-game adaptation.
+
+ANIMATION:
+
+He stops moving.
+
+The enormous particle field surrounding him suddenly contracts.
+
+Every violet particle begins converging toward his chest.
+
+His massive mechanical arms rise above his head.
+
+The battlefield becomes almost completely black.
+
+He brings his fists together.
+
+A concentrated wave of supernatural energy attempts to capture nearby opponents.
+
+If the initial impact connects, initiate the cinematic.
+
+CINEMATIC SEQUENCE:
+
+The opponent becomes suspended inside a vast geometric field.
+
+Countless violet mechanical particles surround them.
+
+The character appears beneath the enormous field.
+
+He extends both additional mechanical arms.
+
+The environment begins collapsing into a singular concentrated point.
+
+His eyes glow white.
+
+He delivers one final declaration.
+
+The entire field erupts in a brilliant violet and white explosion.
+
+The battlefield returns to normal.
+
+His enormous mechanical arms gradually retract.
+
+He returns to Omnic Form and calmly retrieves his ceremonial focus.
+
+PROPERTIES:
+
+- Requires active Annihilation.
+- Consumes all remaining ultimate duration.
+- Initial attack is blockable.
+- Can be used as a scaled combo ender.
+- Damage scales moderately with remaining duration.
+- Significant recovery if avoided.
+- Ends the transformation after resolution.
+
+Suggested raw damage:
+
+20-35% of average health before combo scaling.
+
+PURPOSE:
+
+Allows the player to choose between maintaining the persistent ultimate field or converting its remaining duration into immediate cinematic damage.
+
+==================================================
+33. UNIQUE CHARACTER MECHANICS
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — DUAL MOVESET ARCHITECTURE
+--------------------------------------------------
+
+The character requires two complete attack tables.
+
+OMNIC MOVESET:
+
+- Omnic standing normals.
+- Omnic crouching normals.
+- Omnic aerial normals.
+- Omnic command normals.
+- Omnic throws.
+- Omnic specials.
+- Omnic EX specials.
+- Omnic supers.
+
+NEMESIS MOVESET:
+
+- Nemesis standing normals.
+- Nemesis crouching normals.
+- Nemesis aerial normals.
+- Nemesis command normals.
+- Nemesis throws.
+- Nemesis specials.
+- Nemesis EX specials.
+- Nemesis supers.
+
+SHARED STATE:
+
+- Permanent health.
+- Universal super meter.
+- Burst gauge.
+- Combo counter.
+- Wall damage.
+- Current opponent.
+- Position.
+- Velocity.
+- Ravenous Vortex cooldown.
+- Transformation resource.
+- Existing persistent entities.
+
+Do not implement the transformed character as an entirely unrelated second character.
+
+The transformation must preserve the underlying combat state.
+
+--------------------------------------------------
+MECHANIC 02 — BARRIER PENETRATION
+--------------------------------------------------
+
+Selected transformed energy punches can penetrate designated fictional defensive barrier entities.
+
+This applies to game entities explicitly configured as penetrable.
+
+Examples:
+
+- Void Barrier.
+- Temporary magical walls.
+- Selected projectile shields.
+- Designated defensive summons.
+
+Barrier penetration does not automatically bypass:
+
+- Ordinary standing block.
+- Ordinary crouching block.
+- Universal Shield.
+- Invulnerability.
+- Burst.
+- Cinematic protection.
+
+Every penetrable object must have an explicit gameplay tag.
+
+--------------------------------------------------
+MECHANIC 03 — GRAVITATIONAL FIELD
+--------------------------------------------------
+
+Ravenous Vortex must function as an independent area entity.
+
+Required data:
+
+- Owner ID.
+- Unique field ID.
+- Position.
+- Radius.
+- Duration.
+- Damage interval.
+- Current affected characters.
+- Ground movement modifier.
+- Air gravity modifier.
+- Air-action restriction duration.
+- Combo contribution.
+- Remaining lifetime.
+
+Only one ordinary Vortex may exist per owner unless an enhanced move specifically permits otherwise.
+
+When an opponent leaves the area, remove all temporary movement modifiers at their designated expiration.
+
+Do not permanently alter the opponent's base movement configuration.
+
+--------------------------------------------------
+MECHANIC 04 — TRANSFORMATION COLLISION
+--------------------------------------------------
+
+Nemesis Form has a significantly larger physical body.
+
+During transformation:
+
+- Expand hurtboxes gradually or at defined animation frames.
+- Adjust the pushbox.
+- Preserve legal stage positioning.
+- Prevent overlapping opponent bodies.
+- Maintain correct facing direction.
+- Maintain grounded or airborne state where applicable.
+
+If there is insufficient horizontal space:
+
+- Resolve positioning through bounded displacement.
+- Never move a character outside legal stage boundaries.
+- Do not create unintended side switches.
+- Do not apply free transformation damage.
+
+--------------------------------------------------
+MECHANIC 05 — PERSISTENT ENTITY MANAGEMENT
+--------------------------------------------------
+
+Void Barrier and Ravenous Vortex must remain independent from the character's current animation.
+
+Existing entities may persist across transformation for their remaining configured duration.
+
+Transformation must not:
+
+- Duplicate existing barriers.
+- Reset Vortex duration.
+- Restore consumed entity durability.
+- Create an additional duplicate cooldown.
+- Transfer entity ownership to an opponent.
+
+--------------------------------------------------
+MECHANIC 06 — ANNIHILATION TRACKING
+--------------------------------------------------
+
+The ultimate field must continuously evaluate eligible game entities inside its radius.
+
+The opponent's position determines whether the aura is connected.
+
+Use deterministic game-space distance calculations.
+
+Maintain independent timers for:
+
+- Base duration.
+- Maximum duration.
+- Current aura connection.
+- Damage tick timing.
+- Visual connection effects.
+- Aura damage eligibility.
+
+Do not allow the aura to deal multiple damage instances during a single scheduled tick.
+
+==================================================
+34. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+OMNIC FORM:
+
+Possesses extensive Reverse Beat access.
+
+Eligible examples:
+
+5A > 5B > c.C
+2A > 2B > 2E
+5B > f.C
+c.C > 5B > 2A
+2C > 5A
+5B > 2A
+2B > 5A
+c.C > 2C
+6B > c.C
+
+Aerial examples:
+
+j.A > j.B > j.C
+j.C > j.B > j.A
+j.B > j.A
+
+Apply standard Reverse Beat penalties.
+
+Allow designated attack cancels into:
+
+- Void Accelerator.
+- Void Barrier.
+- Ravenous Vortex.
+- Void Ascension.
+- Gravitational Displacement.
+- Transformation.
+
+NEMESIS FORM:
+
+Possesses more restrictive Reverse Beat access.
+
+Eligible examples:
+
+5A > 5B > c.C
+2A > 2B > 2E
+5B > 5A
+c.C > 5B
+2B > 2A
+
+Restrict unrestricted cancellation from:
+
+- Final Pummel hit.
+- Heavy advancing Pummel.
+- Fully charged Devastating Pummel.
+- Heavy 6C.
+- 4C.
+- Shattering Descent.
+- Command grab.
+- Failed defensive stance.
+- Cinematic supers.
+
+Nemesis Form should possess greater physical commitment than Omnic Form.
+
+==================================================
+35. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allows:
+
+- Extended ordinary-form combos.
+- Projectile conversions.
+- Barrier setup opportunities.
+- Vortex conversions.
+- Transformation pressure.
+- Nemesis Pummel extensions.
+- Wall-bounce conversions.
+- Offensive pressure resets.
+
+Roman Cancel must not automatically:
+
+- Restore transformation Gauge.
+- Restore temporary armor.
+- Duplicate persistent entities.
+- Reset barrier durability.
+- Reset Vortex duration.
+- Extend Annihilation beyond its maximum duration.
+
+SHIELD
+
+Input: D
+
+Omnic Form:
+
+He raises one mechanical hand and generates a compact violet geometric barrier.
+
+Nemesis Form:
+
+He raises one enormous mechanical arm to produce a brief universal defensive barrier.
+
+Universal Shield must remain mechanically distinct from temporary Void Barrier and Nemesis Block.
+
+SHIELD COUNTER
+
+Omnic Form:
+
+A concentrated supernatural palm strike.
+
+Nemesis Form:
+
+A powerful mechanical retaliation with considerable knockback.
+
+BURST
+
+Input: A+D
+
+A circular eruption of black and violet mechanical particles expands around the character.
+
+FAULTLESS DEFENSE
+
+A translucent violet hexagonal energy surface surrounds his body.
+
+COUNTER-HIT EFFECTS
+
+Ordinary Form:
+
+- Violet impact flashes.
+- Geometric energy distortion.
+- Mechanical particle effects.
+
+Nemesis Form:
+
+- Heavy hitstop.
+- Strong screen shake.
+- Deep mechanical resonance.
+- Large violet shockwaves.
+
+WALL BREAK
+
+High wall-damage moves include:
+
+- Void Compression.
+- Nemesis 6C.
+- Fourth Pummel.
+- Devastating Pummel.
+- Shattering Descent.
+- Nemesis Unbound.
+- Ultimate Finisher.
+
+==================================================
+36. OMNIC FORM COMBO STRUCTURES
+==================================================
+
+The following are intended combo routes.
+
+Validate all startup frames, hitstun, cancel windows, resource costs, and physics in-engine.
+
+BASIC LIGHT CONFIRM:
+
+5A > 5A > 5B > 236A
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC PROJECTILE CONFIRM:
+
+5B > f.C > 236B
+
+BASIC LAUNCHER:
+
+5A > 5B > c.C > 2C
+
+AERIAL COMBO:
+
+2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+EXTENDED AERIAL COMBO:
+
+5B > c.C > 3C
+> Jump Cancel
+> j.A > j.B > j.C
+> Double Jump
+> j.B > j.C > j.2C
+
+VORTEX SETUP:
+
+2A > 2B > 2E
+> 22B
+> Void Barrier
+
+ANTI-AIR COMBO:
+
+CH 6A
+> 623B
+> Jump Cancel
+> j.B > j.C
+> Air Throw
+
+PROJECTILE EXTENSION:
+
+5B > f.C
+> 236A+C
+> Dash
+> c.C > 2C
+> Aerial Combo
+
+SUPER COMBO:
+
+5A > 5B > c.C
+> 236B
+> 236236A
+
+==================================================
+37. NEMESIS FORM COMBO STRUCTURES
+==================================================
+
+BASIC LIGHT CONFIRM:
+
+5A > 5B > E > E
+
+LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC PUMMEL COMBO:
+
+5B > c.C
+> E > E > E > E
+
+HEAVY PUNCH COMBO:
+
+c.C > 236B > 236C
+
+LAUNCHER COMBO:
+
+5A > 5B > 2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+GROUND BOUNCE COMBO:
+
+CH 4C
+> 3C
+> Ground Bounce
+> 623B
+> j.C
+
+CORNER COMBO:
+
+c.C
+> E > E
+> 236C
+> Wall Bounce
+> 5B
+> 623C
+
+EX COMBO:
+
+5B > c.C
+> 236A+C
+> Wall Bounce
+> 2C
+> j.B > j.C
+
+SUPER COMBO:
+
+5A > 5B > c.C
+> E > E
+> 236236C
+
+==================================================
+38. TRANSFORMATION COMBOS
+==================================================
+
+TRANSFORMATION COMBO 01:
+
+Omnic 5A
+> 5B
+> c.C
+> 22E
+> Nemesis 5B
+> E > E > E
+
+TRANSFORMATION COMBO 02:
+
+Omnic 2B
+> 2C
+> Transformation Cancel
+> Nemesis 623B
+> Aerial Combo
+
+TRANSFORMATION COMBO 03:
+
+Omnic f.C
+> EX Void Accelerator
+> Transformation Cancel
+> Advancing Pummel
+> Heavy Pummel
+
+TRANSFORMATION COMBO 04:
+
+Ravenous Vortex
+> Opponent Caught
+> Omnic 6C
+> Transformation Cancel
+> Nemesis c.C
+> 3C
+> Ground Bounce
+> Pummel
+
+REVERSE TRANSFORMATION COMBO:
+
+Nemesis c.C
+> E > E
+> 22E
+> Omnic Void Accelerator
+> Event Horizon
+
+METERED TRANSFORMATION COMBO:
+
+Omnic c.C
+> Perpetual Dominion
+> Nemesis 5B
+> Pummel
+> Nemesis Unbound
+
+Confirm that the total resource requirement remains within the universal meter maximum.
+
+==================================================
+39. ANNIHILATION COMBO STRUCTURES
+==================================================
+
+ULTIMATE ACTIVATION SETUP:
+
+Omnic 2E
+> Ravenous Vortex
+> Annihilation
+
+ULTIMATE PRESSURE:
+
+Annihilation
+> Forward Dash
+> 5B
+> Pummel
+> Delayed Heavy Pummel
+
+ULTIMATE CORNER COMBO:
+
+Annihilation
+> c.C
+> E > E
+> 236C
+> Wall Bounce
+> 623C
+
+ULTIMATE COMMAND GRAB SETUP:
+
+Annihilation
+> 5A
+> Delay
+> Suffering Grasp
+
+Respect throw protection.
+
+ULTIMATE FINISHER COMBO:
+
+Annihilation
+> 5B
+> c.C
+> Pummel
+> 236236E
+> End of All Suffering
+
+Persistent aura damage must contribute to overall damage scaling without producing endless hitstun.
+
+==================================================
+40. ADVANCED PRESSURE AND SETPLAY
+==================================================
+
+--------------------------------------------------
+SETPLAY 01 — FORTIFIED ADVANCE
+--------------------------------------------------
+
+Void Barrier
+> Void Accelerator
+> Walk Forward Behind Barrier
+
+Use the barrier to establish controlled movement.
+
+--------------------------------------------------
+SETPLAY 02 — GRAVITATIONAL PRISON
+--------------------------------------------------
+
+Sweep Knockdown
+> Ravenous Vortex
+> Medium Void Barrier
+> Projectile Pressure
+
+Restrict the opponent's preferred movement options.
+
+--------------------------------------------------
+SETPLAY 03 — ANTI-AIR LOCKDOWN
+--------------------------------------------------
+
+Ravenous Vortex
+> Opponent Attempts Jump
+> Void Ascension
+
+--------------------------------------------------
+SETPLAY 04 — TRANSFORMATION AMBUSH
+--------------------------------------------------
+
+Void Barrier
+> Ravenous Vortex
+> Transform
+> Advancing Tyrant
+> Pummel Pressure
+
+--------------------------------------------------
+SETPLAY 05 — PUMMEL FRAME TRAP
+--------------------------------------------------
+
+E
+> E
+> Delay
+> 5B
+> Heavy Pummel
+
+--------------------------------------------------
+SETPLAY 06 — LOW/OVERHEAD
+--------------------------------------------------
+
+Nemesis 5B
+> 2B
+
+OR
+
+Nemesis 5B
+> 6E
+
+OR
+
+Nemesis 5B
+> Shattering Descent
+
+--------------------------------------------------
+SETPLAY 07 — COMMAND GRAB THREAT
+--------------------------------------------------
+
+Pummel
+> Delay
+> Suffering Grasp
+
+--------------------------------------------------
+SETPLAY 08 — DEFENSIVE ADVANCE
+--------------------------------------------------
+
+Nemesis Block
+> Absorb Eligible Attack
+> Defensive Advance
+> Pummel
+
+--------------------------------------------------
+SETPLAY 09 — VOLUNTARY RETRANSFORMATION
+--------------------------------------------------
+
+Pummel
+> Pummel
+> Return to Omnic Form
+> Void Accelerator
+> Void Barrier
+
+--------------------------------------------------
+SETPLAY 10 — ULTIMATE PURSUIT
+--------------------------------------------------
+
+Annihilation
+> Ravenous Vortex
+> Advance
+> Pummel
+> Block Opponent Retaliation
+> Resume Pressure
+
+The opponent must retain meaningful opportunities to disengage.
+
+==================================================
+41. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — ESTABLISH BATTLEFIELD CONTROL
+
+Begin in Omnic Form.
+
+Use:
+
+- Void Pulse.
+- Void Accelerator.
+- Void Barrier.
+- Ravenous Vortex.
+- Long-reaching physical normals.
+- Anti-air attacks.
+
+The objective is to understand the opponent's preferred movement and defensive habits.
+
+PHASE 2 — GENERATE TRANSFORMATION RESOURCE
+
+Build Nemesis Gauge through:
+
+- Successful projectiles.
+- Physical attacks.
+- Barrier interactions.
+- Perfect Shield.
+- Gravitational field interactions.
+
+Avoid transforming immediately without a plan.
+
+PHASE 3 — RESTRICT OPPONENT MOVEMENT
+
+Use gravitational fields and barriers to limit escape routes.
+
+Force opponents toward unfavorable positions.
+
+Establish corner proximity.
+
+Create opportunities to transform safely.
+
+PHASE 4 — TRANSFORM
+
+Enter Nemesis Form when:
+
+- The opponent is cornered.
+- A successful combo permits transformation.
+- The opponent is trapped in a gravitational field.
+- Additional durability is necessary.
+- Close-range offensive dominance becomes valuable.
+
+PHASE 5 — OVERWHELM
+
+Use:
+
+- Pummel.
+- Advancing Pummel.
+- Devastating Pummel.
+- Heavy normals.
+- Command grabs.
+- Armored movement.
+- Defensive Block.
+- Ground-bounce attacks.
+
+Force the opponent to make difficult defensive decisions.
+
+PHASE 6 — MANAGE TRANSFORMATION DURATION
+
+Monitor the remaining Nemesis Gauge.
+
+Choose between:
+
+- Continuing aggressive pressure.
+- Spending meter to extend transformation.
+- Voluntarily returning to Omnic Form.
+- Ending the sequence with a damaging super.
+- Activating Annihilation.
+
+PHASE 7 — REESTABLISH CONTROL
+
+Upon returning to Omnic Form:
+
+- Restore projectile resources.
+- Reestablish barrier positioning.
+- Rebuild Nemesis Gauge.
+- Maintain favorable spacing.
+- Prepare for another transformation.
+
+==================================================
+42. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST OUR SUPER-HEAVYWEIGHT GRAPPLER
+
+Use Omnic Form to maintain distance and generate resources.
+
+Use Ravenous Vortex to interfere with predictable approaches.
+
+Nemesis Form can challenge his physical reach.
+
+However, defensive Block remains vulnerable to command grabs.
+
+The dedicated grappler should retain superior grab damage and close-range throw threat.
+
+AGAINST OUR BEAST SUMMONER
+
+Use Void Barrier against eligible magical projectiles.
+
+Use Ravenous Vortex to interfere with battlefield control.
+
+Use Nemesis Pummel to challenge designated barrier and summon entities.
+
+Do not automatically destroy all independent creatures through barrier penetration.
+
+AGAINST OUR SUPERNATURAL MARTIAL ARTIST
+
+Use controlled projectile timing and barrier positioning to challenge traditional zoning.
+
+Use Ravenous Vortex to restrict predictable airborne approaches.
+
+Respect invincible reversals.
+
+Exploit his lower health through transformed damage.
+
+AGAINST OUR RESOURCE-BASED MARKSMAN
+
+Use Void Barrier against eligible supernatural impacts.
+
+Use gravitational fields to restrict comfortable repositioning.
+
+Approach during resource recovery.
+
+Transform when conventional projectile zoning becomes less effective.
+
+AGAINST OUR CYBERNETIC NINJA
+
+Ravenous Vortex should be especially valuable against frequent jumping, double jumping, and air dashing.
+
+Use powerful anti-air attacks and conventional zoning.
+
+Remain vulnerable to unpredictable movement and successful defensive reflection.
+
+Do not make the gravitational field permanently disable his defining mobility.
+
+AGAINST OUR CYBERNETIC BRUISER
+
+Use ordinary-form battlefield control to discourage direct approaches.
+
+Avoid unnecessarily feeding his absorption resource through predictable attacks.
+
+Use Nemesis Form to contest heavyweight physical pressure.
+
+His explosive mobility should remain greater.
+
+This character should possess superior sustained defensive control and transformation-based durability.
+
+==================================================
+43. ANIMATION AND GAME FEEL
+==================================================
+
+OMNIC IDLE ANIMATION
+
+- Upright posture.
+- Calm mechanical breathing simulation.
+- Ceremonial focus held vertically.
+- Slow controlled gestures.
+- Gentle fabric movement.
+- Subtle head cable movement.
+- Floating violet particles.
+- Periodic eye illumination.
+- Controlled head rotation.
+
+OMNIC WALKING ANIMATION
+
+- Precise mechanical footsteps.
+- Minimal unnecessary movement.
+- Stable upper-body posture.
+- Flowing ceremonial fabric.
+- Ceremonial focus moving naturally.
+
+OMNIC ATTACK ANIMATION
+
+- Controlled hand gestures.
+- Precise mechanical articulation.
+- Violet geometric energy formations.
+- Deliberate preparation.
+- Smooth recovery.
+- Efficient and disciplined motion.
+
+NEMESIS IDLE ANIMATION
+
+- Extremely wide stance.
+- Raised enormous mechanical fists.
+- Slightly hunched posture.
+- Heavy upper-body movement.
+- Mechanical fingers opening and closing.
+- Violet electricity.
+- Increased head cable movement.
+- Original smaller arms maintaining secondary poses.
+
+NEMESIS WALKING ANIMATION
+
+- Heavy ground impacts.
+- Massive shoulder movement.
+- Visible mechanical weight transfer.
+- Subtle environmental vibration.
+- Large arm movement.
+- Violet particle trails.
+
+NEMESIS ATTACK ANIMATION
+
+- Powerful anticipation.
+- Explosive acceleration.
+- Enormous mechanical arm extension.
+- Heavy impact poses.
+- Strong recoil.
+- Visible mechanical recovery.
+- Large energy arcs.
+- Environmental distortion.
+
+PUMMEL ANIMATION
+
+- Alternating enormous mechanical fists.
+- Strong torso rotation.
+- Concentrated violet energy projection.
+- Powerful impact effects.
+- Clearly readable attack rhythm.
+- Increased intensity on the finishing strike.
+
+BLOCK ANIMATION
+
+- Both enormous mechanical arms raised.
+- Arms positioned protectively across the torso.
+- Reinforcement panels shifting.
+- Violet energy concentrating around defensive surfaces.
+- Visible recoil on absorbed impacts.
+
+ANNIHILATION ANIMATION
+
+- Persistent rotating mechanical particles.
+- Visible supernatural field radius.
+- Violet connections to affected opponents.
+- Increased eye illumination.
+- Increased mechanical energy.
+- Dark aura around the transformed silhouette.
+- Distinct effects when an opponent enters or leaves the field.
+
+DAMAGE ANIMATION
+
+Omnic Form:
+
+- Controlled mechanical stagger.
+- Small sparks.
+- Interrupted fabric and cable movement.
+- Temporary energy instability.
+
+Nemesis Form:
+
+- Heavy physical recoil.
+- Large mechanical arm reactions.
+- Violent particle displacement.
+- Reinforced armor impact effects.
+
+DEFEAT ANIMATION
+
+If transformed, the additional mechanical arms gradually destabilize.
+
+Violet energy dissipates.
+
+The transformed body retracts.
+
+He returns to his ordinary humanoid proportions.
+
+He drops to one knee.
+
+His ceremonial focus falls beside him.
+
+His glowing eyes gradually dim.
+
+==================================================
+44. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield is initially covered in faint violet particles.
+
+The character slowly walks into view.
+
+His ceremonial focus floats briefly beside him.
+
+He stops and looks toward the opponent.
+
+He raises one mechanical hand.
+
+A small violet energy sphere forms above his palm.
+
+He closes his fingers.
+
+The energy sphere disappears.
+
+He delivers a calm philosophical declaration before assuming his fighting stance.
+
+VICTORY ANIMATION 01
+
+He stands upright.
+
+He lowers his ceremonial focus.
+
+He looks toward the defeated opponent.
+
+He delivers a solemn statement regarding the nature of suffering or conflict.
+
+VICTORY ANIMATION 02
+
+He raises one hand.
+
+A geometric violet representation of his people appears above his palm.
+
+He silently observes it before closing his hand.
+
+VICTORY ANIMATION 03
+
+He transforms into Nemesis Form.
+
+His enormous mechanical fists rise.
+
+A dark violet particle cloud surrounds him.
+
+He delivers a triumphant declaration.
+
+He gradually returns to Omnic Form.
+
+SPECIAL ANNIHILATION VICTORY
+
+If the opponent is defeated during Annihilation:
+
+Retain the transformed silhouette.
+
+The violet mechanical particles continue circling the character.
+
+The supernatural connections gradually disappear.
+
+He lowers his enormous arms.
+
+His original smaller hands emerge from beneath the larger body.
+
+He delivers a quiet final statement.
+
+The energy field gradually dissipates.
+
+==================================================
+45. SOUND DESIGN
+==================================================
+
+OMNIC VOICE
+
+- Deep.
+- Precise.
+- Philosophical.
+- Calm.
+- Articulate.
+- Synthetic resonance.
+- Restrained emotional intensity.
+
+NEMESIS VOICE
+
+- Deeper.
+- Louder.
+- Layered mechanical distortion.
+- Aggressive declarations.
+- Increased emotional intensity.
+
+ORDINARY ATTACK SOUNDS
+
+- Mechanical articulation.
+- Violet energy resonance.
+- Crystalline impacts.
+- Geometric distortion.
+- Subtle electrical effects.
+
+PROJECTILE SOUNDS
+
+- Rapid supernatural pulses.
+- Low mechanical humming.
+- Crystalline impact effects.
+- Distinct resource depletion sound.
+
+BARRIER SOUNDS
+
+- Mechanical assembly.
+- Geometric energy activation.
+- Sustained electronic humming.
+- Distinct durability-loss reactions.
+- Shattering effect upon destruction.
+
+GRAVITATIONAL FIELD SOUNDS
+
+- Deep oscillating resonance.
+- Circular particle movement.
+- Distorted ambient sound.
+- Rising gravitational pressure.
+- Distinct expiration effect.
+
+TRANSFORMATION SOUNDS
+
+- Heavy mechanical unlocking.
+- Shifting armor.
+- Large rotating components.
+- Deep electrical energy buildup.
+- Powerful mechanical locking.
+- Sudden low-frequency impact.
+- Aggressive vocal declaration.
+
+PUMMEL SOUNDS
+
+- Extremely heavy mechanical impacts.
+- Deep bass.
+- Compressed supernatural energy.
+- Distinct alternating arm sounds.
+- Increasing intensity through the attack chain.
+
+ANNIHILATION SOUNDS
+
+- Overwhelming low-frequency resonance.
+- Thousands of mechanical particles.
+- Distorted environmental ambience.
+- Layered supernatural energy.
+- Pulsating damage connections.
+- Powerful vocal declaration.
+
+Use adjustable screen shake, flashing effects, and particle density to preserve visual readability.
+
+==================================================
+46. USER INTERFACE REQUIREMENTS
+==================================================
+
+NEMESIS GAUGE
+
+- Purple segmented resource display.
+- Clearly defined minimum activation threshold.
+- Transformation availability notification.
+- Active duration display.
+- Low-duration warning.
+- Manual reversion feedback.
+
+TEMPORARY ARMOR DISPLAY
+
+- Distinct pale violet health extension.
+- Clear separation from permanent health.
+- Smooth depletion.
+- Visual indicator when armor cannot yet be restored.
+
+VOID ENERGY STOCKS
+
+- Twelve small energy indicators.
+- Filled and depleted states.
+- Sequential regeneration.
+- Maximum-stock notification.
+
+VOID BARRIER INDICATOR
+
+- Remaining cooldown.
+- Active barrier durability.
+- Remaining active duration.
+
+RAVENOUS VORTEX INDICATOR
+
+- Ability availability.
+- Remaining cooldown.
+- Active field duration.
+
+TRANSFORMATION PORTRAIT
+
+Change the character portrait when Nemesis Form is activated.
+
+Use a more aggressive expression, larger silhouette, and intensified violet lighting.
+
+ANNIHILATION INDICATOR
+
+- Dedicated ultimate duration gauge.
+- Remaining maximum duration.
+- Aura connection indicator.
+- Finisher availability.
+- Distinct expiration warning.
+
+TRAINING MODE INFORMATION
+
+Display:
+
+- Current character form.
+- Permanent health.
+- Temporary armor health.
+- Nemesis Gauge.
+- Remaining transformation duration.
+- Armor restoration eligibility.
+- Void Energy Stocks.
+- Barrier durability.
+- Barrier cooldown.
+- Vortex cooldown.
+- Current gravity modifiers.
+- Current Pummel chain count.
+- Remaining transformation cancels.
+- Current combo scaling.
+- Current cancel windows.
+- Input history.
+
+==================================================
+47. COMPLETE COMMAND LIST — OMNIC FORM
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Forward Walk
+4                Backward Walk
+2                Crouch
+66               Forward Dash
+A+B              Forward Dash Shortcut
+44               Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Jump
+27/28/29         Super Jump
+Air 7/8/9        Double Jump
+Air 66           Forward Air Dash
+Air 44           Backward Air Dash
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Mechanical Jab
+5B               Disciplined Kick
+c.C              Ascending Wisdom
+f.C              Distant Authority
+5E               Void Pulse
+6E               Judgment
+6[E]             Charged Judgment
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Lowered Palm
+2B               Low Decree
+2C               Ascending Void
+2E               Fallen Kingdom
+3B               Advancing Discipline
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A               Skyward Rejection
+6B               Pilgrim's Step
+6C               Sovereign's Reach
+4B               Measured Retreat
+4C               Final Decree
+3C               Gravitational Rise
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Airborne Palm
+j.B              Floating Kick
+j.C              Descending Authority
+j.2C             Falling Decree
+j.6C             Aerial Rejection
+j.E              Airborne Void Pulse
+
+THROWS
+--------------------------------------------------
+
+6+B+C            Expulsion
+4+B+C            Reversal of Order
+j.6+B+C          Forward Gravitational Fall
+j.4+B+C          Backward Gravitational Fall
+
+SPECIAL MOVES
+--------------------------------------------------
+
+236A             Short Void Accelerator
+236B             Medium Void Accelerator
+236C             Heavy Void Accelerator
+236[A/B/C]       Sustained Void Accelerator
+
+214A             Near Void Barrier
+214B             Medium Void Barrier
+214C             Far Void Barrier
+
+22A              Near Ravenous Vortex
+22B              Medium Ravenous Vortex
+22C              Far Ravenous Vortex
+
+623A             Light Void Ascension
+623B             Medium Void Ascension
+623C             Heavy Void Ascension
+
+421A             Gravitational Displacement
+421B             Gravitational Advance
+41236C           Void Compression
+
+22E              Transform into Nemesis Form
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C           Void Tempest
+214A+C           Absolute Barrier
+22A+C            Gravitational Collapse
+623A+C           Void Eruption
+421A+C           Phase Transition
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236A          Event Horizon
+214214A          The Infinite Void
+214214B          Perpetual Dominion
+
+ULTIMATE — 100% METER
+--------------------------------------------------
+
+214214C          Annihilation
+
+==================================================
+48. COMPLETE COMMAND LIST — NEMESIS FORM
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Heavy Forward Walk
+4                Heavy Backward Walk
+2                Crouch
+66               Charging Dash
+A+B              Forward Dash Shortcut
+44               Heavy Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Heavy Jump
+27/28/29         Heavy Super Jump
+Double Jump      Disabled
+Air Dash         Disabled
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Iron Rebuke
+5B               Oppressive Step
+c.C              Unrelenting Fury
+f.C              Extended Wrath
+5E               Pummel
+6E               Heavy Judgment
+6[E]             Absolute Judgment
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Lowered Rebuke
+2B               Crushing Low
+2C               Uprising
+2E               Eradication
+3B               Advancing Crush
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A               Skyward Wrath
+6B               Dominating Advance
+6C               Break Their Will
+4B               Retaliating Force
+4C               Crushing Authority
+3C               Ground of Suffering
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Airborne Rebuke
+j.B              Flying Mass
+j.C              Descending Tyrant
+j.2C             Violet Cataclysm
+j.6C             Aerial Domination
+j.E              Aerial Pummel
+
+THROWS
+--------------------------------------------------
+
+6+B+C            Subjugation
+4+B+C            Rejection
+j.6+B+C          Forward Forced Descent
+j.4+B+C          Backward Forced Descent
+
+SPECIAL MOVES
+--------------------------------------------------
+
+E                Pummel
+E > E > E > E    Pummel Chain
+236A             Alternate Pummel
+236B             Advancing Pummel
+236C             Devastating Pummel
+236[C]           Charged Devastating Pummel
+
+214D             Block
+214[D]           Sustained Block
+A after absorb   Retaliation
+6B during Block  Defensive Advance
+
+22A              Near Ravenous Vortex
+22B              Medium Ravenous Vortex
+22C              Far Ravenous Vortex
+
+623A             Light Nemesis Uppercut
+623B             Medium Nemesis Uppercut
+623C             Heavy Nemesis Uppercut
+
+214B             Advancing Tyrant
+214C             Shattering Descent
+632146B          Suffering Grasp
+
+22E              Return to Omnic Form
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C           Unrelenting Pummel
+214A+C           Absolute Defense
+22A+C            Gravitational Collapse
+623A+C           Nemesis Ascension
+421A+C           Tyrant's March
+632146A+C        Absolute Grasp
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236C          Nemesis Unbound
+214214B          Perpetual Dominion
+
+ULTIMATE — 100% METER
+--------------------------------------------------
+
+214214C          Annihilation
+
+ULTIMATE FINISHER
+--------------------------------------------------
+
+236236E          End of All Suffering
+
+Requires active Annihilation.
+
+==================================================
+49. UNIVERSAL COMMANDS — BOTH FORMS
+==================================================
+
+D                Shield
+2D               Low Shield
+j.D              Air Shield
+A+D              Burst
+A+B+C            Roman Cancel
+B+C              Throw
+22E              Change Form
+
+Use our existing universal input for Faultless Defense.
+
+==================================================
+50. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+This character requires form-dependent input parsing.
+
+Recommended command priority:
+
+1. Legal universal defensive overrides.
+2. Active ultimate finisher.
+3. Completed ultimate motion.
+4. Completed super motions.
+5. Completed EX motions.
+6. Explicit transformation commands.
+7. Form-specific defensive follow-ups.
+8. Pummel chain continuations.
+9. Completed special motions.
+10. Universal button combinations.
+11. Command normals.
+12. Proximity normals.
+13. Ordinary normals.
+
+INPUT CONFLICTS TO SOLVE
+
+22E must activate transformation.
+
+22A, 22B, and 22C must activate Ravenous Vortex.
+
+2E must activate Sweep.
+
+5E must activate Void Pulse in Omnic Form.
+
+5E must activate Pummel in Nemesis Form.
+
+6E must activate Dust in both forms.
+
+214B must activate Medium Void Barrier in Omnic Form.
+
+214B must activate Advancing Tyrant in Nemesis Form.
+
+214C must activate Far Void Barrier in Omnic Form.
+
+214C must activate Shattering Descent in Nemesis Form.
+
+214D must activate Nemesis Block only when transformed.
+
+Ordinary D must remain universal Shield.
+
+236A must activate Void Accelerator in Omnic Form.
+
+236A must activate Pummel in Nemesis Form.
+
+214214C must activate Annihilation from either form.
+
+236236E must activate the ultimate finisher only during Annihilation.
+
+When the active form changes, do not accidentally reinterpret previously consumed commands as new attacks.
+
+Clear incompatible buffered actions while preserving intentionally buffered legal follow-ups.
+
+Do not consume meter or transformation resources until the corresponding action is confirmed.
+
+==================================================
+51. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support:
+
+- Multiple complete movesets.
+- Dynamic form switching.
+- Alternate animation controllers.
+- Form-dependent attack properties.
+- Form-dependent movement.
+- Dynamic hurtbox expansion.
+- Dynamic pushbox expansion.
+- Transformation canceling.
+- Temporary armor health.
+- Character-specific resource regeneration.
+- Continuous resource consumption.
+- Automatic transformation expiration.
+- Independent defensive barrier entities.
+- Independent gravitational field entities.
+- Projectile durability interactions.
+- Temporary gravity modification.
+- Temporary movement restrictions.
+- Barrier penetration properties.
+- Persistent damaging auras.
+- Proximity-dependent ultimate duration.
+- Multi-hit attack limitations.
+- Transformation-specific cinematic effects.
+
+Use a shared character-state architecture.
+
+Do not duplicate all universal gameplay code separately for each form.
+
+Implement form-specific data through configurable attack tables, movement profiles, animation sets, and resource rules.
+
+==================================================
+52. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Before implementing this character, inspect our existing project architecture, combat engine, animation systems, input parser, character data, collision systems, and resource management.
+
+Preserve all existing working functionality.
+
+Every attack requires:
+
+- Move name.
+- Input command.
+- Required form.
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Ground bounce.
+- Wall bounce.
+- Wall damage.
+- Invulnerability.
+- Armor.
+- Barrier interaction properties.
+- Movement modifiers.
+- Cancel windows.
+- Transformation cancel permissions.
+- Resource consumption.
+- Resource generation.
+- Cooldown interactions.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+- Counter-hit properties.
+- Damage scaling.
+
+Use a consistent 60 FPS combat simulation unless our existing game establishes another standard.
+
+All balance values must remain configurable.
+
+All attacks must interact correctly with actual combat simulation.
+
+The character must be fully playable, selectable by either player, compatible with the existing roster, and functional in mirror matches.
+
+==================================================
+53. BALANCING AND ANTI-INFINITE REQUIREMENTS
+==================================================
+
+Implement safeguards against:
+
+- Infinite transformation loops.
+- Permanent Nemesis Form.
+- Unlimited temporary armor.
+- Repeated free armor restoration.
+- Infinite projectile generation.
+- Unlimited Void Barrier deployment.
+- Permanent gravitational immobilization.
+- Repeated aerial action suppression.
+- Infinite Pummel pressure.
+- Repeated guard-crush loops.
+- Repeated ground bounces.
+- Infinite transformation cancels.
+- Transformation-based recovery exploits.
+- Unlimited ultimate duration.
+- Repeated ultimate damage ticks during the same frame.
+- Unavoidable passive damage during cinematic states.
+- Transformation hitbox overlap.
+- Repeated stance-switch side changes.
+
+The player must make meaningful decisions about when to transform.
+
+Omnic Form must remain useful even when Nemesis Form is available.
+
+Nemesis Form must have meaningful advantages without replacing every reason to use Omnic Form.
+
+The opponent must retain opportunities to:
+
+- Approach through projectile gaps.
+- Destroy defensive barriers.
+- Avoid gravitational fields.
+- Challenge transformation startup.
+- Escape Pummel pressure.
+- Throw defensive Block.
+- Punish missed heavy attacks.
+- Exploit reduced transformed air mobility.
+- Disengage from Annihilation.
+- Punish transformation expiration.
+
+==================================================
+54. VALIDATION CHECKLIST
+==================================================
+
+Before considering this character complete, verify:
+
+- Every Omnic standing normal functions.
+- Every Omnic crouching normal functions.
+- Every Omnic command normal functions.
+- Every Omnic aerial normal functions.
+- Every Nemesis standing normal functions.
+- Every Nemesis crouching normal functions.
+- Every Nemesis command normal functions.
+- Every Nemesis aerial normal functions.
+- All throws function in both forms.
+- Void Energy Stocks regenerate correctly.
+- Void Accelerator consumes the appropriate stocks.
+- Void Barrier appears at the correct distances.
+- Void Barrier durability functions correctly.
+- Void Barrier does not duplicate during transformation.
+- Ravenous Vortex functions in both forms.
+- Ravenous Vortex correctly modifies aerial movement.
+- Gravity returns to normal after exiting the field.
+- Nemesis Gauge generation functions correctly.
+- Transformation activates at the correct threshold.
+- Manual reversion functions correctly.
+- Forced reversion functions correctly.
+- Transformation armor is granted correctly.
+- Transformation armor cannot be infinitely regenerated.
+- Both forms possess correct movement restrictions.
+- Transformation collision resolves correctly.
+- Transformation cancels function properly.
+- Pummel chains terminate correctly.
+- Pummel penetrates eligible barrier entities.
+- Pummel respects ordinary blocking.
+- Nemesis Block functions correctly.
+- Command grabs bypass eligible defensive stances.
+- Every EX attack consumes the appropriate meter.
+- Every super attack functions.
+- Annihilation activates from either form.
+- Annihilation tracks eligible opponents.
+- Annihilation duration extends correctly.
+- Annihilation always respects its maximum duration.
+- Aura damage occurs at correct intervals.
+- The ultimate finisher functions correctly.
+- Transformation expiration does not corrupt current animations.
+- Roman Cancel does not duplicate resources.
+- Reverse Beat restrictions function correctly.
+- Shield works independently from Barrier and Block.
+- Persistent effects retain correct ownership.
+- No infinite combos exist.
+- No infinite resource loops exist.
+- The character functions while facing either direction.
+- Mirror matches function correctly.
+- The character interacts correctly with every existing fighter.
+- Both command lists match the actual implementation.
+
+Report incomplete or unverified features accurately.
+
+==================================================
+55. CORE BALANCE PHILOSOPHY
+==================================================
+
+The character's identity revolves around the contrast between restraint and overwhelming aggression.
+
+OMNIC FORM STRENGTHS:
+
+- Exceptional long-range control.
+- Defensive barrier placement.
+- Projectile pressure.
+- Gravitational battlefield manipulation.
+- Strong anti-air tools.
+- Resource generation.
+- Flexible movement.
+
+OMNIC FORM WEAKNESSES:
+
+- Lower individual damage.
+- Limited close-range dominance.
+- Dependence on projectile resources.
+- Vulnerability during barrier placement.
+- Vulnerability to aggressive rushdown.
+
+NEMESIS FORM STRENGTHS:
+
+- Enormous physical attacks.
+- Increased durability.
+- Heavy guard pressure.
+- Barrier penetration.
+- Powerful defensive absorption.
+- Exceptional corner pressure.
+- High individual damage.
+- Strong command grab.
+- Overwhelming transformed presence.
+
+NEMESIS FORM WEAKNESSES:
+
+- Limited transformation duration.
+- Large hurtbox.
+- Reduced aerial movement.
+- Limited traditional zoning.
+- High attack commitment.
+- Vulnerability to throws during Block.
+- Vulnerability to opponents who successfully disengage.
+
+The character should be extremely rewarding for players who understand timing, resource management, battlefield positioning, and matchup adaptation.
+
+==================================================
+56. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like they are controlling a powerful mechanical revolutionary who possesses extraordinary patience, intelligence, and destructive potential.
+
+His ordinary form should feel composed, strategic, and authoritative.
+
+His transformed form should feel enormous, aggressive, oppressive, and physically overwhelming.
+
+His ultimate should feel like the complete release of his accumulated frustration and supernatural power.
+
+The defining gameplay loop is:
+
+OMNIC FORM
+        ↓
+ESTABLISH BATTLEFIELD CONTROL
+        ↓
+DEPLOY VOID BARRIER
+        ↓
+RESTRICT MOVEMENT WITH RAVENOUS VORTEX
+        ↓
+GENERATE NEMESIS GAUGE
+        ↓
+ESTABLISH FAVORABLE POSITIONING
+        ↓
+TRANSFORM
+        ↓
+NEMESIS FORM
+        ↓
+ADVANCE THROUGH DEFENSIVE PRESSURE
+        ↓
+OVERWHELM WITH PUMMEL
+        ↓
+FORCE DEFENSIVE DECISIONS
+        ↓
+CONVERT INTO HEAVY DAMAGE
+        ↓
+MANAGE REMAINING TRANSFORMATION TIME
+        ↓
+RETURN TO OMNIC FORM
+        ↓
+REESTABLISH CONTROL
+
+At maximum super meter, the player gains access to:
+
+ANNIHILATION
+        ↓
+PERSISTENT PROXIMITY PRESSURE
+        ↓
+GRAVITATIONAL MOVEMENT RESTRICTION
+        ↓
+AGGRESSIVE TRANSFORMED PURSUIT
+        ↓
+EXTEND ULTIMATE DURATION
+        ↓
+CHOOSE BETWEEN CONTINUED PRESSURE
+OR
+A DEVASTATING CINEMATIC FINISHER
+
+Make both forms feel mechanically complete.
+
+Make both forms equally rewarding to master.
+
+Make transformation visually spectacular.
+
+Make his ordinary movements elegant.
+
+Make his transformed movements intimidating.
+
+Make his supernatural abilities visually distinct.
+
+Make his enormous mechanical punches feel devastating.
+
+Make his defensive abilities powerful but punishable.
+
+Make resource management strategically important.
+
+Make Annihilation one of the most intimidating ultimate abilities on the roster.
+
+Above all, ensure the player feels the dramatic difference between a restrained philosophical leader and an overwhelming mechanical juggernaut.
+
+Proceed with implementing this character into our existing fighting game using this specification.

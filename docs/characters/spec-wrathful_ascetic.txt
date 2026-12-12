@@ -1,0 +1,3757 @@
+I want you to implement a new martial arts character into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is an ancient, extraordinarily powerful martial artist who has surrendered himself to a destructive supernatural fighting instinct.
+
+He possesses overwhelming offensive capabilities, exceptional movement, devastating counter-hit conversions, grounded and airborne projectiles, teleportation, ambiguous aerial approaches, and some of the most powerful super attacks in the entire game.
+
+His extraordinary offensive capabilities are balanced by exceptionally low health and limited tolerance for defensive mistakes.
+
+He should embody the ultimate glass-cannon martial artist.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: WRATHFUL_ASCETIC
+
+Gender: Male
+Species: Supernaturally transformed human
+Apparent Age: Elderly adult
+Height: Approximately 178 cm
+Build: Extremely muscular
+
+Primary Archetype: Glass Cannon
+Secondary Archetype: Shotokan All-Rounder
+Tertiary Archetype: Rushdown / Mix-Up
+
+Fighting Style:
+
+A destructive supernatural variation of traditional martial arts incorporating devastating punches, kicks, rising uppercuts, spinning aerial kicks, concentrated energy projectiles, aerial mobility, and forbidden assassination techniques.
+
+Primary Strengths:
+
+- Exceptional offensive versatility.
+- Extremely high damage.
+- Powerful grounded projectiles.
+- Airborne projectiles.
+- Excellent anti-air capability.
+- Explosive counter-hit conversions.
+- Ambiguous aerial approaches.
+- Teleportation.
+- Command grabs.
+- Strong corner pressure.
+- Excellent movement.
+- Powerful super attacks.
+- Exceptional comeback potential.
+
+Primary Weaknesses:
+
+- Extremely low health.
+- High-risk offensive options.
+- Punishable defensive reversals.
+- Vulnerability when aerial approaches are predicted.
+- Significant consequences for incorrect defensive decisions.
+
+Difficulty: Advanced
+Skill Ceiling: Extremely High
+
+This character should possess an answer to almost every situation, provided the player has the execution, awareness, and decision-making ability to select the correct option.
+
+He should feel terrifying when attacking and fragile when defending.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+He possesses an exceptionally dense, muscular, battle-hardened physique.
+
+- Extremely broad shoulders.
+- Enormous trapezius muscles.
+- Thick neck.
+- Powerful chest.
+- Defined abdominal muscles.
+- Massive forearms.
+- Thick muscular legs.
+- Large weathered hands.
+- Slightly hunched fighting posture.
+- Low center of gravity.
+
+His body should resemble that of a martial artist who has spent decades training under extreme conditions.
+
+His muscles should appear functional, dense, and almost unnaturally powerful.
+
+He should possess an intimidating physical presence without approaching the exaggerated proportions of our super-heavyweight grappler.
+
+FACIAL FEATURES
+
+- Deeply weathered face.
+- Extremely pronounced brow.
+- Heavy facial wrinkles.
+- Broad nose.
+- Strong angular jaw.
+- Large canine teeth.
+- Deep facial shadows.
+- Glowing crimson eyes.
+- Permanently intimidating expression.
+- Dark reddish-brown skin.
+- Thick facial hair.
+- Battle-worn appearance.
+
+His face should possess an almost demonic quality while retaining recognizable human anatomy.
+
+HAIR
+
+His hair is one of his most important visual features.
+
+- Enormous mane of wild, pale gray-white hair.
+- Thick, uneven strands.
+- Hair extending around his head and shoulders.
+- Extremely untamed appearance.
+- Heavy volume.
+- Resembles the mane of an enormous beast.
+- Visible movement during rapid attacks.
+- Increased upward movement when supernatural energy intensifies.
+
+BEARD
+
+- Large, thick white-gray beard.
+- Wild and uneven.
+- Extends across his jaw and chin.
+- Integrates visually with his enormous mane.
+- Slightly darker near the roots.
+
+CLOTHING
+
+He wears an extremely worn and tattered martial arts uniform.
+
+The clothing should communicate decades of isolation, continuous training, and supernatural transformation.
+
+His outfit incorporates:
+
+- Dark charcoal or faded indigo martial arts trousers.
+- Torn and frayed fabric.
+- Exposed muscular upper torso.
+- Weathered waist sash.
+- Thick rope accessories.
+- Worn fabric bindings.
+- Bare feet or minimal traditional footwear.
+- Heavy animal-fur elements around the shoulders and upper body.
+- Large wooden prayer beads.
+
+PRAYER BEADS
+
+A necklace of enormous dark wooden prayer beads hangs around his neck and shoulders.
+
+The beads should:
+
+- Possess substantial physical weight.
+- Move independently during attacks.
+- React naturally to jumping and landing.
+- Bounce during heavy impacts.
+- Catch supernatural lighting during energy attacks.
+
+HANDS AND FEET
+
+His hands and feet appear extremely weathered from decades of physical conditioning.
+
+- Thick knuckles.
+- Visible calluses.
+- Large fingers.
+- Darkened nails.
+- Thick wrists.
+- Prominent veins.
+- Rough skin.
+
+SUPERNATURAL AURA
+
+His supernatural energy should appear as a combination of:
+
+- Dark purple energy.
+- Crimson electricity.
+- Black smoke.
+- Deep red flames.
+- Violet energy trails.
+- Distorted surrounding air.
+- Floating embers.
+- Brief glowing markings.
+
+The aura should intensify during powerful attacks, charged projectiles, supers, and low-health situations.
+
+COLOR PALETTE
+
+Hair: Ash white and silver-gray
+Beard: White-gray
+Skin: Dark reddish brown
+Eyes: Glowing crimson
+Trousers: Faded charcoal-indigo
+Fur: Dark gray and brown
+Prayer beads: Deep brown
+Energy: Dark violet, crimson, and black
+Maximum power effects: White-hot red and purple
+
+==================================================
+3. PERSONALITY
+==================================================
+
+He is a solitary martial artist who has dedicated his entire existence to achieving absolute combat mastery.
+
+He has rejected ordinary society, material possessions, comfort, and conventional morality.
+
+His only meaningful pursuit is the perfection of his fighting ability.
+
+He respects true strength and despises weakness, hesitation, and wasted potential.
+
+His personality is:
+
+- Intimidating.
+- Stoic.
+- Disciplined.
+- Relentless.
+- Ruthless.
+- Philosophical.
+- Extremely prideful.
+- Emotionally restrained.
+- Obsessed with combat.
+- Respectful toward genuinely powerful opponents.
+
+He does not fight for entertainment, money, political power, or recognition.
+
+He fights to test the limits of his existence.
+
+He believes that true martial arts can only be understood when a fighter completely commits themselves to battle.
+
+He rarely smiles.
+
+His dialogue consists of short, authoritative declarations.
+
+His voice should be extremely deep, gravelly, and powerful.
+
+During combat, his controlled demeanor occasionally gives way to an overwhelming supernatural ferocity.
+
+==================================================
+4. GAMEPLAY IDENTITY
+==================================================
+
+This character is an exceptionally versatile offensive martial artist.
+
+His gameplay combines:
+
+- Traditional projectile zoning.
+- Anti-air uppercuts.
+- Explosive rushdown.
+- Aggressive frame traps.
+- Airborne projectile pressure.
+- Aerial trajectory manipulation.
+- Demon-flip follow-ups.
+- Teleportation.
+- Command grabs.
+- High-damage punish combos.
+- Powerful super attacks.
+
+He can comfortably engage at close, medium, and long range.
+
+His greatest advantage is that he can change his approach repeatedly.
+
+He can begin a round by controlling space with projectiles, suddenly transition into aerial pressure, force the opponent into the corner, threaten a command grab, and convert a defensive mistake into enormous damage.
+
+The opponent should constantly be uncertain about which offensive approach he will choose.
+
+His primary balancing weakness is his health.
+
+He should possess one of the lowest health values on the roster.
+
+He can defeat opponents incredibly quickly, but he can also be defeated incredibly quickly.
+
+==================================================
+5. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average fighter.
+
+Health: 85%
+Damage output: 110%
+Forward walk speed: 115%
+Backward walk speed: 110%
+Forward dash speed: 115%
+Backdash speed: 110%
+Forward dash: Enabled
+Backward dash: Enabled
+Air dash: Enabled
+Double jump: Enabled
+Super jump: Enabled
+Air blocking: Enabled
+Throw range: Average
+Attack range: Above average
+Body size: Medium
+Attack startup: Fast
+Projectile strength: Exceptional
+Combo length: Medium to long
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  9/10
+Health:                  3/10
+Attack speed:            9/10
+Movement speed:          9/10
+Air mobility:           10/10
+Projectile control:      9/10
+Anti-air capability:    10/10
+Rushdown:               10/10
+Mix-up potential:       10/10
+Corner pressure:        10/10
+Neutral capability:      9/10
+Defense:                 7/10
+Combo versatility:      10/10
+Comeback potential:     10/10
+Execution difficulty:    9/10
+Skill ceiling:          10/10
+
+Do not compensate for his low health by providing excessive passive armor, automatic defensive mechanics, or unusually safe invincible reversals.
+
+==================================================
+6. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Dust / Unique Attack
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse commands when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special Move
+
+==================================================
+7. MOVEMENT MECHANICS
+==================================================
+
+FORWARD WALK — 6
+
+A quick, intimidating forward walk.
+
+He maintains a low stance, slightly hunched shoulders, and raised fists.
+
+His prayer beads and hair move naturally with each step.
+
+BACKWARD WALK — 4
+
+A quick and controlled backward movement.
+
+He maintains his fighting posture while retreating.
+
+CROUCH — 2
+
+He lowers his center of gravity while maintaining a compact defensive stance.
+
+FORWARD DASH — 66 OR A+B
+
+An explosive forward movement.
+
+His body leans forward aggressively.
+
+A short trail of dark supernatural energy follows him.
+
+The dash should cover meaningful distance and allow him to establish close-range pressure.
+
+BACKDASH — 44 OR 4+A+B
+
+A rapid backward movement with standard universal backdash invulnerability.
+
+NORMAL JUMP — 7, 8, 9
+
+A quick, athletic martial arts jump.
+
+SUPER JUMP — 27, 28, 29
+
+A powerful jump accompanied by a burst of dark energy.
+
+DOUBLE JUMP
+
+Enabled.
+
+A brief supernatural energy burst appears beneath his feet during the second jump.
+
+FORWARD AIR DASH
+
+Enabled.
+
+He rapidly propels himself through the air with a dark energy trail.
+
+BACKWARD AIR DASH
+
+Enabled.
+
+Allows him to reposition and establish airborne projectile pressure.
+
+AIR ACTION LIMITS
+
+Use our established universal air-action system.
+
+Airborne special moves must respect designated aerial action limits.
+
+Prevent infinite aerial stalling through repeated airborne projectiles, double jumps, air dashes, or spinning kicks.
+
+==================================================
+8. BUTTON ADAPTATION
+==================================================
+
+The character's original fighting style uses six separate attack categories.
+
+Adapt those categories into our five-button hybrid control scheme.
+
+A BUTTON
+
+Quick punches, jabs, and defensive checks.
+
+B BUTTON
+
+Medium punches, advancing strikes, and medium-range attacks.
+
+C BUTTON
+
+Heavy punches, launchers, and powerful punish attacks.
+
+D BUTTON
+
+Universal Shield and defensive mechanics.
+
+E BUTTON
+
+Selected kicks, Dust attacks, sweeps, and character-specific techniques.
+
+Use directional and proximity normals to preserve the distinction between punches and kicks.
+
+Suggested mapping:
+
+Light Punch      = 5A
+Light Kick       = 4A
+Medium Punch     = c.B
+Medium Kick      = f.B
+Heavy Punch      = 5C
+Heavy Kick       = 6E
+
+Crouching LP     = 2A
+Crouching LK     = 1A
+Crouching MP     = 2B
+Crouching MK     = 3B
+Crouching HP     = 2C
+Crouching HK     = 2E
+
+Preserve additional original techniques through command normals and follow-up attacks.
+
+==================================================
+9. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — SWIFT FIST
+--------------------------------------------------
+
+Input: A
+
+A quick straight punch.
+
+ANIMATION:
+
+He extends his leading fist directly toward the opponent's upper body.
+
+PROPERTIES:
+
+- Very fast startup.
+- Hits mid.
+- Can be repeated.
+- Short recovery.
+- Effective defensive check.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 4 frames.
+
+PURPOSE:
+
+His primary close-range defensive attack.
+
+--------------------------------------------------
+4A — CHECKING KICK
+--------------------------------------------------
+
+Input: Back + A
+
+A quick standing kick directed toward the opponent's lower torso.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Slightly greater reach than 5A.
+- Special-cancelable.
+- Useful for close-range confirms.
+- Can catch opponents walking forward.
+- Reverse Beat enabled.
+
+--------------------------------------------------
+c.B — CRUSHING PALM
+--------------------------------------------------
+
+Input: B while close.
+
+A powerful, compact medium punch directed toward the opponent's torso.
+
+PROPERTIES:
+
+- Fast startup.
+- Advantageous on block.
+- Strong frame-trap potential.
+- Excellent combo starter.
+- Special-cancelable.
+- Reverse Beat enabled.
+- Useful for tick throws.
+
+Suggested startup: 6 frames.
+
+PURPOSE:
+
+One of his most important close-range offensive attacks.
+
+--------------------------------------------------
+f.B — HORIZONTAL ROUNDHOUSE
+--------------------------------------------------
+
+Input: B outside close proximity.
+
+A medium-range horizontal kick.
+
+ANIMATION:
+
+He rotates his hips and extends his leg toward the opponent's torso.
+
+PROPERTIES:
+
+- Excellent mid-range control.
+- Hits mid.
+- Strong horizontal reach.
+- Effective against grounded movement.
+- Useful for whiff punishment.
+- Limited special-cancel availability.
+- Vulnerable to low-profile attacks.
+
+PURPOSE:
+
+His primary mid-range spacing tool.
+
+--------------------------------------------------
+5C — DESTRUCTIVE STRAIGHT
+--------------------------------------------------
+
+Input: C
+
+A devastating heavy straight punch.
+
+ANIMATION:
+
+He rotates his entire upper body and drives his fist into the opponent with tremendous force.
+
+A brief burst of dark energy appears upon impact.
+
+PROPERTIES:
+
+- High damage.
+- Strong counter-hit reward.
+- Hits mid.
+- Special-cancelable.
+- Excellent punish starter.
+- Significant hitstop.
+- Moderate recovery.
+- Excellent combo conversion potential.
+
+Suggested startup: 9-10 frames.
+
+PURPOSE:
+
+One of his most important heavy combo starters.
+
+--------------------------------------------------
+6E — DEMON ROUNDHOUSE
+--------------------------------------------------
+
+Input: Forward + E
+
+A powerful two-part revolving high kick.
+
+ANIMATION:
+
+He rotates his body and performs consecutive high kicks.
+
+PROPERTIES:
+
+- Multiple hits.
+- Extremely strong punish potential.
+- First hit can connect against standing opponents.
+- Later high-reaching hit can miss crouching opponents.
+- Significant advantage after a clean standing connection.
+- Strong counter-hit conversion.
+- Dangerous recovery when avoided.
+- Limited Reverse Beat access.
+
+PURPOSE:
+
+Punishes standing opponents and careless defensive actions.
+
+--------------------------------------------------
+5E — HEAVEN-SPLITTING AXE
+--------------------------------------------------
+
+Input: E
+
+An overhead axe kick.
+
+ANIMATION:
+
+He raises one leg above his opponent's head before bringing his heel crashing downward.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Chargeable.
+- Slow startup.
+- Moderate damage.
+- Can establish offensive pressure.
+
+--------------------------------------------------
+5[E] — CHARGED HEAVEN-SPLITTING AXE
+--------------------------------------------------
+
+Input: Hold E, then release.
+
+A fully charged supernatural axe kick.
+
+PROPERTIES:
+
+- Overhead.
+- High damage.
+- Launches opponents.
+- Enables aerial pursuit.
+- Significant startup.
+- Vulnerable to interruption.
+
+==================================================
+10. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — CROUCHING JAB
+--------------------------------------------------
+
+Input: Down + A
+
+A quick crouching punch.
+
+PROPERTIES:
+
+- Very fast startup.
+- Hits mid.
+- Can be repeated.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 4 frames.
+
+--------------------------------------------------
+1A — LOW SHIN KICK
+--------------------------------------------------
+
+Input: Down-back + A
+
+A short crouching kick targeting the opponent's legs.
+
+PROPERTIES:
+
+- Hits low.
+- Fast startup.
+- Must be blocked crouching.
+- Chains into 2A or medium attacks.
+- Useful for close-range low confirms.
+- Useful for establishing tick-throw pressure.
+
+Suggested startup: 5 frames.
+
+--------------------------------------------------
+2B — CRUSHING BODY BLOW
+--------------------------------------------------
+
+Input: Down + B
+
+A crouching medium punch.
+
+PROPERTIES:
+
+- Hits mid.
+- Excellent frame-trap potential.
+- Strong close-range pressure.
+- Special-cancelable.
+- Can chain into 5C or 2C.
+- Reverse Beat enabled.
+
+Suggested startup: 6 frames.
+
+--------------------------------------------------
+3B — LOW PIERCING KICK
+--------------------------------------------------
+
+Input: Down-forward + B
+
+A long-reaching crouching medium kick.
+
+ANIMATION:
+
+He extends his leg horizontally along the ground.
+
+PROPERTIES:
+
+- Hits low.
+- Excellent horizontal reach.
+- Special-cancelable.
+- Strong whiff punishment.
+- Excellent grounded neutral tool.
+- Can confirm into projectiles and spinning kicks.
+- Vulnerable to jumping attacks.
+
+PURPOSE:
+
+One of his most important neutral attacks.
+
+--------------------------------------------------
+2C — RISING DEMON FIST
+--------------------------------------------------
+
+Input: Down + C
+
+A powerful crouching upward punch.
+
+ANIMATION:
+
+He lowers his upper body and drives his fist upward with tremendous force.
+
+PROPERTIES:
+
+- Strong anti-air attack.
+- High damage.
+- Excellent vertical coverage.
+- Launches grounded opponents.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Strong counter-hit conversions.
+- Considerable recovery on whiff.
+
+PURPOSE:
+
+His primary universal launcher.
+
+--------------------------------------------------
+2E — DEMON SWEEP
+--------------------------------------------------
+
+Input: Down + E
+
+A powerful sweeping kick.
+
+PROPERTIES:
+
+- Hits low.
+- Causes hard knockdown.
+- Excellent horizontal reach.
+- Strong whiff-punish utility.
+- Limited cancel options.
+- Significant recovery on block.
+
+PURPOSE:
+
+Creates opportunities for aerial mix-ups, projectile pressure, and wake-up offense.
+
+==================================================
+11. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — ASCENDING PALM
+--------------------------------------------------
+
+Input: Forward + A
+
+A rising palm strike.
+
+PROPERTIES:
+
+- Upper-body invulnerability during designated frames.
+- Strong universal anti-air.
+- Special-cancelable.
+- Moderate recovery.
+- Can convert into aerial special moves.
+
+--------------------------------------------------
+6B — CRUSHING OVERHEAD
+--------------------------------------------------
+
+Input: Forward + B
+
+A forward-moving downward chop.
+
+ANIMATION:
+
+He takes a short step forward and drives a heavy hand strike downward toward the opponent's head.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Advances slightly.
+- Useful against crouching defense.
+- Extended combo opportunities on counter hit.
+- Can be Roman Canceled.
+
+--------------------------------------------------
+6C — DEMON'S ADVANCE
+--------------------------------------------------
+
+Input: Forward + C
+
+A powerful advancing heavy punch.
+
+ANIMATION:
+
+He shifts his entire body forward and delivers a heavy straight strike enhanced by dark energy.
+
+PROPERTIES:
+
+- Advances forward.
+- Strong counter-hit reward.
+- Extended horizontal reach.
+- High damage.
+- Can be special-canceled on designated contact.
+- Significant recovery on whiff.
+
+PURPOSE:
+
+Punishes retreating opponents and establishes pressure from medium range.
+
+--------------------------------------------------
+4B — RISING AXE KICK
+--------------------------------------------------
+
+Input: Back + B
+
+A close-range axe kick directed upward before descending.
+
+PROPERTIES:
+
+- Multiple hits.
+- Useful against standing opponents.
+- Excellent close-range combo extension.
+- Can catch airborne opponents.
+- Special-cancelable on designated hits.
+- Strong vertical hitbox.
+
+--------------------------------------------------
+4C — DEMON'S CLEAVER
+--------------------------------------------------
+
+Input: Back + C
+
+A powerful downward heavy strike.
+
+PROPERTIES:
+
+- High damage.
+- Strong counter-hit stun.
+- Useful for punish combos.
+- Can cause ground bounce on qualifying counter hit.
+- Restricted Reverse Beat.
+- Substantial recovery when missed.
+
+--------------------------------------------------
+3C — ASCENDING KNEE
+--------------------------------------------------
+
+Input: Down-forward + C
+
+A short advancing knee strike.
+
+PROPERTIES:
+
+- Hits mid.
+- Advances forward.
+- Can challenge low-profile attacks during designated frames.
+- Launches slightly.
+- Useful for extending grounded combos.
+- Special-cancelable.
+- Jump-cancelable on hit.
+
+This is an additional hybrid-system adaptation.
+
+==================================================
+12. TARGET COMBOS
+==================================================
+
+These are character-specific predetermined normal attack sequences.
+
+They coexist with our universal Reverse Beat and normal chaining systems.
+
+--------------------------------------------------
+TARGET COMBO 01 — TWIN FANGS
+--------------------------------------------------
+
+Input: c.B > B
+
+A medium body strike followed by a second powerful punch.
+
+PROPERTIES:
+
+- Accessible two-hit confirm.
+- Special-cancelable on final hit.
+- Useful for close-range pressure.
+- Moderate damage.
+
+--------------------------------------------------
+TARGET COMBO 02 — DEMON'S WRATH
+--------------------------------------------------
+
+Input: 5C > 6C
+
+A heavy straight punch followed by a devastating advancing strike.
+
+PROPERTIES:
+
+- High damage.
+- Strong corner carry.
+- Powerful punish combo.
+- Final hit causes knockback.
+- Can be canceled into designated supers.
+
+--------------------------------------------------
+TARGET COMBO 03 — HEAVEN AND EARTH
+--------------------------------------------------
+
+Input: 4B > 6E
+
+An ascending axe kick followed by a powerful revolving kick.
+
+PROPERTIES:
+
+- Multiple hits.
+- High damage.
+- Strong juggle potential.
+- Useful during corner combos.
+- Punishable if the initial attack is blocked and the follow-up is committed.
+
+--------------------------------------------------
+TARGET COMBO 04 — BROKEN SPIRIT
+--------------------------------------------------
+
+Input: 6C > 4C
+
+An advancing heavy strike followed by a downward crushing blow.
+
+PROPERTIES:
+
+- High counter-hit reward.
+- Ground bounce on qualifying hit.
+- Strong wall damage.
+- Significant commitment.
+
+These target combos are adapted to our game's control scheme and must be tested for compatibility with our cancel system.
+
+==================================================
+13. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — AIR JAB
+--------------------------------------------------
+
+Input: A while airborne.
+
+A quick airborne punch.
+
+PROPERTIES:
+
+- Fast startup.
+- Useful for air-to-air interactions.
+- Can be repeated.
+- Chains into j.B or j.C.
+- Air-action cancelable on hit.
+
+--------------------------------------------------
+j.4A — AIR CHECKING KICK
+--------------------------------------------------
+
+Input: Back + A while airborne.
+
+A short, quick aerial kick.
+
+PROPERTIES:
+
+- Fast startup.
+- Useful for close aerial encounters.
+- Strong against nearby airborne opponents.
+- Can chain into heavier attacks.
+
+--------------------------------------------------
+j.B — AIR ROUNDHOUSE
+--------------------------------------------------
+
+Input: B while airborne.
+
+An extended aerial kick.
+
+PROPERTIES:
+
+- Excellent horizontal aerial coverage.
+- Useful for cross-ups.
+- Strong jump-in.
+- Double-jump cancelable on hit.
+- Can chain into j.C.
+
+--------------------------------------------------
+j.6B — AIR STRAIGHT
+--------------------------------------------------
+
+Input: Forward + B while airborne.
+
+A forward-reaching aerial punch.
+
+PROPERTIES:
+
+- Strong air-to-air attack.
+- Can alter aerial combo routing.
+- Special-cancelable.
+- Useful for confirming into aerial spinning kicks.
+
+--------------------------------------------------
+j.C — DESCENDING HAMMER
+--------------------------------------------------
+
+Input: C while airborne.
+
+A powerful downward heavy punch.
+
+PROPERTIES:
+
+- High damage.
+- Strong downward coverage.
+- Excellent jump-in attack.
+- Strong blockstun.
+- Can initiate grounded combos.
+- Strong counter-hit reward.
+
+--------------------------------------------------
+j.E — DEMON'S HEEL
+--------------------------------------------------
+
+Input: E while airborne.
+
+A powerful aerial heavy kick.
+
+PROPERTIES:
+
+- Excellent horizontal and downward coverage.
+- High damage.
+- Strong air-to-air capability.
+- Heavy aerial knockback.
+- Useful as an aerial combo ender.
+
+--------------------------------------------------
+j.2C — PIERCING DIVE KICK
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+A diagonal diving kick.
+
+ANIMATION:
+
+He extends one leg and rapidly descends toward the opponent.
+
+A small dark energy trail follows his foot.
+
+PROPERTIES:
+
+- Changes aerial trajectory.
+- Hits overhead.
+- Variable frame advantage depending on contact height.
+- Advantageous when properly spaced near the opponent's feet.
+- Punishable when contacting too high.
+- Minimum activation height.
+- Once per airborne sequence.
+- Cannot be repeatedly canceled into itself.
+
+PURPOSE:
+
+Manipulates anti-air timing and creates unpredictable aerial approaches.
+
+==================================================
+14. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — SHOULDER BREAKER
+--------------------------------------------------
+
+Input: 6+B+C
+
+He grabs the opponent, rotates his hips, and throws them violently toward the ground.
+
+PROPERTIES:
+
+- Standard universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Strong corner positioning.
+- Allows continued offensive pressure.
+
+--------------------------------------------------
+BACK THROW — REVERSE DEMON THROW
+--------------------------------------------------
+
+Input: 4+B+C
+
+He captures the opponent and throws them over his shoulder behind him.
+
+PROPERTIES:
+
+- Reverses positioning.
+- Causes knockdown.
+- Useful for escaping the corner.
+
+--------------------------------------------------
+AIR THROW — FALLING JUDGMENT
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+He captures the airborne opponent and throws them downward.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Useful against excessive jumping.
+- Can function as an aerial combo ender.
+- Enables additional aerial defensive options.
+
+The air throw is an adaptation for our hybrid system.
+
+==================================================
+15. SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — DARK SURGE
+--------------------------------------------------
+
+Inputs:
+
+236A = Light
+236B = Medium
+236C = Heavy
+
+Type: Grounded Energy Projectile
+Meter cost: None
+
+ANIMATION:
+
+He pulls his hands toward his waist.
+
+A concentrated sphere of dark violet energy forms between his palms.
+
+He thrusts both hands forward and releases the projectile.
+
+The projectile travels horizontally across the battlefield, surrounded by violet flames and crimson electrical effects.
+
+LIGHT VERSION — 236A
+
+- Slow projectile speed.
+- Fast recovery.
+- Allows him to advance behind the projectile.
+- Useful for establishing pressure.
+- Excellent for controlling grounded movement.
+
+MEDIUM VERSION — 236B
+
+- Balanced projectile speed.
+- Moderate recovery.
+- Reliable combo ender.
+- Useful at medium and long range.
+
+HEAVY VERSION — 236C
+
+- Fast projectile travel.
+- High damage.
+- Strong long-range whiff punishment.
+- Increased commitment.
+
+ALL VERSIONS:
+
+- Hit mid.
+- Blockable.
+- Interact with other projectiles.
+- Can be Shielded.
+- Can be Roman Canceled during eligible recovery.
+
+PURPOSE:
+
+His primary traditional zoning tool.
+
+--------------------------------------------------
+SPECIAL 02 — CHARGED DARK SURGE
+--------------------------------------------------
+
+Inputs:
+
+236[A]
+236[B]
+236[C]
+
+Type: Charged Projectile
+
+ANIMATION:
+
+He maintains the energy sphere between his hands.
+
+The violet energy gradually becomes darker and more unstable.
+
+Crimson electricity surrounds his arms.
+
+CHARGE LEVEL 1:
+
+Immediate release.
+
+- Standard projectile.
+- One projectile hit.
+
+CHARGE LEVEL 2:
+
+Suggested threshold: 20 frames.
+
+- Increased projectile durability.
+- Two hits.
+- Increased blockstun.
+- Improved damage.
+
+CHARGE LEVEL 3:
+
+Suggested threshold: 45 frames.
+
+- Fully charged energy projectile.
+- Three hits.
+- Increased damage.
+- Strong pressure.
+- Knockdown on final hit.
+- Significant charging commitment.
+
+Holding each attack button retains its associated projectile-speed identity.
+
+Allow automatic release at maximum charge duration.
+
+PURPOSE:
+
+Creates variable projectile timing and forces the opponent to avoid predictable defensive habits.
+
+--------------------------------------------------
+SPECIAL 03 — AERIAL DARK SURGE
+--------------------------------------------------
+
+Inputs:
+
+j.236A = Steep trajectory
+j.236B = Medium trajectory
+j.236C = Shallow trajectory
+
+Type: Airborne Projectile
+Meter cost: None
+
+ANIMATION:
+
+While airborne, he extends one palm diagonally downward and releases a concentrated dark energy projectile.
+
+The attack briefly modifies his aerial momentum.
+
+LIGHT VERSION:
+
+- Steep downward projectile.
+- Useful against opponents directly beneath him.
+- Shortest horizontal travel.
+
+MEDIUM VERSION:
+
+- Balanced diagonal trajectory.
+- Effective for conventional airborne approaches.
+
+HEAVY VERSION:
+
+- Shallow diagonal trajectory.
+- Strong horizontal coverage.
+- Useful for long-range aerial pressure.
+
+ALL VERSIONS:
+
+- Hit mid.
+- Can be blocked standing or crouching.
+- Can be air-blocked.
+- Alter aerial momentum.
+- Have designated minimum activation heights.
+- Limited to once per ordinary airborne sequence.
+- Possess meaningful landing recovery.
+
+PURPOSE:
+
+One of his defining abilities.
+
+Allows him to control the ground while airborne, alter his jump arc, punish poorly timed anti-air attempts, and establish pressure before landing.
+
+--------------------------------------------------
+SPECIAL 04 — ASCENDING DRAGON
+--------------------------------------------------
+
+Inputs:
+
+623A = Light
+623B = Medium
+623C = Heavy
+
+Type: Rising Uppercut
+Meter cost: None
+
+ANIMATION:
+
+He rotates his body and launches upward with an explosive rising uppercut.
+
+Dark violet energy surrounds his fist.
+
+His hair, prayer beads, and clothing react to the upward acceleration.
+
+LIGHT VERSION — 623A
+
+- Fast startup.
+- Short vertical travel.
+- Effective close-range anti-air.
+- Lower recovery than stronger versions.
+- Useful as a grounded combo ender.
+
+MEDIUM VERSION — 623B
+
+- Greater vertical coverage.
+- Primary anti-air version.
+- Upper-body or airborne-attack invulnerability during designated frames.
+- Moderate damage.
+
+HEAVY VERSION — 623C
+
+- Multiple hits.
+- Highest vertical travel.
+- Highest meterless uppercut damage.
+- Strong combo-ending capability.
+- Significant recovery on block or whiff.
+
+ALL VERSIONS:
+
+- Launch opponents.
+- Cannot be freely canceled on whiff.
+- Punishable if blocked.
+- No automatic full-body invulnerability against every attack type.
+
+PURPOSE:
+
+His primary anti-air and grounded combo-ending special.
+
+--------------------------------------------------
+SPECIAL 05 — HURRICANE DEMON KICK
+--------------------------------------------------
+
+Inputs:
+
+214A = Light
+214B = Medium
+214C = Heavy
+
+Type: Advancing Spinning Kick
+Meter cost: None
+
+ANIMATION:
+
+He lifts one leg and rapidly rotates horizontally while traveling forward.
+
+Dark supernatural energy trails behind his extended foot.
+
+LIGHT VERSION — 214A
+
+- Shortest travel distance.
+- Fast startup.
+- Useful for combo extensions.
+- Launches slightly on qualifying grounded hit.
+- Can lead into Ascending Dragon.
+- Certain high-reaching portions may miss crouching opponents.
+
+MEDIUM VERSION — 214B
+
+- Increased horizontal travel.
+- Multiple rotations.
+- Strong corner carry.
+- Useful for approaching through designated low projectiles.
+- Moderate damage.
+
+HEAVY VERSION — 214C
+
+- Longest horizontal travel.
+- Multiple hits.
+- Strong knockdown.
+- High damage.
+- Significant recovery on block or whiff.
+
+PURPOSE:
+
+Provides combo extensions, corner carry, and an additional method of moving through horizontal space.
+
+--------------------------------------------------
+SPECIAL 06 — AERIAL HURRICANE DEMON KICK
+--------------------------------------------------
+
+Inputs:
+
+j.214A
+j.214B
+j.214C
+
+Type: Airborne Spinning Kick
+Meter cost: None
+
+ANIMATION:
+
+He rotates horizontally through the air with one extended leg.
+
+LIGHT VERSION:
+
+- Short travel.
+- Useful for aerial combo extensions.
+
+MEDIUM VERSION:
+
+- Balanced travel.
+- Useful for changing jump trajectory.
+
+HEAVY VERSION:
+
+- Extended travel.
+- Multiple hits.
+- Strong corner carry.
+- Can cross over opponents when performed at appropriate heights.
+
+PROPERTIES:
+
+- Changes aerial momentum.
+- Can avoid selected grounded attacks.
+- Can be anti-aired.
+- Limited to once per airborne sequence unless reset by designated combo mechanics.
+- Has landing recovery.
+
+PURPOSE:
+
+Provides aerial mobility, combo flexibility, and ambiguous positioning.
+
+--------------------------------------------------
+SPECIAL 07 — ADAMANT FLAME
+--------------------------------------------------
+
+Inputs:
+
+41236A = Light
+41236B = Medium
+41236C = Heavy
+
+Type: Advancing Energy-Enhanced Palm Strike
+Meter cost: None
+
+This attack uses a half-circle motion to avoid conflicting with the spinning kick inputs in our reduced-button system.
+
+ANIMATION:
+
+He gathers intense crimson energy around one fist.
+
+He shifts his body forward and delivers a devastating palm strike that produces an explosive burst of red supernatural flames.
+
+LIGHT VERSION:
+
+- Short forward movement.
+- Fast startup.
+- Useful for grounded confirms.
+- Moderate damage.
+
+MEDIUM VERSION:
+
+- Increased forward movement.
+- Strong pressure.
+- Increased knockback.
+- Useful for corner conversions.
+
+HEAVY VERSION:
+
+- Slow, committed startup.
+- Significant forward movement.
+- High damage.
+- Strong counter-hit reward.
+- Excellent corner carry.
+- Increased wall damage.
+
+PURPOSE:
+
+Provides a grounded advancing attack that complements his traditional projectile and spinning kick game.
+
+--------------------------------------------------
+SPECIAL 08 — ADAMANT FLAME: SECOND IMPACT
+--------------------------------------------------
+
+Input: 6C during designated Adamant Flame follow-up window.
+
+Type: Special-Move Follow-Up
+Meter cost: None
+
+ANIMATION:
+
+After the initial palm strike, he drives his opposite hand forward and detonates a larger burst of crimson energy.
+
+PROPERTIES:
+
+- Additional follow-up strike.
+- High damage.
+- Strong knockback.
+- Wall bounce on eligible corner hit.
+- Punishable when blocked without appropriate spacing.
+- Can be delayed slightly to create frame traps.
+
+PURPOSE:
+
+Adds a strike-timing mix-up and extends damaging grounded combos.
+
+--------------------------------------------------
+SPECIAL 09 — DEMON RAID
+--------------------------------------------------
+
+Inputs:
+
+421A = Short leap
+421B = Medium leap
+421C = Long leap
+
+Type: Special Forward Somersault
+Meter cost: None
+
+ANIMATION:
+
+He rapidly launches himself forward into an aggressive aerial somersault.
+
+His body rotates while surrounded by faint purple supernatural energy.
+
+The initial leap itself has no attack hitbox.
+
+During the leap, the player can select several follow-up attacks.
+
+LIGHT VERSION:
+
+- Shortest horizontal distance.
+- Useful at close range.
+- Quick trajectory.
+
+MEDIUM VERSION:
+
+- Balanced horizontal distance.
+- Useful at medium range.
+
+HEAVY VERSION:
+
+- Longest horizontal distance.
+- Can travel behind appropriately positioned opponents.
+- Longer commitment.
+
+PURPOSE:
+
+This is one of his central mix-up mechanics.
+
+The opponent must recognize and respond to multiple possible follow-ups.
+
+==================================================
+16. DEMON RAID FOLLOW-UPS
+==================================================
+
+--------------------------------------------------
+FOLLOW-UP 01 — DEMON PALM
+--------------------------------------------------
+
+Input: A during Demon Raid.
+
+He interrupts the somersault with a downward palm strike.
+
+PROPERTIES:
+
+- Alters aerial momentum.
+- Hits overhead.
+- Strong jump-in potential.
+- Effective against certain anti-air timings.
+- Can produce advantageous pressure when properly spaced.
+- Can be Shielded.
+
+--------------------------------------------------
+FOLLOW-UP 02 — DEMON DIVE
+--------------------------------------------------
+
+Input: B during Demon Raid.
+
+He rapidly descends with an extended diving kick.
+
+PROPERTIES:
+
+- Changes descent speed.
+- Hits overhead.
+- Variable block advantage based on contact height.
+- Can initiate grounded combos on clean contact.
+- Punishable when poorly spaced.
+
+--------------------------------------------------
+FOLLOW-UP 03 — DEMON CLEAVER
+--------------------------------------------------
+
+Input: C during Demon Raid.
+
+He delivers a powerful downward energy-enhanced strike.
+
+PROPERTIES:
+
+- Slowest aerial follow-up.
+- High damage.
+- Strong counter-hit reward.
+- Can ground bounce on qualifying hit.
+- Significant landing recovery when missed.
+
+This is an additional hybrid-system variation.
+
+--------------------------------------------------
+FOLLOW-UP 04 — DEMON SWEEP
+--------------------------------------------------
+
+Input: E during Demon Raid.
+
+He completes his somersault and immediately attacks the opponent's legs upon landing.
+
+PROPERTIES:
+
+- Hits low.
+- Must be blocked crouching.
+- Causes knockdown.
+- Creates a high/low mix-up against aerial follow-ups.
+- Punishable if blocked.
+- Vulnerable to correctly timed interruption.
+
+--------------------------------------------------
+FOLLOW-UP 05 — DEMON THROW
+--------------------------------------------------
+
+Input: B+C during Demon Raid.
+
+He descends onto the opponent, captures them, rotates their body, and throws them toward the ground.
+
+PROPERTIES:
+
+- Command grab.
+- Unblockable against eligible grounded opponents.
+- Cannot be conventionally throw-teched.
+- Avoidable through jumping, backdashing, or interruption.
+- Cannot grab opponents in protected hitstun or blockstun.
+- Moderate damage.
+- Significant recovery on whiff.
+
+--------------------------------------------------
+FOLLOW-UP 06 — EMPTY DEMON RAID
+--------------------------------------------------
+
+Input: No follow-up.
+
+He completes his leap and lands without attacking.
+
+PROPERTIES:
+
+- Allows landing into conventional offense after recovery.
+- Can bait defensive reversals.
+- Can create ambiguous positioning.
+- Cannot instantly block during designated landing recovery.
+- No attack hitbox.
+
+--------------------------------------------------
+FOLLOW-UP 07 — AERIAL DARK SURGE
+--------------------------------------------------
+
+Input: 236A, 236B, or 236C during Demon Raid.
+
+He interrupts the somersault and releases an airborne energy projectile.
+
+PROPERTIES:
+
+- Alters expected trajectory.
+- Creates additional pressure.
+- Consumes his available airborne projectile usage.
+- Requires enough height.
+- Cannot be repeatedly canceled back into Demon Raid.
+
+This is an adaptation for our hybrid combat system.
+
+==================================================
+17. TELEPORTATION SPECIALS
+==================================================
+
+--------------------------------------------------
+SPECIAL 10 — ASHEN MIGRATION
+--------------------------------------------------
+
+Inputs:
+
+22A = Forward short teleport
+22B = Forward long teleport
+22C = Backward teleport
+
+Type: Supernatural Movement
+Meter cost: None
+
+ANIMATION:
+
+He lowers his stance and glides across the battlefield while surrounded by dark supernatural energy.
+
+His body briefly becomes semi-transparent.
+
+Several distorted afterimages remain behind him.
+
+SHORT FORWARD VERSION:
+
+- Travels a short fixed distance.
+- Useful for repositioning.
+- Can pass through a nearby opponent.
+
+LONG FORWARD VERSION:
+
+- Travels considerably farther.
+- Can pass through appropriately positioned opponents.
+- Useful for changing sides.
+
+BACKWARD VERSION:
+
+- Rapid retreat.
+- Useful for escaping predictable projectile pressure.
+- Cannot move beyond stage boundaries.
+
+PROPERTIES:
+
+- Brief strike and projectile invulnerability during designated movement frames.
+- Vulnerable during designated startup and recovery frames.
+- Predictable travel distances.
+- No unrestricted attack cancellation.
+- Cannot be repeatedly chained indefinitely.
+
+PURPOSE:
+
+Creates repositioning opportunities and forces opponents to account for his ability to change sides.
+
+--------------------------------------------------
+SPECIAL 11 — OBSCURE DEATH
+--------------------------------------------------
+
+Input: B+C during forward Ashen Migration.
+
+Type: Teleport Command Grab
+Meter cost: None
+
+ANIMATION:
+
+He interrupts his forward teleport, suddenly becomes fully visible, and captures the opponent by the head.
+
+He drives them into the ground with a violent burst of supernatural energy.
+
+PROPERTIES:
+
+- Unblockable.
+- Targets grounded opponents.
+- Cannot grab airborne opponents.
+- Cannot grab opponents during protected hitstun or blockstun.
+- Cannot be conventionally throw-teched.
+- Moderate-to-high damage.
+- Limited activation window.
+- Significant recovery on whiff.
+- Teleport invulnerability expires before the grab becomes active.
+
+Suggested raw damage: 17-21% of average health.
+
+PURPOSE:
+
+Punishes opponents who remain stationary and defensive against his teleportation.
+
+This attack should be threatening while retaining clear counterplay.
+
+==================================================
+18. EX SPECIAL MOVES
+==================================================
+
+All standard EX special attacks cost 25% of the universal super meter.
+
+--------------------------------------------------
+EX 01 — EX DARK SURGE
+--------------------------------------------------
+
+Input: 236A+C
+Cost: 25% meter
+
+An enhanced multi-hit grounded energy projectile.
+
+PROPERTIES:
+
+- Fast activation.
+- Multiple hits.
+- Increased projectile durability.
+- Increased damage.
+- Improved knockdown.
+- Strong corner pressure.
+- Can extend selected combos.
+
+--------------------------------------------------
+EX 02 — EX AERIAL DARK SURGE
+--------------------------------------------------
+
+Input: j.236A+C
+Cost: 25% meter
+
+He rapidly releases two airborne energy projectiles.
+
+PROPERTIES:
+
+- Two separate projectiles.
+- Different diagonal trajectories.
+- Increased screen coverage.
+- Alters his aerial momentum.
+- Strong approach potential.
+- Meaningful landing recovery.
+- Consumes aerial projectile availability.
+
+--------------------------------------------------
+EX 03 — EX ASCENDING DRAGON
+--------------------------------------------------
+
+Input: 623A+C
+Cost: 25% meter
+
+An explosive multi-hit rising uppercut.
+
+PROPERTIES:
+
+- Full invulnerability during designated startup frames.
+- Multiple hits.
+- High damage.
+- Excellent vertical coverage.
+- Reliable defensive reversal.
+- Extremely punishable on block or whiff.
+- Restricted Roman Cancel availability on defensive use.
+
+PURPOSE:
+
+His primary meter-dependent defensive reversal.
+
+--------------------------------------------------
+EX 04 — EX HURRICANE DEMON KICK
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% meter
+
+An enhanced spinning kick surrounded by violent supernatural energy.
+
+PROPERTIES:
+
+- Multiple rapid hits.
+- Increased travel speed.
+- Increased damage.
+- Strong corner carry.
+- Launches opponents.
+- Enables additional juggle opportunities.
+- Vulnerable to correctly timed counters.
+
+--------------------------------------------------
+EX 05 — EX AERIAL HURRICANE
+--------------------------------------------------
+
+Input: j.214A+C
+Cost: 25% meter
+
+An enhanced airborne spinning kick.
+
+PROPERTIES:
+
+- Multiple hits.
+- Increased aerial travel.
+- Strong aerial combo extension.
+- Improved corner carry.
+- Can alter landing position.
+- Does not restore ordinary air actions.
+
+--------------------------------------------------
+EX 06 — EX ADAMANT FLAME
+--------------------------------------------------
+
+Input: 41236A+C
+Cost: 25% meter
+
+A powerful advancing palm strike surrounded by crimson flames.
+
+PROPERTIES:
+
+- Faster startup.
+- Increased forward movement.
+- Increased damage.
+- Improved block pressure.
+- Wall bounce on qualifying hit.
+- Allows enhanced Second Impact follow-up.
+- Strong combo extension.
+
+--------------------------------------------------
+EX 07 — EX DEMON RAID
+--------------------------------------------------
+
+Input: 421A+C
+Cost: 25% meter
+
+An enhanced supernatural somersault.
+
+PROPERTIES:
+
+- Faster initial movement.
+- Greater trajectory control.
+- Improved follow-up timing.
+- Brief projectile invulnerability.
+- Enhanced follow-up damage.
+- Can access all standard Demon Raid follow-ups.
+
+EXCLUSIVE FOLLOW-UP:
+
+Input: E+A during EX Demon Raid.
+
+He abruptly changes his trajectory and descends behind the opponent using supernatural movement.
+
+This follow-up has no automatic attack.
+
+It creates a repositioning opportunity with visible movement effects and landing recovery.
+
+--------------------------------------------------
+EX 08 — EX ASHEN MIGRATION
+--------------------------------------------------
+
+Input: 22A+C
+Cost: 25% meter
+
+An enhanced teleport.
+
+PROPERTIES:
+
+- Faster travel.
+- Improved invulnerability.
+- Reduced recovery.
+- Can pass through opponents.
+- Can access the teleport command grab during its designated window.
+- Cannot provide a guaranteed command grab.
+- Has visible arrival effects.
+
+==================================================
+19. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — ANNIHILATING DARK SURGE
+--------------------------------------------------
+
+Input: 236236A
+Cost: 50% meter
+
+Type: Enhanced Ground Projectile Super
+
+ANIMATION:
+
+He draws both hands toward his waist.
+
+The screen darkens.
+
+A gigantic sphere of concentrated violet and crimson energy forms between his palms.
+
+The surrounding air distorts.
+
+His prayer beads rise slightly as supernatural energy erupts around him.
+
+He thrusts both palms forward and releases an enormous multi-hit energy projectile.
+
+PROPERTIES:
+
+- Extremely fast projectile travel.
+- Multiple hits.
+- High projectile durability.
+- Significant damage.
+- Strong corner carry.
+- Can punish distant attacks.
+- Can be used as a combo ender.
+- Can be blocked.
+- Cannot be freely repeated without meter.
+
+Suggested raw damage: 25-30% of average health.
+
+--------------------------------------------------
+SUPER 02 — HEAVENLY DARK SURGE
+--------------------------------------------------
+
+Input: j.236236A
+Cost: 50% meter
+
+Type: Airborne Projectile Super
+
+ANIMATION:
+
+While airborne, he raises both hands and gathers an enormous mass of supernatural energy.
+
+He releases multiple concentrated energy spheres diagonally downward.
+
+The projectiles explode violently upon contact with the ground or opponent.
+
+PROPERTIES:
+
+- Large diagonal coverage.
+- Multiple hits.
+- High damage.
+- Strong aerial combo ender.
+- Temporarily alters airborne momentum.
+- Can punish grounded commitments.
+- Significant landing recovery if avoided.
+
+Suggested raw damage: 26-32% of average health.
+
+--------------------------------------------------
+SUPER 03 — EMPYREAN'S END
+--------------------------------------------------
+
+Input: 214214B
+Cost: 50% meter
+
+Type: Close-Range Explosive Energy Super
+
+ANIMATION:
+
+He plants his feet and concentrates an overwhelming amount of supernatural energy into one fist.
+
+He strikes forward, releasing a massive eruption of crimson and violet energy.
+
+The explosive force launches the opponent upward and backward.
+
+PROPERTIES:
+
+- Fast activation.
+- Multiple hits.
+- Powerful close-range punishment.
+- Strong vertical knockback.
+- Wall bounce or ground bounce where eligible.
+- Can enable advanced combo extensions.
+- Significant recovery when avoided.
+
+OPTIONAL HOLD VERSION:
+
+Input: 214214[B]
+
+Holding B briefly increases the energy concentration and modifies the launch trajectory.
+
+This hold mechanic is an additional hybrid-system adaptation.
+
+Suggested raw damage: 28-35% of average health.
+
+--------------------------------------------------
+SUPER 04 — SIP OF CALAMITY
+--------------------------------------------------
+
+Input: 236236C
+Cost: 75% meter
+
+Type: Cinematic Martial Arts Super
+
+ANIMATION:
+
+He assumes a low stance.
+
+Dark energy begins leaking from his body.
+
+His eyes illuminate intensely.
+
+He suddenly advances and delivers a devastating close-range strike.
+
+If the initial attack connects, initiate the cinematic sequence.
+
+CINEMATIC SEQUENCE:
+
+He delivers a series of concentrated martial arts strikes.
+
+Each impact produces a violent burst of supernatural energy.
+
+He launches the opponent upward before rapidly closing the distance again.
+
+The camera follows his movement as he delivers an overwhelming final blow enhanced by concentrated destructive energy.
+
+The opponent crashes into the ground.
+
+He slowly returns to his fighting stance while supernatural smoke rises around him.
+
+PROPERTIES:
+
+- High damage.
+- Cinematic activation on successful contact.
+- Blockable initial attack.
+- Invulnerable startup during designated frames.
+- Can be used as a combo ender.
+- Strong wall damage.
+- Significant recovery on failure.
+- Cannot be Roman Canceled after cinematic commitment.
+
+Suggested raw damage: 38-43% of average health.
+
+LOW-HEALTH VARIATION:
+
+When the character has 25% health or less, enhance the final cinematic sequence.
+
+Add:
+
+- More intense supernatural effects.
+- Additional cinematic camera movement.
+- Slightly increased damage.
+- A more devastating final impact.
+
+Avoid stacking this bonus with unrelated damage multipliers.
+
+==================================================
+20. SECRET ULTIMATE ATTACK
+==================================================
+
+--------------------------------------------------
+ULTIMATE — RAGING DEMON
+--------------------------------------------------
+
+Primary input:
+
+A > A > 6 > 4A > C
+
+Accessible alternate input:
+
+A > A > 6+B > C
+
+Optional accessibility motion:
+
+6321463214E
+
+Cost: 100% super meter
+
+Activation requirement:
+
+Character must possess 25% remaining health or less.
+
+Type: Cinematic Ground Command Grab
+
+This is his most iconic and devastating technique.
+
+The attack should feel mysterious, terrifying, and extraordinarily powerful.
+
+STARTUP ANIMATION:
+
+He lowers his stance.
+
+His entire body becomes surrounded by supernatural darkness.
+
+His eyes glow bright crimson.
+
+The screen briefly darkens.
+
+He begins gliding rapidly toward the opponent while leaving several dark afterimages.
+
+If he reaches a throwable grounded opponent during the active capture window, initiate the cinematic sequence.
+
+CINEMATIC SEQUENCE:
+
+He captures the opponent.
+
+The battlefield becomes completely black.
+
+Both fighters disappear into darkness.
+
+A rapid succession of violently illuminated impact flashes appears across the screen.
+
+Each flash briefly reveals silhouettes of devastating martial arts strikes.
+
+The number and rhythm of impacts intensify.
+
+The final impact produces a tremendous burst of red and white light.
+
+The battlefield gradually returns.
+
+The opponent lies defeated or heavily damaged on the ground.
+
+The attacking character stands with his back toward the camera.
+
+A large glowing crimson supernatural symbol appears across his back.
+
+Use an original emblem representing destruction, transcendence, or ultimate martial mastery.
+
+Dark smoke and supernatural energy slowly dissipate.
+
+PROPERTIES:
+
+- Unblockable.
+- Targets grounded opponents.
+- Cannot be conventionally throw-teched.
+- Cannot capture ordinary airborne opponents.
+- Extremely high damage.
+- Forward movement before capture.
+- Brief designated startup protection.
+- Vulnerable to correctly timed jumping.
+- Cannot capture opponents during ordinary blockstun.
+- Can connect during explicitly configured cinematic combo states.
+- Cannot be Roman Canceled after commitment.
+- Highly punishable when avoided.
+
+Suggested raw damage: 48-55% of average health.
+
+INPUT IMPLEMENTATION:
+
+This is a sequential-button technique.
+
+Do not require every input to occur on the same frame.
+
+Use a configurable input-history recognition window.
+
+Allow the initial light attacks to occur normally while preserving their input history.
+
+When the complete valid sequence is recognized, cancel eligible normal startup or recovery frames into the ultimate.
+
+The parser must distinguish this technique from:
+
+- Ordinary jab chains.
+- Forward medium attacks.
+- Light kicks.
+- Normal throws.
+- EX special inputs.
+- Roman Cancels.
+
+Do not accidentally activate the ultimate through ordinary movement and pressure.
+
+Display the correct sequential command in the training mode command list.
+
+==================================================
+21. SECRET CHARACTER MECHANIC
+==================================================
+
+--------------------------------------------------
+HIDDEN TECHNIQUE — FORBIDDEN AWAKENING
+--------------------------------------------------
+
+This is an optional character-specific Easter egg inspired by the character's hidden martial arts techniques.
+
+Input:
+
+Hold 2+E+D for 60 frames while standing at neutral, then maintain the meditation animation.
+
+This input must be recognized as an explicit character-specific taunt command.
+
+It must not activate during ordinary crouching Shield or Dust usage.
+
+ANIMATION:
+
+He sits cross-legged on the ground.
+
+He produces a small rice ball and slowly consumes it.
+
+He remains completely vulnerable during the extended meditation sequence.
+
+After completing the animation, he rises as an enormous dark aura erupts around his body.
+
+Suggested total duration: 1,200-1,800 frames.
+
+Approximately 20-30 seconds at 60 FPS.
+
+RULES:
+
+- Can only be completed once per round.
+- Opponent can interrupt the animation.
+- Taking damage cancels the awakening.
+- Cannot activate during hitstun or blockstun.
+- Cannot automatically activate from low health.
+- Must require a deliberate player decision.
+- Does not restore health.
+- Can be disabled in competitive rulesets.
+
+SUCCESSFUL AWAKENING REWARDS:
+
+- Enhanced airborne projectile access.
+- Additional secret super attacks.
+- Intensified energy effects.
+- Unique stance and visual presentation.
+- Additional projectile charge properties.
+
+This should remain a difficult, entertaining hidden mechanic rather than a required part of ordinary match strategy.
+
+==================================================
+22. AWAKENED-ONLY TECHNIQUES
+==================================================
+
+--------------------------------------------------
+SECRET SPECIAL 01 — DOUBLE AERIAL DARK SURGE
+--------------------------------------------------
+
+Input: j.236C while awakened.
+
+Replaces the ordinary heavy airborne projectile with a two-projectile variation.
+
+PROPERTIES:
+
+- Two airborne projectiles.
+- Different descending trajectories.
+- Increased screen coverage.
+- Limited to one activation per airborne sequence.
+- Meaningful landing recovery.
+
+--------------------------------------------------
+SECRET SUPER 01 — HEAVEN-SHATTERING ERUPTION
+--------------------------------------------------
+
+Input: 222C
+Cost: 50% meter
+Requirement: Forbidden Awakening completed.
+
+Type: Ground Energy Eruption
+
+ANIMATION:
+
+He raises one fist toward the sky.
+
+A tremendous amount of supernatural energy gathers around his arm.
+
+He drives his fist into the ground.
+
+An enormous pillar of crimson and violet energy erupts around his body.
+
+The battlefield shakes as the attack reaches maximum intensity.
+
+PROPERTIES:
+
+- Large surrounding hitbox.
+- High vertical coverage.
+- Multiple hits.
+- High damage.
+- Strong anti-air capability.
+- Invulnerable during designated startup frames.
+- Extremely punishable when avoided.
+
+--------------------------------------------------
+SECRET SUPER 02 — WRATH OF THE HEAVENS
+--------------------------------------------------
+
+Input: 214214C
+Cost: 50% meter
+Requirement: Forbidden Awakening completed.
+
+Type: Advancing Energy Super
+
+ANIMATION:
+
+He advances with one arm raised.
+
+A gigantic mass of concentrated energy forms around his hand.
+
+He releases a devastating supernatural blast at close range.
+
+PROPERTIES:
+
+- Advancing startup.
+- High damage.
+- Strong knockback.
+- Significant wall damage.
+- Can be incorporated into designated combos.
+- Punishable when avoided.
+
+==================================================
+23. UNIQUE CHARACTER MECHANICS
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — DARK FIGHTING INSTINCT
+--------------------------------------------------
+
+The character's supernatural aura intensifies as his health decreases.
+
+HEALTH ABOVE 50%:
+
+- Standard visual appearance.
+- Normal energy effects.
+
+HEALTH BETWEEN 25% AND 50%:
+
+- Increased supernatural aura.
+- More pronounced crimson eyes.
+- Additional energy trails during heavy attacks.
+
+HEALTH AT OR BELOW 25%:
+
+- Intensified supernatural effects.
+- Enhanced cinematic super variation.
+- Access to Raging Demon when enough meter is available.
+- Additional idle animation intensity.
+
+This mechanic is primarily visual and unlock-based.
+
+Do not apply unrestricted automatic damage increases, armor, or regeneration.
+
+--------------------------------------------------
+MECHANIC 02 — VARIABLE PROJECTILE TIMING
+--------------------------------------------------
+
+Grounded projectiles can be charged.
+
+The player can manipulate:
+
+- Projectile speed.
+- Release timing.
+- Hit count.
+- Projectile durability.
+- Opponent defensive timing.
+
+Ensure charged projectile inputs are stored independently.
+
+Releasing a held attack button must trigger only its associated projectile.
+
+--------------------------------------------------
+MECHANIC 03 — AERIAL TRAJECTORY CONTROL
+--------------------------------------------------
+
+The character can manipulate his aerial movement through:
+
+- Air dash.
+- Double jump.
+- Aerial Dark Surge.
+- Aerial Hurricane Demon Kick.
+- Piercing Dive Kick.
+- Demon Raid follow-ups.
+- Airborne supers.
+
+Maintain separate per-airborne-sequence usage flags.
+
+Prevent infinite movement loops.
+
+A character should never be able to remain airborne indefinitely by repeatedly rotating between these abilities.
+
+--------------------------------------------------
+MECHANIC 04 — DEMON RAID BRANCHING
+--------------------------------------------------
+
+Demon Raid must use a dedicated aerial state.
+
+Required states:
+
+1. Startup.
+2. Ascending somersault.
+3. Apex.
+4. Descending somersault.
+5. Follow-up commitment.
+6. Landing recovery.
+7. Interrupted state.
+
+Each follow-up must have its own valid activation window.
+
+The player must be able to select one appropriate follow-up per ordinary Demon Raid.
+
+Do not permit multiple simultaneous follow-ups.
+
+--------------------------------------------------
+MECHANIC 05 — TELEPORT COMMAND GRAB
+--------------------------------------------------
+
+Forward teleport possesses a designated command-grab follow-up window.
+
+During this window, B+C must activate Obscure Death instead of the universal throw.
+
+Outside the valid window:
+
+- B+C remains the universal throw when actionable.
+- It cannot cancel teleport recovery unless explicitly permitted.
+- Failed inputs must not create unintended automatic grabs.
+
+==================================================
+24. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+This character possesses extensive Reverse Beat access inspired by MBAACC.
+
+Eligible normal attack chains include:
+
+5A > c.B > 5C
+2A > 2B > 2C
+1A > 2A > 2B
+3B > 5C
+5C > 2B
+c.B > 5A
+2B > 1A
+5C > 2A
+4B > 2C
+
+Apply appropriate Reverse Beat damage penalties.
+
+Preserve normal attack commitment by restricting repeated use of the same normal during one chain.
+
+SPECIAL-CANCELABLE NORMALS:
+
+5A
+4A
+c.B
+5C
+2A
+2B
+3B
+2C
+6A
+6C
+3C
+
+CONDITIONAL SPECIAL CANCELS:
+
+f.B
+4B
+6E
+2E
+4C
+6B
+
+JUMP-CANCELABLE NORMALS:
+
+2C on hit
+3C on hit
+Selected 4B hits
+Selected airborne attacks
+
+RESTRICT NORMAL CANCELS FROM:
+
+- Fully charged Dust.
+- Committed command grabs.
+- Completed teleport movement.
+- Fully committed heavy axe kicks.
+- Invincible reversal recovery.
+- Cinematic supers.
+- Ultimate attack.
+
+Allow combo creativity while preserving meaningful risk.
+
+==================================================
+25. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allow Roman Cancels to:
+
+- Extend spinning kick combos.
+- Convert grounded projectile hits.
+- Modify airborne projectile pressure.
+- Extend launcher combos.
+- Cancel eligible special recovery.
+- Create new Demon Raid pressure sequences.
+- Convert counter hits.
+
+Do not allow unrestricted Roman Cancel escape from failed invincible reversals or failed command grabs.
+
+SHIELD
+
+Input: D
+
+He raises one arm and concentrates supernatural energy around his forearm.
+
+A dark violet defensive barrier appears upon successful Shield.
+
+SHIELD COUNTER
+
+He delivers a rapid martial arts palm strike enhanced by crimson energy.
+
+BURST
+
+Input: A+D
+
+A violent eruption of supernatural energy surrounds his body and repels the opponent.
+
+FAULTLESS DEFENSE
+
+A concentrated violet aura surrounds his defensive stance.
+
+COUNTER-HIT EFFECTS
+
+Heavy counter hits should produce:
+
+- Dramatic impact slowdown.
+- Crimson energy bursts.
+- Distorted air.
+- Enhanced hitstop.
+- Powerful bass-heavy sound effects.
+
+WALL BREAK
+
+The following attacks should produce substantial wall damage:
+
+- 5C.
+- 4C.
+- 6C.
+- Heavy Ascending Dragon.
+- Heavy Hurricane Demon Kick.
+- Adamant Flame.
+- Second Impact.
+- EX Adamant Flame.
+- Cinematic supers.
+
+==================================================
+26. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended combo routes for our hybrid implementation.
+
+Test and tune their startup, hitstun, cancel windows, launch velocity, and recovery.
+
+Do not assume these routes are guaranteed until verified in-engine.
+
+BASIC LIGHT CONFIRM:
+
+5A > 5A > 2A > 623A
+
+BASIC LOW CONFIRM:
+
+1A > 2A > 2B > 214A > 623B
+
+BASIC MEDIUM CONFIRM:
+
+c.B > 2B > 236B
+
+CROUCHING MEDIUM KICK CONFIRM:
+
+3B > 236C
+
+BASIC HEAVY PUNISH:
+
+5C > 214A > 623C
+
+LAUNCHER COMBO:
+
+5A > c.B > 2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+JUMP-IN COMBO:
+
+j.C > 5C > 214A > 623C
+
+AERIAL COMBO:
+
+2C > Jump Cancel
+> j.A > j.B > j.C
+> Double Jump
+> j.B > j.C > j.214C
+
+OVERHEAD CONVERSION:
+
+CH 6B > c.B > 5C > 214A > 623B
+
+HEAVY PUNISH COMBO:
+
+6E > 5C > 214A > 623C
+
+CORNER COMBO:
+
+j.C > 5C > 41236C > 6C
+> Wall Bounce
+> 623C
+
+EX COMBO:
+
+c.B > 5C > 214A+C
+> 623C
+
+ROMAN CANCEL COMBO:
+
+5C > 214C
+> Red Roman Cancel
+> Forward Dash
+> 5C > 2C
+> Aerial Combo
+
+AERIAL PROJECTILE CONFIRM:
+
+j.236A+C
+> Land
+> Forward Dash
+> c.B > 5C > 214A > 623C
+
+DEMON RAID COMBO:
+
+421B > B
+> Land
+> c.B > 5C > 214A > 623C
+
+SUPER COMBO:
+
+5C > 214A > 623A
+> 236236A
+
+ADVANCED CORNER COMBO:
+
+5C > 41236A+C > 6C
+> Wall Bounce
+> 5C > 214A
+> 214214B
+> 623C
+
+CINEMATIC SUPER COMBO:
+
+j.C > 5C > 214A
+> 236236C
+
+ULTIMATE CONVERSION:
+
+Eligible heavy counter hit
+> Designated cinematic cancel state
+> Raging Demon
+
+Only allow the ultimate conversion from explicitly configured states.
+
+Do not allow ordinary command grabs to bypass hitstun protection.
+
+==================================================
+27. PRESSURE AND MIX-UP STRUCTURES
+==================================================
+
+--------------------------------------------------
+PRESSURE 01 — PROJECTILE APPROACH
+--------------------------------------------------
+
+236A
+> Forward Dash
+> c.B
+> 2B
+> 236B
+
+Advance behind the slow projectile and establish pressure.
+
+--------------------------------------------------
+PRESSURE 02 — FRAME TRAP
+--------------------------------------------------
+
+c.B
+> Delay
+> 5C
+
+Punish opponents attempting to interrupt after the medium attack.
+
+--------------------------------------------------
+PRESSURE 03 — LOW/OVERHEAD
+--------------------------------------------------
+
+c.B
+> 1A
+
+OR
+
+c.B
+> 6B
+
+Force the opponent to distinguish between low attacks and the advancing overhead.
+
+--------------------------------------------------
+PRESSURE 04 — TICK THROW
+--------------------------------------------------
+
+5A
+> Delay
+> Forward Throw
+
+--------------------------------------------------
+PRESSURE 05 — DEMON RAID MIX-UP
+--------------------------------------------------
+
+421B
+> A = Palm
+
+421B
+> B = Dive Kick
+
+421B
+> C = Heavy Cleaver
+
+421B
+> E = Low Sweep
+
+421B
+> B+C = Command Grab
+
+421B
+> No Input = Empty Landing
+
+The opponent must respond based on the selected follow-up.
+
+--------------------------------------------------
+PRESSURE 06 — AIR PROJECTILE APPROACH
+--------------------------------------------------
+
+Forward Jump
+> j.236A
+> Land
+> 3B or Throw
+
+--------------------------------------------------
+PRESSURE 07 — EMPTY JUMP LOW
+--------------------------------------------------
+
+Forward Jump
+> No Aerial Attack
+> 1A
+> 2B
+> Grounded Combo
+
+--------------------------------------------------
+PRESSURE 08 — TELEPORT GRAB
+--------------------------------------------------
+
+236A
+> 22A
+> B+C
+
+Use a grounded projectile to encourage defensive behavior before threatening the teleport command grab.
+
+Respect blockstun and throw protection.
+
+--------------------------------------------------
+PRESSURE 09 — TELEPORT CROSS-UP
+--------------------------------------------------
+
+22B
+> Reappear Behind Opponent
+> c.B or Throw
+
+--------------------------------------------------
+PRESSURE 10 — REVERSE BEAT RESET
+--------------------------------------------------
+
+5C
+> 2B
+> 5A
+> Delay
+> Throw or 5C
+
+--------------------------------------------------
+PRESSURE 11 — CORNER DOMINATION
+--------------------------------------------------
+
+2E Knockdown
+> Charged Dark Surge
+> Forward Dash
+> Demon Raid
+> Selected Follow-Up
+
+--------------------------------------------------
+PRESSURE 12 — ULTIMATE THREAT
+--------------------------------------------------
+
+When at low health with full meter:
+
+5A
+> 5A
+> Complete Raging Demon Input
+
+The opponent must decide whether to remain grounded, jump, interrupt, or retreat.
+
+==================================================
+28. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — CONTROL NEUTRAL
+
+Begin by controlling the battlefield with grounded projectiles and strong medium-range attacks.
+
+Primary tools:
+
+- Dark Surge.
+- Charged Dark Surge.
+- 3B.
+- f.B.
+- 5C.
+- 6A.
+- Ascending Dragon.
+
+PHASE 2 — IDENTIFY DEFENSIVE HABITS
+
+Observe how the opponent responds to projectiles.
+
+If they jump:
+
+- Ascending Dragon.
+- 6A.
+- 2C.
+
+If they remain grounded:
+
+- Charged Dark Surge.
+- Forward Dash.
+- 3B.
+- Adamant Flame.
+
+If they repeatedly Shield:
+
+- Throw.
+- Teleport command grab.
+- Empty Demon Raid.
+- Delayed attacks.
+
+PHASE 3 — ESTABLISH OFFENSE
+
+Once the opponent respects his grounded attacks, introduce:
+
+- Aerial Dark Surge.
+- Demon Raid.
+- Air Dash.
+- Piercing Dive Kick.
+- Teleport positioning.
+- Advancing heavy attacks.
+
+PHASE 4 — CREATE MIX-UPS
+
+Use the opponent's defensive habits against them.
+
+Blocking low:
+
+- Crushing Overhead.
+- Demon Palm.
+- Charged Dust.
+
+Blocking high:
+
+- Low Shin Kick.
+- Low Piercing Kick.
+- Demon Sweep.
+
+Attempting anti-air attacks:
+
+- Aerial Dark Surge.
+- Empty Demon Raid.
+- Delayed Dive Kick.
+
+Remaining stationary:
+
+- Universal Throw.
+- Obscure Death.
+- Demon Throw.
+
+Repeatedly attacking:
+
+- Frame traps.
+- Counter-hit heavy attacks.
+- Shield.
+- Metered reversal.
+
+PHASE 5 — CONVERT INTO DAMAGE
+
+Use successful offensive interactions to establish:
+
+- High-damage combos.
+- Corner carry.
+- Hard knockdowns.
+- Wall splats.
+- Super attack conversions.
+
+PHASE 6 — END THE ROUND
+
+At low health, the opponent must account for the possibility of his secret ultimate.
+
+The threat of the ultimate should influence the opponent's defensive behavior even when it is never actually performed.
+
+==================================================
+29. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST GRAPPLERS
+
+Use grounded projectiles, airborne projectiles, and movement to remain outside dangerous grabbing distance.
+
+Punish predictable armored approaches.
+
+Remain vulnerable to correct reads and high-damage command grabs.
+
+AGAINST ZONERS
+
+Use:
+
+- Charged Dark Surge.
+- EX Dark Surge.
+- Demon Raid.
+- Aerial Hurricane Demon Kick.
+- Teleportation.
+- Aerial projectile approaches.
+
+AGAINST SUMMONERS
+
+Use projectile durability, rapid movement, and airborne approaches to prevent the opponent from establishing excessive independent threats.
+
+AGAINST RUSHDOWN CHARACTERS
+
+Rely on:
+
+- Fast light attacks.
+- Shield.
+- Ascending Dragon.
+- Backdash.
+- Metered defensive reversals.
+
+His low health should make defensive mistakes particularly consequential.
+
+AGAINST AERIAL CHARACTERS
+
+Use:
+
+- Ascending Dragon.
+- 6A.
+- 2C.
+- Aerial Dark Surge.
+- Air Throw.
+- Heavenly Dark Surge.
+
+==================================================
+30. ANIMATION AND GAME FEEL
+==================================================
+
+IDLE ANIMATION
+
+- Low martial arts stance.
+- Slightly hunched shoulders.
+- Fists raised.
+- Slow and powerful breathing.
+- Mane moving subtly.
+- Prayer beads shifting naturally.
+- Occasional crimson eye illumination.
+- Small supernatural energy sparks.
+- Visible tension in his hands.
+
+WALKING ANIMATION
+
+- Controlled martial arts footwork.
+- Minimal unnecessary upper-body movement.
+- Bare feet maintaining contact with the ground.
+- Slight movement of prayer beads and clothing.
+- Intimidating forward posture.
+
+DASH ANIMATION
+
+- Explosive acceleration.
+- Strong forward lean.
+- Brief afterimages.
+- Dark energy trail.
+- Dust at his feet.
+- Hair and clothing reacting to acceleration.
+
+JUMP ANIMATION
+
+- Rapid knee compression.
+- Powerful takeoff.
+- Athletic airborne posture.
+- Controlled landing.
+- Visible movement of hair, fur, and prayer beads.
+
+NORMAL ATTACK ANIMATION
+
+His martial arts techniques should demonstrate:
+
+- Proper hip rotation.
+- Strong weight transfer.
+- Controlled recoil.
+- Clear anticipation.
+- Rapid acceleration.
+- Convincing follow-through.
+- Compact recovery.
+- Distinct impact poses.
+
+PROJECTILE ANIMATION
+
+- Hands gather energy.
+- Supernatural lighting illuminates his skin.
+- Energy sphere grows between his palms.
+- Clothing and hair react to energy buildup.
+- Sudden forward release.
+- Recoil through his shoulders.
+- Dissipating smoke and embers.
+
+UPPERCUT ANIMATION
+
+- Deep initial crouch.
+- Explosive rotation.
+- Vertical acceleration.
+- Raised fist.
+- Dark energy spiral.
+- Visible landing recovery.
+
+SPINNING KICK ANIMATION
+
+- Correct body rotation.
+- Extended striking leg.
+- Dynamic balance.
+- Hair, fur, and clothing following rotational momentum.
+- Circular energy trails.
+- Controlled landing.
+
+TELEPORT ANIMATION
+
+- Body lowers.
+- Dark supernatural energy expands.
+- Multiple afterimages appear.
+- Body glides rapidly.
+- Visible reformation at destination.
+- Clearly readable recovery.
+
+DAMAGE ANIMATION
+
+- Light attacks produce restrained reactions.
+- Heavy attacks visibly interrupt his martial arts posture.
+- Supernatural energy briefly destabilizes.
+- His hair and prayer beads react to the impact.
+- Low-health breathing becomes heavier.
+
+DEFEAT ANIMATION
+
+He initially attempts to remain standing.
+
+His supernatural aura begins dissipating.
+
+He drops to one knee.
+
+His prayer beads swing forward.
+
+He finally collapses as the remaining energy disappears.
+
+==================================================
+31. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield is initially filled with drifting dust.
+
+A dark silhouette approaches.
+
+The camera reveals his bare feet stepping onto the ground.
+
+His enormous prayer beads move as he walks.
+
+He stops, raises his head, and opens his glowing crimson eyes.
+
+He clenches one fist.
+
+A brief supernatural eruption disperses the surrounding dust.
+
+He assumes his fighting stance.
+
+VICTORY ANIMATION 01
+
+He turns away from his defeated opponent.
+
+He crosses his arms.
+
+His hair and prayer beads move in the wind.
+
+He delivers a short declaration regarding the pursuit of strength.
+
+VICTORY ANIMATION 02
+
+He remains standing with one fist extended.
+
+Dark energy slowly dissipates from his knuckles.
+
+He lowers his arm and walks away.
+
+VICTORY ANIMATION 03
+
+He sits cross-legged and begins meditating.
+
+His breathing gradually slows.
+
+The supernatural energy surrounding his body becomes completely still.
+
+SPECIAL ULTIMATE VICTORY
+
+If the opponent is defeated by Raging Demon:
+
+Retain the cinematic finishing pose.
+
+The character stands with his back toward the camera.
+
+The original glowing crimson emblem remains visible.
+
+Allow a brief period of silence before displaying the victory interface.
+
+==================================================
+32. SOUND DESIGN
+==================================================
+
+VOICE
+
+- Extremely deep.
+- Gravelly.
+- Commanding.
+- Controlled.
+- Intimidating.
+- Occasionally layered with supernatural distortion.
+
+NORMAL ATTACK SOUNDS
+
+- Heavy martial arts impacts.
+- Sharp air displacement.
+- Cloth movement.
+- Bare-foot movement.
+- Deep impact resonance.
+
+PROJECTILE SOUNDS
+
+- Low-frequency energy buildup.
+- Supernatural electrical crackling.
+- Violent energy release.
+- Sustained projectile resonance.
+- Explosive impact.
+
+TELEPORT SOUNDS
+
+- Distorted rushing air.
+- Low supernatural vibration.
+- Brief reverberating afterimage effects.
+
+SUPER ATTACK SOUNDS
+
+- Deep bass.
+- Rising supernatural resonance.
+- Distorted martial arts declarations.
+- Violent impact layers.
+- Brief dramatic silence before major impacts.
+
+ULTIMATE ATTACK SOUNDS
+
+- Sudden reduction in environmental audio.
+- Low supernatural rumbling.
+- Rapid successive martial arts impacts.
+- Increasing impact intensity.
+- Single overwhelming final impact.
+- Brief silence.
+- Gradual restoration of environmental sound.
+
+Use configurable hitstop, camera shake, and flashing-effect intensity for accessibility.
+
+==================================================
+33. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6               Forward Walk
+4               Backward Walk
+2               Crouch
+66              Forward Dash
+A+B             Forward Dash Shortcut
+44              Backdash
+4+A+B           Backdash Shortcut
+7/8/9           Jump
+27/28/29        Super Jump
+Air 7/8/9       Double Jump
+Air 66          Forward Air Dash
+Air 44          Backward Air Dash
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A              Swift Fist
+4A              Checking Kick
+c.B             Crushing Palm
+f.B             Horizontal Roundhouse
+5C              Destructive Straight
+6E              Demon Roundhouse
+5E              Heaven-Splitting Axe
+5[E]            Charged Heaven-Splitting Axe
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A              Crouching Jab
+1A              Low Shin Kick
+2B              Crushing Body Blow
+3B              Low Piercing Kick
+2C              Rising Demon Fist
+2E              Demon Sweep
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A              Ascending Palm
+6B              Crushing Overhead
+6C              Demon's Advance
+4B              Rising Axe Kick
+4C              Demon's Cleaver
+3C              Ascending Knee
+
+TARGET COMBOS
+--------------------------------------------------
+
+c.B > B         Twin Fangs
+5C > 6C         Demon's Wrath
+4B > 6E         Heaven and Earth
+6C > 4C         Broken Spirit
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A             Air Jab
+j.4A            Air Checking Kick
+j.B             Air Roundhouse
+j.6B            Air Straight
+j.C             Descending Hammer
+j.E             Demon's Heel
+j.2C            Piercing Dive Kick
+
+THROWS
+--------------------------------------------------
+
+6+B+C           Shoulder Breaker
+4+B+C           Reverse Demon Throw
+j.6+B+C         Forward Falling Judgment
+j.4+B+C         Backward Falling Judgment
+
+GROUNDED SPECIAL MOVES
+--------------------------------------------------
+
+236A            Light Dark Surge
+236B            Medium Dark Surge
+236C            Heavy Dark Surge
+
+236[A]          Charged Light Dark Surge
+236[B]          Charged Medium Dark Surge
+236[C]          Charged Heavy Dark Surge
+
+623A            Light Ascending Dragon
+623B            Medium Ascending Dragon
+623C            Heavy Ascending Dragon
+
+214A            Light Hurricane Demon Kick
+214B            Medium Hurricane Demon Kick
+214C            Heavy Hurricane Demon Kick
+
+41236A          Light Adamant Flame
+41236B          Medium Adamant Flame
+41236C          Heavy Adamant Flame
+6C during AF    Second Impact
+
+421A            Short Demon Raid
+421B            Medium Demon Raid
+421C            Long Demon Raid
+
+22A             Short Forward Ashen Migration
+22B             Long Forward Ashen Migration
+22C             Backward Ashen Migration
+
+B+C during
+Forward Teleport
+                Obscure Death
+
+AERIAL SPECIAL MOVES
+--------------------------------------------------
+
+j.236A          Steep Aerial Dark Surge
+j.236B          Medium Aerial Dark Surge
+j.236C          Shallow Aerial Dark Surge
+
+j.214A          Light Aerial Hurricane
+j.214B          Medium Aerial Hurricane
+j.214C          Heavy Aerial Hurricane
+
+DEMON RAID FOLLOW-UPS
+--------------------------------------------------
+
+A               Demon Palm
+B               Demon Dive
+C               Demon Cleaver
+E               Demon Sweep
+B+C             Demon Throw
+236A/B/C        Aerial Dark Surge
+No Input        Empty Demon Raid
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C          EX Dark Surge
+j.236A+C        EX Aerial Dark Surge
+623A+C          EX Ascending Dragon
+214A+C          EX Hurricane Demon Kick
+j.214A+C        EX Aerial Hurricane
+41236A+C        EX Adamant Flame
+421A+C          EX Demon Raid
+22A+C           EX Ashen Migration
+
+SUPER MOVES
+--------------------------------------------------
+
+236236A         Annihilating Dark Surge — 50%
+j.236236A       Heavenly Dark Surge — 50%
+214214B         Empyrean's End — 50%
+214214[B]       Charged Empyrean's End — 50%
+236236C         Sip of Calamity — 75%
+
+SECRET ULTIMATE — 100% METER
+--------------------------------------------------
+
+A > A > 6 > 4A > C
+                Raging Demon
+
+A > A > 6+B > C
+                Alternate Raging Demon
+
+6321463214E     Accessibility Input
+
+Requires 25% remaining health or less.
+
+HIDDEN AWAKENING
+--------------------------------------------------
+
+Hold 2+E+D      Forbidden Awakening
+
+AWAKENED-ONLY TECHNIQUES
+--------------------------------------------------
+
+j.236C          Double Aerial Dark Surge
+222C            Heaven-Shattering Eruption — 50%
+214214C         Wrath of the Heavens — 50%
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D               Shield
+2D              Low Shield
+j.D             Air Shield
+A+D             Burst
+A+B+C           Roman Cancel
+B+C             Throw
+
+==================================================
+34. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+This character contains numerous overlapping commands.
+
+Implement deterministic recognition and configurable input windows.
+
+Recommended priority:
+
+1. Legal universal defensive overrides.
+2. Completed Raging Demon sequence.
+3. Explicit Demon Raid follow-ups.
+4. Explicit teleport follow-ups.
+5. Explicit Adamant Flame follow-ups.
+6. Completed super motions.
+7. Completed EX special motions.
+8. Completed half-circle special motions.
+9. Dragon-punch motions.
+10. Quarter-circle motions.
+11. Double-down motions.
+12. Universal button combinations.
+13. Target combo continuations.
+14. Command normals.
+15. Proximity normals.
+16. Standard normals.
+
+INPUT CONFLICTS TO SOLVE
+
+41236A must activate Adamant Flame when the complete half-circle is intentional.
+
+236A must remain Dark Surge.
+
+623A must consistently activate Ascending Dragon.
+
+Walking forward into a projectile input must not accidentally cause an unwanted uppercut.
+
+Use explicit motion-age limits and appropriate forward-walk input correction.
+
+421A must activate Demon Raid.
+
+214A must activate Hurricane Demon Kick.
+
+22A must activate teleport.
+
+222C must activate the awakened secret super when eligible.
+
+The parser must distinguish triple-down input from a double-down teleport sequence before committing to the final attack button.
+
+B+C during Demon Raid must activate Demon Throw.
+
+B+C during forward teleport must activate Obscure Death.
+
+B+C during ordinary actionable gameplay must activate universal throw.
+
+A+B+C must remain Roman Cancel.
+
+A+C during a valid special motion must activate the corresponding EX technique.
+
+Holding a projectile button must not prevent unrelated legal inputs.
+
+The hidden awakening input must require deliberate activation.
+
+Do not consume meter until the parser commits to a valid action.
+
+Provide an input-history display for testing these interactions.
+
+==================================================
+35. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support:
+
+- Variable-strength projectiles.
+- Chargeable projectiles.
+- Multiple projectile durability values.
+- Aerial projectile trajectories.
+- Per-airborne-sequence ability restrictions.
+- Branching aerial special moves.
+- Multiple follow-ups from a single movement state.
+- Teleportation through opposing characters.
+- Teleport-specific command grabs.
+- Sequential-button super inputs.
+- Low-health conditional supers.
+- Secret awakening states.
+- Enhanced awakened moves.
+- Character-specific target combos.
+- Configurable cinematic activation.
+- Conditional super-cancel routes.
+- Custom projectile collision behavior.
+
+Character-specific data should remain modular.
+
+Do not hardcode unrelated characters around this character's unique requirements.
+
+==================================================
+36. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Inspect our existing project architecture, combat engine, animation system, character data, input parser, collision system, and resource management before implementing this character.
+
+Preserve all existing working functionality.
+
+Every attack must have properly configured:
+
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Ground bounce.
+- Wall bounce.
+- Wall damage.
+- Invulnerability.
+- Cancel windows.
+- Resource consumption.
+- Resource gain.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+- Counter-hit behavior.
+- Combo scaling.
+
+Use a consistent 60 FPS combat simulation unless our existing engine establishes another standard.
+
+Every attack must interact correctly with the underlying gameplay simulation.
+
+Avoid implementing moves as purely decorative visual animations.
+
+The character must be fully playable, selectable by either player, compatible with the existing roster, and functional in mirror matches.
+
+==================================================
+37. VALIDATION CHECKLIST
+==================================================
+
+Before considering this character complete, verify:
+
+- Every standing normal functions.
+- Every crouching normal functions.
+- Every command normal functions.
+- Every aerial normal functions.
+- Every target combo functions.
+- Every throw functions.
+- Every projectile strength functions.
+- Charged projectiles function correctly.
+- Aerial projectiles respect usage limits.
+- Every uppercut strength functions.
+- Every spinning kick strength functions.
+- Grounded and aerial spinning kicks remain distinct.
+- Adamant Flame follow-ups work.
+- Every Demon Raid variation works.
+- Every Demon Raid follow-up works.
+- Empty Demon Raid functions correctly.
+- Teleportation works in both directions.
+- Teleport command grabs work correctly.
+- Teleports cannot move beyond stage boundaries.
+- All EX special attacks consume the proper meter.
+- Every super attack functions.
+- Low-health cinematic variations activate correctly.
+- Raging Demon recognizes its sequential inputs.
+- Raging Demon respects health and meter requirements.
+- Raging Demon cannot capture ordinary airborne opponents.
+- The hidden awakening is interruptible.
+- Awakening rewards activate correctly.
+- Secret awakened attacks function.
+- Roman Cancel interactions work correctly.
+- Reverse Beat restrictions work correctly.
+- Shield interactions work correctly.
+- Burst interactions work correctly.
+- No infinite aerial movement exists.
+- No unintended infinite combos exist.
+- No unintended input conflicts exist.
+- The character functions while facing either direction.
+- Mirror matches function correctly.
+- The character interacts correctly with every existing fighter.
+- The command list matches the actual implementation.
+
+Accurately report any incomplete or unverified features.
+
+==================================================
+38. CORE BALANCE PHILOSOPHY
+==================================================
+
+This character should possess extraordinary offensive versatility while remaining extremely vulnerable to mistakes.
+
+PRESERVE HIS STRENGTHS:
+
+- Devastating damage.
+- Exceptional projectile control.
+- Powerful anti-air attacks.
+- Excellent grounded movement.
+- Powerful aerial movement.
+- Unpredictable aerial approaches.
+- Teleportation.
+- Command grabs.
+- Strong frame traps.
+- Exceptional corner pressure.
+- High combo versatility.
+- Powerful cinematic supers.
+- Dangerous low-health ultimate.
+
+PRESERVE HIS WEAKNESSES:
+
+- Extremely low health.
+- Punishable invincible reversals.
+- Vulnerable projectile recovery.
+- Predictable teleport destinations.
+- Interruptible Demon Raid approaches.
+- Punishable failed command grabs.
+- Significant execution requirements.
+- High consequences for incorrect decisions.
+
+Do not allow his versatile toolkit to eliminate the risks associated with individual attacks.
+
+Every powerful approach should possess a meaningful defensive answer.
+
+Every invincible reversal should carry significant consequences when predicted.
+
+Every projectile should have counterplay.
+
+Every command grab should have a legitimate escape option.
+
+==================================================
+39. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like they are controlling an extraordinarily powerful martial arts master who has sacrificed personal safety in pursuit of absolute offensive perfection.
+
+He should be capable of adapting to virtually every opponent.
+
+He should be able to transition seamlessly between:
+
+PROJECTILE CONTROL
+        ↓
+FOOTSIES AND WHIFF PUNISHMENT
+        ↓
+EXPLOSIVE APPROACH
+        ↓
+AGGRESSIVE PRESSURE
+        ↓
+AERIAL MIX-UPS
+        ↓
+COMMAND GRAB THREATS
+        ↓
+DEVASTATING COMBO CONVERSIONS
+        ↓
+KNOCKDOWN AND CORNER PRESSURE
+
+His extremely low health should constantly remind the player that every mistake matters.
+
+An inexperienced player should be able to enjoy his straightforward projectiles, uppercuts, and spinning kicks.
+
+An experienced player should be capable of creating extraordinarily complex offensive sequences through projectile timing, aerial movement, Demon Raid branching, teleportation, Reverse Beat, Roman Cancels, and advanced combo routing.
+
+His supernatural power should feel overwhelming.
+
+His martial arts should feel precise.
+
+His movement should feel explosive.
+
+His attacks should feel devastating.
+
+His defensive mistakes should feel consequential.
+
+His ultimate attack should be one of the most intimidating experiences in the entire game.
+
+Proceed with implementing this character into our existing fighting game using this specification.

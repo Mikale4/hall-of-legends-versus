@@ -1,0 +1,4151 @@
+I want you to implement a new cybernetic powerhouse character into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is an extraordinarily powerful martial artist, cybernetic warlord, and ambitious military strategist who possesses an enormous technologically enhanced mechanical gauntlet.
+
+His fighting style combines tremendous physical strength, explosive movement, charged attacks, environmental collisions, aerial mobility, defensive counterattacks, temporary overhealth, and devastating ground impacts.
+
+Despite his enormous size and physical strength, he is exceptionally mobile.
+
+He should be capable of rapidly traversing the battlefield, launching opponents into the air, driving them into stage boundaries, absorbing incoming attacks, and converting defensive interactions into explosive offensive opportunities.
+
+His gameplay revolves around momentum, resource management, movement commitment, and environmental awareness.
+
+He should feel like an extremely powerful offensive tank who becomes increasingly difficult to stop when he successfully maintains pressure.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: IRON_DOMINION
+
+Gender: Male
+Species: Cybernetically enhanced human
+Apparent Age: Middle-aged adult
+Height: Approximately 218 cm
+Build: Extremely muscular and physically imposing
+
+Primary Archetype: High-Mobility Bruiser
+Secondary Archetype: Offensive Tank
+Tertiary Archetype: Counterattack / Momentum Specialist
+
+Fighting Style:
+
+A combination of traditional martial arts, cybernetic power, explosive movement, charged physical attacks, airborne strikes, defensive absorption, and environmental impact techniques.
+
+Primary Strengths:
+
+- Exceptional burst movement.
+- Enormous individual attack damage.
+- Powerful charged attacks.
+- Strong wall-bounce potential.
+- Excellent corner carry.
+- High health.
+- Temporary overhealth generation.
+- Defensive damage absorption.
+- Empowered counterattacks.
+- Strong airborne approaches.
+- Powerful knockdown pressure.
+- Exceptional comeback potential.
+- Environmental interaction.
+- Highly creative movement-based combos.
+
+Primary Weaknesses:
+
+- Large hurtbox.
+- Predictable charged attack preparation.
+- Limited sustained projectile pressure.
+- Cooldown-dependent special moves.
+- Vulnerability to throws during defensive stances.
+- Considerable recovery on missed attacks.
+- Dependence on successful offensive interactions.
+- Reduced effectiveness when movement abilities are unavailable.
+- Difficulty against opponents who consistently evade his approaches.
+
+Difficulty: Intermediate to Advanced
+Skill Ceiling: Extremely High
+
+This character should combine the durability of a heavyweight fighter with the explosive mobility of an aggressive rushdown character.
+
+His gameplay should be centered around entering the opponent's space with overwhelming force, creating advantageous collisions, and maintaining momentum through successful offensive decisions.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+He possesses an enormous, highly muscular human physique.
+
+- Extremely broad shoulders.
+- Massive trapezius muscles.
+- Thick neck.
+- Large muscular chest.
+- Extremely defined abdominal muscles.
+- Powerful upper arms.
+- Thick forearms.
+- Large hands.
+- Massive thighs.
+- Strong lower legs.
+- Wide athletic stance.
+- Imposing upper-body silhouette.
+
+His proportions should emphasize explosive physical strength and athleticism.
+
+He should appear considerably larger than most ordinary characters while remaining more agile and less mechanically cumbersome than our super-heavyweight grappler.
+
+His body should communicate that he possesses tremendous natural strength even without his cybernetic enhancements.
+
+SKIN
+
+- Deep dark-brown skin.
+- Visible muscular definition.
+- Prominent veins during powerful movements.
+- Subtle battle scars.
+- Natural skin texture contrasted against metallic components.
+- Distinct scars across the upper body.
+
+FACIAL FEATURES
+
+- Bald head.
+- Strong masculine facial structure.
+- Broad angular jawline.
+- Pronounced cheekbones.
+- Heavy brow.
+- Deep-set eyes.
+- Broad nose.
+- Extremely confident expression.
+- Visible facial scars.
+- Mature appearance.
+- Controlled and intimidating facial expressions.
+
+His face should communicate authority, intelligence, discipline, and overwhelming confidence.
+
+He should rarely appear surprised or frightened.
+
+Even when injured, he maintains a composed and calculating demeanor.
+
+CYBERNETIC ENHANCEMENTS
+
+His body contains extensive cybernetic augmentation.
+
+These enhancements include:
+
+- Reinforced shoulder components.
+- Metallic chest attachments.
+- Cybernetic spinal reinforcement.
+- Mechanical abdominal components.
+- Artificial limbs or reinforced lower-body sections.
+- Segmented armor plating.
+- Glowing energy channels.
+- Mechanical joints.
+- Dark synthetic musculature.
+- Heavy metallic reinforcement around selected body parts.
+
+The cybernetic components should visually complement his natural musculature.
+
+His physical body remains immediately recognizable as that of a powerful human warrior.
+
+==================================================
+3. SIGNATURE MECHANICAL GAUNTLET
+==================================================
+
+The most recognizable element of his silhouette is an enormous asymmetrical mechanical gauntlet covering his right arm.
+
+The gauntlet is disproportionately larger than his ordinary arm.
+
+It extends from the shoulder through the entire forearm and hand.
+
+The gauntlet should possess:
+
+- Enormous articulated fingers.
+- Thick metallic knuckles.
+- Reinforced forearm plating.
+- Large mechanical shoulder integration.
+- Angular armor panels.
+- Gold-colored accents.
+- Dark metallic structures.
+- Red and orange illuminated components.
+- Decorative geometric patterns.
+- Visible energy-reactive surfaces.
+- Heavy industrial visual detailing.
+
+The gauntlet should appear extraordinarily heavy.
+
+However, the character moves it with complete confidence and surprising speed.
+
+The contrast between his natural left arm and enormous cybernetic right arm should define his fighting stance.
+
+GAUNTLET COLORATION
+
+Primary metal: Black and gunmetal gray.
+Secondary plating: Metallic gold.
+Energy channels: Red and orange.
+Empowered energy: Electric blue and white.
+Maximum charge effects: Bright white-orange.
+Decorative sections: Crimson and gold.
+
+GAUNTLET ANIMATION
+
+During charge animations:
+
+- Mechanical armor panels shift visually.
+- Illuminated sections increase in brightness.
+- Energy accumulates around the fist.
+- Electricity travels across the gauntlet.
+- Dust moves outward from the character's feet.
+- His posture lowers as energy intensity increases.
+
+During empowered attacks:
+
+- Standard orange effects transition into electric blue.
+- Additional energy trails appear.
+- A brief supernatural-looking electrical aura surrounds his arm.
+- The impact produces stronger visual distortion.
+
+The gauntlet's functionality should be represented entirely through fictional fighting-game mechanics.
+
+==================================================
+4. CLOTHING AND ARMOR
+==================================================
+
+His outfit combines futuristic armor, martial arts clothing, and military-inspired ceremonial elements.
+
+UPPER BODY
+
+- Largely exposed muscular torso.
+- Reinforced metallic shoulder sections.
+- Dark straps.
+- Gold-colored armor attachments.
+- Cybernetic chest components.
+- Decorative red markings.
+
+LOWER BODY
+
+- Dark reinforced martial arts trousers.
+- Red or crimson fabric panels.
+- Heavy gold-colored belt.
+- Armored knee sections.
+- Cybernetic lower-leg components.
+- Reinforced black footwear.
+- Metallic ankle plating.
+
+ADDITIONAL DETAILS
+
+- Angular gold trim.
+- Decorative geometric patterns.
+- Red fabric accents.
+- Battle-worn armor surfaces.
+- Faint energy illumination during movement.
+- Armor scratches and surface damage.
+
+COLOR PALETTE
+
+Skin: Deep dark brown
+Primary armor: Gunmetal black
+Secondary armor: Metallic gold
+Fabric: Dark charcoal and crimson
+Mechanical components: Dark steel
+Normal energy: Orange and red
+Empowered energy: Electric blue
+Maximum power: Blue-white and gold
+
+==================================================
+5. PERSONALITY
+==================================================
+
+He is a highly intelligent, charismatic, ambitious, and ruthless military leader.
+
+He believes that conflict forces individuals and civilizations to become stronger.
+
+He views adversity as a necessary condition for evolution.
+
+His personality is:
+
+- Authoritative.
+- Calculating.
+- Disciplined.
+- Charismatic.
+- Ruthless.
+- Ambitious.
+- Philosophical.
+- Extremely confident.
+- Patient.
+- Manipulative.
+- Highly intelligent.
+- Strategically minded.
+
+He possesses extraordinary respect for strength, determination, and individuals capable of overcoming impossible circumstances.
+
+He despises complacency, weakness, and dependence.
+
+He rarely loses emotional control.
+
+His anger manifests through increasingly deliberate and forceful movements.
+
+He considers combat an opportunity to demonstrate the superiority of his ideology.
+
+He often speaks about:
+
+- Strength.
+- Conflict.
+- Evolution.
+- Leadership.
+- Ambition.
+- Adversity.
+- Human potential.
+- Survival.
+- Overcoming limitations.
+
+His dialogue should sound like that of a powerful political and military leader who possesses absolute confidence in his worldview.
+
+His voice should be extremely deep, commanding, resonant, and controlled.
+
+He should maintain a calm and authoritative tone even while delivering devastating physical attacks.
+
+==================================================
+6. GAMEPLAY IDENTITY
+==================================================
+
+This character is a high-mobility offensive tank.
+
+His gameplay revolves around aggressively entering the opponent's space through explosive movement and forcing them to respond to enormous physical attacks.
+
+He excels at:
+
+- Rapidly closing distance.
+- Charged attack pressure.
+- Launching opponents.
+- Wall collisions.
+- Ground bounces.
+- Airborne approaches.
+- Counterattacking.
+- Absorbing incoming attacks.
+- Generating temporary overhealth.
+- Escaping unfavorable positioning.
+- Maintaining offensive momentum.
+- Punishing predictable defensive decisions.
+
+Unlike a traditional heavyweight grappler, this character does not primarily rely on command grabs.
+
+His primary threat comes from the possibility of being struck by an enormous charged attack and launched across the battlefield.
+
+His movement is an essential part of his offense.
+
+He should be capable of:
+
+- Entering combat through an aerial slam.
+- Absorbing the opponent's attempted retaliation.
+- Empowering his mechanical gauntlet.
+- Repositioning through a charged movement attack.
+- Launching the opponent into a wall.
+- Continuing into a grounded or aerial combo.
+- Escaping before his opponent can retaliate.
+
+The player must decide when to engage, when to defend, when to spend movement resources, and when to retreat.
+
+==================================================
+7. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average fighter.
+
+Health: 115%
+Individual attack damage: 115%
+Combo damage potential: 120%
+Forward walk speed: 90%
+Backward walk speed: 80%
+Forward dash speed: 105%
+Backdash speed: 90%
+Jump startup: Slightly slower than average
+Air dash speed: 105%
+Air acceleration: Moderate
+Gravity: Slightly above average
+Forward dash: Enabled
+Backdash: Enabled
+Air dash: Enabled
+Double jump: Enabled
+Super jump: Enabled
+Wall jump: Disabled
+Throw range: Above average
+Physical attack range: Medium to long
+Projectile range: Short to medium
+Combo length: Short to medium
+Counter-hit damage: Very high
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  10/10
+Health:                   9/10
+Temporary durability:    10/10
+Attack speed:             6/10
+Movement speed:           8/10
+Burst mobility:          10/10
+Air mobility:             8/10
+Rushdown:                 9/10
+Projectile harassment:    5/10
+Defensive absorption:    10/10
+Anti-air capability:      8/10
+Corner pressure:         10/10
+Corner carry:            10/10
+Wall interaction:        10/10
+Combo versatility:        8/10
+Comeback potential:      10/10
+Execution difficulty:     8/10
+Skill ceiling:           10/10
+
+Avoid stacking global damage multipliers with independently configured move damage.
+
+He should possess extremely high potential damage while requiring meaningful commitment to achieve it.
+
+==================================================
+8. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Unique Energy Attack / Dust
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special
+RP = Rocket Punch
+ERP = Empowered Rocket Punch
+SS = Seismic Slam
+PB = Power Block
+RU = Rising Uppercut
+OH = Overhealth
+WB = Wall Bounce
+GB = Ground Bounce
+
+==================================================
+9. CHARACTER-SPECIFIC BUTTON ADAPTATION
+==================================================
+
+A BUTTON
+
+Quick punches, natural-arm attacks, compact martial arts strikes, and defensive checks.
+
+B BUTTON
+
+Kicks, medium punches, advancing attacks, and movement-oriented martial arts.
+
+C BUTTON
+
+Heavy mechanical gauntlet attacks, launchers, crushing punches, and charged techniques.
+
+D BUTTON
+
+Universal Shield and movement-specific defensive actions.
+
+E BUTTON
+
+Close-range supernatural energy bursts, Dust attacks, and sweeps.
+
+Suggested mapping:
+
+5A = Quick Jab
+5B = Forward Kick
+c.C = Close Gauntlet Strike
+f.C = Extended Gauntlet Strike
+5E = Kinetic Burst
+6E = Overhead Dust
+6[E] = Charged Dust
+2E = Sweep
+
+The E button provides access to a limited, independently regenerating short-range energy attack.
+
+This attack must complement his physical combat without transforming him into a conventional long-range zoner.
+
+==================================================
+10. MOVEMENT MECHANICS
+==================================================
+
+--------------------------------------------------
+FORWARD WALK — 6
+--------------------------------------------------
+
+A slow, confident, deliberate forward advance.
+
+His enormous gauntlet hangs slightly forward.
+
+His posture communicates complete confidence.
+
+--------------------------------------------------
+BACKWARD WALK — 4
+--------------------------------------------------
+
+A measured backward movement.
+
+He maintains a protective stance while repositioning.
+
+--------------------------------------------------
+CROUCH — 2
+--------------------------------------------------
+
+He lowers his center of gravity and positions his mechanical arm protectively in front of his body.
+
+--------------------------------------------------
+FORWARD DASH — 66 OR A+B
+--------------------------------------------------
+
+A powerful short-distance sprint.
+
+ANIMATION:
+
+He leans forward and rapidly advances.
+
+His enormous mechanical gauntlet is held slightly behind his body.
+
+Dust appears underneath his feet.
+
+PROPERTIES:
+
+- Above-average acceleration.
+- Moderate sustained speed.
+- Can transition into grounded normals.
+- Can transition into jumping.
+- Can transition into designated special moves.
+
+--------------------------------------------------
+BACKDASH — 44 OR 4+A+B
+--------------------------------------------------
+
+A powerful backward evasive step.
+
+PROPERTIES:
+
+- Universal backdash invulnerability.
+- Moderate displacement.
+- Slightly longer recovery than lightweight fighters.
+
+--------------------------------------------------
+NORMAL JUMP — 7, 8, 9
+--------------------------------------------------
+
+A powerful jump using his tremendous lower-body strength.
+
+His takeoff produces a small dust effect.
+
+--------------------------------------------------
+SUPER JUMP — 27, 28, 29
+--------------------------------------------------
+
+An enhanced cybernetic leap.
+
+His gauntlet produces a brief burst of orange energy.
+
+Provides increased vertical and horizontal travel.
+
+--------------------------------------------------
+DOUBLE JUMP
+--------------------------------------------------
+
+Enabled once per ordinary airborne sequence.
+
+He uses a short burst of fictional cybernetic energy to redirect his aerial momentum.
+
+His double jump should be less flexible than that of dedicated aerial specialists.
+
+--------------------------------------------------
+AIR DASH
+--------------------------------------------------
+
+Enabled.
+
+A heavy airborne forward or backward burst.
+
+PROPERTIES:
+
+- Fast initial movement.
+- Short duration.
+- Greater recovery than a lightweight air dash.
+- Can transition into designated aerial normals.
+- Can establish Seismic Slam positioning.
+
+--------------------------------------------------
+AIR MOMENTUM PRESERVATION
+--------------------------------------------------
+
+This character possesses an advanced movement mechanic that preserves a configurable portion of momentum when transitioning between eligible abilities.
+
+Momentum may transfer between:
+
+- Forward dash and jump.
+- Rocket Punch movement and jump cancel.
+- Seismic Slam and aerial normals.
+- Rising Uppercut and aerial movement.
+- Selected Roman Cancel interactions.
+- Super Jump and airborne specials.
+
+Momentum preservation must use configurable caps.
+
+Prevent unlimited acceleration, infinite horizontal movement, and out-of-bounds travel.
+
+==================================================
+11. UNIQUE RESOURCE SYSTEM
+==================================================
+
+This character possesses three primary character-specific systems.
+
+1. Temporary Overhealth.
+2. Empowered Gauntlet Charge.
+3. Ability Recovery.
+
+Additionally, his basic ranged energy attack uses a small regenerating stock system.
+
+--------------------------------------------------
+RESOURCE 01 — TEMPORARY OVERHEALTH
+--------------------------------------------------
+
+Whenever the character successfully connects a qualifying physical ability against the opponent, he generates temporary additional health.
+
+This mechanic rewards successful offensive engagement.
+
+Maximum Overhealth:
+
+20% of his maximum base health.
+
+Starting Overhealth:
+
+0%.
+
+Suggested Overhealth generation:
+
+Standard Rocket Punch:
+3% maximum health.
+
+Fully Charged Rocket Punch:
+5% maximum health.
+
+Empowered Rocket Punch:
+7% maximum health.
+
+Seismic Slam:
+4% maximum health.
+
+Rising Uppercut:
+3% maximum health.
+
+EX ability:
+5% maximum health.
+
+Successful Meteor Strike:
+8% maximum health.
+
+Rules:
+
+- Overhealth is generated only from successful qualifying hits.
+- Blocked attacks do not generate ordinary Overhealth.
+- Whiffed attacks generate no Overhealth.
+- Individual multi-hit abilities award Overhealth only once per activation.
+- Normal punches and kicks do not generate Overhealth.
+- Basic energy projectiles do not generate Overhealth.
+- Overhealth cannot exceed its configured maximum.
+- Overhealth is depleted before ordinary health.
+- Overhealth cannot restore previously lost permanent health.
+- Overhealth gradually decays after a period without successful qualifying offense.
+
+Suggested decay delay:
+
+180 frames after the most recent qualifying hit.
+
+Suggested decay rate:
+
+2% maximum health per second.
+
+OVERHEALTH UI
+
+Display temporary Overhealth as a light-blue or cyan extension of his ordinary health bar.
+
+The temporary portion should remain visually distinct.
+
+When it decays, display a smooth shrinking effect.
+
+This mechanic should make him exceptionally durable during successful offense while preventing indefinite passive durability.
+
+--------------------------------------------------
+RESOURCE 02 — EMPOWERED GAUNTLET
+--------------------------------------------------
+
+Maximum charge: 100
+Starting charge: 0
+
+The character builds Gauntlet Charge by successfully absorbing qualifying incoming attacks during Power Block.
+
+Charging sources:
+
+- Eligible physical attacks.
+- Eligible magical projectiles.
+- Designated multi-hit attacks.
+- Qualifying heavy attacks.
+- Successful Perfect Power Block.
+
+When the gauge reaches 100:
+
+- The gauntlet becomes empowered.
+- The gauntlet's energy changes from orange to electric blue.
+- Rocket Punch becomes Empowered Rocket Punch.
+- A distinct confirmation sound plays.
+- The character receives visible electrical effects around his right arm.
+
+Empowerment persists until:
+
+- An empowered attack is committed.
+- A designated ability consumes the empowered state.
+- The round ends.
+
+Do not allow ordinary light attacks to accidentally consume the empowered state.
+
+The player should be able to decide when to spend it.
+
+--------------------------------------------------
+RESOURCE 03 — ABILITY RECOVERY
+--------------------------------------------------
+
+The character possesses individual recovery timers for selected signature abilities.
+
+Suggested starting timers:
+
+Rocket Punch:
+120 frames.
+
+Seismic Slam:
+180 frames.
+
+Power Block:
+180 frames.
+
+Rising Uppercut:
+150 frames.
+
+These are initial fighting-game balancing values.
+
+They may be adjusted through testing.
+
+Cooldowns should begin when the relevant ability becomes committed.
+
+Cooldowns should continue during ordinary movement, physical attacks, and eligible defensive states.
+
+Cooldowns must not allow the character to perform infinite movement sequences.
+
+His conventional normals should remain fully functional when these abilities are unavailable.
+
+--------------------------------------------------
+RESOURCE 04 — KINETIC ENERGY STOCKS
+--------------------------------------------------
+
+Maximum stocks: 4
+Starting stocks: 4
+
+The character's basic ranged energy attack consumes one stock per activation.
+
+Stocks recover automatically when the attack is not being used.
+
+Suggested recovery:
+
+One stock every 45 eligible simulation frames.
+
+Rules:
+
+- No manual resource recovery input is necessary.
+- Stocks cannot exceed four.
+- Each activation consumes exactly one stock.
+- Stocks cannot become negative.
+- Empty activations do not create attack hitboxes.
+- Resource recovery pauses briefly after each activation.
+
+Display four small gold energy indicators beneath the health bar or next to the gauntlet gauge.
+
+==================================================
+12. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — COMMANDING JAB
+--------------------------------------------------
+
+Input: A
+
+A quick straight punch using his smaller natural arm.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Short recovery.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 5 frames.
+
+PURPOSE:
+
+His primary conventional defensive check.
+
+--------------------------------------------------
+5B — DOMINATING KICK
+--------------------------------------------------
+
+Input: B
+
+A powerful standing forward kick.
+
+PROPERTIES:
+
+- Moderate horizontal reach.
+- Hits mid.
+- Useful for grounded neutral.
+- Can chain into heavy attacks.
+- Can chain into sweep.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 7-8 frames.
+
+--------------------------------------------------
+c.C — IRON AUTHORITY
+--------------------------------------------------
+
+Input: C while close.
+
+A devastating close-range mechanical gauntlet strike.
+
+ANIMATION:
+
+He rotates his torso and drives his enormous mechanical fist forward and slightly upward.
+
+PROPERTIES:
+
+- High damage.
+- Strong hitstun.
+- Advantageous on block.
+- Powerful combo starter.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Strong counter-hit reward.
+
+Suggested startup: 8-9 frames.
+
+PURPOSE:
+
+His primary close-range offensive starter.
+
+--------------------------------------------------
+f.C — EXTENDED DOMINION
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+A long-reaching horizontal mechanical strike.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- High damage.
+- Hits mid.
+- Strong counter-hit potential.
+- Special-cancelable.
+- Significant recovery when missed.
+- Excellent whiff punishment.
+
+PURPOSE:
+
+His principal mid-range heavy attack.
+
+--------------------------------------------------
+5E — KINETIC BURST
+--------------------------------------------------
+
+Input: E
+
+Cost: 1 Kinetic Energy Stock.
+
+ANIMATION:
+
+His smaller cybernetic hand produces a brief cluster of fictional golden energy particles.
+
+PROPERTIES:
+
+- Fast activation.
+- Short-to-medium effective range.
+- Low individual damage.
+- Multiple small game-energy impacts.
+- Strongest at close range.
+- Reduced effectiveness at distant spacing.
+- Useful for ending physical attack chains.
+- Can interrupt certain approaches.
+- Subject to automatic stock regeneration.
+
+PURPOSE:
+
+Allows him to supplement his physical offense with short-range ranged harassment.
+
+He should never overpower dedicated projectile characters at full screen through this technique.
+
+--------------------------------------------------
+6E — CRUSHING DESCENT
+--------------------------------------------------
+
+Input: Forward + E
+
+A heavy overhead mechanical attack.
+
+ANIMATION:
+
+He raises his gauntlet above his head and brings it downward.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Slow startup.
+- High damage.
+- Chargeable.
+- Strong guard pressure.
+
+--------------------------------------------------
+6[E] — CHARGED CRUSHING DESCENT
+--------------------------------------------------
+
+Input: Hold Forward + E.
+
+A fully charged overhead attack.
+
+PROPERTIES:
+
+- Overhead.
+- Launches the opponent.
+- Enables aerial pursuit.
+- High damage.
+- Significant startup.
+- Vulnerable to interruption.
+
+==================================================
+13. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — CROUCHING JAB
+--------------------------------------------------
+
+Input: Down + A
+
+A quick crouching punch.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Special-cancelable.
+- Reverse Beat enabled.
+- Effective against pressure gaps.
+
+--------------------------------------------------
+2B — LOW COMMAND
+--------------------------------------------------
+
+Input: Down + B
+
+A short crouching kick.
+
+PROPERTIES:
+
+- Hits low.
+- Must be blocked crouching.
+- Fast startup.
+- Can chain into 2E.
+- Useful for close-range confirms.
+- Special-cancelable.
+
+--------------------------------------------------
+2C — RISING TITAN
+--------------------------------------------------
+
+Input: Down + C
+
+A powerful upward mechanical strike.
+
+ANIMATION:
+
+He lowers his body before driving his massive gauntlet vertically upward.
+
+PROPERTIES:
+
+- Launches grounded opponents.
+- Excellent vertical coverage.
+- Strong anti-air capability.
+- High damage.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Strong counter-hit conversions.
+- Considerable recovery when missed.
+
+PURPOSE:
+
+His primary conventional launcher.
+
+--------------------------------------------------
+2E — EARTH SWEEP
+--------------------------------------------------
+
+Input: Down + E
+
+A powerful low sweeping kick.
+
+PROPERTIES:
+
+- Hits low.
+- Causes hard knockdown.
+- Strong horizontal reach.
+- Can transition into charged pressure.
+- Creates Seismic Slam setup opportunities.
+
+--------------------------------------------------
+3B — ADVANCING LOW STRIKE
+--------------------------------------------------
+
+Input: Down-forward + B
+
+An advancing low attack.
+
+PROPERTIES:
+
+- Hits low.
+- Moves forward.
+- Can catch opponents walking backward.
+- Can confirm into selected special moves.
+- Punishable when poorly spaced.
+
+==================================================
+14. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — SKY BREAKER
+--------------------------------------------------
+
+Input: Forward + A
+
+An upward physical strike.
+
+PROPERTIES:
+
+- Upper-body invulnerability during designated frames.
+- Standard universal anti-air.
+- Special-cancelable.
+- Can convert into Rising Uppercut.
+- Moderate damage.
+
+--------------------------------------------------
+6B — CONQUERING KNEE
+--------------------------------------------------
+
+Input: Forward + B
+
+A powerful advancing knee strike.
+
+PROPERTIES:
+
+- Moves forward.
+- Hits mid.
+- Can challenge selected low attacks.
+- Can chain into heavy normals.
+- Special-cancelable.
+- Strong pressure reset potential.
+
+--------------------------------------------------
+6C — OVERWHELMING FORCE
+--------------------------------------------------
+
+Input: Forward + C
+
+A heavily committed advancing gauntlet attack.
+
+ANIMATION:
+
+He drives his entire body forward behind the mechanical gauntlet.
+
+PROPERTIES:
+
+- High damage.
+- Excellent forward reach.
+- High counter-hit reward.
+- Causes wall bounce on qualifying counter hit.
+- Can be canceled into selected specials.
+- Significant recovery on whiff.
+
+--------------------------------------------------
+4B — RETALIATING ELBOW
+--------------------------------------------------
+
+Input: Back + B
+
+A compact backward-leaning elbow strike.
+
+PROPERTIES:
+
+- Short retreating movement.
+- Hits mid.
+- Useful for challenging predictable approaches.
+- Can be special-canceled.
+- Strong whiff-bait utility.
+
+--------------------------------------------------
+4C — BREAKER'S FIST
+--------------------------------------------------
+
+Input: Back + C
+
+A slow, exceptionally powerful mechanical punch.
+
+PROPERTIES:
+
+- Extremely high individual damage.
+- Guard crush on fully supported contact.
+- Strong counter-hit stagger.
+- Significant wall damage.
+- Long startup.
+- Long recovery.
+- Cannot freely Reverse Beat.
+
+--------------------------------------------------
+3C — GROUND FRACTURE
+--------------------------------------------------
+
+Input: Down-forward + C
+
+A downward gauntlet impact that produces a small localized ground-energy effect.
+
+PROPERTIES:
+
+- Hits mid.
+- Ground bounce on qualifying hit.
+- Strong combo extension.
+- Moderate horizontal coverage.
+- Can transition into Rising Uppercut.
+- Highly committed on whiff.
+
+==================================================
+15. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — AIR JAB
+--------------------------------------------------
+
+Input: A while airborne.
+
+A quick airborne punch.
+
+PROPERTIES:
+
+- Fast startup.
+- Air-to-air utility.
+- Can be repeated.
+- Chains into j.B and j.C.
+
+--------------------------------------------------
+j.B — AERIAL KNEE
+--------------------------------------------------
+
+Input: B while airborne.
+
+A powerful airborne knee strike.
+
+PROPERTIES:
+
+- Strong horizontal coverage.
+- Can function as a cross-up.
+- Useful for aerial combos.
+- Double-jump cancelable on hit.
+
+--------------------------------------------------
+j.C — FALLING GAUNTLET
+--------------------------------------------------
+
+Input: C while airborne.
+
+A powerful downward mechanical attack.
+
+PROPERTIES:
+
+- Excellent downward coverage.
+- High damage.
+- Strong jump-in.
+- Significant blockstun.
+- Can initiate grounded combos.
+- Strong counter-hit reward.
+
+--------------------------------------------------
+j.2C — WEIGHT OF THE WORLD
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+A descending mechanical strike.
+
+ANIMATION:
+
+He brings his enhanced arm downward while rapidly descending.
+
+PROPERTIES:
+
+- Changes downward momentum.
+- Hits overhead against grounded opponents.
+- Ground bounce on qualifying hit.
+- Significant damage.
+- Large landing recovery when missed.
+- Once per airborne sequence.
+
+--------------------------------------------------
+j.6C — SKY DOMINION
+--------------------------------------------------
+
+Input: Forward + C while airborne.
+
+A heavy horizontal gauntlet strike.
+
+PROPERTIES:
+
+- Strong horizontal knockback.
+- High damage.
+- Excellent aerial corner carry.
+- Wall bounce on qualifying hit.
+- Can transition into aerial movement specials.
+
+--------------------------------------------------
+j.E — AERIAL KINETIC BURST
+--------------------------------------------------
+
+Input: E while airborne.
+
+Cost: 1 Kinetic Energy Stock.
+
+A brief downward-diagonal energy projection.
+
+PROPERTIES:
+
+- Short-to-medium range.
+- Useful for aerial combo extensions.
+- Can establish landing pressure.
+- Slightly alters descent speed.
+- Limited to two uses per airborne sequence.
+
+==================================================
+16. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — ASSERTION
+--------------------------------------------------
+
+Input: 6+B+C
+
+He grabs the opponent with his mechanical hand, lifts them, and throws them forward.
+
+PROPERTIES:
+
+- Universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Strong corner positioning.
+- Above-average throw damage.
+
+--------------------------------------------------
+BACK THROW — OVERTHROW
+--------------------------------------------------
+
+Input: 4+B+C
+
+He captures the opponent, rotates his torso, and throws them behind himself.
+
+PROPERTIES:
+
+- Reverses positioning.
+- Causes knockdown.
+- Useful for escaping the corner.
+
+--------------------------------------------------
+AIR THROW — EARTHBOUND
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+He captures an airborne opponent and throws them downward.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Can function as an aerial combo ender.
+- Causes knockdown.
+- Creates charged attack setup opportunities.
+
+==================================================
+17. SIGNATURE SPECIAL — ROCKET PUNCH
+==================================================
+
+Inputs:
+
+236A = Short Rocket Punch.
+236B = Medium Rocket Punch.
+236C = Heavy Rocket Punch.
+
+All three versions can be held to increase their charge.
+
+236[A]
+236[B]
+236[C]
+
+Type: Chargeable Horizontal Movement Attack.
+
+Cost: Rocket Punch ability availability.
+
+This is his signature attack and the centerpiece of his entire fighting style.
+
+ANIMATION:
+
+He lowers his stance and pulls his enormous mechanical gauntlet backward.
+
+The illuminated sections of his gauntlet begin glowing.
+
+Orange energy gathers around his fist.
+
+His body leans forward.
+
+The surrounding environment reacts to the fictional energy buildup.
+
+Upon release, he rapidly propels himself horizontally across the battlefield.
+
+He delivers an enormous mechanical impact.
+
+If the opponent is launched into a stage boundary, a dramatic secondary collision occurs.
+
+--------------------------------------------------
+LIGHT VERSION — 236A
+--------------------------------------------------
+
+- Fastest initial activation.
+- Shortest travel distance.
+- Lower damage.
+- Useful for grounded combo extensions.
+- Reduced charge duration.
+- Lower whiff recovery.
+- Useful for short repositioning.
+
+--------------------------------------------------
+MEDIUM VERSION — 236B
+--------------------------------------------------
+
+- Balanced startup.
+- Moderate travel distance.
+- Strong damage.
+- Strong horizontal knockback.
+- Reliable corner carry.
+- Useful for conventional confirms.
+
+--------------------------------------------------
+HEAVY VERSION — 236C
+--------------------------------------------------
+
+- Longest travel distance.
+- Highest damage.
+- Strongest wall-collision potential.
+- Longest maximum charge duration.
+- Significant commitment.
+- Highest whiff recovery.
+
+--------------------------------------------------
+CHARGE SYSTEM
+--------------------------------------------------
+
+Suggested initial charge levels:
+
+LEVEL 1 — TAP
+
+Charge duration: 0-14 frames.
+
+- Short travel.
+- Moderate damage.
+- Standard knockback.
+- Limited wall collision reward.
+
+LEVEL 2 — PARTIAL CHARGE
+
+Charge duration: 15-34 frames.
+
+- Increased travel.
+- Increased damage.
+- Strong knockback.
+- Wall bounce on qualifying collision.
+
+LEVEL 3 — FULL CHARGE
+
+Charge duration: 35-60 frames.
+
+- Maximum travel.
+- Extremely high damage.
+- Maximum horizontal knockback.
+- Enhanced wall collision.
+- Strong impact effects.
+- High recovery if unsuccessful.
+
+The charge thresholds should be configurable by strength.
+
+Do not allow unlimited charge holding.
+
+Automatically release or transition into a limited maximum-charge state when the maximum duration expires.
+
+--------------------------------------------------
+GENERAL PROPERTIES
+--------------------------------------------------
+
+- Hits mid.
+- Can be blocked.
+- Can be Shielded.
+- Generates Overhealth on successful hit.
+- Causes horizontal displacement.
+- Can carry opponents toward the corner.
+- Can produce an additional wall-collision interaction.
+- Cannot automatically defeat every incoming attack.
+- No unrestricted charge armor.
+- Highly punishable when blocked at disadvantageous spacing.
+- Extremely punishable on whiff.
+
+--------------------------------------------------
+ROCKET PUNCH CANCEL
+--------------------------------------------------
+
+Input: D while charging.
+
+He immediately stops charging and returns toward his neutral stance.
+
+Properties:
+
+- Cancels the pending attack.
+- Allows movement feints.
+- Does not create an attack hitbox.
+- Applies a brief cancellation recovery.
+- Does not immediately activate universal Shield.
+- Applies a partial ability cooldown.
+- Does not consume Empowered Gauntlet unless forward attack commitment has already begun.
+
+PURPOSE:
+
+Allows advanced players to manipulate opponent expectations.
+
+==================================================
+18. EMPOWERED ROCKET PUNCH
+==================================================
+
+Input:
+
+236A, 236B, or 236C while the Gauntlet Gauge is full.
+
+Type: Enhanced Charged Movement Attack.
+
+ANIMATION:
+
+The mechanical gauntlet changes from orange illumination to intense electric blue.
+
+Blue-white electrical energy travels across his arm.
+
+The screen briefly distorts around the character.
+
+His forward movement produces a significantly brighter energy trail.
+
+Upon impact, an enormous blue electrical shockwave surrounds the opponent.
+
+ENHANCED PROPERTIES:
+
+- Increased travel distance.
+- Increased damage.
+- Increased wall-collision damage.
+- Improved horizontal collision coverage.
+- Additional hitstun.
+- Increased wall damage.
+- Stronger guard pressure.
+- Enhanced Overhealth generation.
+- Distinct sound effects.
+- Powerful wall-bounce conversions.
+
+WALL COLLISION:
+
+If the opponent collides with a valid stage boundary after an Empowered Rocket Punch:
+
+- Trigger enhanced impact effects.
+- Apply additional damage.
+- Apply a defined wall-stagger state.
+- Allow a limited follow-up combo.
+- Track wall scaling.
+- Prevent repeated unrestricted wall staggers.
+
+EMPOWERMENT CONSUMPTION:
+
+Consume the empowered state when the forward attack becomes committed.
+
+A missed or blocked empowered attack consumes empowerment.
+
+A properly canceled charge before commitment preserves empowerment.
+
+The player must carefully choose when to use the enhanced attack.
+
+==================================================
+19. SEISMIC SLAM
+==================================================
+
+Inputs:
+
+214A = Short Seismic Slam.
+214B = Medium Seismic Slam.
+214C = Long Seismic Slam.
+
+Airborne versions are available.
+
+Cost: Seismic Slam ability availability.
+
+Type: Arcing Movement and Area Attack.
+
+ANIMATION:
+
+He rapidly launches himself forward and upward using his cybernetic enhancements.
+
+His enormous gauntlet rises above his body.
+
+He reaches the apex of his movement before descending.
+
+He crashes into the battlefield with an enormous mechanical impact.
+
+A visible fictional energy wave expands across the floor.
+
+Dust, debris, and environmental energy appear around the impact location.
+
+--------------------------------------------------
+SHORT VERSION — 214A
+--------------------------------------------------
+
+- Short forward movement.
+- Lower jump arc.
+- Fast landing.
+- Useful for close-range pressure.
+- Lower recovery.
+- Moderate damage.
+
+--------------------------------------------------
+MEDIUM VERSION — 214B
+--------------------------------------------------
+
+- Balanced horizontal travel.
+- Moderate jump height.
+- Strong area coverage.
+- Good approach option.
+- Reliable combo extension.
+
+--------------------------------------------------
+LONG VERSION — 214C
+--------------------------------------------------
+
+- Maximum horizontal travel.
+- Highest jump trajectory.
+- Strongest ground-energy effect.
+- Excellent full-screen approach.
+- Significant landing commitment.
+- Vulnerable to prepared anti-air attacks.
+
+--------------------------------------------------
+AIRBORNE VERSIONS
+--------------------------------------------------
+
+j.214A = Immediate short descent.
+
+j.214B = Forward diagonal descent.
+
+j.214C = Extended forward aerial repositioning followed by descent.
+
+PROPERTIES:
+
+- Changes aerial momentum.
+- Generates Overhealth on successful hit.
+- Can cross over opponents at appropriate spacing.
+- Direct descending attack hits overhead.
+- Secondary ground-energy effect hits mid.
+- Does not force unavoidable simultaneous high/low blocking.
+- Can create ground bounce on qualifying hits.
+- Has visible landing recovery.
+
+--------------------------------------------------
+SEISMIC SLAM CANCEL
+--------------------------------------------------
+
+Input: D during the designated airborne travel window.
+
+Cancels the pending descending attack.
+
+The character retains a configurable portion of aerial movement.
+
+Allows transition into:
+
+- Aerial normal.
+- Air dash if available.
+- Double jump if available.
+- Aerial Rocket Punch where eligible.
+- Rising Uppercut where eligible.
+- Controlled landing.
+
+The ability enters cooldown after the leap becomes committed.
+
+This mechanic provides movement creativity without allowing infinite aerial traversal.
+
+==================================================
+20. RISING UPPERCUT
+==================================================
+
+Inputs:
+
+623A = Light Rising Uppercut.
+623B = Medium Rising Uppercut.
+623C = Heavy Rising Uppercut.
+
+Cost: Rising Uppercut ability availability.
+
+This ability is included to preserve the character's original aerial combo identity alongside his modern defensive mechanics.
+
+ANIMATION:
+
+He compresses his legs, lowers his enormous mechanical arm, and explosively launches upward.
+
+His gauntlet generates a rising trail of orange energy.
+
+When the attack connects, the opponent is launched into the air alongside him.
+
+--------------------------------------------------
+LIGHT VERSION — 623A
+--------------------------------------------------
+
+- Fast startup.
+- Low vertical travel.
+- Useful for short combos.
+- Lower recovery.
+- Excellent close-range anti-air.
+
+--------------------------------------------------
+MEDIUM VERSION — 623B
+--------------------------------------------------
+
+- Moderate vertical travel.
+- Strong anti-air capability.
+- Reliable aerial combo starter.
+- Upper-body protection during designated frames.
+
+--------------------------------------------------
+HEAVY VERSION — 623C
+--------------------------------------------------
+
+- Maximum vertical travel.
+- High damage.
+- Excellent launcher.
+- Strong counter-hit reward.
+- Significant recovery when missed.
+
+GENERAL PROPERTIES:
+
+- Launches grounded opponents.
+- Can capture incoming airborne opponents through ordinary hit detection.
+- Can transition into aerial normals.
+- Can transition into aerial Kinetic Burst.
+- Can transition into Seismic Slam.
+- Can generate Overhealth.
+- Does not grant unconditional full-body invulnerability.
+- Punishable on block or whiff.
+
+PURPOSE:
+
+Creates the ability to chain grounded offense into aerial offense and return to the ground through Seismic Slam.
+
+==================================================
+21. POWER BLOCK
+==================================================
+
+Input: 214D
+
+Hold D to maintain the stance.
+
+Cost: Power Block ability availability.
+
+Type: Temporary Defensive Absorption Stance.
+
+ANIMATION:
+
+He positions his enormous cybernetic gauntlet in front of his upper body.
+
+He lowers his center of gravity.
+
+A concentrated fictional energy barrier forms across his mechanical arm.
+
+As eligible incoming attacks connect, electrical energy accumulates around the gauntlet.
+
+The energy gradually transitions toward bright blue.
+
+PROPERTIES:
+
+- Temporarily reduces damage from eligible frontal attacks.
+- Builds Empowered Gauntlet Charge.
+- Can withstand selected multi-hit attacks.
+- Greatly restricted movement while active.
+- Cannot perform ordinary attacks during the stance.
+- Cannot block attacks originating behind him.
+- Cannot automatically counter command grabs.
+- Cannot negate explicitly unblockable attacks.
+- Has meaningful activation and recovery.
+- Independent cooldown from ordinary Shield.
+
+Suggested maximum duration:
+
+90 simulation frames.
+
+Approximately 1.5 seconds.
+
+Suggested damage reduction:
+
+70% against qualifying frontal damage.
+
+These are provisional fighting-game balance values.
+
+--------------------------------------------------
+GAUNTLET CHARGE GENERATION
+--------------------------------------------------
+
+Incoming qualifying attacks generate charge according to their configured attack class.
+
+Suggested starting values:
+
+Light attack: 12 charge.
+Medium attack: 25 charge.
+Heavy attack: 45 charge.
+Special attack: 40 charge.
+Heavy enhanced attack: 60 charge.
+Qualifying super interaction: Up to 100 charge.
+
+Multi-hit attacks apply reduced charge generation after the first interaction.
+
+Do not allow one repeatedly active hitbox to generate unlimited charge.
+
+Maximum charge remains 100.
+
+When maximum charge is reached:
+
+- Trigger the empowered visual effect.
+- Restore Rocket Punch availability.
+- Play a distinctive confirmation sound.
+- Allow designated Power Block follow-ups.
+- Retain empowerment until committed consumption.
+
+--------------------------------------------------
+PERFECT POWER BLOCK
+--------------------------------------------------
+
+A successful qualifying defensive interaction during the initial precision window grants additional benefits.
+
+Suggested precision window:
+
+5 frames.
+
+Rewards:
+
+- Increased charge generation.
+- Reduced stance recovery.
+- Stronger audiovisual feedback.
+- Access to a quicker legal counterattack transition.
+
+Perfect Power Block must remain distinct from ordinary universal Shield.
+
+--------------------------------------------------
+POWER BLOCK FOLLOW-UP — RETALIATION
+--------------------------------------------------
+
+Input: C after successful qualifying absorption.
+
+He transitions into a short powerful gauntlet strike.
+
+PROPERTIES:
+
+- Only available following successful absorption.
+- Moderate damage.
+- Strong opponent displacement.
+- Can confirm into Rocket Punch.
+- Does not automatically consume empowerment.
+- Cannot generate additional charge from itself.
+
+--------------------------------------------------
+POWER BLOCK FOLLOW-UP — CANCEL
+--------------------------------------------------
+
+Input: Release D.
+
+He exits the defensive stance.
+
+Applies configured recovery.
+
+Does not automatically activate ordinary Shield.
+
+==================================================
+22. ADDITIONAL SPECIAL MOVES
+==================================================
+
+The following attacks expand his fighting-game moveset while preserving his bruiser identity.
+
+--------------------------------------------------
+SPECIAL — KINETIC VOLLEY
+--------------------------------------------------
+
+Input: 236E
+
+Cost: 2 Kinetic Energy Stocks.
+
+He produces a concentrated short-range energy burst.
+
+PROPERTIES:
+
+- Multiple hits.
+- Strong close-range hitstun.
+- Useful combo extension.
+- Moderate horizontal coverage.
+- Limited effectiveness at long range.
+- Does not generate Overhealth.
+
+--------------------------------------------------
+SPECIAL — GROUND ZERO
+--------------------------------------------------
+
+Input: 22C
+
+Type: Stationary Area Attack.
+
+ANIMATION:
+
+He drives his mechanical gauntlet downward.
+
+A circular orange energy effect erupts around his position.
+
+PROPERTIES:
+
+- Covers the immediate surrounding area.
+- Hits mid.
+- Moderate startup.
+- Ground bounce on qualifying counter hit.
+- Useful against nearby cross-up attempts.
+- Significant recovery.
+- Generates 2% Overhealth on successful hit.
+
+--------------------------------------------------
+SPECIAL — DOMINION STEP
+--------------------------------------------------
+
+Input: 22B
+
+Type: Short Advancing Movement.
+
+He rapidly steps forward while shifting his mechanical arm across his body.
+
+PROPERTIES:
+
+- Short horizontal movement.
+- No damaging hitbox.
+- Can reposition during neutral.
+- Can transition into grounded attacks.
+- No full invulnerability.
+- Cannot be repeatedly chained.
+- Does not reset other ability cooldowns.
+
+--------------------------------------------------
+SPECIAL — GRAVITATIONAL CRUSH
+--------------------------------------------------
+
+Input: 632146B
+
+Type: Ground Command Grab.
+
+ANIMATION:
+
+He captures the opponent with his enormous mechanical hand, lifts them, and slams them into the ground.
+
+A concentrated orange shockwave appears upon impact.
+
+PROPERTIES:
+
+- Unblockable.
+- Targets grounded opponents.
+- Cannot grab airborne opponents.
+- Cannot grab during protected hitstun or blockstun.
+- Cannot be conventionally throw-teched.
+- Moderate damage.
+- Short effective range.
+- Generates 3% Overhealth on success.
+- Highly punishable on whiff.
+
+Suggested damage:
+
+15-18% of average health.
+
+PURPOSE:
+
+Provides an additional answer to opponents who excessively respect his charged attacks and defensive stance.
+
+He must not possess a stronger command-grab identity than our dedicated heavyweight grappler.
+
+==================================================
+23. EX SPECIAL MOVES
+==================================================
+
+All standard EX attacks cost 25% of the universal super meter.
+
+EX attacks may bypass an unavailable ordinary cooldown where explicitly stated.
+
+After activation, the corresponding cooldown is restarted.
+
+--------------------------------------------------
+EX 01 — OVERDRIVE ROCKET PUNCH
+--------------------------------------------------
+
+Input: 236A+C
+Cost: 25% meter
+
+PROPERTIES:
+
+- Immediate enhanced charge.
+- Increased horizontal travel.
+- Improved damage.
+- Enhanced wall bounce.
+- Increased Overhealth generation.
+- Can activate while ordinary Rocket Punch is unavailable.
+- Restarts ordinary Rocket Punch cooldown.
+- Does not automatically consume stored empowerment unless configured as an empowered variant.
+
+If Empowered Gauntlet is already active, preserve it by default to avoid accidental resource expenditure.
+
+--------------------------------------------------
+EX 02 — OVERDRIVE SEISMIC SLAM
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% meter
+
+PROPERTIES:
+
+- Faster initial leap.
+- Increased landing area.
+- Enhanced ground bounce.
+- Stronger impact damage.
+- Improved combo conversion.
+- Increased Overhealth generation.
+- Can activate during ordinary Slam cooldown.
+
+Airborne version:
+
+j.214A+C
+
+--------------------------------------------------
+EX 03 — OVERDRIVE RISING UPPERCUT
+--------------------------------------------------
+
+Input: 623A+C
+Cost: 25% meter
+
+PROPERTIES:
+
+- Invulnerable startup during designated frames.
+- Multiple hits.
+- Excellent vertical coverage.
+- High damage.
+- Strong defensive reversal.
+- Launches opponents.
+- Significantly punishable on block or whiff.
+- Can activate during ordinary Uppercut cooldown.
+
+PURPOSE:
+
+His primary meter-dependent conventional defensive reversal.
+
+--------------------------------------------------
+EX 04 — ABSOLUTE POWER BLOCK
+--------------------------------------------------
+
+Input: 214B+D
+Cost: 25% meter
+
+PROPERTIES:
+
+- Faster defensive activation.
+- Increased eligible damage reduction.
+- Improved charge generation.
+- Enhanced defensive visual effects.
+- Reduced recovery following successful absorption.
+- Remains vulnerable to throws.
+- Remains vulnerable to designated unblockable attacks.
+- Cannot generate unlimited charge.
+
+This command must consume its constituent buttons without accidentally activating Seismic Slam or universal Shield.
+
+--------------------------------------------------
+EX 05 — KINETIC BARRAGE
+--------------------------------------------------
+
+Input: 236B+E
+Cost: 25% meter
+
+An enhanced short-range energy barrage.
+
+PROPERTIES:
+
+- Multiple hits.
+- Strong hitstun.
+- Increased horizontal coverage.
+- Excellent combo extension.
+- Can launch at close range.
+- Does not require ordinary Kinetic Energy Stocks.
+- Does not generate Overhealth.
+
+--------------------------------------------------
+EX 06 — EARTH SHATTER
+--------------------------------------------------
+
+Input: 22A+C
+Cost: 25% meter
+
+An enhanced version of Ground Zero.
+
+PROPERTIES:
+
+- Larger circular impact.
+- Multiple hits.
+- Launches grounded opponents.
+- Ground bounce.
+- Excellent combo extension.
+- High wall damage.
+- Generates 5% Overhealth.
+
+--------------------------------------------------
+EX 07 — OVERCLOCKED SYSTEMS
+--------------------------------------------------
+
+Input: 421A+C
+Cost: 25% meter
+
+A temporary system acceleration technique.
+
+PROPERTIES:
+
+- Reduces remaining ordinary ability cooldowns by 50%.
+- Restores two Kinetic Energy Stocks.
+- Provides no invulnerability.
+- Does not restore permanent health.
+- Does not automatically grant Empowered Gauntlet.
+- Cannot reset combo-specific movement limits.
+- Has a committed activation animation.
+
+==================================================
+24. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — FIST OF DOMINION
+--------------------------------------------------
+
+Input: 236236C
+Cost: 50% universal super meter.
+
+Type: Cinematic Charged Movement Super.
+
+ANIMATION:
+
+He plants his feet.
+
+The camera focuses on his enormous mechanical gauntlet.
+
+Every illuminated panel begins glowing intensely.
+
+The surrounding environment distorts.
+
+Electricity erupts around his arm.
+
+He suddenly propels himself forward with tremendous force.
+
+If the initial attack connects, initiate the cinematic.
+
+CINEMATIC SEQUENCE:
+
+The camera rotates around both characters.
+
+The opponent is suspended momentarily in dramatic hitstop.
+
+The character drives his enormous gauntlet forward.
+
+A massive orange and blue energy effect erupts.
+
+The opponent is launched across the battlefield.
+
+The camera follows their movement.
+
+They collide with an enormous environmental energy barrier.
+
+The barrier fractures.
+
+The character lands in a controlled stance as the final impact dissipates.
+
+PROPERTIES:
+
+- Advancing strike.
+- High damage.
+- Excellent horizontal travel.
+- Strong wall damage.
+- Can confirm from Rocket Punch.
+- Can confirm from Rising Uppercut during eligible states.
+- Initial attack is blockable.
+- Significant recovery on failure.
+- Generates 6% Overhealth on success.
+- Does not require ordinary Rocket Punch availability.
+
+Suggested raw damage:
+
+32-38% of average health.
+
+--------------------------------------------------
+SUPER 02 — UNBREAKABLE WILL
+--------------------------------------------------
+
+Input: 214214D
+Alternate input: 214214A
+Cost: 50% universal super meter.
+
+Type: Temporary Defensive Install.
+
+ANIMATION:
+
+He raises his mechanical gauntlet and clenches his fist.
+
+Energy flows across his cybernetic body.
+
+His armor becomes surrounded by an electric-blue aura.
+
+He assumes a powerful defensive posture.
+
+DURATION:
+
+Approximately 480 simulation frames.
+
+8 seconds at 60 FPS.
+
+EFFECTS:
+
+- Immediately grants Empowered Gauntlet.
+- Immediately restores Rocket Punch availability.
+- Reduces ordinary ability cooldowns.
+- Increases maximum Overhealth from 20% to 25%.
+- Temporarily slows Overhealth decay.
+- Improves Power Block charge generation.
+- Enhances selected heavy attack effects.
+
+RESTRICTIONS:
+
+- No permanent armor.
+- No automatic invulnerability.
+- No unrestricted Hyper Armor.
+- No automatic health regeneration.
+- No unlimited movement specials.
+- Cannot stack with itself.
+- Excess Overhealth above the ordinary cap is safely removed or allowed to decay when the install ends.
+
+PURPOSE:
+
+Allows him to temporarily become an exceptionally aggressive cybernetic bruiser while preserving counterplay.
+
+--------------------------------------------------
+SUPER 03 — RISING CATASTROPHE
+--------------------------------------------------
+
+Input: 236236B
+Cost: 50% universal super meter.
+
+Type: Cinematic Anti-Air and Launcher Super.
+
+ANIMATION:
+
+He lowers his stance and gathers energy around his gauntlet.
+
+A circular orange energy effect appears beneath his feet.
+
+He launches himself upward with tremendous force.
+
+If the attack connects, the opponent is carried high above the battlefield.
+
+He delivers a sequence of explosive airborne energy strikes.
+
+He concludes with a powerful downward impact that sends the opponent crashing into the ground.
+
+PROPERTIES:
+
+- Excellent anti-air coverage.
+- Invulnerable startup during designated frames.
+- Can connect against grounded opponents at close range.
+- Can confirm from aerial combos.
+- Strong vertical launch.
+- High damage.
+- Generates 5% Overhealth.
+- Extremely punishable if avoided.
+
+Suggested raw damage:
+
+28-34% of average health.
+
+==================================================
+25. SIGNATURE ULTIMATE — METEOR STRIKE
+==================================================
+
+Input: 214214C
+Cost: 100% universal super meter.
+
+Type: Targetable Aerial Area-of-Effect Ultimate.
+
+This is his signature ultimate attack.
+
+It should provide a combination of offensive power, repositioning, resource restoration, and battlefield control.
+
+ANIMATION — ACTIVATION
+
+He lowers his stance.
+
+The mechanical gauntlet begins generating enormous amounts of energy.
+
+The battlefield shakes.
+
+He launches himself directly upward with extraordinary force.
+
+He rapidly disappears beyond the ordinary camera boundary.
+
+A circular supernatural targeting indicator appears on the battlefield.
+
+==================================================
+TARGETING PHASE
+==================================================
+
+During the targeting phase, allow the controlling player to reposition the landing indicator within legal stage boundaries.
+
+LEFT OR RIGHT:
+
+Move the landing indicator horizontally.
+
+A:
+
+Confirm immediate descent.
+
+B:
+
+Confirm descent with a slightly delayed impact.
+
+C:
+
+Confirm standard maximum-power descent.
+
+E:
+
+Return the indicator toward the character's original activation position.
+
+Maximum targeting duration:
+
+Approximately 120 simulation frames.
+
+2 seconds at 60 FPS.
+
+If the player does not confirm an action before the timer expires, automatically initiate descent.
+
+The landing indicator should remain visible to the opponent.
+
+The opponent retains ordinary movement and defensive actions while the ultimate is being positioned.
+
+The indicator should lock into its final location before impact.
+
+Do not allow the impact location to continuously follow the opponent through the entire descent.
+
+==================================================
+DESCENT PHASE
+==================================================
+
+The sky darkens.
+
+A bright orange and blue energy silhouette appears above the battlefield.
+
+The character descends rapidly from above.
+
+His enormous gauntlet becomes surrounded by concentrated fictional energy.
+
+The environment reacts to his approaching impact.
+
+He collides with the ground.
+
+A gigantic circular energy eruption expands across the battlefield.
+
+The camera shakes.
+
+Dust, debris, electricity, and expanding shockwaves surround the landing location.
+
+He slowly rises from the center of the impact.
+
+==================================================
+DAMAGE ZONES
+==================================================
+
+The ultimate contains three game-space impact zones.
+
+INNER ZONE:
+
+- Highest damage.
+- Strong launch or hard knockdown.
+- Maximum wall damage.
+- Maximum Overhealth reward.
+- Cinematic impact effect.
+
+Suggested raw damage:
+
+42-48% of average health.
+
+MIDDLE ZONE:
+
+- Moderate-to-high damage.
+- Strong knockback.
+- Standard knockdown.
+- Partial Overhealth reward.
+
+Suggested raw damage:
+
+25-32% of average health.
+
+OUTER ZONE:
+
+- Lower damage.
+- Pushback.
+- Brief stagger.
+- Reduced Overhealth reward.
+
+Suggested raw damage:
+
+10-16% of average health.
+
+All zones must share a single ultimate activation ID.
+
+The opponent must not receive the damage from all three zones simultaneously.
+
+Resolve only the strongest applicable zone.
+
+==================================================
+ULTIMATE RESOURCE EFFECTS
+==================================================
+
+Upon completing the landing:
+
+- Restore Rocket Punch availability.
+- Restore Seismic Slam availability.
+- Restore Rising Uppercut availability.
+- Restore Power Block availability.
+- Restore all four Kinetic Energy Stocks.
+- Grant Empowered Gauntlet.
+- Grant qualifying Overhealth if the impact successfully connects.
+
+These resource restoration effects occur only once per ultimate.
+
+==================================================
+ULTIMATE DEFENSIVE RULES
+==================================================
+
+- The character is temporarily unavailable as an ordinary battlefield target during the elevated phase.
+- The opponent retains the ability to move away from the marked landing area.
+- The landing impact is blockable under configured guard rules.
+- Universal defensive mechanics remain available.
+- The opponent receives a visible warning before the landing position becomes committed.
+- The landing animation contains punishable recovery when avoided.
+- The ultimate cannot stall the match timer indefinitely.
+- The ultimate cannot trigger repeatedly without sufficient meter.
+- The character cannot remain above the battlefield indefinitely.
+
+PURPOSE:
+
+Meteor Strike should function as:
+
+- A devastating offensive finisher.
+- A method of repositioning.
+- A way to regain exhausted resources.
+- A powerful escape from unfavorable battlefield positioning.
+- A comeback mechanic.
+- A method of establishing empowered pressure after landing.
+
+==================================================
+26. UNIQUE MOVEMENT AND CANCEL MECHANICS
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — ROCKET JUMP CANCEL
+--------------------------------------------------
+
+During a designated portion of committed Rocket Punch travel, allow the player to perform a jump cancel.
+
+Input:
+
+Rocket Punch > Jump during eligible travel frames.
+
+He transitions into an airborne state while preserving a portion of his horizontal momentum.
+
+Available follow-ups:
+
+- Aerial normal.
+- Aerial Kinetic Burst.
+- Air dash if available.
+- Seismic Slam.
+- Designated aerial super.
+
+The original Rocket Punch enters cooldown.
+
+The jump cancel must not preserve an attack hitbox after the original movement has been canceled.
+
+Limit to once per Rocket Punch activation.
+
+--------------------------------------------------
+MECHANIC 02 — SEISMIC SLAM CANCEL
+--------------------------------------------------
+
+During eligible Seismic Slam travel frames:
+
+Press D to cancel the pending impact.
+
+Preserve a portion of movement velocity.
+
+Allow transition into:
+
+- Double jump.
+- Air dash.
+- Aerial normal.
+- Rocket Punch where eligible.
+- Rising Uppercut where eligible.
+- Controlled landing.
+
+This mechanic should create advanced movement routes and unpredictable aerial pressure.
+
+--------------------------------------------------
+MECHANIC 03 — MOMENTUM TRANSFER
+--------------------------------------------------
+
+Define configurable momentum transfer percentages.
+
+Suggested initial values:
+
+Forward dash into jump:
+70% horizontal momentum.
+
+Rocket Punch into jump:
+75% horizontal momentum.
+
+Seismic Slam cancel into air dash:
+50% momentum.
+
+Rising Uppercut into aerial special:
+50% carried vertical momentum.
+
+Roman Cancel movement:
+Use universal drift rules.
+
+Set maximum horizontal and vertical velocities.
+
+Prevent infinite acceleration.
+
+--------------------------------------------------
+MECHANIC 04 — WALL COLLISION SYSTEM
+--------------------------------------------------
+
+Rocket Punch and Empowered Rocket Punch must interact with the stage boundary.
+
+When the opponent is launched horizontally:
+
+Track:
+
+- Current launch state.
+- Remaining travel frames.
+- Remaining launch velocity.
+- Distance to the nearest valid stage boundary.
+- Whether the collision is eligible.
+- Whether a wall interaction has already occurred during this combo.
+
+Possible outcomes:
+
+1. Ordinary knockback.
+
+2. Wall collision.
+
+3. Wall bounce.
+
+4. Empowered wall stagger.
+
+5. Wall splat.
+
+6. Wall Break.
+
+The first qualifying wall interaction may provide a meaningful combo extension.
+
+Subsequent identical wall interactions within one combo should receive diminishing returns or become ordinary knockback.
+
+Do not allow permanent wall stun loops.
+
+--------------------------------------------------
+MECHANIC 05 — WALL STAGGER
+--------------------------------------------------
+
+An Empowered Rocket Punch can apply a temporary wall-stagger state.
+
+During this state:
+
+- Opponent remains vulnerable for a configured number of frames.
+- Attacker may approach and follow up.
+- Combo scaling increases.
+- Wall damage remains active.
+- Repeated wall staggers cannot reset the entire combo.
+
+Suggested initial stagger duration:
+
+30-40 frames before combo-state adjustments.
+
+--------------------------------------------------
+MECHANIC 06 — OFFENSIVE OVERHEALTH
+--------------------------------------------------
+
+Temporary durability is generated through successful offensive interactions.
+
+An individual ability may generate Overhealth only once per activation.
+
+A multi-hit attack cannot generate separate Overhealth rewards for every hit.
+
+Repeated attacks within one long combo may receive reduced Overhealth generation.
+
+Overhealth does not regenerate automatically.
+
+This mechanic encourages him to maintain pressure and rewards successful engagements.
+
+==================================================
+27. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+This character participates in our MBAACC-inspired Reverse Beat system.
+
+Eligible physical normal chains include:
+
+5A > 5B > c.C
+2A > 2B > 2E
+5B > f.C
+5B > 6B
+c.C > 5B > 2A
+2C > 5A
+2B > 5A
+c.C > 2C
+6B > c.C
+
+Apply standard Reverse Beat damage penalties.
+
+Allow selected heavy normals to cancel into weaker normals when supported by the character's cancel table.
+
+Restrict unrestricted Reverse Beat cancellation from:
+
+- Fully charged Dust.
+- 4C.
+- Committed 6C.
+- Heavy Rocket Punch.
+- Empowered Rocket Punch.
+- Seismic Slam landing recovery.
+- Rising Uppercut recovery.
+- Failed Power Block recovery.
+- Command grab recovery.
+- Cinematic supers.
+
+SPECIAL CANCEL COMPATIBILITY:
+
+5A: Enabled.
+5B: Enabled.
+c.C: Enabled.
+f.C: Enabled on contact.
+2A: Enabled.
+2B: Enabled.
+2C: Enabled.
+2E: Conditional.
+6A: Enabled.
+6B: Enabled.
+6C: Conditional.
+3C: Enabled on qualifying hit.
+j.B: Enabled.
+j.C: Enabled.
+j.6C: Enabled.
+j.2C: Restricted.
+
+Kinetic Burst should participate in selected attack chains without allowing unlimited projectile loops.
+
+==================================================
+28. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allow:
+
+- Rocket Punch combo extensions.
+- Momentum redirection.
+- Seismic Slam movement adjustments.
+- Aerial combo extensions.
+- Wall-bounce conversions.
+- Selective heavy attack recovery cancellation.
+- Pressure resets.
+
+Roman Cancel must not automatically:
+
+- Restore ordinary ability cooldowns.
+- Restore Empowered Gauntlet.
+- Generate additional Overhealth.
+- Duplicate wall collision rewards.
+- Restore Kinetic Energy Stocks.
+
+SHIELD
+
+Input: D
+
+He raises his mechanical arm into an immediate universal defensive stance.
+
+The universal Shield must remain mechanically distinct from Power Block.
+
+SHIELD COUNTER
+
+He delivers a compact mechanical retaliation that produces strong pushback.
+
+BURST
+
+Input: A+D
+
+He releases an enormous circular cybernetic energy explosion.
+
+The opponent is repelled.
+
+The visual effect should incorporate orange electricity, environmental distortion, and mechanical energy.
+
+FAULTLESS DEFENSE
+
+A translucent blue and orange energy barrier appears around his body.
+
+COUNTER-HIT EFFECTS
+
+Heavy counter hits should produce:
+
+- Significant impact slowdown.
+- Deep bass.
+- Orange or blue electrical effects.
+- Strong screen vibration.
+- Pronounced recoil.
+- Enhanced wall collision effects.
+
+WALL BREAK
+
+This character should have exceptional Wall Break potential.
+
+High wall-damage attacks include:
+
+- 4C.
+- 6C.
+- Fully Charged Rocket Punch.
+- Empowered Rocket Punch.
+- Heavy Rising Uppercut.
+- Heavy Seismic Slam.
+- Fist of Dominion.
+- Rising Catastrophe.
+- Meteor Strike.
+
+==================================================
+29. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended design routes.
+
+Test their frame data, cancel windows, cooldown availability, knockback, gravity, and resource requirements.
+
+Do not assume that they are guaranteed before in-engine validation.
+
+BASIC LIGHT CONFIRM:
+
+5A > 5A > 5B > 5E
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC HEAVY CONFIRM:
+
+5B > c.C > 236A
+
+BASIC LAUNCHER:
+
+5A > 5B > 2C
+
+BASIC AERIAL COMBO:
+
+2C
+> Jump Cancel
+> j.A > j.B > j.C
+> Air Throw
+
+JUMP-IN COMBO:
+
+j.C
+> c.C
+> 623B
+> j.E
+> j.C
+
+RISING UPPERCUT COMBO:
+
+5B > c.C
+> 623B
+> j.A > j.B > j.C
+> j.214A
+
+SEISMIC SLAM CONFIRM:
+
+214B
+> 5A
+> 5B
+> c.C
+> 236B
+
+KINETIC BURST CONFIRM:
+
+2B
+> 5B
+> 5E
+> 236A
+
+COUNTER-HIT CONVERSION:
+
+CH 6C
+> 623C
+> j.B
+> j.C
+> j.214A
+
+COMMAND GRAB SETUP:
+
+5A
+> Delay
+> 632146B
+
+This is a pressure setup, not a true combo.
+
+==================================================
+30. ADVANCED WALL COMBOS
+==================================================
+
+WALL COMBO 01:
+
+5B
+> c.C
+> Medium Rocket Punch
+> Wall Bounce
+> 5A
+> 2C
+> Aerial Combo
+
+WALL COMBO 02:
+
+CH 6C
+> Heavy Rocket Punch
+> Wall Bounce
+> Rising Uppercut
+> j.E
+> j.C
+> Seismic Slam
+
+WALL COMBO 03:
+
+Fully Charged Rocket Punch
+> Wall Collision
+> Forward Dash
+> c.C
+> 623B
+> j.6C
+
+EMPOWERED WALL COMBO:
+
+Empowered Rocket Punch
+> Wall Stagger
+> Forward Dash
+> c.C
+> 3C
+> Rising Uppercut
+> j.B
+> j.C
+> Aerial Seismic Slam
+
+EMPOWERED METERED COMBO:
+
+Empowered Rocket Punch
+> Wall Stagger
+> c.C
+> EX Rising Uppercut
+> j.C
+> Aerial Seismic Slam
+> Red Roman Cancel
+> 236236C
+
+Validate total meter availability before permitting a route containing multiple meter-dependent actions.
+
+CORNER COMBO:
+
+j.C
+> c.C
+> 3C
+> Ground Bounce
+> 623B
+> j.B
+> j.6C
+> Wall Bounce
+> EX Seismic Slam
+
+WALL BREAK COMBO:
+
+Empowered Heavy Rocket Punch
+> Wall Stagger
+> 5B
+> c.C
+> Fist of Dominion
+> Wall Break
+
+==================================================
+31. ADVANCED MOVEMENT COMBOS
+==================================================
+
+MOVEMENT COMBO 01:
+
+Rocket Punch
+> Jump Cancel
+> j.B
+> j.C
+> Land
+> c.C
+> Rising Uppercut
+
+MOVEMENT COMBO 02:
+
+Seismic Slam
+> Aerial Cancel
+> Air Dash
+> j.C
+> 5B
+> c.C
+> Rocket Punch
+
+MOVEMENT COMBO 03:
+
+Super Jump
+> Air Dash
+> Aerial Kinetic Burst
+> Aerial Seismic Slam
+> 2B
+> c.C
+> Rising Uppercut
+
+MOVEMENT COMBO 04:
+
+Rising Uppercut
+> j.A
+> j.B
+> Double Jump
+> j.C
+> Aerial Seismic Slam
+
+MOVEMENT COMBO 05:
+
+Short Seismic Slam
+> Cancel
+> Delayed j.C
+> Empty Landing
+> Throw
+
+This is a mix-up sequence.
+
+MOVEMENT COMBO 06:
+
+Rocket Punch Jump Cancel
+> Preserve Momentum
+> Aerial Seismic Slam
+> Ground Bounce
+> Rising Uppercut
+> Air Throw
+
+==================================================
+32. DEFENSIVE AND EMPOWERED COMBOS
+==================================================
+
+POWER BLOCK COUNTER:
+
+Power Block
+> Successful Absorption
+> Retaliation
+> Rocket Punch
+
+PERFECT POWER BLOCK COUNTER:
+
+Perfect Power Block
+> Empowered Gauntlet
+> Empowered Rocket Punch
+> Wall Stagger
+> Heavy Follow-Up
+
+PROJECTILE ABSORPTION APPROACH:
+
+Power Block
+> Absorb Eligible Magical Projectile
+> Obtain Empowerment
+> Cancel Stance
+> Charged Rocket Punch
+
+BAIT AND PUNISH:
+
+Begin Rocket Punch Charge
+> Cancel
+> Opponent Jumps
+> Rising Uppercut
+> Aerial Combo
+
+DEFENSIVE REVERSAL COMBO:
+
+EX Rising Uppercut
+> Red Roman Cancel
+> j.B
+> j.C
+> Aerial Seismic Slam
+
+INSTALL COMBO:
+
+Unbreakable Will
+> Empowered Rocket Punch
+> Wall Stagger
+> c.C
+> Rising Uppercut
+> Aerial Kinetic Burst
+> Seismic Slam
+
+==================================================
+33. PRESSURE AND MIX-UP STRUCTURES
+==================================================
+
+--------------------------------------------------
+PRESSURE 01 — CHARGED ATTACK THREAT
+--------------------------------------------------
+
+Hold Rocket Punch
+
+Possible options:
+
+- Release immediately.
+- Continue charging.
+- Cancel and walk forward.
+- Cancel and throw.
+- Cancel and anti-air.
+- Cancel and Power Block.
+- Perform a movement jump cancel.
+
+The opponent must remain uncertain about the timing of the attack.
+
+--------------------------------------------------
+PRESSURE 02 — POWER BLOCK BAIT
+--------------------------------------------------
+
+5A
+> 5B
+> Delay
+> Power Block
+
+Punish predictable opponent retaliation.
+
+--------------------------------------------------
+PRESSURE 03 — LOW/OVERHEAD
+--------------------------------------------------
+
+c.C
+> 2B
+
+OR
+
+c.C
+> 6E
+
+OR
+
+c.C
+> Short Seismic Slam
+
+--------------------------------------------------
+PRESSURE 04 — THROW THREAT
+--------------------------------------------------
+
+5A
+> Delay
+> Forward Throw
+
+OR
+
+5A
+> Delay
+> Gravitational Crush
+
+--------------------------------------------------
+PRESSURE 05 — SEISMIC CROSS-UP
+--------------------------------------------------
+
+Medium Seismic Slam
+> Pass over opponent
+> Land behind opponent
+> 2B or Throw
+
+Respect universal cross-up protection.
+
+--------------------------------------------------
+PRESSURE 06 — EMPTY SLAM
+--------------------------------------------------
+
+Seismic Slam
+> Cancel
+> Empty Landing
+> Low Attack
+
+--------------------------------------------------
+PRESSURE 07 — KINETIC FRAME TRAP
+--------------------------------------------------
+
+5B
+> Delayed Kinetic Burst
+> c.C
+
+--------------------------------------------------
+PRESSURE 08 — WALL THREAT
+--------------------------------------------------
+
+Cornered opponent
+> Rocket Punch Charge
+> Cancel
+> Power Block or Throw
+
+--------------------------------------------------
+PRESSURE 09 — EMPOWERED PRESSURE
+--------------------------------------------------
+
+Obtain Empowered Gauntlet
+> Approach
+> Light Normal
+> Delayed Charge
+> Empowered Rocket Punch or Cancel
+
+The threat of the empowered attack should influence the opponent's behavior before the attack is performed.
+
+--------------------------------------------------
+PRESSURE 10 — METEOR WAKE-UP
+--------------------------------------------------
+
+Hard Knockdown
+> Meteor Strike
+> Position landing indicator
+> Delay or immediate descent
+> Empowered follow-up pressure
+
+The opponent must retain a legitimate defensive response.
+
+==================================================
+34. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — IDENTIFY AN APPROACH
+
+Begin by evaluating the opponent's preferred movement and attack patterns.
+
+Primary tools:
+
+- Walking.
+- Forward Dash.
+- Kinetic Burst.
+- Rocket Punch Charge.
+- Seismic Slam.
+- Power Block.
+- Medium-range heavy normals.
+
+PHASE 2 — ENGAGE
+
+Choose an appropriate method of closing distance.
+
+Against grounded defense:
+
+- Seismic Slam.
+- Forward Dash.
+- Rocket Punch feint.
+- Dominion Step.
+
+Against aggressive attacks:
+
+- Power Block.
+- Shield.
+- Counter-hit heavy normals.
+
+Against aerial movement:
+
+- Rising Uppercut.
+- 6A.
+- 2C.
+- Air Throw.
+
+Against projectiles:
+
+- Power Block.
+- Super Jump.
+- Seismic Slam.
+- Controlled Rocket Punch approach.
+
+PHASE 3 — CREATE MOMENTUM
+
+Once close to the opponent:
+
+- Establish strike pressure.
+- Generate Overhealth.
+- Push the opponent toward the corner.
+- Threaten wall collisions.
+- Create command-grab opportunities.
+- Force defensive retaliation.
+
+PHASE 4 — EMPOWER THE GAUNTLET
+
+Predict when the opponent will challenge his offense.
+
+Use Power Block to convert their retaliation into Gauntlet Charge.
+
+Once empowered, the character becomes significantly more threatening.
+
+PHASE 5 — CONVERT INTO DAMAGE
+
+Use successful charged attacks and empowered attacks to create:
+
+- Wall bounces.
+- Wall staggers.
+- Ground bounces.
+- Aerial launches.
+- High-damage combos.
+- Wall Breaks.
+- Additional Overhealth.
+
+PHASE 6 — MANAGE DISENGAGEMENT
+
+When movement abilities become unavailable:
+
+- Use conventional normals.
+- Use Kinetic Burst.
+- Reposition manually.
+- Utilize universal defensive mechanics.
+- Wait for ability recovery.
+- Use meter when necessary.
+
+The player must understand when to continue pressure and when to retreat.
+
+PHASE 7 — METEOR STRIKE
+
+When full meter becomes available, the character gains access to:
+
+- A powerful offensive finisher.
+- A temporary elevated movement state.
+- Repositioning.
+- Ability restoration.
+- Immediate empowerment.
+- Comeback opportunities.
+
+==================================================
+35. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST OUR SUPER-HEAVYWEIGHT GRAPPLER
+
+Use superior movement and aerial approaches to control positioning.
+
+Avoid predictable Power Block usage because command grabs bypass absorption.
+
+Both characters possess tremendous damage.
+
+The grappler should dominate conventional close-range grab interactions.
+
+The cybernetic bruiser should possess superior movement and environmental conversion potential.
+
+AGAINST OUR BEAST SUMMONER
+
+Use Seismic Slam to navigate grounded creature coverage.
+
+Use Power Block against eligible incoming attacks.
+
+Punish vulnerable summoning animations.
+
+Avoid allowing defensive absorption to invalidate every summon.
+
+AGAINST OUR SUPERNATURAL MARTIAL ARTIST
+
+Use Power Block to challenge predictable projectile patterns.
+
+Threaten wall collisions.
+
+Respect invincible reversals and aerial trajectory changes.
+
+Exploit the opponent's low health through high-damage conversions.
+
+AGAINST OUR RESOURCE-BASED MARKSMAN
+
+Use explosive movement to destabilize targeting.
+
+Use Power Block against eligible supernatural impacts.
+
+Approach during resource recovery windows.
+
+Avoid remaining stationary against sustained precision pressure.
+
+AGAINST OUR CYBERNETIC NINJA
+
+Use large physical attacks and strong anti-air coverage to contain superior mobility.
+
+Challenge predictable movement resets with Power Block.
+
+Respect rapid side changes.
+
+The ninja should possess superior sustained aerial mobility.
+
+The bruiser should possess considerably greater durability and individual attack damage.
+
+==================================================
+36. ANIMATION AND GAME FEEL
+==================================================
+
+Every animation must combine overwhelming physical force with athletic explosive movement.
+
+IDLE ANIMATION
+
+- Wide martial arts stance.
+- Slightly bent knees.
+- Mechanical gauntlet positioned prominently.
+- Smaller arm protecting the upper body.
+- Controlled breathing.
+- Mechanical finger movement.
+- Occasional electrical energy.
+- Subtle armor movement.
+- Strong, confident facial expression.
+
+WALKING ANIMATION
+
+- Heavy deliberate steps.
+- Controlled posture.
+- Natural weight transfer.
+- Mechanical components responding to movement.
+- Strong shoulder rotation.
+
+RUNNING ANIMATION
+
+- Explosive acceleration.
+- Heavy athletic stride.
+- Gauntlet carried slightly behind the body.
+- Dust beneath the feet.
+- Strong forward body lean.
+
+JUMP ANIMATION
+
+- Visible lower-body compression.
+- Powerful takeoff.
+- Heavy airborne posture.
+- Strong landing.
+- Environmental dust.
+
+NORMAL ATTACK ANIMATION
+
+His attacks should communicate:
+
+- Explosive acceleration.
+- Tremendous weight.
+- Precise martial arts discipline.
+- Powerful hip rotation.
+- Heavy physical commitment.
+- Convincing recoil and recovery.
+
+ROCKET PUNCH ANIMATION
+
+- Strong charge anticipation.
+- Increasing energy intensity.
+- Visible mechanical movement.
+- Sudden horizontal acceleration.
+- Bright energy trail.
+- Heavy impact pause.
+- Explosive screen effects.
+- Clear recovery animation.
+
+EMPOWERED ROCKET PUNCH ANIMATION
+
+- Bright blue electrical charge.
+- Stronger environmental distortion.
+- Increased lighting intensity.
+- Additional afterimage.
+- Significantly stronger impact effects.
+- Distinct wall collision animation.
+
+SEISMIC SLAM ANIMATION
+
+- Powerful takeoff.
+- Clear airborne trajectory.
+- Raised mechanical arm.
+- Heavy downward acceleration.
+- Large circular energy impact.
+- Ground debris.
+- Dynamic camera vibration.
+- Recovery from a lowered position.
+
+RISING UPPERCUT ANIMATION
+
+- Deep crouch.
+- Explosive rotation.
+- Powerful vertical acceleration.
+- Extended mechanical fist.
+- Energy trail.
+- Aerial transition.
+
+POWER BLOCK ANIMATION
+
+- Defensive gauntlet positioning.
+- Lowered stance.
+- Visible energy barrier.
+- Recoil during absorbed attacks.
+- Gradual energy accumulation.
+- Distinct empowered-state transition.
+
+DAMAGE ANIMATION
+
+- Light attacks produce restrained reactions.
+- Heavy attacks visibly disrupt his posture.
+- Mechanical components produce sparks.
+- Powerful counter hits visibly rotate his body.
+- Knockdowns communicate substantial physical weight.
+
+DEFEAT ANIMATION
+
+He attempts to remain standing.
+
+His mechanical gauntlet lowers.
+
+The electrical energy surrounding his arm fades.
+
+He drops to one knee.
+
+He maintains an intense expression before eventually collapsing.
+
+==================================================
+37. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield initially appears empty.
+
+Heavy footsteps become audible.
+
+The character calmly walks into view.
+
+He raises his enormous mechanical gauntlet and examines it.
+
+He closes his fist.
+
+An orange electrical pulse travels across the surface.
+
+He looks toward his opponent.
+
+He delivers a short declaration about strength or conflict.
+
+He assumes his fighting stance.
+
+VICTORY ANIMATION 01
+
+He slowly approaches the defeated opponent.
+
+He raises his mechanical fist.
+
+He delivers a calm philosophical statement regarding the necessity of adversity.
+
+He turns away.
+
+VICTORY ANIMATION 02
+
+He folds his arms across his chest.
+
+The camera emphasizes his enormous physical presence.
+
+He looks downward with complete confidence.
+
+VICTORY ANIMATION 03
+
+He raises his mechanical gauntlet.
+
+Electric-blue energy begins surrounding it.
+
+He clenches his fist.
+
+The energy dissipates as he returns to a neutral position.
+
+SPECIAL METEOR STRIKE VICTORY
+
+If Meteor Strike defeats the opponent:
+
+Retain the environmental impact effect.
+
+He slowly rises from the center of the crater.
+
+Dust and smoke surround his body.
+
+The camera moves upward toward his face.
+
+He delivers a final authoritative declaration.
+
+==================================================
+38. SOUND DESIGN
+==================================================
+
+VOICE DIRECTION
+
+- Extremely deep.
+- Commanding.
+- Resonant.
+- Authoritative.
+- Emotionally controlled.
+- Powerful during special attacks.
+- Calm during victory statements.
+
+NORMAL ATTACK SOUNDS
+
+- Heavy martial arts impacts.
+- Deep bass.
+- Mechanical movement.
+- Metallic reinforcement sounds.
+- Short electrical accents.
+
+ROCKET PUNCH SOUNDS
+
+- Rising energy buildup.
+- Mechanical compression.
+- Increasing electrical intensity.
+- Sudden acceleration.
+- Extremely powerful physical impact.
+- Secondary wall collision sound.
+
+EMPOWERED ATTACK SOUNDS
+
+- Electrical crackling.
+- High-energy resonance.
+- Deep mechanical pulses.
+- Distorted impact effects.
+
+SEISMIC SLAM SOUNDS
+
+- Heavy takeoff.
+- Rapid air movement.
+- Massive ground impact.
+- Environmental debris.
+- Low-frequency shockwave.
+
+POWER BLOCK SOUNDS
+
+- Mechanical defensive activation.
+- Absorbed impact resonance.
+- Increasing energy charge pitch.
+- Distinct empowerment notification.
+
+METEOR STRIKE SOUNDS
+
+- Enormous upward launch.
+- Distant atmospheric resonance.
+- Rising descent sound.
+- Brief pre-impact silence.
+- Catastrophic supernatural impact.
+- Deep environmental rumbling.
+- Electrical energy dissipation.
+
+Use configurable screen shake and visual intensity.
+
+Heavy attacks must feel extraordinarily powerful without making the combat unreadable.
+
+==================================================
+39. USER INTERFACE REQUIREMENTS
+==================================================
+
+OVERHEALTH DISPLAY
+
+- Cyan extension attached to the health bar.
+- Clearly differentiated from permanent health.
+- Smooth temporary health decay.
+- Visual pulse when Overhealth is earned.
+
+GAUNTLET CHARGE DISPLAY
+
+- Horizontal or circular gauge.
+- Orange base coloration.
+- Gradual blue illumination as charge increases.
+- Bright blue appearance at maximum charge.
+- Distinct empowered-state notification.
+
+ABILITY COOLDOWN DISPLAY
+
+Provide four compact indicators:
+
+- Rocket Punch.
+- Seismic Slam.
+- Power Block.
+- Rising Uppercut.
+
+Each indicator should communicate:
+
+- Available state.
+- Active state.
+- Cooldown state.
+- Remaining recovery.
+- Completion notification.
+
+KINETIC ENERGY DISPLAY
+
+Four small gold indicators representing remaining energy attack stocks.
+
+METEOR STRIKE DISPLAY
+
+During ultimate targeting:
+
+- Clearly visible circular landing indicator.
+- Inner damage zone.
+- Middle damage zone.
+- Outer damage zone.
+- Remaining targeting duration.
+- Landing commitment warning.
+
+TRAINING MODE INFORMATION
+
+Display:
+
+- Current permanent health.
+- Current Overhealth.
+- Remaining Overhealth decay delay.
+- Current Gauntlet Charge.
+- Empowered status.
+- Current ability cooldowns.
+- Remaining Kinetic Energy Stocks.
+- Current horizontal velocity.
+- Current vertical velocity.
+- Rocket Punch charge level.
+- Wall collision eligibility.
+- Remaining ground bounces.
+- Remaining wall bounces.
+- Current combo scaling.
+- Current cancel windows.
+- Input history.
+
+==================================================
+40. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Forward Walk
+4                Backward Walk
+2                Crouch
+66               Forward Dash
+A+B              Forward Dash Shortcut
+44               Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Jump
+27/28/29         Super Jump
+Air 7/8/9        Double Jump
+Air 66           Forward Air Dash
+Air 44           Backward Air Dash
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Commanding Jab
+5B               Dominating Kick
+c.C              Iron Authority
+f.C              Extended Dominion
+5E               Kinetic Burst
+6E               Crushing Descent
+6[E]             Charged Crushing Descent
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Crouching Jab
+2B               Low Command
+2C               Rising Titan
+2E               Earth Sweep
+3B               Advancing Low Strike
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A               Sky Breaker
+6B               Conquering Knee
+6C               Overwhelming Force
+4B               Retaliating Elbow
+4C               Breaker's Fist
+3C               Ground Fracture
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Air Jab
+j.B              Aerial Knee
+j.C              Falling Gauntlet
+j.2C             Weight of the World
+j.6C             Sky Dominion
+j.E              Aerial Kinetic Burst
+
+THROWS
+--------------------------------------------------
+
+6+B+C            Assertion
+4+B+C            Overthrow
+j.6+B+C          Forward Earthbound
+j.4+B+C          Backward Earthbound
+
+ROCKET PUNCH
+--------------------------------------------------
+
+236A             Short Rocket Punch
+236B             Medium Rocket Punch
+236C             Heavy Rocket Punch
+236[A]           Charged Short Rocket Punch
+236[B]           Charged Medium Rocket Punch
+236[C]           Charged Heavy Rocket Punch
+D during charge  Rocket Punch Cancel
+Jump during RP   Rocket Jump Cancel
+
+EMPOWERED ROCKET PUNCH
+--------------------------------------------------
+
+236A             Empowered Short Rocket Punch
+236B             Empowered Medium Rocket Punch
+236C             Empowered Heavy Rocket Punch
+236[A/B/C]       Charged Empowered Rocket Punch
+
+Requires full Gauntlet Charge.
+
+SEISMIC SLAM
+--------------------------------------------------
+
+214A             Short Seismic Slam
+214B             Medium Seismic Slam
+214C             Long Seismic Slam
+j.214A           Short Aerial Slam
+j.214B           Medium Aerial Slam
+j.214C           Long Aerial Slam
+D during travel  Seismic Slam Cancel
+
+RISING UPPERCUT
+--------------------------------------------------
+
+623A             Light Rising Uppercut
+623B             Medium Rising Uppercut
+623C             Heavy Rising Uppercut
+
+POWER BLOCK
+--------------------------------------------------
+
+214D             Power Block
+214[D]           Extended Power Block
+Release D        Exit Power Block
+C after absorb   Retaliation
+
+ADDITIONAL SPECIAL MOVES
+--------------------------------------------------
+
+236E             Kinetic Volley
+22C              Ground Zero
+22B              Dominion Step
+632146B          Gravitational Crush
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C           Overdrive Rocket Punch
+214A+C           Overdrive Seismic Slam
+j.214A+C         Aerial Overdrive Seismic Slam
+623A+C           Overdrive Rising Uppercut
+214B+D           Absolute Power Block
+236B+E           Kinetic Barrage
+22A+C            Earth Shatter
+421A+C           Overclocked Systems
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236C          Fist of Dominion
+214214D          Unbreakable Will
+214214A          Alternate Unbreakable Will
+236236B          Rising Catastrophe
+
+ULTIMATE ATTACK — 100% METER
+--------------------------------------------------
+
+214214C          Meteor Strike
+
+METEOR STRIKE TARGETING
+--------------------------------------------------
+
+4                Move Indicator Left
+6                Move Indicator Right
+A                Immediate Descent
+B                Delayed Descent
+C                Standard Maximum-Power Descent
+E                Recenter Indicator
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D                Shield
+2D               Low Shield
+j.D              Air Shield
+A+D              Burst
+A+B+C            Roman Cancel
+B+C              Throw
+
+==================================================
+41. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+Implement deterministic command recognition.
+
+Recommended priority:
+
+1. Active Meteor Strike targeting controls.
+2. Legal universal defensive overrides.
+3. Completed ultimate motions.
+4. Completed super motions.
+5. Completed EX motions.
+6. Explicit Power Block follow-ups.
+7. Rocket Punch charge cancellation.
+8. Seismic Slam cancellation.
+9. Command grabs.
+10. Chargeable specials.
+11. Standard special motions.
+12. Universal button combinations.
+13. Command normals.
+14. Proximity normals.
+15. Standard normals.
+
+INPUT CONFLICTS TO SOLVE
+
+236A must activate Rocket Punch.
+
+623A must activate Rising Uppercut.
+
+Walking forward into a quarter-circle motion must not create unintended uppercuts.
+
+214A must activate Seismic Slam.
+
+214D must activate Power Block.
+
+Ordinary D must activate universal Shield.
+
+D during Rocket Punch preparation must cancel the charge.
+
+D during Seismic Slam travel must activate the movement cancellation.
+
+214B+D must activate Absolute Power Block.
+
+236B+E must activate Kinetic Barrage.
+
+236E must activate Kinetic Volley.
+
+5E must activate the ordinary Kinetic Burst.
+
+6E must activate Dust.
+
+2E must activate Sweep.
+
+214214C must activate Meteor Strike.
+
+During Meteor Strike targeting, ordinary attack inputs must control the targeting state instead of producing normal attacks.
+
+Holding a Rocket Punch button must retain its associated strength and charge level.
+
+Releasing that button must only commit the prepared Rocket Punch.
+
+Failed cooldown-dependent inputs must not consume resources or default to unrelated dangerous attacks.
+
+Provide clear unavailable-ability feedback.
+
+==================================================
+42. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support:
+
+- Chargeable movement attacks.
+- Multiple charge levels.
+- Momentum preservation.
+- Ability-specific cooldowns.
+- Temporary Overhealth.
+- Overhealth decay.
+- Defensive absorption.
+- Empowered attack variants.
+- Conditional cooldown restoration.
+- Shared grounded and airborne ability cooldowns.
+- Dynamic wall collisions.
+- Wall stagger states.
+- Ground bounces.
+- Aerial movement cancellation.
+- Temporary defensive installs.
+- Full-screen elevated ultimate states.
+- Player-controlled landing indicators.
+- Multi-zone supernatural impact resolution.
+- Conditional resource generation.
+
+Movement attacks must use deterministic game-space simulation.
+
+Do not move characters solely through visual animation offsets.
+
+Synchronize:
+
+- Character position.
+- Movement velocity.
+- Attack hitboxes.
+- Hurtboxes.
+- Pushboxes.
+- Wall collision.
+- Animation.
+- Camera behavior.
+- Opponent knockback.
+
+High-speed movement must resolve intended collision interactions consistently.
+
+Prevent characters from unintentionally passing through stage boundaries.
+
+==================================================
+43. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Before implementing this character, inspect our existing project architecture, combat engine, animation systems, character configuration, input parser, collision systems, resource management, and universal combat mechanics.
+
+Preserve all existing working functionality.
+
+Every attack requires:
+
+- Move name.
+- Input command.
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Ground bounce.
+- Wall bounce.
+- Wall collision eligibility.
+- Wall damage.
+- Invulnerability.
+- Armor or absorption properties.
+- Movement distance.
+- Movement velocity.
+- Momentum transfer.
+- Charge duration.
+- Cooldown duration.
+- Cancel windows.
+- Resource consumption.
+- Overhealth generation.
+- Empowerment generation.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+- Counter-hit properties.
+- Damage scaling.
+
+Use a consistent 60 FPS combat simulation unless our existing engine establishes another standard.
+
+Keep all balance data configurable.
+
+Avoid hardcoding the entire combat engine around this character.
+
+The character must be fully playable, selectable by either player, compatible with the existing roster, and functional in mirror matches.
+
+==================================================
+44. BALANCING AND ANTI-INFINITE REQUIREMENTS
+==================================================
+
+Implement safeguards against:
+
+- Infinite Rocket Punch loops.
+- Permanent Power Block.
+- Unlimited Gauntlet Charge generation.
+- Unlimited Overhealth generation.
+- Health restoration through unintended resource interactions.
+- Repeated wall-stagger loops.
+- Repeated ground-bounce loops.
+- Infinite aerial movement.
+- Unrestricted momentum accumulation.
+- Repeated Seismic Slam cancellation.
+- Repeated cooldown restoration.
+- Immediate ability recovery through Roman Cancel.
+- Free empowerment through failed attacks.
+- Repeated ultimate damage-zone interactions.
+- Indefinite Meteor Strike targeting.
+- Unavoidable permanent corner pressure.
+
+Every ability must possess meaningful commitment.
+
+Every powerful attack must have an appropriate counterplay opportunity.
+
+The opponent must be capable of:
+
+- Blocking Rocket Punch.
+- Avoiding predictable charged attacks.
+- Interrupting vulnerable preparation.
+- Throwing Power Block.
+- Attacking from unprotected directions.
+- Punishing failed movement.
+- Escaping visible Meteor Strike targeting.
+- Challenging exhausted cooldown states.
+- Exploiting his large hurtbox.
+
+Do not remove the character's mobility simply because he is durable.
+
+Balance his mobility through cooldowns, recovery, resource availability, and predictable commitment.
+
+==================================================
+45. VALIDATION CHECKLIST
+==================================================
+
+Before considering the character complete, verify:
+
+- Every standing normal functions.
+- Every crouching normal functions.
+- Every command normal functions.
+- Every aerial normal functions.
+- Every throw functions.
+- Kinetic Burst consumes exactly one stock.
+- Kinetic Energy Stocks regenerate correctly.
+- Every Rocket Punch strength functions.
+- Every Rocket Punch charge level functions.
+- Rocket Punch cancellation functions.
+- Rocket Jump cancellation functions.
+- Momentum transfer functions.
+- All Seismic Slam variations function.
+- Airborne Slam variations function.
+- Seismic Slam cancellation functions.
+- Rising Uppercut functions.
+- Power Block absorbs qualifying attacks.
+- Power Block remains vulnerable to throws.
+- Power Block generates Gauntlet Charge.
+- Perfect Power Block functions.
+- Empowerment activates correctly.
+- Empowerment restores Rocket Punch availability.
+- Empowerment is consumed correctly.
+- Overhealth is generated correctly.
+- Overhealth is capped correctly.
+- Overhealth decays correctly.
+- Overhealth is depleted before permanent health.
+- Wall collisions trigger correctly.
+- Wall bounces trigger correctly.
+- Wall staggers cannot loop indefinitely.
+- Every ability cooldown functions.
+- Every EX special consumes the appropriate meter.
+- Every super attack functions.
+- Unbreakable Will expires correctly.
+- Meteor Strike targeting functions.
+- Meteor Strike targeting cannot stall indefinitely.
+- Meteor Strike damage zones do not overlap incorrectly.
+- Meteor Strike restores abilities correctly.
+- Meteor Strike grants empowerment correctly.
+- Roman Cancel does not duplicate resources.
+- Reverse Beat restrictions function correctly.
+- Shield remains distinct from Power Block.
+- No infinite movement sequences exist.
+- No infinite combos exist.
+- No permanent defensive states exist.
+- The character functions while facing either direction.
+- Mirror matches function correctly.
+- The character interacts correctly with every existing fighter.
+- The command list matches the actual implementation.
+
+Accurately report any unimplemented or unverified features.
+
+==================================================
+46. CORE BALANCE PHILOSOPHY
+==================================================
+
+This character should feel like a high-speed heavyweight combatant who becomes increasingly dangerous as he establishes offensive momentum.
+
+PRESERVE HIS STRENGTHS:
+
+- Exceptional burst mobility.
+- Heavy physical damage.
+- Powerful charged attacks.
+- Defensive absorption.
+- Empowered counterattacks.
+- Temporary Overhealth.
+- Strong aerial approaches.
+- Wall collisions.
+- Ground bounces.
+- Powerful corner carry.
+- Environmental interaction.
+- Ability chaining.
+- Creative momentum mechanics.
+- Devastating ultimate attack.
+
+PRESERVE HIS WEAKNESSES:
+
+- Large hurtbox.
+- Cooldown dependence.
+- Limited long-range harassment.
+- Punishable missed attacks.
+- Vulnerable charge preparation.
+- Susceptibility to throws during Power Block.
+- Predictable movement when abilities are used carelessly.
+- Reduced effectiveness when resources are exhausted.
+- Dependence on successful engagements.
+- Limited passive durability outside offensive success.
+
+His durability should reward successful offense.
+
+His empowered attacks should reward successful defensive predictions.
+
+His movement should reward intelligent positioning.
+
+His cooldowns should punish careless ability usage.
+
+His strongest combinations should require the player to understand the relationship between momentum, walls, charge states, and available movement options.
+
+==================================================
+47. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like an unstoppable cybernetic juggernaut capable of rapidly traversing the battlefield and delivering extraordinarily powerful physical attacks.
+
+He should be able to transition seamlessly between:
+
+CONTROLLED APPROACH
+        ↓
+EXPLOSIVE ENGAGEMENT
+        ↓
+AERIAL OR GROUNDED PRESSURE
+        ↓
+TEMPORARY OVERHEALTH GENERATION
+        ↓
+DEFENSIVE ABSORPTION
+        ↓
+EMPOWERED GAUNTLET
+        ↓
+DEVASTATING COUNTERATTACK
+        ↓
+WALL COLLISION
+        ↓
+EXTENDED COMBO
+        ↓
+KNOCKDOWN OR DISENGAGEMENT
+        ↓
+ABILITY RECOVERY
+        ↓
+REPEAT
+
+His defining characteristic is the conversion of defensive and offensive success into greater offensive momentum.
+
+The opponent should feel threatened whenever his gauntlet becomes empowered.
+
+The opponent should become increasingly nervous when approaching a stage boundary.
+
+The opponent should recognize the danger of attacking recklessly into his defensive stance.
+
+However, the opponent should also recognize when his movement abilities are unavailable and seize the opportunity to punish him.
+
+An inexperienced player should immediately enjoy his enormous punches, powerful aerial slams, defensive absorption, and spectacular ultimate.
+
+An experienced player should be capable of combining:
+
+- Charge cancels.
+- Momentum preservation.
+- Rocket Jump cancels.
+- Seismic Slam cancels.
+- Airborne movement.
+- Rising Uppercut conversions.
+- Overhealth management.
+- Empowered wall collisions.
+- Reverse Beat.
+- Roman Cancels.
+- Cooldown management.
+- Ultimate repositioning.
+
+An expert player should appear capable of turning almost any successful interaction into an extraordinary movement sequence or devastating environmental combo.
+
+Make his physical presence intimidating.
+
+Make his movement explosive.
+
+Make his attacks feel extraordinarily powerful.
+
+Make his wall collisions spectacular.
+
+Make his defensive absorption satisfying.
+
+Make empowerment visually unmistakable.
+
+Make Overhealth rewarding.
+
+Make his ultimate feel catastrophic.
+
+Make his advanced momentum mechanics technically deep.
+
+Make his weaknesses meaningful.
+
+Above all, preserve the character's identity as an intelligent, aggressive, highly mobile cybernetic powerhouse.
+
+Proceed with implementing this character into our existing fighting game using this specification.

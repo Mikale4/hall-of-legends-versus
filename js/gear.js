@@ -1,0 +1,592 @@
+/* ============================================================================
+   gear.js -- the fighters of Hall of Legends, built the way the townsfolk of
+   Trap Trick and the adventurers of Overlord are built: PEOPLE.build (the
+   2.4 cm voxel people, story mode, so faces and hands change shape), then
+   armour, helms, cloaks and weapons painted on in the same model space.
+   The plate armour is Overlord's (folk.js plateArmour), the rest is new:
+   a samurai's laced do, sode and kusazuri, open and closed helms, hoods,
+   masks, surcoats with emblems, long capes, and the guardians (a griffin,
+   a dire wolf and a stone golem) built straight from VX.Model.
+   ========================================================================== */
+import { VX } from './vox.js';
+import { PEOPLE } from './people.js';
+
+const S = 0.024, TAU = Math.PI * 2, H = VX.hash3, glow = VX.glow;
+const ch = c => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+const rgb = (r, g, b) => { const f = v => Math.max(0, Math.min(255, Math.round(v))); return (f(r) << 16) | (f(g) << 8) | f(b); };
+const shade = (c, k) => { const [r, g, b] = ch(c); return rgb(r * k, g * k, b * k); };
+const tint = (c, k) => { const [r, g, b] = ch(c); return rgb(r + (255 - r) * k, g + (255 - g) * k, b + (255 - b) * k); };
+const mix = (a, b, t) => { const A = ch(a), B = ch(b); return rgb(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t); };
+const noise = (c, x, y, z, k = 0.16) => (H(x, y, z) < k ? shade(c, 0.92) : c);
+
+const WOOD = 0x7a5032, WOOD_D = 0x553620, WOOD_L = 0xa8743e, LEATHER = 0x6a4228, LEATHER_D = 0x4a2e1c, BRASS = 0xc8a24a, GOLD = 0xe0b440;
+const IRON = 0x585c66, STEEL = 0xa4aab4, STEEL_L = 0xd2d8e0, STEEL_D = 0x70767f, BRONZE = 0xb07a3a, BRONZE_L = 0xe0aa5c, BRONZE_D = 0x7a4e22;
+
+const carve = (g, test) => { const gone = []; g.each((x, y, z, v) => { if (test(x, y, z, v)) gone.push([x, y, z]); }); for (const q of gone) g.del(...q); };
+const outer = (g, x, y, z) => g.get(x + 1, y, z) < 0 || g.get(x - 1, y, z) < 0 || g.get(x, y, z + 1) < 0 || g.get(x, y, z - 1) < 0 || g.get(x, y + 1, z) < 0;
+function skinCoat(g, skins, fn) { const up = []; g.each((x, y, z, v) => { if (skins.has(v)) return; if (outer(g, x, y, z)) up.push([x, y, z, v]); }); for (const [x, y, z, v] of up) { const c = fn(x, y, z, v); if (c != null) g.set(x, y, z, c); } }
+
+/* ------------------------------------------------------------------ armour -- */
+// Overlord's plate (folk.js): a ridged cuirass, tassets, layered pauldrons, couters, vambraces, greaves
+function plateArmour(M, r, base, trim) {
+  const P = M.parts, skins = new Set([r.skin, r.skin2]);
+  const lo = shade(base, 0.72), hi = tint(base, 0.28), mid = shade(base, 0.88);
+  skinCoat(P.torso.grid, skins, (x, y, z) => {
+    if (y >= r.topRow) return mid;
+    if (z > 0 && Math.abs(x) === 0) return hi;
+    if (y < r.Wt + 5 && (y - r.Wt) % 2 === 1) return lo;
+    return z > 1 && H(x, y, z) < 0.1 ? hi : base;
+  });
+  const tor = P.torso.grid;
+  for (let a = 0; a < 20; a++) { const t = a / 20 * TAU; tor.set(Math.round(Math.sin(t) * 3.2), r.topRow + 1, Math.round(Math.cos(t) * 2.8), mid); }
+  const hips = P.hips.grid;
+  for (let y = Math.round(r.Hp - 5); y <= r.Wt - 1; y++) for (let x = -Math.round(r.b.hipW) - 1; x <= Math.round(r.b.hipW) + 1; x++) {
+    const zf = r.frontOf(hips, x, y); if (zf == null) continue;
+    if (Math.abs(x) <= 1 && y < r.Wt - 2) continue;
+    hips.set(x, y, zf + 1, (r.Wt - 1 - y) % 3 === 2 ? lo : base);
+  }
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX;
+    const ua = P['uArm' + n].grid;
+    for (let k = 0; k < 3; k++) ua.ell(ax + s * 0.4, r.Sh - 0.4 - k * 1.6, 0, r.b.upR + 2.1 - k * 0.35, 1.3, r.b.upR + 2.0 - k * 0.3, (x, y, z) => (y < r.Sh - 3.6 - k * 1.6 ? -1 : k === 0 ? (trim && H(x, y, z) < 0.25 ? trim : hi) : k === 1 ? base : lo));
+    ua.disc(ax, 0, r.b.upR + 0.4, r.E + 1, r.Sh - 4, (x, y) => ((y & 3) === 0 ? lo : base));
+    const fa = P['fArm' + n].grid;
+    fa.ell(ax, r.E - 0.5, 0.6, r.b.foR + 1.1, 1.4, r.b.foR + 1.1, hi);
+    fa.disc(ax, 0, r.b.foR + 0.5, r.Wr + 0.5, r.E - 2, (x, y) => (y === Math.round(r.Wr + 0.5) ? lo : base));
+    const sh = P['shin' + n].grid, cx = s * r.b.legX;
+    sh.disc(cx, 0, r.b.caR + 0.6, 3, r.K - 1.5, (x, y, z) => (z > 0 && Math.abs(x - cx) === 0 ? hi : (y === 3 ? lo : base)));
+    sh.ell(cx, r.K - 0.5, 0.8, r.b.knR + 1.2, 1.6, r.b.knR + 1, hi);
+    P['thigh' + n].grid.disc(cx, 0, r.b.thR + 0.4, r.K + 1, r.Hp - 3, (x, y) => ((y & 3) === 1 ? lo : base));
+  }
+}
+function leatherBits(M, r, base) {
+  const P = M.parts, lo = shade(base, 0.78), hi = tint(base, 0.15);
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX;
+    P['uArm' + n].grid.ell(ax + s * 0.3, r.Sh - 1, 0, r.b.upR + 1.2, 1.6, r.b.upR + 1.1, (x, y, z) => (y < r.Sh - 2.5 ? -1 : H(x, y, z) < 0.2 ? lo : hi));
+    P['fArm' + n].grid.disc(ax, 0, r.b.foR + 0.45, r.Wr + 0.5, r.Wr + 5, (x, y) => (y === Math.round(r.Wr + 0.5) || y === Math.round(r.Wr + 5) ? lo : base));
+  }
+}
+function belt(M, r, col, buckle) {
+  const hips = M.parts.hips.grid, y = r.Wt - 1;
+  hips.paint((x, yy, z) => yy === y && outer(hips, x, yy, z), (x, yy, z) => (z > 1 && Math.abs(x) <= 1 ? buckle : col));
+}
+// a fur mantle over the shoulders (Overlord's hide armour)
+function furMantle(M, r, base) {
+  const fur = tint(base, 0.25), furD = shade(base, 0.8), tor = M.parts.torso.grid;
+  tor.ell(0, r.topRow, -0.5, r.chestX + 2.2, 2.4, r.b.dC + 2.4, (x, y, z) => (y < r.topRow - 1.4 ? -1 : H(x, y, z) < 0.45 ? furD : fur));
+  carve(tor, (x, y, z, v) => (v === fur || v === furD) && y >= r.topRow - 1 && Math.abs(x) <= 2 && z >= 1 && Math.hypot(x, z) < 3.2);
+  for (const n of ['L', 'R']) { const s = n === 'L' ? 1 : -1; M.parts['uArm' + n].grid.ell(s * (r.armX + 0.5), r.Sh, 0, r.b.upR + 1.6, 1.8, r.b.upR + 1.5, (x, y, z) => (y < r.Sh - 1 ? -1 : H(x, y, z) < 0.5 ? furD : fur)); }
+}
+// a samurai's armour: a lacquered do laced in rows, sode on the shoulders, kusazuri over the hips, kote on the forearms
+function samuraiArmour(M, r, lac, lace) {
+  const P = M.parts, skins = new Set([r.skin, r.skin2]), lacD = shade(lac, 0.7), lacL = tint(lac, 0.2);
+  skinCoat(P.torso.grid, skins, (x, y, z) => {
+    if (y > r.topRow - 3) return null;                                          // the kimono collar stays
+    const row = (y - r.Wt) % 3;
+    if (row === 0) return ((x + z) & 1) ? lace : shade(lace, 0.8);               // the lacing between the lames
+    return z > 1 && H(x, y, z) < 0.12 ? lacL : lac;
+  });
+  // the collar: a white under-kimono crossing left over right
+  const tor = P.torso.grid;
+  for (let y = r.topRow - 6; y <= r.topRow; y++) { const k = y - (r.topRow - 6); for (const s of [1, -1]) { const x = s * Math.max(0, 3 - Math.floor(k * 0.5)), z = r.frontOf(tor, x, y); if (z != null) tor.set(x, y, z, 0xf2ece0); } }
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX, ua = P['uArm' + n].grid;
+    for (let y = Math.round(r.Sh) + 1; y >= Math.round(r.Sh) - 9; y--) {       // the sode, flaring out as it falls
+      const k = Math.round(r.Sh) + 1 - y, xo = ax + s * (r.b.upR + 1 + Math.floor(k / 4));
+      for (let z = -3; z <= 3; z++) ua.set(xo, y, z, k % 3 === 2 ? (((z + y) & 1) ? lace : shade(lace, 0.8)) : (Math.abs(z) === 3 ? lacD : lac));
+    }
+    const fa = P['fArm' + n].grid;
+    fa.paint((x, y, z) => y > r.Wr + 0.5 && y < r.E - 1 && outer(fa, x, y, z) && (x * s) > Math.abs(ax) - 0.5, (x, y, z) => ((y + z) % 3 === 0 ? GOLD : 0x2a2630));
+  }
+  // kusazuri: four laced panels hanging from the waist, gaps between them
+  const hips = P.hips.grid, top = r.Wt - 1, bot = Math.round(r.Hp - 8);
+  for (let y = bot; y <= top; y++) {
+    const t = (top - y) / (top - bot), rx = r.b.hipW + 1.4 + t * 1.6, rz = r.b.dW + 1.4 + t * 1.4;
+    for (let a = 0; a < 64; a++) {
+      const th = a / 64 * TAU, k = Math.floor(((th + TAU / 16) % TAU) / (TAU / 4));
+      const mid = k * TAU / 4, d = Math.abs(((th - mid + Math.PI * 3) % TAU) - Math.PI);
+      if (d > 0.62) continue;                                                     // the gaps
+      const x = Math.round(Math.sin(th) * rx), z = Math.round(Math.cos(th) * rz);
+      const row = (top - y) % 3;
+      hips.set(x, y, z, y === bot ? lacD : row === 2 ? (((x + y) & 1) ? lace : shade(lace, 0.8)) : lac);
+    }
+  }
+}
+// a surcoat front and back to mid-thigh, its edges trimmed, an emblem on the chest
+function surcoat(M, r, col, trim, emblem, ecol) {
+  const tor = M.parts.torso.grid, hips = M.parts.hips.grid, tw = r.chestX - 1, bot = Math.round(r.Hp - 8);
+  for (let y = bot; y <= r.topRow - 1; y++) for (let x = -tw; x <= tw; x++) {
+    const g = y >= r.Wt ? tor : hips, edge = Math.abs(x) === tw || y === bot;
+    if (y < r.Wt && Math.abs(x) <= 0 && y < r.Wt - 3) continue;                  // the split for riding
+    let zf = r.frontOf(g, x, y), zb = r.backOf(g, x, y);
+    if (zf == null) { zf = r.b.dW + 2; zb = -(r.b.dW + 2); }
+    const c = edge ? trim : noise(col, x, y, 0, 0.1);
+    g.set(x, y, zf + 1, c); g.set(x, y, zb - 1, c);
+  }
+  const cy = r.Wt + Math.round((r.topRow - r.Wt) * 0.5), put = (x, y, c) => { const z = r.frontOf(tor, x, y); if (z != null) tor.set(x, y, z, c); };
+  if (emblem === 'cross') { for (let y = cy - 5; y <= cy + 4; y++) put(0, y, ecol); for (let x = -3; x <= 3; x++) put(x, cy + 1, ecol); for (const x of [-1, 1]) for (let y = cy - 1; y <= cy + 3; y++) if (y !== cy + 1) put(x, y, x === -1 ? ecol : shade(ecol, 0.85)); }
+  if (emblem === 'sun') { for (let a = 0; a < 16; a++) { const t = a / 16 * TAU, L = a & 1 ? 3 : 4.5; for (let d = 1; d <= L; d++) put(Math.round(Math.sin(t) * d), cy + Math.round(Math.cos(t) * d), a & 1 ? shade(ecol, 0.85) : ecol); } put(0, cy, tint(ecol, 0.5)); }
+}
+// a long cape from the shoulders, its own part so it can swing
+function cape(M, r, col, trim, toY) {
+  const tor = M.parts.torso.grid, zb = (r.backOf(tor, 0, r.topRow - 1) || -3) - 0.5;
+  const cp = M.part('cape', 'torso', [0, r.topRow, zb]);
+  const bot = Math.round(toY), z0 = (r.backOf(tor, 0, r.topRow - 3) || -3) - 1;
+  for (let y = bot; y <= r.topRow; y++) {
+    const t = (r.topRow - y) / (r.topRow - bot), hw = Math.round(r.chestX + 0.6 + t * 3.2);
+    for (let x = -hw; x <= hw; x++) {
+      const fold = Math.cos(x * 1.05 + t * 0.6), z = Math.round(z0 - 0.4 - t * 2.4 - fold * 0.5 * t);
+      const c = y === bot || (Math.abs(x) === hw && t > 0.06) ? trim : fold < -0.4 ? shade(col, 0.82) : noise(col, x, y, z, 0.12);
+      cp.set(x, y, z, c); if (t < 0.1) cp.set(x, y, z + 1, col);
+    }
+  }
+  for (const s of [1, -1]) for (let z = z0; z <= 1; z++) for (let x = r.chestX - 2; x <= r.chestX; x++) tor.set(s * x, r.topRow + 1, z, col);
+  return cp;
+}
+
+/* --------------------------------------------------------------------- heads -- */
+// take the hair off where a helm or hood will sit (a beard stays)
+const unhair = (M, r, keep) => carve(M.parts.head.grid, (x, y, z) => !r.inSkull(x, y, z) && !(keep && keep(x, y, z)));
+// a shell fitted to the box of the skull (as people.js fits hair): rows from `from`, `th` thick, an opening, painted by col
+function helm(M, r, from, th, open, col) {
+  const hd = M.parts.head.grid, { B, W, Z0, FZ, HR } = r, ext = [];
+  for (let rr = 0; rr < HR; rr++) { let w = 0, z0 = 99, z1 = -99; for (let x = 0; x <= W + 1; x++) for (let z = Z0 - 1; z <= FZ + 1; z++) if (r.inSkull(x, B + rr, z)) { w = Math.max(w, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } ext.push([w, z0, z1]); }
+  for (let y = B + from; y <= B + HR + 3; y++) {
+    const rr = y - B, e = ext[Math.max(0, Math.min(HR - 1, rr))], qy = Math.max(0, rr - (HR - 1));
+    for (let x = -W - 4; x <= W + 4; x++) for (let z = Z0 - 4; z <= FZ + 4; z++) {
+      if (r.inSkull(x, y, z)) continue;
+      const qx = Math.max(0, Math.abs(x) - e[0]), qz = Math.max(0, z - e[2], e[1] - z), d = Math.hypot(qx, qy, qz);
+      if (d > th) continue;
+      if (qx >= th - 0.01 && qz >= th - 0.01) continue;
+      if (qy >= th - 0.01 && (qx >= 1 || qz >= 1)) continue;
+      if (open && open(x, rr, z)) continue;
+      hd.set(x, y, z, col(x, y, z, d));
+    }
+  }
+}
+function knightHelm(M, r, steel, plume) {
+  const { B, W, FZ, HR } = r, hd = M.parts.head.grid, hi = tint(steel, 0.35), lo = shade(steel, 0.7);
+  unhair(M, r, (x, y, z) => y < r.B + 5 && z >= 0);
+  helm(M, r, 1, 1.5, (x, rr, z) => z > FZ - 1 && Math.abs(x) <= W - 1 && rr >= 1 && rr <= 9, (x, y, z) => (y - B === 1 ? lo : z > 0 && H(x, y, z) < 0.2 ? hi : steel));
+  for (let rr = 5; rr <= 10; rr++) hd.set(0, B + rr, FZ + 1, hi);                // the nasal
+  for (let x = -W - 1; x <= W + 1; x++) hd.set(x, B + 10, FZ + 1, lo);                       // the brow band
+  // a mail aventail over the neck and shoulders
+  const tor = M.parts.torso.grid;
+  for (let y = r.topRow - 2; y <= r.topRow + 2; y++) { const k = (r.topRow + 2 - y), rx = 4.4 + k * 0.7, rz = 3.6 + k * 0.6; for (let a = 0; a < 48; a++) { const t = a / 48 * TAU, x = Math.round(Math.sin(t) * rx), z = Math.round(Math.cos(t) * rz) - 0.5; tor.set(x, y, z, ((x + y + z) & 1) ? STEEL : STEEL_D); } }
+  if (plume) for (let i = 0; i < 14; i++) { const z = 2 - i, y = B + HR + 3 - Math.max(0, i - 6) * 0.9 + Math.sin(i * 0.8) * 0.4; hd.ell(0, y, z, 0.9, 1.1, 0.8, i % 3 ? plume : shade(plume, 0.8)); }
+}
+function vikingHelm(M, r, steel, band) {
+  const { B, W, HR, FZ } = r, hd = M.parts.head.grid;
+  carve(hd, (x, y, z) => !r.inSkull(x, y, z) && y >= B + HR - 4);
+  helm(M, r, HR - 4, 1.5, null, (x, y, z) => (y - B <= HR - 4 ? band : x === 0 || z === Math.round((r.Z0 + FZ) / 2) ? band : H(x, y, z) < 0.2 ? tint(steel, 0.3) : steel));
+  for (let rr = 6; rr <= HR - 3; rr++) hd.set(0, B + rr, FZ + 1, tint(steel, 0.3));
+  for (const s of [1, -1]) for (let rr = 8; rr <= 10; rr++) hd.set(s * 3, B + rr, FZ + 1, rr === 8 ? -1 : band);   // brow guards
+  for (const s of [1, -1]) { hd.set(s * 2, B + 10, FZ + 1, band); hd.set(s * 4, B + 10, FZ + 1, band); hd.set(s * 1, B + 10, FZ + 1, band); hd.set(s * 5, B + 10, FZ + 1, band); }
+}
+// a hood with a pointed back, falling to a short mantle over the shoulders
+function hood(M, r, col, lining) {
+  const { B, W, HR, FZ, Z0 } = r, hd = M.parts.head.grid, dk = shade(col, 0.78);
+  unhair(M, r, (x, y, z) => z >= FZ - 1 && y >= B + HR - 4);                     // the fringe peeps out
+  helm(M, r, -1, 2.4, (x, rr, z) => z > FZ - 1 && Math.abs(x) <= W && rr <= HR - 2, (x, y, z, d) => (z >= FZ - 1 && d < 1.2 ? lining : H(x, y, z) < 0.3 ? dk : col));
+  for (let i = 0; i < 9; i++) hd.ell(0, B + HR + 1 - i * 1.3, Z0 - 3 - i * 0.9, 2.2 - i * 0.2, 1.4, 1.4, i & 1 ? dk : col);   // the point behind
+  const tor = M.parts.torso.grid;
+  for (let y = r.topRow - 5; y <= r.topRow + 2; y++) { const k = r.topRow + 2 - y, rx = r.chestX + 0.8 + k * 0.45, rz = r.b.dC + 1.2 + k * 0.3; for (let a = 0; a < 64; a++) { const t = a / 64 * TAU, x = Math.round(Math.sin(t) * rx), z = Math.round(Math.cos(t) * rz) - 0.5; if (z > 0 && Math.abs(x) <= 2 && y > r.topRow - 1) continue; tor.set(x, y, z, y === r.topRow - 5 ? dk : noise(col, x, y, z, 0.2)); } }
+}
+// a shinobi's head-wrap: everything covered but a band over the eyes
+function shinobiWrap(M, r, col, mask) {
+  const { B, W, HR, FZ } = r, hd = M.parts.head.grid;
+  unhair(M, r);
+  helm(M, r, -2, 1.5, (x, rr, z) => z > FZ - 1 && Math.abs(x) <= W - 1 && rr >= 5 && rr <= 9, (x, y, z) => (z > FZ && y - B <= 4 ? (y - B === 4 ? shade(mask, 0.8) : noise(mask, x, y, z, 0.2)) : H(x, y, z) < 0.18 ? shade(col, 0.85) : col));
+  // the knot's tails behind
+  const k = M.part('tails', 'head', [0, B + 9, r.Z0 - 2]);
+  for (const s of [1, -1]) k.line(s, B + 9, r.Z0 - 2, s * 3, B + 2, r.Z0 - 9, col, 0.6);
+}
+function corinthian(M, r, bronze, crest) {
+  const { B, W, HR, FZ, Z0 } = r, hd = M.parts.head.grid, hi = tint(bronze, 0.3), lo = shade(bronze, 0.7);
+  unhair(M, r);
+  // a closed bowl: a T-shaped opening, the eyes and a slot down to the chin
+  helm(M, r, -2, 1.5, (x, rr, z) => z > FZ - 1 && ((Math.abs(x) <= W - 1 && rr >= 5 && rr <= 8) || (Math.abs(x) <= 1 && rr >= -2 && rr <= 8)), (x, y, z) => (z > 1 && H(x, y, z) < 0.18 ? hi : y - B < 0 ? lo : bronze));
+  for (let rr = 4; rr <= 9; rr++) hd.set(0, B + rr, FZ + 2, hi);
+  for (let x = -W - 1; x <= W + 1; x++) hd.set(x, B + 9, FZ + 1, hi);
+  // the crest, front to back over the crown
+  const cr = M.part('crest', 'head', [0, B + HR + 2, 0]);
+  for (let z = FZ + 1; z >= Z0 - 9; z--) { const t = (FZ + 1 - z) / (FZ - Z0 + 10), h = Math.round(3 + Math.sin(Math.min(1, t * 1.25) * Math.PI) * 6) - (t > 0.8 ? Math.round((t - 0.8) * 30) : 0); for (let y = 0; y <= h; y++) for (let x = -1; x <= 1; x++) cr.set(x, B + HR + 1 + y - Math.round(Math.max(0, t - 0.7) * 12), z, y === h ? tint(crest, 0.2) : x === 0 ? ((z & 1) ? crest : shade(crest, 0.86)) : shade(crest, 0.8)); }
+  for (let z = FZ; z >= Z0 - 2; z -= 1) hd.set(0, B + HR + 1, z, lo);
+}
+function headband(M, r, col, tail) {
+  const { B, HR } = r, hd = M.parts.head.grid, y = B + HR - 3;
+  hd.paint((x, yy, z) => (yy === y || yy === y - 1) && !r.inSkull(x, yy, z) && outer(hd, x, yy, z), (x, yy) => (yy === y ? col : shade(col, 0.85)));
+  // the band over the brow (where the fringe was)
+  for (let x = -r.W; x <= r.W; x++) for (const yy of [y, y - 1]) { const z = r.frontOf(hd, x, yy); if (z != null) hd.set(x, yy, z, yy === y ? col : shade(col, 0.85)); }
+  if (tail) { const t = M.part('bandTail', 'head', [0, y, r.Z0 - 2]); t.line(0, y, r.Z0 - 2, -2, y - 8, r.Z0 - 7, col, 0.5); t.line(0, y, r.Z0 - 2, 2, y - 6, r.Z0 - 8, tint(col, 0.15), 0.5); }
+}
+function beads(M, r, col, big) {
+  const tor = M.parts.torso.grid;
+  for (let a = 0; a < 26; a++) { const t = a / 26 * TAU, x = Math.sin(t) * (r.chestX - 0.8), z = Math.cos(t) * (r.b.dC + 0.9), y = r.topRow - 1 - Math.max(0, Math.cos(t)) * 7; tor.ell(x, y, z, 0.7, 0.7, 0.7, a === 0 ? big : (a & 1 ? col : shade(col, 0.8))); }
+  tor.ell(0, r.topRow - 9, r.b.dC + 1.6, 1.3, 1.3, 1.0, big);
+}
+
+/* ------------------------------------------------------------------- weapons -- */
+// a weapon is a part of its own on the hand, pivoting at the grip; drawn with its handle along +z
+// (forward when the arm hangs: raise the arm and it points up), blades with their edge down (-y)
+function grip(M, r, n) {
+  const s = n === 'L' ? 1 : -1, ax = s * r.armX, w = Math.round(r.Wr - 0.5), gy = w - 1;
+  return { s, ax, gy, w };
+}
+function weapon(M, r, n, kind) {
+  const { s, ax, gy } = grip(M, r, n);
+  const g = M.part('wpn' + n, 'hand' + n, [ax, gy, 0.5]);
+  const along = (z0, z1, c, dy = 0, dx = 0) => { for (let z = z0; z <= z1; z++) g.set(ax + dx, gy + dy, z, typeof c === 'function' ? c(z) : c); };
+  switch (kind) {
+    case 'katana': {
+      along(-7, 2, z => (z & 1) ? 0x1c1a22 : 0xece6da); g.set(ax, gy, -8, GOLD);
+      for (let a = 0; a < 16; a++) { const t = a / 16 * TAU; g.set(ax + Math.round(Math.sin(t) * 2.2), gy + Math.round(Math.cos(t) * 2.2), 3, 0x2a2420); }
+      g.box(ax - 1, gy - 1, 3, ax + 1, gy + 1, 3, GOLD); g.set(ax, gy, 4, GOLD);
+      for (let z = 5; z <= 44; z++) { const t = (z - 5) / 39, cy = Math.round(t * t * 3.2), tip = z > 41; g.set(ax, gy + cy, z, STEEL_L); if (!tip) g.set(ax, gy + cy + 1, z, z === 5 ? GOLD : STEEL); if (!tip) g.set(ax, gy + cy - 1, z, glow(0xf4f8ff)); }
+      break;
+    }
+    case 'longsword': {
+      along(-7, 1, z => z === -7 ? GOLD : ((z & 1) ? LEATHER : LEATHER_D)); g.ell(ax, gy, -8, 1.1, 1.1, 1.1, GOLD);
+      for (let y = -4; y <= 4; y++) g.set(ax, gy + y, 2, Math.abs(y) === 4 ? GOLD : BRASS);
+      for (let z = 3; z <= 42; z++) { const w = z > 38 ? (z > 40 ? 0 : 1) : 1; for (let y = -w; y <= w; y++) g.set(ax, gy + y, z, y === 0 ? (z < 30 ? STEEL : STEEL_L) : y < 0 ? glow(0xeef4ff) : STEEL_L); }
+      break;
+    }
+    case 'axe': {
+      along(-6, 20, z => z <= -5 ? IRON : ((z % 6 === 0) ? WOOD_D : WOOD_L));
+      for (let k = 0; k <= 8; k++) { const zf = 15 + Math.max(0, k - 2) * 0.55, zb = 18 + Math.max(0, k - 3) * 0.7; for (let z = Math.round(zf - k * 0.25); z <= Math.round(zb); z++) g.set(ax, gy - k, z, k >= 7 ? glow(0xe8eef6) : k >= 5 ? STEEL_L : IRON); }
+      g.box(ax - 1, gy - 1, 16, ax + 1, gy + 1, 18, STEEL_D); g.set(ax, gy + 2, 17, STEEL_D);
+      for (let z = 4; z <= 8; z++) g.set(ax, gy + 1, z, 0x7a2a22);              // a wrap of red leather
+      break;
+    }
+    case 'tanto': {                                                               // held reverse: the blade down past the little finger
+      g.box(ax, gy - 2, 0, ax, gy + 4, 0, y => 0x1c1a22); g.set(ax, gy + 5, 0, 0xc03a3a);
+      g.box(ax - 1, gy - 3, -1, ax + 1, gy - 3, 1, GOLD);
+      for (let y = 4; y <= 17; y++) { g.set(ax, gy - y, 0, STEEL_L); if (y < 16) g.set(ax, gy - y, 1, glow(0xf0f4ff)); }
+      break;
+    }
+    case 'staff': {                                                               // upright: shaft along y, a crystal in a cage of roots
+      for (let y = -27; y <= 30; y++) g.set(ax, gy + y, 0, (y % 9 === 0) ? WOOD_D : (H(0, y, 3) < 0.3 ? 0x5a3c24 : 0x6e4a2c));
+      for (let a = 0; a < 3; a++) for (let k = 0; k <= 8; k++) { const t = a / 3 * TAU + k * 0.5, rr = 1 + Math.sin(k / 8 * Math.PI) * 3; g.set(ax + Math.round(Math.sin(t) * rr), gy + 30 + k, Math.round(Math.cos(t) * rr), WOOD_D); }
+      g.ell(ax, gy + 35, 0, 2, 2.6, 2, (x, y, z) => glow(y > gy + 35 ? 0xd8b4ff : 0x9a5cf0));
+      break;
+    }
+    case 'hammer': {
+      along(-6, 20, z => z <= -5 ? GOLD : (z <= 1 ? (z & 1 ? LEATHER : LEATHER_D) : (z % 7 === 0 ? GOLD : 0xece4d4)));
+      g.box(ax - 2, gy - 4, 17, ax + 2, gy + 3, 22, (x, y, z) => (y === gy - 4 ? STEEL_L : (z === 17 || z === 22) ? GOLD : STEEL));
+      for (let y = 4; y <= 8; y++) g.set(ax, gy + y, 19 + (y > 6 ? 1 : 0), y > 7 ? GOLD : STEEL_L);
+      g.set(ax, gy, 23, glow(0xfff0b0)); g.set(ax + 1, gy - 1, 23, glow(0xfff0b0)); g.set(ax - 1, gy - 1, 23, glow(0xfff0b0));
+      break;
+    }
+    case 'spear': {
+      along(-22, 40, z => (z === -22 ? BRONZE_D : (z % 13 === 0 ? 0x3a2414 : (H(z, 1, 1) < 0.3 ? WOOD : WOOD_L))));
+      for (let z = -26; z <= -23; z++) g.set(ax, gy, z, BRONZE);
+      const BL = [1, 2, 2, 2, 2, 1, 1, 1, 0, 0];
+      for (let k = 0; k < BL.length; k++) for (let y = -BL[k]; y <= BL[k]; y++) g.set(ax, gy + y, 41 + k, y === 0 ? BRONZE_D : BRONZE_L);
+      g.set(ax, gy, 51, BRONZE_L);
+      break;
+    }
+    case 'rapier': {
+      along(-5, 1, z => (z & 1) ? 0x2a2a30 : GOLD); g.ell(ax, gy, -6, 1, 1, 1, GOLD);
+      for (let a = 0; a < 20; a++) { const t = a / 20 * Math.PI; g.set(ax + s * Math.round(Math.sin(t) * 3), gy - Math.round(Math.sin(t) * 1), Math.round(-Math.cos(t) * 4) + 1, GOLD); }   // the swept guard
+      for (let y = -3; y <= 3; y++) g.set(ax, gy + y, 2, GOLD);
+      for (let z = 3; z <= 44; z++) g.set(ax, gy, z, z > 30 ? STEEL_L : STEEL);
+      break;
+    }
+    case 'pistol': {
+      for (let z = 0; z <= 11; z++) { g.set(ax, gy + 2, z, z > 9 ? 0x2a2a2e : 0x4a4a52); if (z < 6) g.set(ax, gy + 1, z, z === 0 ? GOLD : WOOD); }
+      g.box(ax, gy - 3, -2, ax, gy, 0, WOOD); g.set(ax, gy - 3, -2, GOLD); g.set(ax, gy + 3, 1, STEEL_D); g.set(ax, gy + 3, 2, STEEL_D);
+      break;
+    }
+    case 'bow': {                                                                 // limbs along z (raise the arm and it stands up), the string toward +y (the archer)
+      const L = 30;
+      for (let z = -L; z <= L; z++) { const t = Math.abs(z) / L, y = Math.round(t * t * 6); g.set(ax, gy + y, z, Math.abs(z) < 3 ? LEATHER : (t > 0.92 ? WOOD_D : WOOD)); if (t < 0.6) g.set(ax, gy + y - 1, z, WOOD_D); }
+      for (let z = -L + 1; z <= L - 1; z++) g.set(ax, gy + 6, z, 0xeee6cc);
+      break;
+    }
+  }
+  return g;
+}
+// shields ride on the forearm, faced forward when the arm hangs
+function shield(M, r, kind, a, b2) {
+  const s = 1, ax = r.armX, cy = Math.round(r.Wr + 4), z0 = 4;
+  const g = M.part('shield', 'fArmL', [ax, cy, 2]);
+  if (kind === 'heater') {
+    for (let y = -12; y <= 9; y++) {
+      const t = y < -1 ? (-1 - y) / 11 : 0, hw = Math.round(8 * Math.sqrt(1 - t * t * 0.96));
+      for (let x = -hw; x <= hw; x++) {
+        const edge = Math.abs(x) >= hw - 0 || y === 9 || (y === -12);
+        let c = edge ? STEEL_L : a;
+        const v = Math.abs(x) * 1.1 + (y + 2) * 0.9;                             // a gold chevron
+        if (!edge && Math.abs(v - 6) < 1.1 && y < 6) c = GOLD;
+        if (!edge && x === 0 && y > 4) c = b2;
+        g.set(ax + x, cy + y, z0 + (Math.abs(x) > hw - 3 ? 0 : 1), c);
+        g.set(ax + x, cy + y, z0 - 1, shade(a, 0.5));
+      }
+    }
+  } else {                                                                        // round: planks (or bronze), a rim, a boss
+    const R = kind === 'aspis' ? 11 : 10;
+    for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) {
+      const d = Math.hypot(x, y); if (d > R + 0.4) continue;
+      let c;
+      if (kind === 'aspis') c = d > R - 1.4 ? BRONZE_L : d < 2.4 ? BRONZE_L : (H(x, y, 4) < 0.15 ? BRONZE_D : BRONZE);
+      else c = d > R - 1 ? IRON : d < 2.4 ? STEEL : (((x + 30) >> 2) & 1 ? a : b2);
+      if (kind === 'aspis' && d < R - 2 && d > 3 && Math.abs(Math.atan2(y, x) - 1.2) < 0.12 && d > 5) c = 0x8a2a2a;
+      g.set(ax + x, cy + y, z0 + (d < 2.4 ? 2 : d < R - 1 ? 1 : 0), c);
+      g.set(ax + x, cy + y, z0 - 1, kind === 'aspis' ? BRONZE_D : WOOD_D);
+    }
+    if (kind === 'aspis') for (let a2 = 0; a2 < 3; a2++) { const t = a2 / 3 * TAU + 0.3; for (let d = 4; d < R - 2; d++) g.set(ax + Math.round(Math.cos(t) * d), cy + Math.round(Math.sin(t) * d), z0 + 2, 0x8a2a2a); }
+  }
+  return g;
+}
+function scabbard(M, r, col) {
+  const hips = M.parts.hips.grid, x = Math.round(r.b.hipW + 1.5), y0 = r.Wt - 2;
+  hips.line(x, y0, 5, x + 1, y0 - 9, -18, col, 0.5);
+  hips.line(x, y0, 5, x, y0 + 1, 7, 0x1c1a22, 0.5);
+  hips.set(x, y0 - 1, 3, GOLD);
+}
+function quiver(M, r) {
+  const tor = M.parts.torso.grid, zb = (r.backOf(tor, 0, r.Wt + 6) || -3) - 2;
+  tor.line(-4, r.Wt + 2, zb, 3, r.topRow + 4, zb - 1, LEATHER, 1.6);
+  tor.line(-4, r.Wt + 2, zb, 3, r.topRow + 4, zb - 1, LEATHER_D, 0.5);
+  for (let i = 0; i < 5; i++) { const x = 2 + (i % 3), z = zb - 1 + (i >> 1) * 0.6, y = r.topRow + 5 + (i & 1); tor.line(x - 1, y - 3, z, x + 1, y + 2, z - 0.5, 0x9a2a2a, 0.4); tor.set(x + 1, y + 2, z, 0xf0ead8); }
+  // the strap across the chest
+  tor.paint((x, y, z) => { const k = (y - r.Wt) / (r.topRow - r.Wt), sx = 4 - k * 8; return y >= r.Wt && y <= r.topRow && Math.abs(x - sx) <= 0.8 && z >= 1 && outer(tor, x, y, z); }, LEATHER_D);
+}
+function scarf(M, r, col) {
+  const tor = M.parts.torso.grid;
+  for (let y = r.topRow - 1; y <= r.topRow + 1; y++) for (let a = 0; a < 40; a++) { const t = a / 40 * TAU, x = Math.round(Math.sin(t) * 4.2), z = Math.round(Math.cos(t) * 3.6) - 0.5; tor.set(x, y, z, noise(col, x, y, z, 0.25)); }
+  const sc = M.part('scarf', 'torso', [0, r.topRow, -3]);
+  for (let i = 0; i < 22; i++) { const z = -3 - i, y = r.topRow - i * 0.35 + Math.sin(i * 0.5) * 1.1; for (let x = -1; x <= 1; x++) sc.set(x + Math.round(Math.sin(i * 0.3)), Math.round(y), z, i > 19 ? shade(col, 0.8) : noise(col, x, i, z, 0.2)); }
+}
+function wraps(M, r, n, col) {
+  const fa = M.parts['fArm' + n].grid, s = n === 'L' ? 1 : -1, ax = s * r.armX;
+  fa.paint((x, y, z) => y > r.Wr && y < r.E - 1 && outer(fa, x, y, z), (x, y) => ((y & 1) ? col : shade(col, 0.86)));
+  M.parts['shin' + n].grid.paint((x, y, z) => y >= 4 && y < r.K - 3 && outer(M.parts['shin' + n].grid, x, y, z), (x, y) => ((y & 1) ? col : shade(col, 0.86)));
+}
+
+/* ------------------------------------------------------------ the grappler -- */
+// a giant in an olive uniform: a closed gunmetal helmet with an amber slit visor, shoulder plates over a
+// thick neck, brown straps and buckles, armoured knees, black boots, and a pair of huge burnt-orange
+// mechanical gauntlets (rings, rivets, pistons, vents, a glowing core) with fists of steel plate
+const OLIVE_D = 0x353d26, GUN = 0x4e535c, GUN_L = 0x7a808a, GUN_D = 0x2e3238, RUST = 0xb85a26, RUST_L = 0xd87a3a, RUST_D = 0x7e3c1a, STRAP = 0x4a2e1c, AMBER = 0xffb43a;
+function bulwarkGear(M, r) {
+  const P = M.parts, b = r.b, { B, W, FZ, HR } = r, hd = P.head.grid, tor = P.torso.grid;
+  // the helmet
+  unhair(M, r);
+  helm(M, r, -3, 1.6, null, (x, y, z) => (y - B <= -1 ? GUN_D : z > 1 && H(x, y, z) < 0.14 ? GUN_L : GUN));
+  for (let x = -W - 1; x <= W + 1; x++) for (let yy = B + 5; yy <= B + 7; yy++) {
+    const zf = r.frontOf(hd, x, yy); if (zf == null || zf < FZ - 1) continue;
+    const lens = yy === B + 6 && [-4, -3, 0, 3, 4].includes(x);
+    hd.set(x, yy, zf, yy === B + 6 ? glow(lens ? AMBER : 0xc8761e) : 0x17181c);
+  }
+  for (const sx of [1, -1]) { hd.ell(sx * (W + 2), B + 7, 0, 1.2, 1.6, 1.6, GUN_D); hd.set(sx * (W + 3), B + 7, 0, GUN_L); }   // the ear joints, bolted
+  for (let x = -2; x <= 2; x += 2) for (let yy = B; yy <= B + 2; yy++) { const zf = r.frontOf(hd, x, yy); if (zf != null) hd.set(x, yy, zf, 0x17181c); }   // the jaw guard's vents
+  for (let z = FZ - 2; z >= r.Z0 - 1; z -= 2) hd.set(0, B + HR + 2, z, GUN_L);                                                   // a riveted ridge over the crown
+  // a thick neck and trapezius, a barrel chest
+  for (const sx of [1, -1]) tor.ell(sx * 3.2, r.topRow + 0.5, -0.5, 3.4, 2.4, 3.2, (x, y, z) => noise(OLIVE_D, x, y, z, 0.2));
+  tor.ell(0, r.topRow + 1.5, -0.3, 3.4, 2.2, 3.2, GUN_D);                                                           // the collar ring
+  // straps: two across the chest, a belt with buckles
+  tor.paint((x, y, z) => { const k = (y - r.Wt) / (r.topRow - r.Wt); return y >= r.Wt && y <= r.topRow && (Math.abs(x - (6 - k * 12)) <= 0.9 || Math.abs(x + (6 - k * 12)) <= 0.9) && z >= 1 && outer(tor, x, y, z); }, STRAP);
+  for (const yy of [r.Wt + 1]) for (let x = -10; x <= 10; x++) { const zf = r.frontOf(tor, x, yy); if (zf != null) { tor.set(x, yy, zf, Math.abs(x) <= 1 ? GUN_L : STRAP); tor.set(x, yy + 1, zf, Math.abs(x) <= 1 ? GUN_L : STRAP); } }
+  const cz = r.frontOf(tor, 0, r.Wt + 9); if (cz != null) tor.box(-1, r.Wt + 8, cz, 1, r.Wt + 10, cz + 1, GUN_L);               // where the straps cross
+  for (const n of ['L', 'R']) {
+    const sx = n === 'L' ? 1 : -1, ax = sx * r.armX;
+    // shoulder plates
+    const ua = P['uArm' + n].grid;
+    for (let k = 0; k < 2; k++) ua.ell(ax + sx * 0.6, r.Sh - 0.2 - k * 2, 0, b.upR + 3.0 - k * 0.6, 1.8, b.upR + 2.6 - k * 0.5, (x, y, z) => (y < r.Sh - 3.8 - k * 2 ? -1 : k === 0 ? (H(x, y, z) < 0.1 ? GUN_L : GUN) : GUN_D));
+    for (const dz of [-2, 2]) ua.set(ax + sx * (b.upR + 3), r.Sh - 1, dz, GUN_L);
+    ua.disc(ax, 0, b.upR + 0.5, r.Sh - 7, r.Sh - 6, STRAP);                                                         // a strap round the arm
+    // the gauntlet: forearm to fist, much bigger than the arm
+    const fa = P['fArm' + n].grid, R0 = b.foR + 3.4;
+    for (let y = Math.round(r.Wr - 1); y <= r.E + 1; y++) {
+      const t = (y - r.Wr) / (r.E - r.Wr), rr = R0 + Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.9 - (t > 0.92 ? 1.2 : 0);
+      fa.disc(ax, 0, rr, y, y, (x, yy, z) => {
+        if ((yy - Math.round(r.Wr)) % 4 === 0) return GUN_D;                                                     // the plate seams
+        const ang = Math.atan2(z, (x - ax) * sx);
+        if (Math.abs(ang - 0.4) < 0.25 && yy % 2 === 0) return 0x1e1f22;                                          // vents along the outside
+        return H(x, yy, z) < 0.12 ? RUST_D : z > 0 && H(x, yy, z) > 0.9 ? RUST_L : RUST;
+      });
+    }
+    // a ring (with a glowing core) on the outside of each gauntlet, pistons along the top, rivets
+    const ry = Math.round((r.Wr + r.E) / 2), ox = ax + sx * (R0 + 1);
+    for (let a = 0; a < 24; a++) { const t = a / 24 * TAU; fa.set(ox, ry + Math.round(Math.sin(t) * 3), Math.round(Math.cos(t) * 3), GUN_D); }
+    fa.disc(ox, 0, 1.6, ry - 1, ry + 1, glow(AMBER)); fa.set(ox, ry, 0, glow(0xfff0c0));
+    for (const dx of [-1.5, 1.5]) fa.line(ax + dx, r.E, -(R0 + 0.7), ax + dx, r.Wr + 1, -(R0 + 0.7), dx > 0 ? GUN_L : GUN_D, 0.6);
+    // the fist: steel plates and orange knuckle guards, on the hand so it turns at the wrist
+    const hg = P['hand' + n].grid, w = Math.round(r.Wr - 0.5);
+    hg.box(ax - 3, w - 6, -3, ax + 3, w, 4, (x, y, z) => (y === w - 6 || z === 4 ? (((x + z) & 1) ? RUST : RUST_L) : Math.abs(x - ax) === 3 ? GUN_D : GUN));
+    for (let x = ax - 2; x <= ax + 2; x += 2) hg.set(x, w - 4, 5, GUN_L);
+    // armoured knee, black boot cuff
+    const sh = P['shin' + n].grid, cx = sx * b.legX;
+    sh.ell(cx, r.K - 0.5, 1.2, b.knR + 1.6, 2.2, b.knR + 1.4, (x, y, z) => (z > 1 && H(x, y, z) < 0.2 ? GUN_L : GUN));
+  }
+}
+
+// Myriad (BLACK_MENAGERIE): a collector's long charcoal mantle lined in moss green, a slate waistcoat with brass
+// buttons, a bone ribcage clasp at the chest, specimen tags of bone on the belt, coat tails over the legs
+const COAT = 0x1b1a20, COAT_D = 0x121116, LINING = 0x2e4a2c, LINING_D = 0x22381f, WAIST = 0x34343c, BONE = 0xe6dcc6, BONE_D = 0xb8ad96;
+function myriadGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt;
+  // the waistcoat: a slate panel down the front that widens toward the chest, lapel lines either side, brass buttons
+  tor.paint((x, y, z) => y >= Wt && y <= top - 3 && z >= 1 && outer(tor, x, y, z), (x, y, z) => {
+    const w = 2 + Math.round((y - Wt) / (top - Wt) * 2.5);
+    if (Math.abs(x) < w) return x === 0 && (y - Wt) % 3 === 1 ? BRASS : noise(WAIST, x, y, z, 0.12);
+    if (Math.abs(x) === w) return LINING_D;
+    return null;
+  });
+  // the clasp: a little ribcage of bone, a spine and three ribs a side
+  const cy = Math.round(Wt + (top - Wt) * 0.62), put = (x, y, c) => { const z = r.frontOf(tor, x, y); if (z != null) tor.set(x, y, z + 1, c); };
+  for (let y = cy - 3; y <= cy + 3; y++) put(0, y, y === cy + 3 ? BONE_D : BONE);
+  for (let k = 0; k < 3; k++) for (const s of [1, -1]) for (let i = 1; i <= 3 - (k === 2 ? 1 : 0); i++) put(s * i, cy + 2 - k * 2 - (i === 3 ? 1 : 0), i === 3 ? BONE_D : BONE);
+  // the belt and its specimen tags
+  belt(M, r, COAT_D, BRASS);
+  for (const tx of [-5, -3, 3, 5]) {
+    const z = r.frontOf(hips, tx, Wt - 2); if (z == null) continue;
+    for (let y = Wt - 4; y <= Wt - 2; y++) hips.set(tx, y, z + 1, y === Wt - 4 ? BONE_D : BONE);
+    hips.set(tx, Wt - 1, z + 1, BRASS);
+  }
+  // a high collar standing up behind the neck, open at the throat
+  for (let y = top; y <= top + 3; y++) {
+    const k = y - top, rx = r.chestX * 0.62 + 0.4 - k * 0.15, rz = b.dC + 0.4;
+    for (let a = 0; a < 56; a++) {
+      const t = a / 56 * TAU, x = Math.round(Math.sin(t) * rx), z = Math.round(Math.cos(t) * rz - 0.6);
+      if (z > -1 && Math.abs(x) <= 2 + k * 0.5) continue;
+      tor.set(x, y, z, k === 3 ? LINING : noise(COAT, x, y, z, 0.15));
+    }
+  }
+  // the long mantle, down to the ankles, its edges showing the moss lining
+  cape(M, r, COAT, LINING, 6);
+  // coat tails over each leg: open at the front, wrapping the outside and the back, the inner facing in moss
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, cx = s * b.legX, th = P['thigh' + n].grid;
+    const lo = Math.round(r.K + 1), hi = Math.round(r.Hp + 1);
+    for (let y = lo; y <= hi; y++) {
+      const t = (hi - y) / (hi - lo), rad = b.thR + 1.4 + t * 0.9;
+      for (let a = 0; a <= 40; a++) {
+        const ang = (0.35 + a / 40 * 2.7), x = Math.round(cx + s * Math.sin(ang) * rad), z = Math.round(Math.cos(ang) * rad);
+        th.set(x, y, z, a === 0 ? LINING : y === lo ? COAT_D : noise(COAT, x, y, z, 0.14));
+      }
+    }
+  }
+  // cuffs turned back in moss
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX;
+    P['fArm' + n].grid.disc(ax, 0, b.foR + 0.7, r.Wr + 0.5, r.Wr + 2.5, (x, y) => (y === Math.round(r.Wr + 2.5) ? LINING_D : LINING));
+  }
+}
+
+/* ------------------------------------------------------------------ the cast -- */
+// each fighter's look: the PEOPLE description, then what goes on top
+export const LOOKS = {
+  samurai: { L: { h: 1, skin: 1, hair: 'black', style: 'topknot', eye: 0x3a2a20, shirt: 0x2c3460, legs: 0x262a40, boots: 0x2a2226, sleeve: 0x2c3460 },
+    gear: (M, r) => { samuraiArmour(M, r, 0x9a2028, 0xd8c070); headband(M, r, 0xe8e2d4, true); scabbard(M, r, 0x1e1a22); weapon(M, r, 'R', 'katana'); } },
+  knight: { L: { big: true, skin: 0, hair: 'chestnut', style: 'short', eye: 0x4568b4, shirt: 0xb8bcc4, legs: 0xb8bcc4, boots: 0x8a8e96, gloves: 0x9a9ea6 },
+    gear: (M, r) => { plateArmour(M, r, 0xb4bac4, GOLD); surcoat(M, r, 0x2a4a9a, GOLD, 'cross', 0xf4f0e6); knightHelm(M, r, 0xb4bac4, 0x2a4a9a); cape(M, r, 0x23408a, GOLD, r.K - 6); weapon(M, r, 'R', 'longsword'); shield(M, r, 'heater', 0x2a4a9a, 0xf4f0e6); } },
+  archer: { L: { fem: true, skin: 1, hair: 'red', style: 'braid', eye: 0x3f7c4e, freckles: true, shirt: 0x5a6a3a, legs: 0x4a3a2a, boots: 0x5a3a24, sleeve: 0x4a5a30, ribbon: 0x3a5a2a },
+    gear: (M, r) => { leatherBits(M, r, 0x7a5030); belt(M, r, LEATHER_D, BRASS); hood(M, r, 0x3e5a2c, 0x2a3a1e); cape(M, r, 0x3e5a2c, 0x2e4420, r.Hp - 6); quiver(M, r); weapon(M, r, 'L', 'bow'); } },
+  monk: { L: { skin: 2, style: 'shaved', hair: 'black', eye: 0x3a2a20, shirt: 0xe08a2a, legs: 0xc8701e, boots: 0x6a4a2a, sleeve: 0xe08a2a },
+    gear: (M, r) => { beads(M, r, 0x6a3a1e, 0xc8302a); belt(M, r, 0x8a2a1e, 0x8a2a1e); wraps(M, r, 'L', 0xece2c8); wraps(M, r, 'R', 0xece2c8); } },
+  viking: { L: { fem: true, h: 2, skin: 0, hair: 'blond', style: 'twinbraids', eye: 0x4a7aa8, shirt: 0x6a4a3a, legs: 0x4a3a2a, boots: 0x5a4030, sleeve: 0x6a4a3a, ribbon: 0x8a2a22 },
+    gear: (M, r) => { leatherBits(M, r, 0x5a3a24); furMantle(M, r, 0x8a7a64); belt(M, r, LEATHER_D, BRONZE_L); vikingHelm(M, r, 0x8a8e96, BRONZE); weapon(M, r, 'R', 'axe'); shield(M, r, 'round', 0x9a2a22, 0xe8dcc4); } },
+  shinobi: { L: { skin: 1, hair: 'black', style: 'short', eye: 0x8a3a2a, shirt: 0x22243a, legs: 0x1e2034, boots: 0x18182a, sleeve: 0x22243a, gloves: 0x1a1a28 },
+    gear: (M, r) => { shinobiWrap(M, r, 0x2a2c44, 0x1e2036); scarf(M, r, 0xb02a2a); wraps(M, r, 'L', 0x2e3048); wraps(M, r, 'R', 0x2e3048); belt(M, r, 0xb02a2a, 0xb02a2a); weapon(M, r, 'R', 'tanto'); } },
+  sorceress: { L: { fem: true, skin: 0, hair: 'white', style: 'long', eye: 0x8a4ad0, dress: 0x3a2266, long: true, sleeve: 0x3a2266, shirt: 0x3a2266, hat: 'witch', hatColor: 0x2e1a52, band: GOLD, lips: true },
+    gear: (M, r) => { belt(M, r, GOLD, glow(0xd8b4ff)); weapon(M, r, 'R', 'staff'); } },
+  paladin: { L: { fem: true, h: 1, skin: 1, hair: 'blond', style: 'crownbraid', eye: 0x6e4628, shirt: 0xd8dce4, legs: 0xd8dce4, boots: 0xa8acb4, gloves: 0xc8ccd4 },
+    gear: (M, r) => { plateArmour(M, r, 0xdcdfe6, GOLD); surcoat(M, r, 0xf4efe4, GOLD, 'sun', GOLD); cape(M, r, 0xf0e8d6, GOLD, r.K - 2); weapon(M, r, 'R', 'hammer'); } },
+  hoplite: { L: { big: true, skin: 2, hair: 'black', style: 'short', beard: true, eye: 0x6e4628, shirt: 0x8a2222, legs: 0xc4a888, boots: 0x6a4428, rolled: true },
+    gear: (M, r) => { plateArmour(M, r, BRONZE, BRONZE_L); corinthian(M, r, BRONZE, 0xb02222); cape(M, r, 0xa02020, 0x7a1616, r.K - 4); weapon(M, r, 'R', 'spear'); shield(M, r, 'aspis'); } },
+  bulwark: { scale: 1.35, L: { big: true, girth: 1.3, skin: 2, hair: 'black', style: 'short', eye: 0x3a2a20, shirt: 0x4a5434, legs: 0x3e4630, boots: 0x18181c, sleeve: 0x4a5434, tunic: false },
+    gear: (M, r) => bulwarkGear(M, r) },
+  myriad: { L: { big: true, h: 2, girth: 0.92, skin: 0, hair: 'grey', style: 'ponytail', beard: true, eye: 0xd89a20, shirt: COAT, legs: 0x1c1b22, boots: 0x111014, sleeve: COAT, tunic: false },
+    gear: (M, r) => myriadGear(M, r) },
+  musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
+    gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
+};
+
+export function buildFighter(key) {
+  const D = LOOKS[key];
+  const L = Object.assign({ story: true }, D.L);
+  const M = PEOPLE.build(L);
+  const r = M.raw;
+  D.gear(M, r);
+  const R = M.build();
+  R.info = M.info; R.raw = r;
+  // a giant: the whole rig scaled, and its measurements with it
+  const k = D.scale || 1;
+  if (k !== 1) { R.root.scale.setScalar(k); R.info = Object.fromEntries(Object.entries(M.info).map(([a, v]) => [a, typeof v === 'number' ? v * k : v])); R.info.scale = k; }
+  return R;
+}
+
+/* ------------------------------------------------------------------ guardians -- */
+// built straight from the kit: +z forward, feet at y 0
+export function buildBeast(kind) {
+  const M = new VX.Model(S);
+  if (kind === 'griffin') {
+    const fur = 0xc8964a, furD = 0x9a6a32, fth = 0xf0ece0, fthD = 0xc8c0ae, brn = 0x6a4a2e, beak = 0xf0b030, tal = 0xe8a028;
+    const body = M.part('body', null, [0, 30, 0]);
+    body.ell(0, 32, -6, 9, 9, 13, (x, y, z) => (z > 0 ? (H(x, y, z) < 0.3 ? fthD : fth) : (H(x, y, z) < 0.25 ? furD : fur)));
+    body.ell(0, 38, 6, 8, 9, 7, (x, y, z) => (H(x, y, z) < 0.3 ? fthD : fth));
+    const head = M.part('head', 'body', [0, 46, 8]);
+    head.ell(0, 52, 9, 6, 6.5, 6.5, (x, y, z) => (y > 54 && H(x, y, z) < 0.4 ? fthD : fth));
+    for (let k = 0; k < 7; k++) head.box(-2 + Math.floor(k / 4), 52 - k * 0.7, 15 + k, 2 - Math.floor(k / 4), 53 - k * 0.5, 15 + k, k > 4 ? shade(beak, 0.8) : beak);
+    for (const s of [1, -1]) { head.set(s * 4, 54, 14, 0x1a1208); head.set(s * 4, 55, 14, glow(0xffd040)); head.set(s * 5, 54, 13, 0x1a1208); for (let k = 0; k < 5; k++) head.set(s * (4 + k * 0.4), 58 + k, 5 - k, fthD); }
+    for (const s of [1, -1]) {
+      const n = s > 0 ? 'L' : 'R';
+      const wg = M.part('wing' + n, 'body', [s * 7, 42, 2]);
+      for (let i = 0; i < 30; i++) for (let j = 0; j < 16 - i * 0.35; j++) {
+        const x = s * (7 + i), y = 42 + Math.sin(i / 30 * Math.PI) * 6 - j * 0.6 + i * 0.25, z = 2 - j;
+        wg.set(x, Math.round(y), z, j > 10 - i * 0.2 ? (j & 1 ? brn : shade(brn, 0.8)) : (i + j) % 5 === 0 ? fthD : (j > 5 ? 0xb08a5a : fth));
+      }
+      const fl = M.part('legF' + n, 'body', [s * 4, 30, 8]);
+      fl.box(s * 4 - 1, 4, 7, s * 4 + 1, 30, 9, fth); fl.box(s * 4 - 1, 0, 7, s * 4 + 1, 4, 9, tal);
+      for (const dz of [0, 1, 2]) fl.set(s * 4 + dz - 1, 0, 11, shade(tal, 0.7));
+      const bl = M.part('legB' + n, 'body', [s * 5, 28, -14]);
+      bl.ell(s * 5, 22, -14, 3, 7, 4, fur); bl.box(s * 5 - 1, 0, -13, s * 5 + 1, 16, -11, furD); bl.ell(s * 5, 1, -11, 2, 1.5, 2.5, furD);
+    }
+    const tail = M.part('tail', 'body', [0, 34, -18]);
+    tail.line(0, 34, -18, 0, 26, -32, fur, 0.9); tail.ell(0, 24, -34, 2, 2.5, 2.5, brn);
+    M.info = { h: 62 * S, kind };
+  } else if (kind === 'wolf') {
+    const g1 = 0x4a4a56, g2 = 0x6a6a78, g3 = 0x2e2e38, belly = 0x9a9aa6;
+    const body = M.part('body', null, [0, 26, 0]);
+    body.ell(0, 28, -2, 7, 8, 16, (x, y, z) => (y < 23 ? belly : y > 33 && H(x, y, z) < 0.5 ? g3 : H(x, y, z) < 0.3 ? g2 : g1));
+    body.ell(0, 31, 10, 8, 9, 7, (x, y, z) => (H(x, y, z) < 0.45 ? g2 : g1));
+    const head = M.part('head', 'body', [0, 36, 14]);
+    head.ell(0, 38, 17, 5.5, 5, 5.5, g1); head.box(-2, 34, 21, 2, 37, 28, (x, y, z) => (y === 34 ? belly : g2)); head.box(-1, 37, 27, 1, 38, 28, 0x101014);
+    for (const s of [1, -1]) { head.box(s * 3, 43, 15, s * 4, 47, 16, g3); head.set(s * 3, 39, 22, glow(0xffb020)); head.set(s * 2, 39, 22, 0x101014); for (let y = 34; y <= 35; y++) head.set(s * 2, y, 26, 0xf4f0e4); }
+    for (const s of [1, -1]) for (const f of [1, -1]) {
+      const n = (f > 0 ? 'F' : 'B') + (s > 0 ? 'L' : 'R'), z = f > 0 ? 10 : -13;
+      const lg = M.part('leg' + n, 'body', [s * 4, 26, z]);
+      lg.ell(s * 4, 20, z, 2.6, 6, 3, g1); lg.box(s * 4 - 1, 1, z - 1, s * 4 + 1, 15, z + 1, g2); lg.box(s * 4 - 1, 0, z, s * 4 + 1, 1, z + 3, g3);
+    }
+    const tail = M.part('tail', 'body', [0, 31, -17]);
+    for (let i = 0; i < 12; i++) tail.ell(0, 31 - i * 0.8, -17 - i * 1.1, 2 + Math.sin(i / 12 * Math.PI) * 1.6, 2 + Math.sin(i / 12 * Math.PI) * 1.6, 1.4, i > 9 ? belly : g2);
+    M.info = { h: 48 * S, kind };
+  } else {                                                                        // the golem: stacked boulders, moss, a rune that glows
+    const st = 0x8a8478, stD = 0x6a645a, stL = 0xa8a294, moss = 0x5a7a3a, rune = glow(0x6ff0e0);
+    const rock = (x, y, z) => (H(x >> 1, y >> 1, z >> 1) < 0.12 ? moss : H(x, y, z) < 0.3 ? stD : H(x, y, z) > 0.85 ? stL : st);
+    const hips = M.part('hips', null, [0, 40, 0]);
+    hips.ell(0, 42, 0, 11, 6, 8, rock);
+    const tor = M.part('torso', 'hips', [0, 46, 0]);
+    tor.ell(0, 62, 0, 16, 15, 11, rock);
+    for (let y = 56; y <= 68; y++) for (let x = -3; x <= 3; x++) if (Math.abs(x) === 3 - Math.abs(y - 62) % 4 || (x === 0 && y % 3 === 0)) tor.set(x, y, 11, rune);
+    const head = M.part('head', 'torso', [0, 76, 2]);
+    head.ell(0, 80, 3, 7, 6, 6, rock);
+    for (const s of [1, -1]) { head.set(s * 3, 81, 9, rune); head.set(s * 2, 81, 9, rune); }
+    for (const s of [1, -1]) {
+      const n = s > 0 ? 'L' : 'R';
+      const ua = M.part('uArm' + n, 'torso', [s * 17, 70, 0]);
+      ua.ell(s * 19, 70, 0, 6, 6, 6, rock); ua.ell(s * 20, 60, 0, 5, 7, 5, rock);
+      const fa = M.part('fArm' + n, 'uArm' + n, [s * 20, 53, 0]);
+      fa.ell(s * 20, 46, 1, 5.5, 7, 5.5, rock); fa.ell(s * 20, 35, 2, 7, 6, 7, rock);
+      const lg = M.part('leg' + n, 'hips', [s * 7, 40, 0]);
+      lg.ell(s * 8, 30, 0, 6, 9, 6, rock); lg.ell(s * 8, 12, 0, 6.5, 10, 6.5, rock); lg.box(s * 8 - 6, 0, -5, s * 8 + 6, 3, 8, stD);
+    }
+    M.info = { h: 88 * S, kind };
+  }
+  const R = M.build();
+  R.info = M.info;
+  return R;
+}

@@ -1,0 +1,2412 @@
+I want you to implement a new heavyweight grappler character into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character must function within our existing universal combat engine while retaining his distinctive movement restrictions, enormous physical presence, devastating command grabs, armored attacks, and psychological pressure.
+
+The following specification includes his appearance, personality, fighting style, complete normal attacks, command normals, special moves, EX moves, supers, unique mechanics, combo structure, animations, and command list.
+
+Any numerical values provided are initial balancing targets and should be adjustable through the character's configuration data.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: ARMORED_TITAN
+
+Gender: Male
+Archetype: Super Heavyweight Grappler
+Secondary Archetype: Armored Powerhouse
+Fighting Style: Military Wrestling and Mechanical Power
+Height: 258 cm
+Weight: 1,212 kg
+Primary Strength: Devastating close-range damage
+Primary Weakness: Extremely limited mobility
+Difficulty: Intermediate
+Skill Ceiling: Very High
+
+This character is an absolutely enormous military super-soldier possessing overwhelming physical strength, extraordinary durability, and gigantic mechanical gauntlets.
+
+He should be among the largest and most physically intimidating characters on the roster.
+
+His fundamental gameplay revolves around slowly advancing toward his opponent, restricting their available movement, forcing them into uncomfortable defensive situations, and punishing their decisions with devastating attacks.
+
+He is capable of losing multiple neutral interactions and still winning a round through a handful of correct predictions.
+
+Every movement should communicate tremendous physical weight, mechanical power, and controlled aggression.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+He possesses an exaggerated, almost impossibly muscular physique.
+
+- Enormous upper body.
+- Extremely broad shoulders.
+- Massive trapezius muscles.
+- Thick muscular neck.
+- Barrel-shaped chest.
+- Extremely large biceps.
+- Disproportionately large forearms.
+- Relatively small head compared to his body.
+- Thick, powerful legs.
+- Enormous mechanical hands.
+- Wide fighting stance.
+- Slightly hunched-forward posture.
+
+His arms should appear large enough to completely surround an average-sized opponent.
+
+His silhouette must communicate overwhelming physical strength even when standing completely still.
+
+HELMET
+
+His entire head is concealed beneath a heavy military-style mechanical helmet.
+
+The helmet features:
+
+- Dark metallic armor plating.
+- Reinforced industrial construction.
+- A glowing amber cross-shaped visor.
+- Thick mechanical joints.
+- Large bolts and screws.
+- Reinforced lower face covering.
+- Small ventilation openings.
+- Minimal exposed human anatomy.
+
+His emotions are communicated through his posture, head movement, gestures, and visor illumination.
+
+UNIFORM
+
+He wears a tight-fitting olive-green military uniform that emphasizes his enormous muscular physique.
+
+The uniform incorporates:
+
+- Dark olive-green fabric.
+- Heavy reinforced trousers.
+- Military-style boots.
+- Thick brown leather straps.
+- Industrial metallic buckles.
+- Reinforced shoulder components.
+- Mechanical restraint equipment.
+- Armored sections around his joints.
+- Heavy metallic accessories.
+
+MECHANICAL GAUNTLETS
+
+His most prominent physical feature is a pair of enormous industrial mechanical gauntlets.
+
+Each gauntlet extends around his hands and forearms and is disproportionately large compared to the rest of his body.
+
+They feature:
+
+- Burnt-orange armored plating.
+- Dark steel reinforcement.
+- Large circular mechanical components.
+- Visible bolts and rivets.
+- Hydraulic mechanisms.
+- Mechanical pistons.
+- Exhaust vents.
+- Articulated mechanical fingers.
+- Glowing internal components.
+- Explosive propulsion effects.
+
+The gauntlets should visibly react when performing powerful attacks.
+
+Mechanical plates shift, internal components illuminate, pistons compress, and exhaust is released during particularly powerful movements.
+
+COLOR PALETTE
+
+Uniform: Dark olive green
+Gauntlets: Burnt orange
+Helmet: Gunmetal gray
+Mechanical components: Dark steel
+Visor: Glowing amber
+Leather straps: Dark brown
+Boots: Black
+Energy effects: Orange, yellow, and white
+
+==================================================
+3. PERSONALITY
+==================================================
+
+Despite his intimidating appearance and destructive physical capabilities, he is an exceptionally gentle and honorable individual.
+
+He is:
+
+- Calm
+- Respectful
+- Protective
+- Compassionate
+- Intelligent
+- Patient
+- Humble
+- Disciplined
+- Soft-spoken
+- Highly professional
+
+He dislikes unnecessary violence.
+
+He possesses a tremendous appreciation for nature, animals, and artistic expression.
+
+His hobbies include drawing, although his immense physical strength makes delicate activities difficult because he can accidentally destroy ordinary objects.
+
+Outside combat, his personality is surprisingly gentle.
+
+During combat, he becomes focused, disciplined, and determined.
+
+His attacks are accompanied by powerful military-style declarations, deep vocalizations, and deliberate movements.
+
+==================================================
+4. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average character.
+
+Health: 125%
+Damage output: 125%
+Command grab damage: Extremely high
+Forward walk speed: 65%
+Backward walk speed: 55%
+Forward dash: Disabled
+Backward dash: Enabled
+Air dash: Disabled
+Double jump: Enabled
+Super jump: Enabled
+Throw range: Above average
+Command grab range: Exceptional
+Body width: Very large
+Body height: Very large
+Defensive capability: High
+Combo length: Short to medium
+Attack recovery: Above average
+Air mobility: Extremely limited
+
+Relative gameplay ratings:
+
+Damage:                 10/10
+Health:                 10/10
+Command grabs:          10/10
+Grab range:             10/10
+Defense:                 9/10
+Anti-air capability:     9/10
+Ground control:          8/10
+Attack range:            8/10
+Corner pressure:         9/10
+Comeback potential:     10/10
+Movement speed:          2/10
+Attack speed:            4/10
+Air mobility:            1/10
+Combo length:            4/10
+Execution difficulty:    7/10
+Skill ceiling:          10/10
+
+Apply damage balancing carefully so that global damage multipliers do not accidentally stack with individually configured move damage.
+
+==================================================
+5. MOVEMENT MECHANICS
+==================================================
+
+FORWARD WALK — 6
+
+A slow and deliberate forward walk.
+
+Each step should feel extremely heavy.
+
+Use subtle mechanical movement, heavy footsteps, and shifting body weight.
+
+BACKWARD WALK — 4
+
+A slow backward walk with limited repositioning capability.
+
+CROUCH — 2
+
+He lowers his enormous body into a defensive crouching position.
+
+His crouching hurtbox remains relatively large compared to other characters.
+
+FORWARD DASH — 66 OR A+B
+
+DISABLED.
+
+This character cannot perform a traditional forward dash or run.
+
+His inability to dash is an essential balancing restriction.
+
+Do not automatically give him a conventional forward dash because other characters possess one.
+
+BACKDASH — 44 OR 4+A+B
+
+Enabled.
+
+He performs a short backward movement with brief defensive invulnerability during the beginning of the animation.
+
+The recovery should be sufficiently long to punish predictable backdashes.
+
+NORMAL JUMP — 7, 8, 9
+
+A heavy jump with visible anticipation and a powerful landing.
+
+SUPER JUMP — 27, 28, 29
+
+A higher and farther-reaching jump.
+
+DOUBLE JUMP
+
+Enabled once per airborne sequence.
+
+AIR DASH
+
+Disabled in both directions.
+
+AIR BLOCKING
+
+Enabled according to our universal system.
+
+AIR SHIELD
+
+Enabled according to our universal system.
+
+His movement restrictions should remain intact during ordinary gameplay unless a specific special move or system mechanic explicitly overrides them.
+
+==================================================
+6. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Unique Attack
+
+A+B = Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+A+C = EX Special modifier when combined with a valid motion
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+==================================================
+7. BUTTON ADAPTATION
+==================================================
+
+This character originally relies on several distinct categories of physical attacks.
+
+Adapt them into our control system using the following structure:
+
+A = Quick punches and defensive checks.
+B = Kicks, medium attacks, and advancing attacks.
+C = Powerful heavy attacks and launchers.
+D = Universal Shield.
+E = Dust attacks, sweeps, and unique heavy attacks.
+
+Use proximity normals and directional normals to preserve his complete collection of attacks.
+
+Do not remove important attacks simply because our universal system contains fewer dedicated attack buttons.
+
+==================================================
+8. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — STEEL JAB
+--------------------------------------------------
+
+Input: A
+
+A relatively quick standing punch using his enormous mechanical gauntlet.
+
+Animation:
+
+He extends one massive fist horizontally before retracting it toward his body.
+
+Properties:
+
+- Fast startup.
+- Short recovery.
+- Hits mid.
+- Can be repeated.
+- Useful for interrupting pressure.
+- Useful against nearby airborne opponents.
+- May miss extremely low-profile opponents.
+- Special-cancelable.
+- Reverse Beat starter.
+
+Purpose:
+
+His primary standing defensive check.
+
+Suggested startup: 5-6 frames.
+Suggested damage: Low.
+
+--------------------------------------------------
+5B — HEAVY BOOT
+--------------------------------------------------
+
+Input: B
+
+A quick standing kick using his enormous military boot.
+
+Animation:
+
+He raises his leg and delivers a forceful forward kick.
+
+Properties:
+
+- Moderate reach.
+- Relatively quick startup.
+- Hits mid.
+- Can chain into 2E.
+- Can chain into heavier attacks.
+- Useful for tick throws.
+- Special-cancelable.
+
+Purpose:
+
+A reliable close-to-medium-range attack.
+
+Suggested startup: 8-10 frames.
+
+--------------------------------------------------
+c.C — CRUSHING UPPERCUT
+--------------------------------------------------
+
+Input: C while close to opponent.
+
+A powerful close-range upward strike using his immense upper-body strength.
+
+Animation:
+
+He twists his torso and drives his mechanical arm upward into the opponent.
+
+Properties:
+
+- High damage.
+- Hits mid.
+- Advantageous on block.
+- Strong combo starter.
+- Excellent frame-trap potential.
+- Can catch opponents attempting to jump.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Reverse Beat enabled while eligible.
+
+Purpose:
+
+His primary close-range offensive normal.
+
+Suggested startup: 8 frames.
+
+--------------------------------------------------
+f.C — EXTENDING STEEL ARM
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+A long-reaching horizontal strike performed with his enormous arm.
+
+Animation:
+
+He extends his arm across a significant portion of the battlefield.
+
+Properties:
+
+- Excellent horizontal reach.
+- Hits mid.
+- Moderate damage.
+- Strong grounded poke.
+- Special-cancelable.
+- Vulnerable to whiff punishment.
+- Larger extended hurtbox during portions of recovery.
+
+Purpose:
+
+His primary mid-range neutral attack.
+
+Suggested startup: 12-14 frames.
+
+--------------------------------------------------
+4C — INDUSTRIAL STRAIGHT
+--------------------------------------------------
+
+Input: Back + C
+
+A devastating horizontal heavy punch.
+
+Animation:
+
+He pulls his mechanical fist backward before delivering an enormous straight punch.
+
+Properties:
+
+- Extremely high damage.
+- Excellent horizontal range.
+- Hits mid.
+- Launches grounded opponents.
+- Powerful counter-hit reward.
+- Significant hitstop.
+- Limited Reverse Beat access.
+- Special-cancelable on qualifying contact.
+- Considerable recovery on whiff.
+
+Purpose:
+
+Preserves his powerful standing heavy attack as a separate button from his proximity-based C attacks.
+
+Suggested startup: 16-18 frames.
+
+--------------------------------------------------
+5E — ARMORED DUST
+--------------------------------------------------
+
+Input: E
+
+An overhead attack using his enormous mechanical gauntlet.
+
+Properties:
+
+- Overhead.
+- Must be blocked standing.
+- Slow startup.
+- Can be charged.
+- Uncharged version provides a conventional overhead.
+- Charged version launches the opponent.
+- Enables aerial follow-up sequences.
+
+Purpose:
+
+Punishes opponents who excessively crouch-block.
+
+--------------------------------------------------
+5[E] — CHARGED ARMORED DUST
+--------------------------------------------------
+
+Input: Hold E, then release.
+
+A fully charged overhead attack that launches the opponent into the air.
+
+Properties:
+
+- High damage.
+- Overhead.
+- Dramatic launch.
+- Follow-up jump available.
+- Enables aerial combos.
+- Long and recognizable startup.
+- Vulnerable to interruption.
+
+==================================================
+9. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — LOW STEEL JAB
+--------------------------------------------------
+
+Input: Down + A
+
+A quick crouching punch.
+
+Properties:
+
+- Fast defensive normal.
+- Hits mid.
+- Connects reliably against crouching opponents.
+- Can be repeated.
+- Special-cancelable.
+- Useful for tick throws.
+- Reverse Beat enabled.
+
+Suggested startup: 5 frames.
+
+--------------------------------------------------
+2B — LOW BOOT
+--------------------------------------------------
+
+Input: Down + B
+
+A quick low-reaching kick.
+
+Properties:
+
+- Hits low.
+- Must be blocked crouching.
+- Useful for interrupting movement.
+- Chains into 2E.
+- Can initiate low attack combos.
+- Special-cancelable.
+
+Suggested startup: 7-8 frames.
+
+--------------------------------------------------
+2C — RISING STEEL
+--------------------------------------------------
+
+Input: Down + C
+
+A powerful upward-reaching attack performed from a crouching position.
+
+Animation:
+
+He swings his enormous arm upward, threatening opponents above and in front of him.
+
+Properties:
+
+- Hits mid.
+- Strong vertical coverage.
+- Useful against jumping opponents.
+- Useful for combo extensions.
+- Special-cancelable.
+- Can chain into 3C.
+- Jump-cancelable on appropriate hits.
+
+Purpose:
+
+Controls the space above his grounded pokes.
+
+--------------------------------------------------
+3C — TITAN LAUNCHER
+--------------------------------------------------
+
+Input: Down-forward + C
+
+A massive upward heavy strike.
+
+Animation:
+
+He lowers his center of gravity before explosively driving his mechanical fist upward.
+
+Properties:
+
+- Extremely high vertical coverage.
+- Launches grounded opponents.
+- Excellent anti-air damage.
+- Strong counter-hit reward.
+- Jump-cancelable on hit.
+- Can be canceled into anti-air specials.
+- Significant recovery on whiff.
+- Limited Reverse Beat availability.
+
+Purpose:
+
+His primary heavy launcher.
+
+This attack preserves his original crouching heavy attack within our control scheme.
+
+--------------------------------------------------
+2E — SEISMIC SWEEP
+--------------------------------------------------
+
+Input: Down + E
+
+An enormous low sweeping attack.
+
+Animation:
+
+He extends his leg across the ground with tremendous force.
+
+Properties:
+
+- Hits low.
+- Causes hard knockdown.
+- Excellent horizontal reach.
+- Special-cancelable.
+- Can transition into armored movement.
+- Important for establishing wake-up pressure.
+
+Purpose:
+
+One of his most important knockdown tools.
+
+==================================================
+10. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — ANTI-AIR FOREARM
+--------------------------------------------------
+
+Input: Forward + A
+
+A powerful anti-air forearm strike.
+
+Properties:
+
+- Upper-body invulnerability during designated frames.
+- Defeats many jumping attacks.
+- Can challenge high-reaching grounded attacks.
+- Special-cancelable.
+- Strong counter-hit potential.
+- Moderate recovery.
+
+Purpose:
+
+His standard grounded anti-air.
+
+--------------------------------------------------
+6B — ADVANCING KNEE
+--------------------------------------------------
+
+Input: Forward + B
+
+An advancing knee attack that moves his enormous body forward.
+
+Animation:
+
+He lifts his leg and drives his knee forward while shifting his entire body toward the opponent.
+
+Properties:
+
+- Forward movement before impact.
+- Hits mid.
+- Useful for closing small distances.
+- Special-cancelable.
+- Supports kara canceling.
+- Useful in combos.
+- Useful in pressure sequences.
+
+SPECIAL MECHANIC:
+
+The opening movement frames of this attack can be canceled into designated special moves while preserving a portion of the forward momentum.
+
+This mechanic is essential to his advanced gameplay.
+
+--------------------------------------------------
+6C — COLOSSAL STRAIGHT
+--------------------------------------------------
+
+Input: Forward + C
+
+An extremely long-reaching and highly committed heavy attack.
+
+Animation:
+
+He leans forward and extends his enormous mechanical gauntlet toward the opponent with his entire body behind the strike.
+
+Properties:
+
+- Exceptional horizontal reach.
+- High damage.
+- Slight forward movement.
+- Strong counter-hit reward.
+- Slow startup.
+- Long recovery.
+- Significant knockback.
+- Restricted cancel options.
+
+Purpose:
+
+Threatens opponents from outside his normal effective range.
+
+--------------------------------------------------
+6E — HYDRAULIC BREAKER
+--------------------------------------------------
+
+Input: Forward + E
+
+An additional character-specific heavy attack designed for our hybrid system.
+
+He plants his feet and brings one enormous mechanical fist downward.
+
+Properties:
+
+- Slow overhead.
+- Can be held.
+- Significant guard pressure.
+- Ground bounce on qualifying counter hit.
+- Substantial recovery on whiff.
+- Cannot be freely Reverse Beat canceled.
+
+Purpose:
+
+Provides an additional committed overhead option and a situational combo extension.
+
+This is an original adaptation for our combat system.
+
+==================================================
+11. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — AIRBORNE JAB
+--------------------------------------------------
+
+Input: A while airborne.
+
+A quick airborne punch.
+
+Properties:
+
+- Fast air-to-air attack.
+- Can be repeated.
+- Chains into j.B and j.C.
+- Useful for interrupting airborne opponents.
+
+--------------------------------------------------
+j.B — AIRBORNE BOOT
+--------------------------------------------------
+
+Input: B while airborne.
+
+A quick airborne kick.
+
+Properties:
+
+- Covers space around his lower body.
+- Useful for aerial combos.
+- Can catch nearby airborne opponents.
+- Double-jump cancelable on hit.
+
+--------------------------------------------------
+j.C — AERIAL STEEL ARM
+--------------------------------------------------
+
+Input: C while airborne.
+
+A large horizontal airborne arm strike.
+
+Properties:
+
+- Excellent horizontal aerial coverage.
+- Useful for air-to-air engagements.
+- High aerial damage.
+- Chains into j.E under appropriate conditions.
+- Double-jump cancelable on hit.
+
+--------------------------------------------------
+j.2C — FALLING FORTRESS
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+A massive downward aerial heavy attack.
+
+Animation:
+
+He swings his enormous mechanical arms downward while falling toward his opponent.
+
+Properties:
+
+- Excellent jump-in attack.
+- Large downward attack coverage.
+- High damage.
+- Strong blockstun.
+- Can initiate grounded combos upon landing.
+- Considerable recovery when poorly spaced.
+
+Purpose:
+
+Preserves his powerful jumping heavy attack.
+
+--------------------------------------------------
+j.E — AERIAL CRUSHER
+--------------------------------------------------
+
+Input: E while airborne.
+
+An enormous airborne attack using his tremendous physical mass.
+
+Properties:
+
+- Heavy aerial attack.
+- Strong knockback.
+- Alters aerial momentum slightly.
+- Useful as an aerial combo ender.
+- Ground bounce when permitted by combo state.
+- Limited repeated usage during combos.
+
+==================================================
+12. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW
+--------------------------------------------------
+
+Input: 6+B+C
+
+He grabs the opponent and violently throws them forward.
+
+Properties:
+
+- Fast startup.
+- Unblockable.
+- Causes knockdown.
+- Useful for corner positioning.
+- Can be throw-teched according to universal rules.
+
+--------------------------------------------------
+BACK THROW
+--------------------------------------------------
+
+Input: 4+B+C
+
+He grabs the opponent and throws them behind himself.
+
+Properties:
+
+- Reverses positioning.
+- Useful for escaping the corner.
+- Causes knockdown.
+
+--------------------------------------------------
+AIR THROW
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+He catches a nearby airborne opponent and throws them toward the ground.
+
+Properties:
+
+- Targets airborne opponents.
+- Useful against excessive jumping.
+- Direction-dependent positioning.
+- Can function as an aerial combo ender if permitted.
+
+==================================================
+13. SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — TITAN BUSTER
+--------------------------------------------------
+
+Input: 632146A
+Directional input: → ↘ ↓ ↙ ← → + A
+
+Type: Ground Command Grab
+Meter cost: None
+
+This is his signature attack and the centerpiece of his entire fighting style.
+
+ANIMATION:
+
+He reaches forward with both enormous mechanical hands and captures the opponent.
+
+He pulls the opponent tightly against his body, compresses his legs, and launches himself high into the air.
+
+At the apex of the jump, he rotates the opponent into position before descending at tremendous speed.
+
+He violently drives the opponent into the ground.
+
+The impact creates a massive explosion of dust, debris, mechanical exhaust, and screen shake.
+
+PROPERTIES:
+
+- Unblockable.
+- Extremely high damage.
+- Exceptional command-grab range.
+- Fast startup.
+- Targets grounded opponents.
+- Requires no meter.
+- Cannot be conventionally throw-teched.
+- Does not grab opponents during protected hitstun or blockstun.
+- Cannot capture airborne opponents.
+- Vulnerable to jumping.
+- Vulnerable to backdashing.
+- Vulnerable during failed recovery.
+- No armor.
+- No automatic invulnerability.
+- Cannot be Roman Canceled during a successful capture.
+- Opponent recovers upon landing.
+- Creates additional separation near the corner.
+
+Suggested startup: 5-6 frames.
+Suggested whiff recovery: 40-50 frames.
+Suggested raw damage: 30-35% of average character health.
+
+GAMEPLAY PURPOSE:
+
+The entire character is designed around creating opportunities to land this attack.
+
+The opponent should feel threatened whenever he enters command-grab range.
+
+Blocking becomes dangerous.
+
+Remaining stationary becomes dangerous.
+
+Predictable defensive habits become dangerous.
+
+Do not reduce this attack to an ordinary throw.
+
+--------------------------------------------------
+SPECIAL 02 — HEAT KNUCKLE
+--------------------------------------------------
+
+Input: 623C
+Directional input: → ↓ ↘ + C
+
+Type: Anti-Air Capture Attack
+Meter cost: None
+
+ANIMATION:
+
+He extends his enormous mechanical hand diagonally upward.
+
+When the attack connects with an airborne opponent, he closes his hand around them and detonates an enormous mechanical explosion.
+
+He releases the opponent as they are launched away.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Can capture opponents during aerial combos.
+- High damage.
+- Excellent vertical coverage.
+- Useful after launcher attacks.
+- Ineffective against grounded opponents.
+- Can be air-blocked under normal circumstances.
+- Functions as a hit-grab.
+- Cannot capture through a successful Shield.
+
+PURPOSE:
+
+Punishes opponents who repeatedly jump to escape his grounded command grab.
+
+--------------------------------------------------
+SPECIAL 03 — HEAT TACKLE
+--------------------------------------------------
+
+Input: 623B
+Directional input: → ↓ ↘ + B
+
+Type: Advancing Anti-Air Attack
+Meter cost: None
+
+ANIMATION:
+
+He activates the mechanical propulsion within his gauntlets and launches his enormous body diagonally forward and upward.
+
+He collides with the opponent using his shoulder and upper body.
+
+PROPERTIES:
+
+- Significant forward movement.
+- Significant upward movement.
+- Targets airborne opponents.
+- Strong damage.
+- Useful for aerial combo extensions.
+- Strong corner carry.
+- Highly committed movement.
+- Punishable when incorrectly predicted.
+
+PURPOSE:
+
+Allows him to challenge opponents who jump backward or remain outside his immediate anti-air range.
+
+--------------------------------------------------
+SPECIAL 04 — MEGA FIST FORWARD
+--------------------------------------------------
+
+Input: 236A
+Directional input: ↓ ↘ → + A
+
+Type: Advancing Jumping Overhead
+Meter cost: None
+
+ANIMATION:
+
+He leaps forward with both enormous mechanical fists raised above his head.
+
+He brings both fists crashing downward upon the opponent.
+
+PROPERTIES:
+
+- Advances through the air.
+- Hits overhead.
+- Can avoid certain low attacks.
+- Can travel over certain ground projectiles.
+- Covers considerable distance.
+- Vulnerable to anti-air attacks.
+- Disadvantageous on block at close range.
+- Can be punished when poorly spaced.
+
+PURPOSE:
+
+Allows him to challenge opponents who rely on low attacks, crouching defense, and predictable ground control.
+
+This move compensates for his inability to forward dash.
+
+--------------------------------------------------
+SPECIAL 05 — MEGA FIST BACKWARD
+--------------------------------------------------
+
+Input: 214A
+Directional input: ↓ ↙ ← + A
+
+Type: Retreating Jumping Overhead
+Meter cost: None
+
+ANIMATION:
+
+He jumps backward while bringing both enormous mechanical fists downward.
+
+PROPERTIES:
+
+- Retreats from the opponent.
+- Hits overhead.
+- Can evade certain grounded attacks.
+- Useful for escaping predictable pressure.
+- Advantageous on properly spaced block.
+- Can create offensive opportunities.
+- Vulnerable to correctly timed anti-air attacks.
+
+PURPOSE:
+
+A defensive and offensive hybrid tool.
+
+Allows him to retreat while attacking opponents attempting to pursue him.
+
+--------------------------------------------------
+SPECIAL 06 — SLIDE HEAD
+--------------------------------------------------
+
+Input: 236B
+Directional input: ↓ ↘ → + B
+
+Type: Full-Screen Ground Shockwave
+Meter cost: None
+
+ANIMATION:
+
+He deliberately falls forward and slams his enormous body into the ground.
+
+The resulting impact creates an earthquake that travels across the battlefield.
+
+PROPERTIES:
+
+- Creates a full-screen grounded shockwave.
+- Knocks down grounded opponents.
+- Distant shockwave deals no direct damage.
+- Ground shockwave cannot be conventionally blocked.
+- Airborne opponents avoid the shockwave.
+- Direct physical contact at close range deals damage.
+- Possesses limited single-hit armor during designated frames.
+- Significant recovery.
+- Vulnerable to correctly timed jumping attacks.
+
+PURPOSE:
+
+One of his primary anti-zoning tools.
+
+Allows him to challenge opponents who remain at long range and repeatedly use projectiles.
+
+A successful shockwave creates an opportunity to advance using Hammer Fall.
+
+--------------------------------------------------
+SPECIAL 07 — HAMMER FALL
+--------------------------------------------------
+
+Input: [4]6C
+Directional input: Hold ←, then → + C
+
+Type: Armored Advancing Attack
+Meter cost: None
+
+Charge requirement: 25 frames.
+
+ANIMATION:
+
+He lowers his stance, activates his mechanical gauntlets, and propels himself horizontally across the ground before delivering an enormous two-handed strike.
+
+PROPERTIES:
+
+- Rapid forward movement.
+- Charge-based input.
+- Can withstand one qualifying attack.
+- Cannot armor through low attacks.
+- Vulnerable to throws.
+- Vulnerable to multi-hit attacks.
+- Strong damage.
+- Strong knockback.
+- Can be manually stopped.
+- Punishable when blocked without an appropriate cancel.
+- Retains normal damage taken during armor unless configured otherwise.
+
+PURPOSE:
+
+His principal armored approach option.
+
+Because this character cannot run normally, Hammer Fall is essential to his movement and neutral gameplay.
+
+Allow charge accumulation while holding:
+
+4
+1
+7
+
+Charge should persist during other legal character states according to our charge-buffer system.
+
+--------------------------------------------------
+SPECIAL 08 — HAMMER FALL BREAK
+--------------------------------------------------
+
+Input: A during Hammer Fall.
+
+Type: Movement Cancel
+Meter cost: None
+
+ANIMATION:
+
+He plants his enormous boots into the ground and immediately cancels his forward propulsion.
+
+He slides slightly before coming to a complete stop.
+
+Mechanical exhaust is released from his gauntlets.
+
+PROPERTIES:
+
+- Cancels the attacking portion of Hammer Fall.
+- Allows controlled forward movement.
+- Can stop directly in front of the opponent.
+- Creates command-grab opportunities.
+- Useful after knockdowns.
+- Allows offensive pressure resets.
+- Has a brief recovery period.
+- Cannot instantly attack during the braking animation.
+
+PURPOSE:
+
+This is one of the most important mechanics in his entire moveset.
+
+The opponent must determine whether he will:
+
+- Complete Hammer Fall.
+- Stop early and block.
+- Stop and command grab.
+- Stop and perform a normal attack.
+- Stop and punish an attempted escape.
+
+--------------------------------------------------
+SPECIAL 09 — F.D.B.
+--------------------------------------------------
+
+Input: 214B
+Directional input: ↓ ↙ ← + B
+
+Type: Projectile Reflection
+Meter cost: None
+
+ANIMATION:
+
+He pulls one enormous mechanical finger backward before flicking it forward with extraordinary force.
+
+PROPERTIES:
+
+- Reflects designated enemy projectiles.
+- Can be held to alter activation timing.
+- Functions as a physical strike at close range.
+- Reflected projectiles generate explosive effects.
+- Useful against projectile-heavy opponents.
+- Requires prediction and timing.
+- Does not automatically reflect supers or explicitly unreflectable projectiles.
+
+HOLD VERSION:
+
+Input: 214[B]
+
+Holding the button delays the flick until release or the maximum hold duration.
+
+PURPOSE:
+
+Provides an additional answer to zoning.
+
+The visual appeal comes from an enormous fighter casually redirecting powerful projectiles with a single finger.
+
+--------------------------------------------------
+SPECIAL 10 — GARUDA IMPACT
+--------------------------------------------------
+
+Input: 214C
+Directional input: ↓ ↙ ← + C
+
+Type: Close-Range Explosive Pressure Attack
+Meter cost: None
+
+ANIMATION:
+
+He extends one mechanical gauntlet toward the opponent.
+
+The gauntlet opens, internal mechanisms rotate, and an enormous concentrated explosion erupts directly in front of him.
+
+PROPERTIES:
+
+- Slow startup.
+- Short effective range.
+- Hits mid.
+- Causes guard crush.
+- Significant block advantage.
+- High damage.
+- Excellent wake-up pressure.
+- Creates devastating strike/throw situations.
+- Vulnerable to interruption before activation.
+- Strong visual and audio impact.
+
+Suggested startup: 26-30 frames.
+Suggested block advantage: +12 to +16 frames.
+
+PURPOSE:
+
+This is his primary offensive pressure tool.
+
+After blocking the explosion, the opponent must contend with several possible follow-ups:
+
+- Titan Buster.
+- Close C.
+- Low kick.
+- Another Garuda Impact.
+- Delayed heavy attack.
+- Anti-air attack.
+- Defensive bait.
+
+Respect universal throw protection when transitioning from guard crush into command grabs.
+
+==================================================
+14. EX SPECIAL MOVES
+==================================================
+
+The following attacks are enhanced variants designed specifically for our hybrid combat system.
+
+Use 25% of the universal super meter as an initial cost for each EX special.
+
+EX attacks should provide situational advantages while preserving the character's weaknesses.
+
+--------------------------------------------------
+EX 01 — EX TITAN BUSTER
+--------------------------------------------------
+
+Input: 632146A+C
+Cost: 25% meter
+
+An enhanced version of his signature command grab.
+
+Properties:
+
+- Slightly extended grab range.
+- Increased damage.
+- Enhanced impact animation.
+- Additional corner carry.
+- Improved post-throw positioning.
+- Remains vulnerable to jumping.
+- Remains vulnerable to backdashing.
+- No full invulnerability.
+- Highly punishable on whiff.
+
+Suggested raw damage: 35-39% of average health.
+
+--------------------------------------------------
+EX 02 — EX HEAT KNUCKLE
+--------------------------------------------------
+
+Input: 623A+C
+Cost: 25% meter
+
+An enhanced anti-air capture attack.
+
+Properties:
+
+- Increased vertical coverage.
+- Faster startup.
+- Improved upper-body protection.
+- Multiple mechanical explosions.
+- Increased damage.
+- Improved combo consistency.
+- Targets airborne opponents.
+
+--------------------------------------------------
+EX 03 — EX MEGA FIST FORWARD
+--------------------------------------------------
+
+Input: 236A+C
+Cost: 25% meter
+
+An enhanced forward jumping overhead.
+
+Properties:
+
+- Faster travel.
+- Increased forward distance.
+- Improved block advantage.
+- Increased damage.
+- Ground bounce on qualifying hit.
+- Still vulnerable to properly timed anti-air attacks.
+
+--------------------------------------------------
+EX 04 — EX MEGA FIST BACKWARD
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% meter
+
+An enhanced retreating jumping overhead.
+
+Properties:
+
+- Faster retreat.
+- Increased block advantage.
+- Increased damage.
+- Improved aerial movement.
+- Ground bounce on qualifying counter hit.
+
+--------------------------------------------------
+EX 05 — EX HAMMER FALL
+--------------------------------------------------
+
+Input: [4]6A+C
+Cost: 25% meter
+
+An enhanced armored advancing attack.
+
+Properties:
+
+- Faster forward movement.
+- Can withstand two qualifying hits.
+- Improved braking recovery.
+- Increased damage.
+- Increased knockback.
+- Remains vulnerable to throws and lows.
+- Can be canceled into Hammer Fall Break.
+
+--------------------------------------------------
+EX 06 — EX GARUDA IMPACT
+--------------------------------------------------
+
+Input: 214B+C
+Cost: 25% meter
+
+An enhanced explosive pressure attack.
+
+Properties:
+
+- Additional explosive hit.
+- Increased effective range.
+- Increased guard pressure.
+- Improved damage.
+- Slightly faster startup.
+- Significant frame advantage on block.
+- Remains interruptible during startup.
+
+INPUT PRIORITY:
+
+214B+C must activate EX Garuda Impact when the complete motion is recognized and sufficient meter is available.
+
+An ordinary B+C input without the completed motion must remain the universal throw.
+
+Do not accidentally activate a normal throw when EX Garuda Impact is attempted without sufficient meter.
+
+==================================================
+15. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — HEAVENLY TITAN BUSTER
+--------------------------------------------------
+
+Input: 632146B
+Cost: 50% meter
+
+Type: Cinematic Anti-Air Command Grab
+
+ANIMATION:
+
+The screen briefly darkens.
+
+His visor illuminates intensely as both mechanical gauntlets activate.
+
+He explosively launches himself into the air and catches the airborne opponent.
+
+He carries the opponent high above the battlefield.
+
+The camera follows their ascent as the environment becomes increasingly distant.
+
+At the apex, he secures the opponent before descending at tremendous speed.
+
+He drives the opponent into the ground with a catastrophic impact.
+
+An enormous explosion, shockwave, dust cloud, and ground fracture accompany the landing.
+
+PROPERTIES:
+
+- Extremely high damage.
+- Targets airborne opponents.
+- Cannot be conventionally air-blocked.
+- Invulnerable during designated startup frames.
+- Can punish predictable jumps.
+- Can connect during appropriate airborne combos.
+- Completely misses grounded opponents.
+- Extremely punishable on failure.
+- Cannot be Roman Canceled after commitment.
+- Cinematic camera sequence on successful capture.
+
+Suggested damage: 35-45% of average health before combo scaling.
+
+PURPOSE:
+
+The ultimate punishment for opponents attempting to jump away from his grounded command grab.
+
+When he possesses 50% meter, jumping becomes a substantially more dangerous defensive decision.
+
+--------------------------------------------------
+SUPER 02 — GIGANTER KAI
+--------------------------------------------------
+
+Input: 632146C
+Cost: 50% meter
+
+Type: Advancing Projectile Barrier
+
+ANIMATION:
+
+He braces his enormous body and brings both mechanical gauntlets together.
+
+He releases a gigantic vertical wall of concentrated energy that advances slowly across the battlefield.
+
+PROPERTIES:
+
+- Large vertical coverage.
+- Multi-hit projectile.
+- Protects his approach.
+- Restricts opponent movement.
+- Strong corner carry.
+- Creates offensive opportunities.
+- Allows movement behind the projectile.
+- Limited projectile duration.
+- Initial attack possesses designated reversal properties.
+- Can initiate damaging combos.
+
+PURPOSE:
+
+Allows him to temporarily overcome his mobility limitations by advancing behind a powerful moving obstacle.
+
+The opponent must deal with the projectile while simultaneously worrying about his command grab.
+
+==================================================
+16. ULTIMATE ATTACK
+==================================================
+
+The following is an additional cinematic ultimate designed specifically for our hybrid fighting game.
+
+--------------------------------------------------
+ULTIMATE — APOCALYPTIC TITAN BREAKER
+--------------------------------------------------
+
+Input: 6321463214E
+Cost: 100% meter
+
+Type: Cinematic Ground Command Grab
+
+ANIMATION:
+
+The character plants his feet into the ground.
+
+His mechanical gauntlets unlock their external armor plating.
+
+Internal mechanisms begin glowing intensely.
+
+Steam erupts from his shoulders and forearms.
+
+He reaches forward with both hands.
+
+IF THE GRAB CONNECTS:
+
+He lifts the opponent above his head before driving them into the ground.
+
+Without releasing them, he launches both fighters high into the atmosphere using the full propulsion of his mechanical gauntlets.
+
+The camera rotates around the fighters.
+
+He redirects his momentum toward the ground.
+
+The machinery surrounding his arms reaches maximum output.
+
+He accelerates downward while holding the opponent securely.
+
+The camera briefly transitions to a distant environmental view.
+
+Both fighters collide with the battlefield, producing an enormous crater and expanding shockwave.
+
+As the dust clears, he slowly rises and vents excess mechanical heat.
+
+PROPERTIES:
+
+- Requires full super meter.
+- Targets grounded opponents.
+- Unblockable.
+- Extremely high damage.
+- Longer startup than his normal command grab.
+- Limited grab range.
+- Cannot capture airborne opponents.
+- Cannot capture opponents during ordinary blockstun or hitstun.
+- Cannot be Roman Canceled after commitment.
+- Extremely punishable on whiff.
+- Initiates cinematic sequence only after successful capture.
+
+Suggested raw damage: 50-55% of average health.
+
+This attack must remain avoidable through appropriate defensive decisions.
+
+==================================================
+17. UNIQUE CHARACTER MECHANICS
+==================================================
+
+--------------------------------------------------
+MECHANIC 01 — KARA CANCELING
+--------------------------------------------------
+
+This character possesses an advanced mechanic that allows the beginning of his advancing knee attack to be canceled into designated special moves.
+
+During the initial startup frames of 6B, permit a special move cancel before the attack becomes active.
+
+A portion of the forward movement is inherited by the resulting special move.
+
+Suggested kara window: First 2-3 startup frames.
+
+This is one of the most important aspects of his advanced skill ceiling.
+
+KARA TITAN BUSTER:
+
+632146B~A
+
+KARA FORWARD MEGA FIST:
+
+236B~A
+
+KARA BACKWARD MEGA FIST:
+
+2146B~A
+
+KARA GARUDA IMPACT:
+
+2146B~C
+
+KARA HEAT KNUCKLE:
+
+6236B~C
+
+KARA SLIDE HEAD:
+
+2366B~B
+
+These are intended input patterns for the hybrid engine.
+
+Implement explicit input-buffer exceptions where necessary.
+
+The parser must preserve the relevant motion, recognize the initial 6B startup, and distinguish a kara attempt from an independently valid special or super.
+
+For ambiguous commands, provide an optional dedicated kara shortcut through an assignable macro or an alternate input.
+
+Do not allow Kara Titan Buster to accidentally activate Heavenly Titan Buster.
+
+Do not consume super meter until the kara recognition window has resolved.
+
+Kara canceling should extend effective range without granting unlimited movement.
+
+--------------------------------------------------
+MECHANIC 02 — MECHANICAL ARMOR
+--------------------------------------------------
+
+Certain attacks possess limited armor.
+
+Armor allows him to continue an attack after receiving a qualifying hit.
+
+Armor does not automatically negate damage.
+
+Armor should track:
+
+- Remaining armor hits.
+- Armor activation frames.
+- Eligible incoming attacks.
+- Damage received.
+- Armor break conditions.
+
+Default armor weaknesses:
+
+- Throws.
+- Command grabs.
+- Multi-hit attacks exceeding armor capacity.
+- Explicit armor-breaking attacks.
+- Low attacks where specified.
+
+Normal idle movement does not possess passive super armor.
+
+--------------------------------------------------
+MECHANIC 03 — EXCEPTIONAL GRAB RANGE
+--------------------------------------------------
+
+His command grab possesses substantially more range than an ordinary throw.
+
+The command grab should use an explicitly configured throwbox.
+
+It must accurately account for:
+
+- Opponent position.
+- Opponent collision width.
+- Grounded state.
+- Throw protection.
+- Invulnerability.
+- Jump startup protection.
+- Backdash protection.
+
+Do not determine successful grabs using visuals alone.
+
+--------------------------------------------------
+MECHANIC 04 — HEAVYWEIGHT BODY
+--------------------------------------------------
+
+His enormous physical size affects his interactions with the combat engine.
+
+- Larger standing hurtbox.
+- Larger crouching hurtbox.
+- Larger pushbox.
+- Increased susceptibility to certain combos.
+- Greater difficulty avoiding projectiles.
+- Distinct knockback tuning where appropriate.
+
+Maintain consistent collision detection across all opposing character sizes.
+
+Avoid making ordinary universal combos fail unnecessarily because of his size.
+
+--------------------------------------------------
+MECHANIC 05 — HAMMER FALL MOVEMENT
+--------------------------------------------------
+
+Because he cannot forward dash, Hammer Fall and Hammer Fall Break form an essential part of his movement system.
+
+Allow charge accumulation during:
+
+- Crouching.
+- Blocking.
+- Normal attack animations.
+- Eligible special animations.
+- Knockdown recovery.
+- Hitstun where permitted by the universal engine.
+
+Allow appropriately buffered Hammer Fall commands to activate upon returning to an actionable state.
+
+==================================================
+18. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+This character participates in our MBAACC-inspired Reverse Beat system.
+
+However, his heaviest attacks should have meaningful commitment.
+
+Normal attacks may chain into eligible unused normals during the same sequence.
+
+Example normal chains:
+
+5A > 5B > c.C
+2A > 2B > 2E
+5A > c.C > 2C > 3C
+c.C > 5B > 2B
+2C > 2A
+5B > 2A
+c.C > 2A
+
+Apply appropriate Reverse Beat damage penalties when chaining stronger normals into weaker normals.
+
+Restrict unrestricted Reverse Beat cancellation from:
+
+- Titan Buster.
+- 6C.
+- 6E.
+- 3C after launch commitment.
+- Fully charged Dust.
+- Hammer Fall.
+- Garuda Impact.
+- Super attacks.
+- Ultimate attacks.
+
+Use per-move cancel tables.
+
+Do not allow Reverse Beat to eliminate every weakness associated with his slower attacks.
+
+==================================================
+19. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+The character can use eligible Roman Cancels to:
+
+- Extend combos.
+- Cancel designated attack recovery.
+- Modify approach timing.
+- Create offensive pressure.
+- Convert stray hits.
+- Improve positioning.
+
+Respect explicitly noncancelable command grabs and super moves.
+
+SHIELD
+
+Input: D
+
+He possesses the universal Shield mechanic.
+
+Shield animations should show him raising his massive gauntlets into a reinforced defensive position.
+
+SHIELD COUNTER
+
+Use our established Shield Counter input.
+
+His counterattack should involve a powerful mechanical forearm strike with substantial pushback.
+
+BURST
+
+Input: A+D
+
+Uses the universal Burst system.
+
+The visual effect may incorporate an explosive mechanical discharge from his gauntlets.
+
+FAULTLESS DEFENSE
+
+Uses the established universal input.
+
+His defensive visual effect should complement his mechanical design.
+
+WALL BREAK
+
+Powerful attacks should generate appropriate wall damage and interact correctly with our wall-break system.
+
+Recommended high wall-damage attacks:
+
+- 4C.
+- 6C.
+- Hammer Fall.
+- Heat Tackle.
+- Garuda Impact.
+- Super attacks.
+
+==================================================
+20. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended combo routes for our hybrid implementation.
+
+Configure and test frame data, cancel windows, launch velocity, and hitstun so these routes function where intended.
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC KNOCKDOWN APPROACH:
+
+2B > 2E > Hammer Fall > Break
+
+BASIC LAUNCHER:
+
+c.C > 3C > Heat Knuckle
+
+INTERMEDIATE GROUNDED COMBO:
+
+5A > 5B > c.C > 2C > 3C > Heat Knuckle
+
+JUMP-IN COMBO:
+
+j.2C > c.C > 2C > 3C > Heat Knuckle
+
+AERIAL COMBO:
+
+c.C > 3C > Jump Cancel > j.B > j.C > Double Jump > j.B > j.C > j.E
+
+COUNTER-HIT CONVERSION:
+
+CH 4C > Hammer Fall > Roman Cancel > c.C > 3C > Heat Knuckle
+
+METERED COMBO:
+
+c.C > 2C > 3C > EX Heat Knuckle
+
+ANTI-AIR SUPER CONVERSION:
+
+CH 3C > Heavenly Titan Buster
+
+CORNER COMBO:
+
+j.2C > c.C > 2C > 3C > Heat Tackle > Roman Cancel > c.C > Heat Knuckle
+
+GROUND BOUNCE ROUTE:
+
+EX Mega Fist Forward > c.C > 3C > Heat Knuckle
+
+If the desired route cannot connect under the current physics system, adjust the appropriate cancel or hit-reaction data while preserving balanced recovery and counterplay.
+
+Do not confuse pressure sequences with true combos.
+
+==================================================
+21. PRESSURE AND MIX-UP STRUCTURES
+==================================================
+
+TICK THROW:
+
+5A > Delay > Titan Buster
+
+CROUCHING TICK THROW:
+
+2A > Delay > Titan Buster
+
+CLOSE HEAVY THROW:
+
+c.C > Delay > Titan Buster
+
+GUARD CRUSH THROW:
+
+Garuda Impact (Blocked) > Delay > Titan Buster
+
+GUARD CRUSH STRIKE:
+
+Garuda Impact (Blocked) > c.C > 2C
+
+LOW MIX-UP:
+
+Garuda Impact (Blocked) > 2B > 2E
+
+JUMP ESCAPE PUNISHMENT:
+
+Garuda Impact (Blocked) > Opponent Jumps > Heat Knuckle
+
+SUPER JUMP ESCAPE PUNISHMENT:
+
+Garuda Impact (Blocked) > Opponent Jumps > Heavenly Titan Buster
+
+ARMORED APPROACH:
+
+Hammer Fall > Break > Titan Buster
+
+ANTI-ZONING APPROACH:
+
+Slide Head > Hammer Fall > Break > Wake-up Pressure
+
+PROJECTILE COUNTERPLAY:
+
+F.D.B. > Advance Behind Reflected Projectile
+
+CORNER PRESSURE:
+
+Garuda Impact > Delayed Strike > Reverse Beat > Command Grab Threat
+
+Ensure all command-grab setups respect throw protection.
+
+Provide genuine opportunities for the opponent to escape through correct decisions.
+
+==================================================
+22. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — APPROACH
+
+The character gradually advances toward the opponent.
+
+Primary tools:
+
+- Walking.
+- f.C.
+- 4C.
+- 6C.
+- Slide Head.
+- Hammer Fall.
+- Hammer Fall Break.
+- F.D.B.
+
+PHASE 2 — ESTABLISH RESPECT
+
+Once within striking distance, threaten high-damage attacks.
+
+Primary tools:
+
+- c.C.
+- 2C.
+- 3C.
+- 4C.
+- 2E.
+- Garuda Impact.
+
+PHASE 3 — COMMAND-GRAB PRESSURE
+
+Once the opponent becomes defensive, introduce Titan Buster.
+
+The opponent will begin jumping, backdashing, attacking, or using defensive resources.
+
+PHASE 4 — PUNISH ESCAPE ATTEMPTS
+
+Blocking:
+Titan Buster.
+
+Jumping:
+Heat Knuckle.
+
+Predictable jumping:
+Heavenly Titan Buster.
+
+Backward jumping:
+Heat Tackle.
+
+Backdashing:
+Delayed long-reaching strike.
+
+Mashing:
+Frame trap.
+
+Crouch-blocking:
+Mega Fist, Dust, or Hydraulic Breaker.
+
+Standing defense:
+2B or 2E.
+
+Projectile usage:
+F.D.B. or Slide Head.
+
+Retreating:
+Hammer Fall Break.
+
+Predictable reversal:
+Block and punish.
+
+Repeated Shield:
+Command grab or delayed pressure.
+
+PHASE 5 — CONDITIONING
+
+The character cycles between these responses until the opponent becomes uncertain about every defensive decision.
+
+His greatest strength is the psychological pressure created by his command grab.
+
+==================================================
+23. ANIMATION AND GAME FEEL
+==================================================
+
+Every attack must communicate tremendous physical weight.
+
+IDLE ANIMATION
+
+- Wide-legged stance.
+- Slightly bent knees.
+- Arms positioned in front of his torso.
+- Slow, heavy breathing.
+- Subtle mechanical movement.
+- Occasional steam escaping from his gauntlets.
+- Small movements of the helmet.
+- Visible shifting of body weight.
+
+WALKING ANIMATION
+
+- Slow deliberate steps.
+- Heavy footstep sounds.
+- Visible weight transfer.
+- Subtle mechanical rattling.
+- Minor environmental dust effects.
+
+CROUCHING ANIMATION
+
+- Heavy lowering of the torso.
+- Gauntlets positioned defensively.
+- Knees spreading outward.
+- Mechanical components compressing.
+
+JUMP ANIMATION
+
+- Deep knee bend.
+- Explosive upward launch.
+- Heavy airborne posture.
+- Significant landing impact.
+- Dust particles upon landing.
+
+ATTACK ANIMATIONS
+
+- Visible anticipation for heavy attacks.
+- Powerful acceleration.
+- Exaggerated mechanical movement.
+- Strong impact poses.
+- Significant follow-through.
+- Clearly readable recovery.
+- Proper physical rotation of the torso.
+- Secondary motion in mechanical components.
+
+DAMAGE ANIMATIONS
+
+- Light attacks produce restrained reactions.
+- Heavy attacks visibly shift his enormous body.
+- Launchers produce convincing airborne weight.
+- Knockdowns produce substantial environmental impact.
+- Armor produces sparks and brief mechanical strain.
+
+COMMAND GRAB ANIMATIONS
+
+- Rapid extension of both hands.
+- Convincing physical capture.
+- Proper alignment with different opponent sizes.
+- Dramatic impact pause.
+- Explosive upward launch.
+- Dynamic camera movement.
+- Violent downward acceleration.
+- Massive landing impact.
+- Ground debris.
+- Screen shake.
+- Mechanical exhaust.
+
+==================================================
+24. SOUND DESIGN
+==================================================
+
+Use layered audio consisting of:
+
+- Industrial hydraulics.
+- Mechanical pistons.
+- Heavy metallic impacts.
+- Deep bass frequencies.
+- Explosive combustion.
+- Steam releases.
+- Heavy military boots.
+- Ground-cracking effects.
+- Deep, controlled vocalizations.
+- Mechanical locking mechanisms.
+- Resonating metal.
+- Large impact shockwaves.
+
+Light attacks should sound heavy compared to the average fighter.
+
+Heavy attacks should feel especially powerful.
+
+Command grabs and supers should produce some of the strongest audiovisual feedback in the game.
+
+Use configurable screen shake and hitstop to maintain accessibility and gameplay readability.
+
+==================================================
+25. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6             Forward Walk
+4             Backward Walk
+2             Crouch
+44            Backdash
+4+A+B         Backdash Shortcut
+7/8/9         Jump
+27/28/29      Super Jump
+Air 7/8/9     Double Jump
+66            Disabled
+Forward A+B   Disabled
+Air Dash      Disabled
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A            Steel Jab
+5B            Heavy Boot
+c.C           Crushing Uppercut
+f.C           Extending Steel Arm
+4C            Industrial Straight
+5E            Armored Dust
+5[E]          Charged Armored Dust
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A            Low Steel Jab
+2B            Low Boot
+2C            Rising Steel
+3C            Titan Launcher
+2E            Seismic Sweep
+
+COMMAND NORMALS
+--------------------------------------------------
+
+6A            Anti-Air Forearm
+6B            Advancing Knee
+6C            Colossal Straight
+6E            Hydraulic Breaker
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A           Airborne Jab
+j.B           Airborne Boot
+j.C           Aerial Steel Arm
+j.2C          Falling Fortress
+j.E           Aerial Crusher
+
+THROWS
+--------------------------------------------------
+
+6+B+C         Forward Throw
+4+B+C         Back Throw
+j.6+B+C       Forward Air Throw
+j.4+B+C       Back Air Throw
+
+SPECIAL MOVES
+--------------------------------------------------
+
+632146A       Titan Buster
+623C          Heat Knuckle
+623B          Heat Tackle
+236A          Mega Fist Forward
+214A          Mega Fist Backward
+236B          Slide Head
+[4]6C         Hammer Fall
+A during HF   Hammer Fall Break
+214B          F.D.B.
+214[B]        Delayed F.D.B.
+214C          Garuda Impact
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+632146A+C     EX Titan Buster
+623A+C        EX Heat Knuckle
+236A+C        EX Mega Fist Forward
+214A+C        EX Mega Fist Backward
+[4]6A+C       EX Hammer Fall
+214B+C        EX Garuda Impact
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+632146B       Heavenly Titan Buster
+632146C       Giganter Kai
+
+ULTIMATE ATTACK — 100% METER
+--------------------------------------------------
+
+6321463214E   Apocalyptic Titan Breaker
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D             Shield
+2D            Low Shield
+j.D           Air Shield
+A+D           Burst
+A+B+C         Roman Cancel
+B+C           Throw
+
+==================================================
+26. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+This character contains several overlapping commands.
+
+Implement deterministic command recognition.
+
+Priority should generally follow:
+
+1. Legal universal defensive overrides.
+2. Explicit character follow-ups.
+3. Completed ultimate motions.
+4. Valid kara-cancel sequences.
+5. Completed EX special motions.
+6. Completed super motions.
+7. Completed command-grab motions.
+8. Charge special motions.
+9. Standard special motions.
+10. Universal button combinations.
+11. Command normals.
+12. Proximity normals.
+13. Standard normals.
+
+Resolve simultaneous button presses within a configurable input window.
+
+Prevent the following conflicts:
+
+- Titan Buster accidentally becoming Steel Jab.
+- Titan Buster accidentally becoming Mega Fist.
+- Kara Titan Buster accidentally becoming Heavenly Titan Buster.
+- EX Titan Buster accidentally becoming Roman Cancel.
+- EX Garuda Impact accidentally becoming a universal throw.
+- Hammer Fall Break accidentally becoming Steel Jab.
+- Hammer Fall accidentally becoming Colossal Straight.
+- Heat Tackle accidentally becoming Slide Head.
+- Charged Dust accidentally becoming a normal Dust attack.
+- Shield inputs accidentally activating other mechanics.
+
+No move should consume meter until the parser has committed to a valid action.
+
+No failed meter-dependent command should unexpectedly produce a dangerous unrelated attack.
+
+Provide input history and debugging tools so these interactions can be tested.
+
+==================================================
+27. CORE BALANCE PHILOSOPHY
+==================================================
+
+His weaknesses are essential to his identity.
+
+Preserve the following strengths:
+
+- Extremely high damage.
+- Exceptional durability.
+- Devastating command grabs.
+- Long-reaching normals.
+- Powerful anti-air options.
+- Armored approaches.
+- Projectile counterplay.
+- Oppressive close-range pressure.
+- Excellent comeback potential.
+- Advanced kara-cancel techniques.
+
+Preserve the following weaknesses:
+
+- No forward dash.
+- No air dash.
+- Slow movement.
+- Large hurtbox.
+- Slow heavy attacks.
+- Long recovery animations.
+- Punishable missed grabs.
+- Difficulty against sustained zoning.
+- Limited ability to escape pressure.
+- Reliance on prediction.
+- Vulnerability to armor-breaking strategies.
+
+Do not allow EX moves, Roman Cancels, Reverse Beat, or universal defensive mechanics to completely eliminate these weaknesses.
+
+The character should be capable of losing most of a round and still making an incredible comeback through two or three excellent decisions.
+
+==================================================
+28. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Before implementing this character, inspect our existing project architecture, combat engine, animation system, character configuration, input parser, collision system, and resource management.
+
+Integrate this character into the existing project.
+
+Preserve all existing working functionality.
+
+Implement the character through modular character data and reusable combat systems wherever possible.
+
+Every move requires:
+
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes where applicable.
+- Damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Cancel windows.
+- Armor properties.
+- Resource costs.
+- Resource gain.
+- Animation.
+- Sound effects.
+- Visual effects.
+- Counter-hit properties.
+- Combo scaling.
+
+Use a consistent 60 FPS combat simulation unless our existing project uses another established standard.
+
+Do not implement attacks as purely visual animations.
+
+Every attack must interact correctly with the underlying combat simulation.
+
+The character must be fully playable, capable of being controlled by either player, and compatible with our existing roster.
+
+==================================================
+29. VALIDATION CHECKLIST
+==================================================
+
+Before considering this character complete, verify:
+
+- Every normal attack functions.
+- Every command normal functions.
+- Every jumping attack functions.
+- Every throw functions.
+- Every special move functions.
+- Every EX special functions.
+- Both super moves function.
+- The ultimate attack functions.
+- All commands work while facing either direction.
+- Charge inputs function correctly.
+- Kara cancels function correctly.
+- Armor behaves correctly.
+- Low attacks defeat designated armor.
+- Multi-hit attacks defeat limited armor.
+- Command grabs respect throw protection.
+- Airborne opponents avoid grounded command grabs.
+- Anti-air captures ignore grounded opponents.
+- Hammer Fall Break functions correctly.
+- Projectile reflection functions correctly.
+- Slide Head affects grounded opponents correctly.
+- Shield interactions function correctly.
+- Reverse Beat restrictions function correctly.
+- Roman Cancel restrictions function correctly.
+- Meter consumption functions correctly.
+- Combo scaling functions correctly.
+- The character cannot forward dash.
+- The character cannot air dash.
+- The character can backdash.
+- The character can double jump.
+- No unintended infinite combos exist.
+- No unintended command conflicts exist.
+- All character animations transition correctly.
+- All moves appear in the in-game command list.
+
+Report any remaining incomplete features accurately.
+
+==================================================
+30. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like an unstoppable physical force who must carefully earn every opportunity to unleash his strength.
+
+The opponent should feel relatively comfortable while maintaining distance and increasingly nervous as the character gets closer.
+
+Once he reaches grabbing distance, every decision should feel dangerous.
+
+His fundamental gameplay loop is:
+
+APPROACH
+    ↓
+RESTRICT MOVEMENT
+    ↓
+ESTABLISH RESPECT
+    ↓
+FORCE DEFENSIVE BEHAVIOR
+    ↓
+THREATEN COMMAND GRAB
+    ↓
+PREDICT ESCAPE ATTEMPT
+    ↓
+DELIVER DEVASTATING DAMAGE
+    ↓
+REPEAT
+
+His defining characteristic is the psychological pressure created by the possibility of a devastating command grab.
+
+Make his physical presence intimidating.
+
+Make his movements deliberate.
+
+Make his attacks satisfying.
+
+Make his command grabs terrifying.
+
+Make his weaknesses meaningful.
+
+Make him accessible to beginners while rewarding advanced players who master his positioning, predictions, charge management, kara cancels, and pressure sequences.
+
+Proceed with implementing this character into our existing fighting game using this specification.

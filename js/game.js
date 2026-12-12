@@ -1,0 +1,5389 @@
+/* ============================================================================
+   game.js -- Hall of Legends: Versus. A 1v1 voxel anime fighter.
+   Each player picks a fighter and an assist. The fighter has the one health
+   bar; the assist has none: called in, it drops onto the stage, does its
+   move (or chases a state the rival is in) and leaves. Rounds run on a
+   99-count clock, first to two. The combat system follows the owner's spec
+   (docs/combat-spec.md, a Guilty Gear Strive x Melty Blood AACC hybrid):
+   five buttons (A B C D E), numpad motions read by input.js, frame-data
+   moves compiled by engine.js, gatlings with Reverse Beat, jump cancels,
+   Roman Cancels, Psych Burst, Faultless Defense, Shield, throws and techs,
+   Dust and homing jump, counter hits, wall splat and wall break, Overdrives.
+   ========================================================================== */
+import * as THREE from './three.module.min.js';
+import { VX } from './vox.js';
+import { buildFighter } from './gear.js';
+import { ROSTER, STATES, KEYS } from './roster.js';
+import { STANCE, POSE, Poser } from './anim.js';
+import { fr, SIM, makeHistory, pushDir, pushBtn, noteFacing, numAt, cmdMatch, motionMatch, chordAt, doubleTap, upEdge, parseCmd, ARROW as GLYPH } from './input.js';
+import { compileChar, LEVELS, SCALE, TENSION, UNI, STRENGTH, frameData, validate } from './engine.js';
+import { buildCreature, animCreature, buildHead, animHead, buildMouth, animMouth } from './beasts.js';
+import * as BK from './binds.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const rnd = Math.random;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const V3 = () => new THREE.Vector3();
+const TAU = Math.PI * 2;
+
+/* ================================================================= scene == */
+const canvas = $('#view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1c1830);
+const hemi = new THREE.HemisphereLight(0xd8ccff, 0x5a4030, 1.25); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffcfa0, 2.1);
+sun.position.set(-8, 14, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 50 });
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x8a9cff, 0.7); rim.position.set(6, 6, -10); scene.add(rim);
+const camera = new THREE.OrthographicCamera(-8, 8, 4.5, -4.5, 0.1, 160);
+
+/* ================================================================= arena == */
+// the hall, side-on: the fight runs along the flagstones in front of the arcade, a low wall at either end
+const WALL_X = 7.55;
+const torches = [];
+
+function buildArena() {
+  const V = 0.12, H = VX.hash3;
+  // the floor: flagstones in staggered courses, mortar between, a worn ring in the middle
+  const fl = new VX.Grid(); fl.jit = 0; fl.merge = true;
+  const STONE = [0x8c8174, 0x7f7468, 0x958a7c, 0x766c62, 0x887c6c];
+  for (let x = -64; x <= 64; x++) for (let z = -36; z <= 44; z++) {
+    const zc = Math.floor((z + 600) / 6), xs = x + 600 + (zc & 1) * 3, xc = Math.floor(xs / 6);
+    const mortar = xs % 6 === 0 || (z + 600) % 6 === 0;
+    const ring = Math.abs(Math.hypot(x * V, z * V * 1.4) - 1.6) < 0.18;
+    let c = mortar ? 0x4a403a : STONE[Math.floor(H(xc, zc, 7) * STONE.length)];
+    if (ring && !mortar) c = 0xa8946a;
+    fl.set(x, -1, z, c);
+  }
+  const floor = VX.object(fl, V); floor.position.y = 0.06; floor.traverse(o => { o.receiveShadow = true; o.castShadow = false; }); scene.add(floor);
+  // the low walls at either end of the hall, crenellated
+  const wall = new VX.Grid(); wall.jit = 0.03;
+  for (const s of [-1, 1]) for (let z = -35; z <= 42; z++) for (let y = 0; y <= 9; y++) for (let t = 0; t <= 2; t++) {
+    const x = s * (64 + t);
+    if (y === 9 && ((z + 400) >> 2) % 2) continue;
+    const course = y >> 1, brick = ((z + 400 + (course & 1) * 2) >> 2), joint = (z + 400 + (course & 1) * 2) % 4 === 0 || y % 2 === 0;
+    wall.set(x, y, z, joint && y < 9 ? 0x5a504a : [0x9a8e80, 0x8a7e72, 0xa49884][Math.floor(H(brick, course, s) * 3)]);
+  }
+  // the back wall: an arcade of pillars and arches, banners of both sides
+  for (let x = -70; x <= 70; x++) for (let y = 0; y <= 32; y++) for (let z = -41; z <= -38; z++) {
+    const ax = ((x + 700) % 18), inArch = ax >= 4 && ax <= 13 && (y < 20 || Math.hypot(ax - 8.5, y - 20) < 5);
+    if (inArch && z > -40) continue;
+    const course = y >> 1, joint = (x + 700 + (course & 1) * 3) % 6 === 0 || y % 2 === 0;
+    let c = inArch ? 0x2e2630 : joint ? 0x5e544c : [0x9a8e80, 0x8c8074, 0xa69a8a][Math.floor(H(x >> 1, course, z) * 3)];
+    if (y >= 31) c = 0x7a6e62;
+    wall.set(x, y, z, c);
+  }
+  for (let x = -70; x <= 70; x++) if (((x + 700) % 18) < 4) for (let y = 0; y <= 33; y++) wall.set(x, y, -37, y > 31 ? 0xb4a690 : [0xa49884, 0x968a7a][(x + y) & 1]);   // pillars stand proud
+  const banner = (cx, col, trim, emblem) => {
+    for (let y = 12; y <= 31; y++) for (let x = cx - 3; x <= cx + 3; x++) {
+      if (y < 15 && Math.abs(x - cx) > (y - 12)) continue;                    // a swallowtail
+      let c = Math.abs(x - cx) === 3 || y === 31 ? trim : col;
+      if (emblem(x - cx, y - 23)) c = trim;
+      wall.set(x, y, -36, (H(x, y, 3) < 0.2 && c === col) ? VX.glow ? c : c : c);
+    }
+    for (let x = cx - 4; x <= cx + 4; x++) wall.set(x, 32, -36, 0x4a3a2a);
+  };
+  const star = (x, y) => (Math.abs(x) + Math.abs(y) <= 2 && (x === 0 || y === 0)) || (Math.abs(x) === 1 && Math.abs(y) === 1 && false);
+  const sword = (x, y) => (x === 0 && y >= -4 && y <= 4) || (y === 1 && Math.abs(x) <= 2);
+  for (const cx of [-61, -43, -25]) banner(cx + 2, 0x2a5ab8, 0xe8c050, cx === -43 ? sword : star);
+  for (const cx of [25, 43, 61]) banner(cx - 2, 0xa82a2a, 0x1e1a1e, cx === 43 ? sword : star);
+  const walls = VX.object(wall, V); walls.traverse(o => { o.castShadow = true; o.receiveShadow = true; }); scene.add(walls);
+  // braziers at the corners of the back wall
+  for (const s of [-1, 1]) {
+    const b = new VX.Grid(); b.jit = 0.04;
+    for (let y = 0; y <= 7; y++) b.disc(0, 0, y < 2 ? 2.2 : 0.8, y, y, 0x3a3430);
+    for (let y = 8; y <= 10; y++) b.disc(0, 0, 1.8 + (y - 8) * 0.8, y, y, (x, yy, z) => (Math.hypot(x, z) > 1.6 + (yy - 8) * 0.8 ? 0x8a6a3a : 0x2a2220));
+    for (let i = 0; i < 26; i++) { const a = H(i, 1, s) * TAU, r = H(i, 2, s) * 2.2, h = 11 + Math.floor(H(i, 3, s) * (5 - r)); for (let y = 11; y <= h; y++) b.set(Math.round(Math.cos(a) * r), y, Math.round(Math.sin(a) * r), VX.glow(y > h - 1 ? 0xffe8a0 : y > 12 ? 0xff9a2a : 0xe0501a)); }
+    const o = VX.object(b, V); o.position.set(s * 7.05, 0, -4.15); o.traverse(m => { m.castShadow = true; }); scene.add(o);
+    const L = new THREE.PointLight(0xff9a4a, 9, 9, 1.6); L.position.set(s * 6.9, 1.8, -3.9); scene.add(L); torches.push(L);
+  }
+  // the land beyond: dusk ridges, a dark field
+  const far = new VX.Grid(); far.jit = 0.06;
+  for (let x = -90; x <= 90; x++) { const h = 4 + Math.floor((Math.sin(x * 0.09) * 0.5 + 0.5) * 7 + (Math.sin(x * 0.23 + 1) * 0.5 + 0.5) * 4 + H(x, 0, 1) * 1.5); for (let y = 0; y <= h; y++) far.set(x, y, 0, y > h - 1 ? 0x5a4870 : 0x3a2e52); }
+  const ridge = VX.object(far, 0.32); ridge.position.set(0, 1.2, -7.2); scene.add(ridge);
+  // the dusk behind the hall: a painted backdrop, since a side-on camera never sees the horizon
+  const bc = document.createElement('canvas'); bc.width = 4; bc.height = 256; const bg = bc.getContext('2d');
+  const gr = bg.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#15122c'); gr.addColorStop(0.45, '#3a2a5a'); gr.addColorStop(0.78, '#c46a4c'); gr.addColorStop(0.9, '#f0a060'); gr.addColorStop(1, '#5a3a3a');
+  bg.fillStyle = gr; bg.fillRect(0, 0, 4, 256);
+  const btex = new THREE.CanvasTexture(bc); btex.colorSpace = THREE.SRGBColorSpace;
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(90, 26), new THREE.MeshBasicMaterial({ map: btex, depthWrite: false, fog: false }));
+  back.position.set(0, 10.5, -9); scene.add(back);
+  const stars = new VX.Grid(); for (let i = 0; i < 90; i++) stars.set(Math.floor((H(i, 9, 1) - 0.5) * 300), 60 + Math.floor(H(i, 8, 2) * 60), 0, VX.glow(H(i, 7, 3) < 0.3 ? 0xffe8c0 : 0xdcd8ff));
+  const st = VX.object(stars, 0.12); st.position.set(0, 0, -8.8); scene.add(st);
+  const moon = new VX.Grid(); moon.ell(0, 0, 0, 9, 9, 1, VX.glow(0xfff0d0)); moon.ell(3, 2, 0, 3, 2, 1, VX.glow(0xf0dcb0));
+  const mo = VX.object(moon, 0.12); mo.position.set(4.5, 11.5, -8.7); scene.add(mo);
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x3a3028 }));
+  field.rotation.x = -Math.PI / 2; field.position.y = -0.14; field.receiveShadow = true; scene.add(field);
+}
+buildArena();
+
+/* ================================================================== time == */
+let speed = 1, hitstop = 0, clock = 0;
+const tasks = [];
+function tween(dur, fn) { return new Promise(res => tasks.push({ t: 0, dur: Math.max(dur, 1e-4), fn, res })); }
+const wait = s => tween(s, null);
+function later(s, fn) { tasks.push({ t: 0, dur: s, fn: null, res: fn }); }
+function stepTasks(dt) {
+  // oldest first, so a newer tween on the same thing has the last word
+  const now = tasks.slice(), fin = [];
+  for (const k of now) {
+    k.t += dt;
+    const done = k.t >= k.dur;
+    if (k.fn) k.fn(done ? 1 : k.t / k.dur);
+    if (done) fin.push(k);
+  }
+  for (const k of fin) { const i = tasks.indexOf(k); if (i >= 0) tasks.splice(i, 1); k.res(); }
+}
+const easeOut = t => 1 - (1 - t) ** 3, easeIn = t => t * t * t, easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/* ================================================================= audio == */
+const sfx = (() => {
+  let ac = null, master = null, on = true, noiseBuf = null;
+  const ensure = () => {
+    if (ac || !on) return ac;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { ac = null; }
+    return ac;
+  };
+  const noise = (dur, f0, f1, type, gain, q) => {
+    if (!ensure()) return; const t = ac.currentTime, s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = type || 'bandpass'; f.Q.value = q || 1.2; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.05);
+  };
+  const tone = (dur, f0, f1, type, gain, delay = 0) => {
+    if (!ensure()) return; const t = ac.currentTime + delay, o = ac.createOscillator(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  };
+  return {
+    unlock() { ensure(); if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); },
+    set on(v) { on = v; if (master) master.gain.value = v ? 0.5 : 0; }, get on() { return on; },
+    hit(h) { noise(0.12, 2400, 500, 'lowpass', 0.5 + (h ? 0.3 : 0)); tone(0.16, h ? 120 : 160, 50, 'sine', h ? 0.6 : 0.35); },
+    slash() { noise(0.16, 5000, 1400, 'bandpass', 0.35, 0.8); },
+    whoosh() { noise(0.25, 600, 2400, 'bandpass', 0.18, 0.7); },
+    bow() { tone(0.18, 330, 180, 'triangle', 0.25); noise(0.08, 3000, 1500, 'bandpass', 0.15); },
+    shot() { noise(0.22, 1800, 200, 'lowpass', 0.7); tone(0.12, 90, 40, 'square', 0.25); },
+    magic() { tone(0.35, 660, 1320, 'sine', 0.16); tone(0.4, 990, 1980, 'sine', 0.1, 0.05); },
+    art() { tone(0.7, 220, 440, 'sawtooth', 0.08); tone(0.7, 277, 554, 'sawtooth', 0.06); tone(0.9, 330, 660, 'sine', 0.12); noise(0.6, 300, 3000, 'bandpass', 0.12, 0.5); },
+    boom() { noise(0.5, 900, 80, 'lowpass', 0.8); tone(0.5, 80, 30, 'sine', 0.7); },
+    wall() { noise(0.35, 1200, 120, 'lowpass', 0.8); tone(0.25, 110, 45, 'square', 0.25); },
+    heal() { tone(0.5, 523, 784, 'sine', 0.12); tone(0.5, 659, 988, 'sine', 0.1, 0.08); },
+    ko() { tone(0.6, 200, 60, 'triangle', 0.3); },
+    ui() { tone(0.06, 880, 990, 'sine', 0.08); },
+    block() { noise(0.08, 3200, 1800, 'bandpass', 0.35, 2); tone(0.08, 900, 640, 'square', 0.06); },
+    state(st) { const f = { launch: 520, lift: 440, down: 220, reel: 330 }[st] || 400; tone(0.14, f, f * 1.5, 'triangle', 0.12); },
+    // heavy metal: armour taking a hit, steam vents, footfalls, a body slammed into the floor, a grip closing
+    clank() { noise(0.1, 4200, 2600, 'bandpass', 0.32, 3); tone(0.18, 1250, 820, 'square', 0.07); tone(0.3, 330, 260, 'triangle', 0.14, 0.01); },
+    steam() { noise(0.45, 3200, 6400, 'highpass', 0.12, 0.6); },
+    step(h) { tone(h ? 0.24 : 0.12, h ? 72 : 110, 34, 'sine', h ? 0.55 : 0.25); noise(0.12, 600, 110, 'lowpass', h ? 0.4 : 0.15); },
+    thud() { tone(0.45, 62, 24, 'sine', 0.85); noise(0.4, 520, 60, 'lowpass', 0.75); },
+    grip() { noise(0.08, 1800, 900, 'bandpass', 0.32, 1.5); tone(0.1, 210, 140, 'square', 0.1); },
+  };
+})();
+
+/* =================================================================== fx == */
+const fx = (() => {
+  const N = 900, box = new THREE.BoxGeometry(1, 1, 1);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  const mesh = new THREE.InstancedMesh(box, mat, N); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); scene.add(mesh);
+  const P = []; const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Sv = V3(), C = new THREE.Color();
+  const zero = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < N; i++) mesh.setMatrixAt(i, zero);
+  let next = 0;
+  function spawn(pos, o) {
+    const p = { i: next, pos: pos.clone(), v: o.v || V3(), life: o.life || 0.6, t: 0, size: o.size || 0.05, g: o.g ?? 6, col: new THREE.Color(o.col ?? 0xffffff), spin: rnd() * 6, drag: o.drag ?? 0.6, shrink: o.shrink ?? true };
+    next = (next + 1) % N; const old = P.findIndex(q => q.i === p.i); if (old >= 0) P.splice(old, 1); P.push(p);
+  }
+  function burst(pos, col, n = 16, sp = 3, size = 0.06, life = 0.5, g = 6) {
+    for (let i = 0; i < n; i++) { const v = new THREE.Vector3(rnd() - 0.5, rnd() * 0.9 - 0.2, rnd() - 0.5).normalize().multiplyScalar(sp * (0.4 + rnd() * 0.8)); spawn(pos, { v, col: Array.isArray(col) ? col[i % col.length] : col, size: size * (0.6 + rnd() * 0.8), life: life * (0.6 + rnd() * 0.7), g }); }
+  }
+  function dust(pos, n = 14, col = 0xa89a86) { for (let i = 0; i < n; i++) { const a = rnd() * TAU; spawn(pos.clone().add(new THREE.Vector3(Math.cos(a) * 0.3, 0.05, Math.sin(a) * 0.3)), { v: new THREE.Vector3(Math.cos(a) * 2.2, 0.6 + rnd(), Math.sin(a) * 2.2), col, size: 0.09 + rnd() * 0.06, life: 0.7, g: 1.5, drag: 2.5 }); } }
+  function rise(pos, col, n = 10, h = 1.6, r = 0.45) { for (let i = 0; i < n; i++) { const a = rnd() * TAU, rr = rnd() * r; spawn(pos.clone().add(new THREE.Vector3(Math.cos(a) * rr, rnd() * 0.3, Math.sin(a) * rr)), { v: new THREE.Vector3(0, h * (0.6 + rnd() * 0.6), 0), col: Array.isArray(col) ? col[i % col.length] : col, size: 0.05 + rnd() * 0.05, life: 0.8 + rnd() * 0.4, g: -0.5, drag: 0.4 }); } }
+  // slash arcs: a ring segment that sweeps and fades
+  const arcs = [];
+  function arc(pos, yaw, col = 0xffffff, size = 1, tilt = 0, roll = 0) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.55 * size, 0.78 * size, 24, 1, -1.1, 2.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    m.position.copy(pos); m.rotation.set(tilt, yaw, roll, 'YXZ'); scene.add(m); arcs.push({ m, t: 0, life: 0.26, s0: 0.7 });
+  }
+  function ring(pos, col = 0xffffff, size = 1.4, life = 0.4) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    m.position.copy(pos); m.rotation.x = -Math.PI / 2; scene.add(m); arcs.push({ m, t: 0, life, s0: 0.2, s1: size, ring: true });
+  }
+  function update(dt) {
+    for (let k = P.length - 1; k >= 0; k--) {
+      const p = P[k]; p.t += dt;
+      if (p.t >= p.life) { mesh.setMatrixAt(p.i, zero); P.splice(k, 1); continue; }
+      p.v.y -= p.g * dt; p.v.multiplyScalar(Math.max(0, 1 - p.drag * dt)); p.pos.addScaledVector(p.v, dt);
+      if (p.pos.y < 0.02) { p.pos.y = 0.02; p.v.y *= -0.3; p.v.x *= 0.7; p.v.z *= 0.7; }
+      const s = p.size * (p.shrink ? 1 - p.t / p.life : 1); p.spin += dt * 4;
+      E.set(p.spin, p.spin * 0.7, 0); Q.setFromEuler(E); Sv.set(s, s, s); M4.compose(p.pos, Q, Sv); mesh.setMatrixAt(p.i, M4); mesh.setColorAt(p.i, p.col);
+    }
+    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    for (let k = arcs.length - 1; k >= 0; k--) {
+      const a = arcs[k]; a.t += dt; const u = a.t / a.life;
+      if (u >= 1) { scene.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); arcs.splice(k, 1); continue; }
+      if (a.ring) { const s = lerp(a.s0, a.s1, easeOut(u)); a.m.scale.set(s, s, s); a.m.material.opacity = 0.8 * (1 - u); }
+      else { const s = lerp(a.s0, 1.15, easeOut(u)); a.m.scale.set(s, s, s); a.m.material.opacity = 0.95 * (1 - u * u); }
+    }
+  }
+  return { spawn, burst, dust, rise, arc, ring, update };
+})();
+// grey vapour off a fighter's hands (or its back): the grappler's vents
+function steamAt(u, n = 8, part) {
+  if (fxLevel() === 0 || !u || !u.g.visible) return;
+  const parts = part ? [part] : ['handR', 'handL'];
+  for (let i = 0; i < n; i++) {
+    const at = worldOf(u, parts[i % parts.length]);
+    fx.spawn(at.add(V3().set((rnd() - 0.5) * 0.15, rnd() * 0.1, (rnd() - 0.5) * 0.15)), { v: V3().set((rnd() - 0.5) * 0.8, 0.9 + rnd() * 0.9, (rnd() - 0.5) * 0.5), col: rnd() < 0.5 ? 0xd8dadc : 0xb4b8bc, size: 0.07 + rnd() * 0.07, life: 0.6 + rnd() * 0.5, g: -0.6, drag: 1.6, shrink: false });
+  }
+}
+
+// projectiles: a small voxel object flown along a path, the promise settling on arrival
+const projGeo = {};
+function voxObj(key, draw, s = 0.024) {
+  if (!projGeo[key]) { const g = new VX.Grid(); draw(g); projGeo[key] = VX.meshGrid(g, s, {}); }
+  return VX.meshPair(projGeo[key]);
+}
+const ARROW = () => voxObj('arrow', g => { for (let z = -14; z <= 14; z++) g.set(0, 0, z, z > 12 ? 0xd8dce4 : 0x9a6a3a); g.set(0, 1, 13, 0xd8dce4); g.set(0, -1, 13, 0xd8dce4); for (let z = -14; z <= -10; z++) { g.set(0, 1, z, 0xc83a3a); g.set(0, -1, z, 0xc83a3a); g.set(1, 0, z, 0xf0eadc); g.set(-1, 0, z, 0xf0eadc); } });
+const ORB = (col) => voxObj('orb' + col, g => { g.ell(0, 0, 0, 3, 3, 3, VX.glow(col)); g.ell(0, 0, 0, 1.5, 1.5, 1.5, VX.glow(0xffffff)); });
+const STAR = () => voxObj('star', g => { g.ell(0, 0, 0, 4, 4, 4, VX.glow(0xffe6a0)); g.ell(0, 0, 0, 2.4, 2.4, 2.4, VX.glow(0xffffff)); for (const [x, y, z] of [[6, 0, 0], [-6, 0, 0], [0, 6, 0], [0, -6, 0], [0, 0, 6], [0, 0, -6]]) g.line(0, 0, 0, x, y, z, VX.glow(0xffd070)); });
+const KUNAI = () => voxObj('kunai', g => { for (let z = -5; z <= 6; z++) g.set(0, 0, z, z > 0 ? 0xd2d8e0 : 0x2a2a30); g.set(1, 0, 4, 0xd2d8e0); g.set(-1, 0, 4, 0xd2d8e0); g.ell(0, 0, -7, 1.2, 1.2, 1, 0x2a2a30); });
+async function fly(obj, from, to, dur, arcH = 0, trail = null) {
+  scene.add(obj); obj.position.copy(from); const prev = from.clone();
+  await tween(dur, k => {
+    const p = new THREE.Vector3().lerpVectors(from, to, k); p.y += arcH * 4 * k * (1 - k);
+    obj.position.copy(p); if (p.distanceToSquared(prev) > 1e-6) obj.lookAt(p.clone().add(p.clone().sub(prev))); prev.copy(p);
+    if (trail && rnd() < 0.7) fx.spawn(p, { col: trail, size: 0.05, life: 0.3, g: 0, drag: 2 });
+  });
+  scene.remove(obj);
+}
+
+/* ================================================================ camera == */
+// An orthographic camera, low and side-on like a versus fighter: it tracks the two fighters and keeps the
+// floor above the meters and the fighters under the health bars. The menus get a still shot of two legends.
+const cam = { x: 0, y: 0.7, z: 0, w: 16, pitch: 0.42, shake: 0, cine: null, cineO: null, k: 4, extra: [] };
+const camL = V3();
+function aspectNow() { return (canvas.clientWidth || 1) / (canvas.clientHeight || 1); }
+function overview() {
+  const a = aspectNow(), pitch = 0.17, wide = a >= 1.1;
+  const w = a < 0.8 ? 6.4 : a < 1.3 ? 8.2 : 9.6, halfH = w / 2 / a;
+  // on a wide screen the menu sits on the left, so the pair stands right of centre; on a tall one, above the menu
+  const f = wide ? 0.2 : 0.56;
+  return { x: wide ? -w * 0.17 : 0, y: (1 - 2 * f) * halfH / Math.cos(pitch), z: DUEL_Z, w, pitch };
+}
+function duelView() {
+  const D = battle.duel, a = aspectNow();
+  let x0 = Infinity, x1 = -Infinity, top = 2.2;
+  const take = u => { const p = worldOf(u); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); top = Math.max(top, p.y + 2.1 * ((u.d && u.d.size && u.d.size.h) || 1)); };
+  for (const s of ['A', 'B']) take(D.f[s].u);
+  for (const u of cam.extra) if (u && u.g.visible) take(u);
+  const pitch = 0.17, hud = hudFrac(), f = hud.lo + 0.035;
+  let w = clamp(x1 - x0 + 4.4, a < 1 ? 6.4 : 7.6, 15);
+  w = Math.max(w, a * (top + 0.35) / Math.max(0.4, 1 - f - hud.hi));   // tall enough for a launch, under the health bars
+  const halfH = w / 2 / a;
+  const lo = -WALL_X - 0.3 + w / 2, x = lo > -lo ? 0 : clamp((x0 + x1) / 2, lo, -lo);
+  return { x, y: (1 - 2 * f) * halfH / Math.cos(pitch), z: DUEL_Z, w, pitch };
+}
+// how much of the screen the HUD takes at the bottom and the top (measured now and then, not every frame)
+const hudFr = { lo: 0.18, hi: 0.12, t: -1e9 };
+function hudFrac() {
+  const now = performance.now();
+  if (now - hudFr.t < 500) return hudFr;
+  hudFr.t = now;
+  const r = canvas.getBoundingClientRect(), H = r.height || 1;
+  let lo = r.bottom, hi = r.top, bar = r.top;
+  for (const e of document.querySelectorAll('#duel .dp, #timer')) { const b = e.getBoundingClientRect(); if (b.height) bar = Math.max(bar, b.bottom); }
+  if (bar > r.top) document.body.style.setProperty('--duelH', Math.round(bar + 6) + 'px');   // where the meters go when the touch pad needs the bottom
+  hi = bar;
+  const mid = r.top + H / 2;
+  for (const e of document.querySelectorAll('#top .sp, #ctl, #keys')) {
+    const b = e.getBoundingClientRect(); if (!b.height) continue;
+    if (b.top > mid) lo = Math.min(lo, b.top); else hi = Math.max(hi, b.bottom);
+  }
+  // the touch pad's buttons sit over the floor's corners: lift the floor part of the way
+  // (all the way above them on a tall phone, where there is height to spare)
+  const pb = document.querySelector('#pad .btns').getBoundingClientRect(), ps = document.querySelector('#pad .stick').getBoundingClientRect();
+  if (pb.height) lo = Math.min(lo, r.bottom - (r.bottom - Math.min(pb.top, ps.top)) * (r.height > r.width ? 1.08 : 0.6));
+  hudFr.lo = clamp((r.bottom - lo) / H, 0.08, 0.4); hudFr.hi = clamp((hi - r.top) / H, 0.06, 0.3);
+  return hudFr;
+}
+function cineView(u) {
+  const p = worldOf(u), a = aspectNow(), o = cam.cineO;
+  if (o) return { x: p.x + DIR(u) * (o.dx ?? 0.6), y: (o.y0 ?? 1.2) + p.y * (o.yk ?? 0.8), fy: p.y * (o.yk ?? 0.8), z: p.z, w: o.w * (a < 1 ? 0.85 : 1), pitch: o.pitch ?? 0.12 };
+  const w = a < 1 ? 3.6 : 4.6;
+  return { x: p.x + DIR(u) * 0.5, y: 1.0 + p.y * 0.7, z: p.z, w, pitch: 0.1 };
+}
+function camTarget() {
+  if (cam.cine) return cineView(cam.cine);
+  if (battle && battle.duel && battle.duel.f.A && !battle.duel.out) return duelView();
+  return overview();
+}
+function camSnap() { Object.assign(cam, camTarget()); }
+function camUpdate(dt) {
+  const v = camTarget(), k = 1 - Math.exp(-cam.k * dt);
+  // a grab scene's shot rides with the grabber's height (fy) without lag; only the framing around it eases
+  if (v.fy != null && cam.fy != null) cam.y += v.fy - cam.fy;
+  cam.fy = v.fy ?? null;
+  for (const key of ['x', 'y', 'z', 'w', 'pitch']) cam[key] += (v[key] - cam[key]) * k;
+  const a = aspectNow();
+  camera.left = -cam.w / 2; camera.right = cam.w / 2; camera.top = cam.w / 2 / a; camera.bottom = -camera.top; camera.updateProjectionMatrix();
+  camL.set(cam.x, cam.y, cam.z);
+  cam.shake = Math.max(0, cam.shake - dt * 2.4);
+  if (cam.shake > 0) camL.add(new THREE.Vector3((rnd() - 0.5) * cam.shake * 0.6, (rnd() - 0.5) * cam.shake * 0.6, 0));
+  camera.position.set(camL.x, camL.y + Math.sin(cam.pitch) * 40, camL.z + Math.cos(cam.pitch) * 40);
+  camera.lookAt(camL);
+}
+const shake = (s) => { cam.shake = Math.max(cam.shake, s * fxLevel()); };
+
+/* ================================================================= units == */
+// Every legend is built once at boot. A mirror match (or the same legend as both sides' assist) builds a
+// second, tinted copy on demand: units is keyed by instance ('samurai', 'samurai#2'), u.key is the legend.
+const units = {};
+function makeUnit(key, id = key) {
+  const d = ROSTER[key];
+  const rig = buildFighter(d.look || key);
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.add(rig.root);
+  rig.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  rig.mat.emissive = new THREE.Color(0, 0, 0);
+  // a character's moves, compiled once (engine.js); hp and the assist's attack/defence have defaults
+  if (d.hp == null) d.hp = 1000;
+  if (d.atk == null) d.atk = 100;
+  if (d.def == null) d.def = 40;
+  const u = { id, key, beast: false, d, C: compileChar(key, d), rig, g, body, poser: new Poser(rig), side: null, role: null, hp: d.hp, max: d.hp, shield: 0, alive: true, state: null,
+    burn: null, daze: 0, busy: false, run: false, moveId: 0, yawT: 0, phase: rnd() * 10, flash: 0, stance: STANCE[d.stance], dmg: 0, anchor: null, buf: null };
+  g.visible = false; scene.add(g);
+  units[id] = u; return u;
+}
+// the first copy of a legend not already taken in this match (up to four: both fighters and both assists).
+// The points are picked first, so a mirror's second fighter is always the cool-tinted copy.
+const COPY_TINT = [0xffffff, 0xaab6ff, 0xffc8a8, 0xb8f0c0];
+function getUnit(key, used) {
+  for (let n = 0; n < COPY_TINT.length; n++) {
+    const id = n ? key + '#' + (n + 1) : key;
+    if (used.includes(id)) continue;
+    if (!units[id]) { const u = makeUnit(key, id); addAuras(u); u.rig.mat.color.setHex(COPY_TINT[n]); }
+    used.push(id); return units[id];
+  }
+  return units[key];
+}
+// an assist waits off the stage, above and behind its own side
+const offstage = u => V3().set((u.side === 'B' ? 1 : -1) * (WALL_X + 4), 5, DUEL_Z - 0.5);
+const home = u => (u.anchor ? u.anchor : u.role === 'assist' ? offstage(u) : V3().set(u.g.position.x, 0, DUEL_Z));
+// which way a unit faces: toward the rival while a round is on (the sides cross over), by side otherwise
+function DIR(u) {
+  const D = battle && battle.duel;
+  if (D && D.f.A && u.side) {
+    const O = D.f[foe(u.side)].u, dx = O.g.position.x - u.g.position.x;
+    if (O !== u && Math.abs(dx) > 0.02) return Math.sign(dx);
+  }
+  return u.side === 'B' ? -1 : 1;
+}
+const FACE = u => (DIR(u) > 0 ? Math.PI / 2 : -Math.PI / 2);
+const CHEAT = u => FACE(u) - DIR(u) * 0.28;
+function rest(u, dur = 0.25) { u.poser.set(u.stance, dur); }
+function placeUnit(u, side, x) {
+  u.side = side; u.g.visible = true;
+  u.g.position.set(x, 0, DUEL_Z); u.yawT = side === 'A' ? Math.PI / 2 - 0.28 : -Math.PI / 2 + 0.28; u.g.rotation.y = u.yawT;
+  u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0);
+}
+function setFace(u, eyes, mouth) { if (eyes) u.rig.setVariant('eyes', eyes); if (mouth) u.rig.setVariant('mouth', mouth); }
+const worldOf = (u, part) => { const v = V3(); (part ? (u.rig.parts[part] || u.body) : u.body).getWorldPosition(v); return v; };
+function chest(u) { const v = worldOf(u, 'torso'); v.y += u.state === 'down' ? 0.05 : 0.3; return v; }
+function headPos(u) { const v = worldOf(u, 'head'); v.y += 0.55; return v; }
+
+/* ----------------------------------------------------------------- gait -- */
+// Walking and running (the owner's rule: what the legs do matches how fast the body really moves, and who the
+// character is; a slow giant stomps, he never looks like he's running). Each foot follows a path: planted on
+// the floor while the body passes over it, then lifted through an arc to the next footfall one step ahead. The
+// feet move with the ground the body covers (one step every `step` metres), so a planted foot stays put and the
+// cadence always matches the speed; walking backward runs the cycle backward. The hips ride as low as the two
+// feet need, and each leg's thigh and knee are solved to reach its foot. A gait's style is the character's
+// (move.gait); dashes, and anything moving much faster than the walk, blend into the run.
+//   step: a step's length (× leg length; move.step overrides, in metres), lift: the swinging foot's highest point
+//   (× leg), late: when in the swing it is highest (0-1; late = the foot comes down hard), bob: × the hips' natural
+//   rise and fall, dip: the extra drop as a foot lands (× leg), sway: the side-to-side roll over the planted
+//   foot, twist: hips and shoulders turning against each other, arms: the arm swing, lean: leaning into it.
+const GAIT = {
+  walk:  { step: 0.75, lift: 0.12, late: 0.5, bob: 1, dip: 0, sway: 0.03, twist: 0.07, arms: 0.4, lean: 0.02 },
+  // heavy, deliberate steps: the knee comes up high, the foot comes down flat and hard, the body drops and rocks
+  // over it and stays upright
+  stomp: { step: 1.0, lift: 0.3, late: 0.62, bob: 1.3, dip: 0.05, sway: 0.09, twist: 0.05, arms: 0.14, lean: -0.08 },
+  // low and ready to spring: short, quick steps, knees bent
+  stride: { step: 1.15, lift: 0.1, late: 0.55, bob: 0.55, dip: 0, sway: 0.012, twist: 0.025, arms: 0.06, lean: -0.03 },
+  prowl: { step: 0.6, lift: 0.1, late: 0.45, bob: 0.6, dip: 0, sway: 0.02, twist: 0.05, arms: 0.2, lean: 0.1 },
+  run:   { step: 1.4, lift: 0.32, late: 0.45, bob: 0.5, dip: 0, sway: 0.025, twist: 0.12, arms: 0.85, lean: 0.12 },
+};
+function gait(u, dt, add) {
+  const mv = u.d.move || {}, P = u.g.position, base = GAIT[mv.gait] || GAIT.walk, R = u.rig;
+  if (!u.gk) {
+    // the legs, in the rig's own units: hip height, thigh, and knee to floor
+    const hp = R.frames.hips, L = (R.rest.hips && R.rest.hips.y) || 0.9, sh = R.rest.shinL, l1 = sh ? Math.hypot(sh.x, sh.y, sh.z) : L / 2;
+    let unit = 1; if (hp && hp.parent) { hp.parent.updateWorldMatrix(true, false); unit = clamp(hp.parent.matrixWorld.getMaxScaleOnAxis(), 0.2, 5); }
+    u.gk = { L, l1, l2: Math.max(0.05, L - l1), unit, foot: !!R.parts.footL }; u.gp = 0; u.gw = 0; u.gr = 0; u.gs = 0;
+  }
+  const K = u.gk, L = K.L;
+  // how far the body moved this frame, along the way it faces (a jump of the root, a teleport, isn't walking)
+  let dx = u.gx == null ? 0 : P.x - u.gx; if (Math.abs(dx) > 0.6) dx = 0;
+  const face = Math.sign(Math.sin(u.g.rotation.y)) || 1, fwd = dx * face / K.unit, k = 1 - Math.exp(-12 * dt);
+  u.gs += (Math.abs(dx) / Math.max(dt, 1e-4) - u.gs) * k;
+  const walkV = mv.walk || 3, F = battle && battle.duel && battle.duel.f && Object.values(battle.duel.f).find(f => f && f.u === u);
+  const runT = F ? (F.mode === 'dash' ? 1 : 0) : clamp((u.gs - walkV * 1.4) / (walkV * 0.8 + 0.5), 0, 1);
+  u.gr += (runT - u.gr) * k;
+  const on = u.run && P.y < 0.05 ? 1 : 0;
+  u.gw += (on - u.gw) * (1 - Math.exp(-(on ? 14 : 9) * dt));
+  const r = u.gr, G = {}; for (const n in base) G[n] = base[n] + (GAIT.run[n] - base[n]) * r;
+  const stepL = (mv.step ? mv.step / K.unit : base.step * L) * (1 - r) + GAIT.run.step * L * r, h = stepL / 2;
+  const before = Math.floor(u.gp / Math.PI);
+  u.gp += fwd / stepL * Math.PI;
+  const after = Math.floor(u.gp / Math.PI);
+  // a foot's place in its cycle (θ 0: it lands one half-step ahead; π: it leaves the floor one half-step behind)
+  const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const footAt = th => {
+    th = ((th % TAU) + TAU) % TAU;
+    if (th < Math.PI) return { z: h * (1 - 2 * th / Math.PI), y: 0, down: true, at: th };
+    const s = (th - Math.PI) / Math.PI, pk = Math.log(0.5) / Math.log(G.late);          // the arc peaks at s = late
+    return { z: -h + 2 * h * (1 - (1 - s) ** 2), y: G.lift * L * Math.sin(Math.PI * s ** pk), down: false, s };
+  };
+  const fL = footAt(u.gp), fR = footAt(u.gp + Math.PI), c = u.poser.cur, w = u.gw;
+  // the hips: as high as the stance allows, as low as both feet need (lowest when a foot lands)
+  const reach = (K.l1 + K.l2) * 0.985, H0 = L - (c.drop || 0);
+  let Hmin = H0; for (const f of [fL, fR]) Hmin = Math.min(Hmin, f.y + Math.sqrt(Math.max(0, reach * reach - f.z * f.z)));
+  const st = fL.down ? fL : fR, land = G.dip * L * Math.max(0, Math.sin(st.at * 2)) * (st.at < Math.PI / 2 ? 1 : 0);
+  const Hh = H0 - G.bob * Math.max(0, H0 - Hmin) - land;
+  add.drop = w * (H0 - Hh);
+  // each leg reaches its foot: the thigh points past the hip-to-foot line so the knee bends forward
+  const pitch = (c.hips ? c.hips[0] : 0);
+  const legTo = (n, f) => {
+    const dz = f.z, dy = f.y - Hh, D = clamp(Math.hypot(dz, dy), Math.abs(K.l1 - K.l2) + 1e-3, K.l1 + K.l2 - 1e-4);
+    const phi = Math.atan2(dz, -dy), al = Math.acos(clamp((K.l1 * K.l1 + D * D - K.l2 * K.l2) / (2 * K.l1 * D), -1, 1));
+    const flex = Math.PI - Math.acos(clamp((K.l1 * K.l1 + K.l2 * K.l2 - D * D) / (2 * K.l1 * K.l2), -1, 1));
+    const tx = -(phi + al) - pitch, sx = flex;
+    add['thigh' + n] = [w * (tx - c['thigh' + n][0]), 0, 0];
+    add['shin' + n] = [w * (sx - c['shin' + n][0]), 0, 0];
+    // the foot stays flat on the floor; in the air its toe hangs a little
+    if (K.foot && c['foot' + n]) add['foot' + n] = [w * (-(tx + sx + pitch) + (f.down ? 0 : 0.25 * Math.sin(Math.PI * f.s)) - c['foot' + n][0]), 0, 0];
+  };
+  legTo('L', fL); legTo('R', fR);
+  const ph = u.gp;
+  add.hips = [0, -w * G.twist * Math.cos(ph), w * G.sway * 0.5 * Math.sin(ph)];
+  add.torso = [w * G.lean, w * G.twist * 1.6 * Math.cos(ph), -w * G.sway * Math.sin(ph)];
+  add.head = [-w * G.lean * 0.7, -w * G.twist * 0.8 * Math.cos(ph), w * G.sway * 0.6 * Math.sin(ph)];
+  add.uArmL = [w * G.arms * 0.5 * Math.cos(ph), 0, 0]; add.uArmR = [-w * G.arms * 0.5 * Math.cos(ph), 0, 0];     // each arm swings with the other leg
+  u.gAdd = {}; for (const n of ['thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'hips', 'torso', 'head', 'uArmL', 'uArmR']) if (add[n]) u.gAdd[n] = add[n];
+  u.gAdd.drop = add.drop;
+  // a foot lands: heavy walkers thud and raise dust where it comes down
+  if (after !== before && w > 0.5 && mv.heavy && battle && battle.duel && P.y < 0.02) {
+    const at = P.x + h * K.unit * (Math.sign(fwd) || 1) * face;
+    sfx.step(false); fx.dust(V3().set(at, 0, DUEL_Z), r > 0.5 ? 3 : 5); shake(r > 0.5 ? 0.02 : 0.035);
+  }
+}
+function unitUpdate(u, dt) {
+  if (!u.g.visible) return;
+  if (u.frz > 0) { u.frz = Math.max(0, u.frz - dt); return; }      // stopped by a far creature's hit
+  u.phase += dt;
+  const add = {};
+  if (!u.beast) {
+    if (u.run || u.gw > 0.02) gait(u, dt, add);
+    else if (u.alive && !u.state && !u.busy) {
+      const b = Math.sin(clock * 2.3 + u.phase);
+      add.torso = [b * 0.03, 0, 0]; add.head = [-b * 0.02, 0, 0]; add.drop = (b + 1) * 0.006;
+      add.uArmL = [b * 0.03, 0, 0]; add.uArmR = [-b * 0.03, 0, 0];
+    } else if (u.state === 'launch' || u.state === 'lift') {
+      const b = Math.sin(clock * 7 + u.phase); add.thighL = [b * 0.2, 0, 0]; add.thighR = [-b * 0.2, 0, 0]; add.uArmL = [b * 0.15, 0, 0];
+    }
+    if (u.d.steam && u.alive && u.g.visible && rnd() < dt * (u.busy ? 0.4 : 1.4)) steamAt(u, 2);
+    // a cape swings back as they walk and run (capeSwing: less for a long, heavy one)
+    if (u.rig.parts.cape) add.cape = [0.08 + Math.sin(clock * 1.7 + u.phase) * 0.05 + (u.gw || 0) * (0.18 + 0.32 * (u.gr || 0)) * (u.d.capeSwing ?? 1), 0, 0];
+    if (u.rig.parts.scarf) add.scarf = [Math.sin(clock * 3 + u.phase) * 0.12, Math.sin(clock * 2.1 + u.phase) * 0.2, 0];
+  } else if (u.alive && !u.busy) {
+    const b = Math.sin(clock * 2 + u.phase);
+    if (u.bk === 'griffin') { add.wingL = [0, 0, b * 0.08]; add.wingR = [0, 0, -b * 0.08]; add.head = [b * 0.05, 0, 0]; }
+    if (u.bk === 'wolf') { add.tail = [0, b * 0.3, 0]; add.head = [b * 0.04, 0, 0]; }
+    if (u.bk === 'golem') { add.torso = [b * 0.02, 0, 0]; add.head = [0, b * 0.1, 0]; }
+  }
+  u.poser.update(dt, add);
+  u.gx = u.g.position.x;
+  if (u.stretch || u.stretchOn) applyStretch(u);
+  if (u.swarmS || u.swarmV) applySwarm(u);
+  // turn toward the wanted yaw
+  let dy = u.yawT - u.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); u.g.rotation.y += dy * (1 - Math.exp(-14 * dt));
+  if (u.flash > 0) { u.flash = Math.max(0, u.flash - dt * 4); u.rig.mat.emissive.setRGB(u.flash, u.flash * 0.9, u.flash * 0.8); }
+  if (u.shieldMesh) { u.shieldMesh.visible = u.shield > 0 && u.alive; u.shieldMesh.rotation.y += dt * 0.6; u.shieldMesh.material.opacity = 0.18 + Math.sin(clock * 3) * 0.05; }
+  if (u.dazeMesh) { u.dazeMesh.visible = u.daze > 0 && u.alive; u.dazeMesh.rotation.y += dt * 4; }
+  if (u.burn && u.alive && rnd() < dt * 14) fx.spawn(chest(u).add(new THREE.Vector3((rnd() - 0.5) * 0.4, (rnd() - 0.5) * 0.6, (rnd() - 0.5) * 0.4)), { v: new THREE.Vector3(0, 1.2, 0), col: rnd() < 0.5 ? 0xff7a2a : 0xffc04a, size: 0.05, life: 0.5, g: -1 });
+}
+function addAuras(u) {
+  const h = u.beast ? u.rig.info.h : u.rig.info.top;
+  const sm = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x7ac0ff, transparent: true, opacity: 0.2, wireframe: true, depthWrite: false, toneMapped: false }));
+  sm.scale.set(0.62, h * 0.6, 0.62); sm.position.y = h * 0.52; sm.visible = false; u.g.add(sm); u.shieldMesh = sm;
+  const dz = new THREE.Group(); for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: 0xffe066, toneMapped: false })); const a = i / 3 * TAU; s.position.set(Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3); dz.add(s); }
+  dz.position.y = h + 0.12; dz.visible = false; u.body.add(dz); u.dazeMesh = dz;
+}
+
+// moving a unit's root: on the ground (running) or on an arc; a newer move cancels an older one
+function moveG(u, to, dur, arcH = 0, runLegs = true) {
+  const id = ++u.moveId, from = u.g.position.clone();
+  u.run = runLegs && arcH === 0;
+  return tween(dur, k => {
+    if (u.moveId !== id) return;
+    const e = arcH ? k : easeIO(k);
+    u.g.position.lerpVectors(from, to, e);
+    if (arcH) u.g.position.y += arcH * 4 * k * (1 - k);
+    if (k >= 1) u.run = false;
+  });
+}
+function bodyTo(u, o, dur, fn = easeOut) {
+  const p0 = u.body.position.clone(), r0 = u.body.rotation.x;
+  const p1 = new THREE.Vector3(o.x ?? p0.x, o.y ?? p0.y, o.z ?? p0.z), r1 = o.rx ?? r0;
+  return tween(dur, k => { const e = fn(k); u.body.position.lerpVectors(p0, p1, e); u.body.rotation.x = lerp(r0, r1, e); });
+}
+
+/* =================================================================== HUD == */
+const hud = $('#hud'), floatLayer = $('#floats');
+const portraits = {}, bodies = {};
+const proj = V3();
+function toScreen(p) { proj.copy(p).project(camera); return { x: (proj.x * 0.5 + 0.5) * canvas.clientWidth, y: (-proj.y * 0.5 + 0.5) * canvas.clientHeight, vis: proj.z < 1 }; }
+function hudUpdate(dt) {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  for (const f of floats) { const s = toScreen(f.p); f.el.style.left = clamp(s.x, 90, W - 90) + 'px'; f.el.style.top = clamp(s.y, 70, H - 20) + 'px'; }
+  vsHud(dt);
+  trainUI();
+}
+// training: the input display and the frame advantage of the last hit or block
+function trainUI() {
+  const el = $('#trn'), D = battle && battle.duel, T = D && D.train;
+  if (!el) return;
+  el.classList.toggle('show', !!T && !pauseOn);
+  if (!T) return;
+  const c = D.combo.A, L = T.last;
+  const adv = L ? `<div class="adv ${L.f > 0 ? 'plus' : L.f < 0 ? 'minus' : ''}"><b>${L.f > 0 ? '+' : ''}${L.f}</b><span>${esc(L.name || '')} on ${L.kind}${L.who === 'B' ? ' (dummy)' : ''}</span></div>` : '<div class="adv"><b>–</b><span>Frame advantage</span></div>';
+  const cb = c ? `<div class="cmb">${c.n} hits · ${c.dmg} dmg · scale ${Math.round(100 * (c.scale || 1))}%</div>` : '';
+  // a summoner: creatures out, stocks, the install, guard protections given, and why the last press was refused
+  const FA = D.f.A, BS = FA.C && FA.C.beasts && Object.keys(FA.C.beasts).length;
+  const sm = BS ? `<div class="cmb">Creatures out ${beastsPending(D, FA)} · ${esc((FA.u.d.resource || {}).name || 'Stocks')} ${FA.res}/${(FA.u.d.resource || {}).max}${FA.inst > 0 ? ` · Install ${FA.inst.toFixed(1)}s` : ''}${T.gprot ? ` · Guard protection ×${T.gprot}` : ''}${T.gate && D.simT - T.gate.t < 1.5 ? ` · ${esc(T.gate.why)}` : ''}</div>` : '';
+  const html = adv + cb + sm + `<ol>${T.log.map(e => `<li><i>${Math.min(e.n, 99)}</i><span>${GLYPH[e.num]}</span><b>${e.b.split('').join(' ')}</b></li>`).join('')}</ol>`;
+  if (el._h !== html) { el._h = html; el.innerHTML = html; }
+}
+const floats = [];
+function floater(u, text, cls, dy = 0) {
+  const el = document.createElement('div'); el.className = 'float ' + (cls || ''); el.textContent = text;
+  const p = headPos(u); p.y += 0.1 + dy; floatLayer.appendChild(el);
+  const f = { el, p }; floats.push(f);
+  if (window.__onFloat) window.__onFloat(text, u);        // for test scripts
+  setTimeout(() => { el.remove(); floats.splice(floats.indexOf(f), 1); }, 1100);
+}
+function floatAt(p, text, cls) {
+  const el = document.createElement('div'); el.className = 'float ' + (cls || ''); el.textContent = text; floatLayer.appendChild(el);
+  const f = { el, p: p.clone() }; floats.push(f); setTimeout(() => { el.remove(); floats.splice(floats.indexOf(f), 1); }, 1100);
+}
+function banner(text, sub, cls, ms = 1100) {
+  const b = $('#banner'); b.className = 'show ' + (cls || ''); b.innerHTML = `<div class="b1">${esc(text)}</div>${sub ? `<div class="b2">${esc(sub)}</div>` : ''}`;
+  clearTimeout(b._t); if (ms) b._t = setTimeout(() => { b.className = ''; }, ms);
+}
+function nameOf(u) { if (!u) return ''; if (u.beast) return u.d.name; const w = u.d.name.split(' '); return ['Sir', 'Dame', 'Brother'].includes(w[0]) ? w.slice(0, 2).join(' ') : w[0]; }
+// the combo counter, and the chain it is made of
+const comboEl = $('#combo');
+function comboUI(c, show = true) {
+  if (!c || !show || c.n < 1) { comboEl.classList.remove('show'); return; }
+  comboEl._c = c; comboEl.classList.add('show'); comboEl.classList.toggle('foe', c.side === 'B');
+  comboEl.querySelector('.n').textContent = c.n; comboEl.querySelector('.hits').textContent = c.n === 1 ? 'Hit' : 'Hits'; comboEl.querySelector('.dmg').textContent = c.dmg + ' damage';
+  const rk = c.broken ? 'Broken' : c.n >= 14 ? 'Legendary' : c.n >= 10 ? 'Brutal' : c.n >= 6 ? 'Great' : '';
+  const re = comboEl.querySelector('.rank'); if (re.textContent !== rk) { re.textContent = rk; re.className = 'rank ' + (c.broken ? 'broken' : rk ? 'on' : ''); }
+  comboEl.querySelector('.chain').innerHTML = c.chain.slice(-6).map(x => `<div><span>${esc(x.who)}</span> ${esc(x.name)}${x.to ? ` <b style="--c:${STATES[x.to].col}">${STATES[x.to].icon} ${STATES[x.to].short}</b>` : ''}</div>`).join('');
+  comboEl.classList.remove('pop'); void comboEl.offsetWidth; comboEl.classList.add('pop');
+}
+// the versus bars: portrait, name, health (with the damage trail and any shield), guard, rounds won and the
+// assist along the top; the timer between; Tension, Burst, any gauge of the character's own, and the walls' gauges
+function ctrlTag(F) {
+  if (F.ctrl === 'p1') return settings.auto ? 'Auto' : battle && battle.mode === 'vs' ? 'P1' : 'You';
+  if (F.ctrl === 'p2') return 'P2';
+  return F.ctrl === 'dummy' ? 'Dummy' : 'CPU';
+}
+function hudOpen(D) {
+  const need = settings.rounds;
+  const side = s => {
+    const F = D.f[s], u = F.u, sl = D.slots[s][0];
+    const pips = battle.training ? '' : `<span class="pips" title="Rounds won">${Array.from({ length: need }, (_, i) => `<i class="${i < battle.wins[s] ? 'on' : ''}"></i>`).join('')}</span>`;
+    const key = F.pl ? (F.pl === 1 && document.body.classList.contains('touch') ? 'Assist' : akey(F.pl)) : null;
+    const as = sl ? `<span class="as" title="${esc(nameOf(sl.u))}: ${esc(sl.u.d.assist.name)}"><img alt="" src="${portraits[sl.u.key] || ''}"><i class="cdw"></i>${key != null ? `<b class="ak">${esc(key)}</b>` : ''}</span><span class="an"><b>${esc(nameOf(sl.u))}</b> ${esc(sl.u.d.assist.name)}</span>` : '<span class="an">No assist</span>';
+    return `<div class="dp ${s === 'A' ? 'ally' : 'foe'}"><img class="pt" alt="" src="${portraits[u.key] || ''}">
+      <div class="dm"><div class="dn"><b>${esc(nameOf(u))}</b><span class="tac">${ctrlTag(F)}</span></div>
+      <div class="dh"><i class="trail"></i><i class="fill"></i><i class="sh"></i></div>
+      <div class="dg" title="Guard"><i></i></div>
+      <div class="dc">${pips}${as}</div></div></div>`;
+  };
+  $('#duel').innerHTML = side('A') + `<div id="timer"><b>${isFinite(D.time) ? Math.ceil(D.time) : '∞'}</b><span>${battle.training ? 'Training' : D.final ? 'Final round' : 'Round ' + battle.round}</span></div>` + side('B');
+  // Tension (the 50 mark is a Roman Cancel or an Overdrive), the Burst gauge, a character's own gauge,
+  // and the two walls' gauges between
+  const meter = s => {
+    const r = D.f[s].u.d.resource;
+    return `<div class="sp ${s === 'A' ? 'ally' : 'foe'}" id="sp${s}"><div class="lab"><span class="what">Tension</span><b class="val">0</b><span class="art">RC · OD 50</span><span class="pb">Positive Bonus</span></div><div class="bar"><i class="fill"></i><i class="cost" style="--c:50%"></i><s></s></div>
+      <div class="row"><div class="bu" title="Psych Burst: A+D once full"><i></i><span>Burst</span></div>${r ? (r.pips ? `<div class="rs pips" title="${esc(r.name)}"><span>${esc(r.name)}</span><b>${'<i></i>'.repeat(r.max)}</b><u title="Install"><i></i></u></div>`
+      : `<div class="rs" title="${esc(r.name)}"><span>${esc(r.name)}</span><b><i></i></b></div>`) : ''}</div></div>`;
+  };
+  $('#top').innerHTML = meter('A') + '<div class="mid"><div class="wallg" title="Wall gauges: full, the next wall hit breaks it"><b class="wl"><i></i></b><span>Wall</span><b class="wr"><i></i></b></div></div>' + meter('B');
+  for (const s of ['A', 'B']) D.f[s].trail = hpOf(D.f[s].u);
+  meterUI(); hudFr.t = -1e9;
+}
+function meterUI() {
+  const D = battle && battle.duel; if (!D || !D.f.A) return;
+  for (const s of ['A', 'B']) {
+    const el = document.getElementById('sp' + s); if (!el) continue;
+    const t = battle.tension[s], v = Math.floor(t), b = battle.burst[s], F = D.f[s];
+    el.querySelector('.fill').style.width = t.toFixed(1) + '%';
+    const val = el.querySelector('.val'); if (val.textContent !== String(v)) val.textContent = v;
+    el.querySelector('.art').classList.toggle('ready', t >= TENSION.rc);
+    el.classList.toggle('pos', battle.pos[s] > 0);
+    el.classList.toggle('fd', !!F.fd && F.mode === 'guard');
+    const be = el.querySelector('.bu'); be.style.setProperty('--k', (b / 100).toFixed(3)); be.classList.toggle('ready', b >= 100);
+    const R = F.u.d.resource || {};
+    if (R.pips) {
+      // one pip a stock; the next one fills as it regrows; a crimson line while an install runs
+      const ps = el.querySelectorAll('.rs b i'), per = (R.regen || 120) / 60;
+      ps.forEach((p, i) => { p.classList.toggle('on', i < F.res); const nx = i === F.res && F.res < R.max; p.classList.toggle('next', nx); if (nx) p.style.setProperty('--k', (100 * clamp((F.resT || 0) / per, 0, 1)).toFixed(0) + '%'); });
+      const ib = el.querySelector('.rs u'); ib.classList.toggle('on', F.inst > 0); if (F.inst > 0) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
+    } else { const rs = el.querySelector('.rs i'); if (rs) rs.style.width = clamp(100 * F.res / (R.max || 100), 0, 100).toFixed(1) + '%'; }
+  }
+  const wg = $('#top .wallg');
+  if (wg && D.wallG) { wg.querySelector('.wl i').style.width = D.wallG[-1].toFixed(0) + '%'; wg.querySelector('.wr i').style.width = D.wallG[1].toFixed(0) + '%'; wg.classList.toggle('hot', D.wallG[-1] >= 100 || D.wallG[1] >= 100); }
+}
+function vsHud(dt) {
+  const D = battle && battle.duel; if (!D || !D.f.A) return;
+  const el = $('#duel');
+  for (const s of ['A', 'B']) {
+    const F = D.f[s], u = F.u, p = el.querySelector(`.dp.${s === 'A' ? 'ally' : 'foe'}`); if (!p) continue;
+    const k = hpOf(u); F.trail = Math.max(k, F.trail - dt * 0.35 * (D.paused ? 0.4 : 1));
+    p.querySelector('.fill').style.width = (k * 100).toFixed(1) + '%';
+    p.querySelector('.trail').style.width = (F.trail * 100).toFixed(1) + '%';
+    p.querySelector('.sh').style.width = Math.min(100, 100 * u.shield / u.max).toFixed(1) + '%';
+    p.classList.toggle('low', k < 0.25 && k > 0);
+    const g = p.querySelector('.dg'); g.firstChild.style.width = F.gg.toFixed(0) + '%'; g.classList.toggle('low', F.gg < 35);
+    const sl = D.slots[s][0], e = p.querySelector('.as');
+    if (sl && e) {
+      e.style.setProperty('--cd', clamp(sl.cd / (sl.max || AST.cd), 0, 1).toFixed(3));
+      e.classList.toggle('wait', sl.cd > 0 || D.acts.some(a => a.s === sl));
+      e.classList.toggle('chase', sl.cd <= 0 && !!D.combo[s] && !!chaseOf(D, s, sl.u, stateOf(D.f[foe(s)])));
+    }
+    const tc = p.querySelector('.tac'), want = ctrlTag(F); if (tc.textContent !== want) tc.textContent = want;
+  }
+  meterUI();
+  const t = el.querySelector('#timer b');
+  if (t) { const v = isFinite(D.time) ? Math.max(0, Math.ceil(D.time)) : '∞'; if (t.textContent !== String(v)) t.textContent = v; el.querySelector('#timer').classList.toggle('low', isFinite(D.time) && D.time <= 10); }
+  // the chase prompt, for a player who can make one right now
+  let r = null;
+  if (D.live && !D.paused && !D.ending) for (const s of ['A', 'B']) if (isHuman(D.f[s])) { const c = chaseReady(D, s); if (c) { r = { ...c, side: s, pl: D.f[s].pl }; break; } }
+  cue(r);
+}
+
+/* ================================================================ battle == */
+// battle: the match on now. u and as are each side's legend and assist, ctrl who plays each side
+// ('p1', 'p2', 'cpu', 'dummy'); tension and burst carry from round to round; duel is the round being fought.
+let battle = null;
+const settings = { auto: false, speed: 1, sound: true, dummy: 'stand', dummyTech: false, tensionFill: true, rounds: 2, timer: 99, cpu: 'normal', fx: 'full' };
+// screen shake and flashes: full, reduced or off (Options)
+const FX_LV = { full: 1, low: 0.4, off: 0 };
+function fxLevel() { return FX_LV[settings.fx] ?? 1; }
+const foe = s => (s === 'A' ? 'B' : 'A');
+const living = s => (battle && battle.u && battle.u[s] && battle.u[s].alive ? [battle.u[s]] : []);
+function hpOf(u) { return u.hp / u.max; }
+// damage: Attack against Defence, prorated down the combo, scaled by what kind of hit it is (DUEL_CUT).
+// No crits, no random spread: the same combo always does the same damage.
+const DMG = 1.65;
+function damage(a, t, mult, c, kind) {
+  if (!t.alive) return 0;
+  const ba = a.buf, bt = t.buf;
+  // a character's own moves: the points the move data gives (already prorated), against the target's defMod
+  if (kind === 'pts' || kind === 'ptsChip') {
+    let dmg = mult * (t.d.defMod || 1);
+    if (ba) dmg *= ba.dmg * (ba.pow || 1);
+    if (bt) dmg *= bt.dmgIn * (1 - bt.dr);
+    dmg = Math.round(dmg);
+    if (!Number.isFinite(dmg) || dmg <= 0) return 0;
+    return dealt(a, t, dmg, c, kind === 'ptsChip');
+  }
+  let atk = a.d.atk;
+  if (ba) atk *= ba.dmg * (ba.pow || 1);
+  const n = c ? c.n : 0;
+  let dmg = atk * mult * Math.max(0.25, 1 - 0.07 * Math.max(0, n - 2)) * 100 / (100 + (t.d.def || 40));
+  dmg *= DMG * (DUEL_CUT[kind] || 1);
+  if (bt) dmg *= bt.dmgIn * (1 - bt.dr);
+  dmg = Math.max(1, Math.round(dmg));
+  if (!Number.isFinite(dmg)) dmg = 1;   // a bad multiplier never poisons hp
+  return dealt(a, t, dmg, c, kind === 'chip');
+}
+function dealt(a, t, dmg, c, chip) {
+  let left = dmg;
+  if (t.shield > 0) { const s = Math.min(t.shield, left); t.shield -= s; left -= s; }
+  t.hp = Math.max(battle && battle.training ? 1 : 0, t.hp - left);
+  a.dmg += dmg; if (c && !chip) { c.n++; c.dmg += dmg; }
+  if (battle && battle.dealt && a.side) battle.dealt[a.side] += dmg;
+  floater(t, String(dmg), chip ? 'dmg chip' : 'dmg', (rnd() - 0.5) * 0.3);
+  t.flash = 0.7; setFace(t, 'squeeze', 'open'); later(0.35, () => t.alive && setFace(t, 'open', 'flat'));
+  if (t.hp <= 0) ko(t);
+  return dmg;
+}
+function heal(u, amt) {
+  if (!u.alive) return;
+  const h = Math.round(Math.min(u.max - u.hp, amt)); if (h <= 0) return;
+  u.hp += h; floater(u, '+' + h, 'heal'); fx.rise(worldOf(u), [0x9af07a, 0xffe08a], 12, 1.8);
+}
+// a knockout: the round sees it and lets the body fall where the last hit sent it
+function ko(u) {
+  if (!u.alive) return;
+  u.alive = false; u.daze = 0; u.burn = null; u.shield = 0;
+  setFace(u, 'shut', 'open'); sfx.ko();
+}
+
+// where a target is put by a state
+async function putState(t, st, a, c) {
+  if (!t.alive || !st) return;
+  const first = !t.state;
+  t.state = st; c.target = t;
+  if (first) { t.yawT = FACE(t); t.g.rotation.y = FACE(t); }
+  floater(t, STATES[st].name + '!', 'state st-' + st, 0.35); sfx.state(st);
+  const P = POSE;
+  if (st === 'launch') { t.poser.set(P.air, 0.2); fx.burst(chest(t), [0xffffff, 0xffcf4a], 10, 3); await bodyTo(t, { y: 2.35, z: -0.3, rx: -0.55 }, 0.34); }
+  else if (st === 'lift') { t.poser.set(P.air, 0.15); await bodyTo(t, { y: 1.0, z: -0.2, rx: -0.32 }, 0.26); }
+  else if (st === 'down') {
+    t.poser.set(P.lie, 0.2); await bodyTo(t, { y: 0.17, z: -0.45, rx: -1.48 }, t.body.position.y > 0.5 ? 0.22 : 0.26, t.body.position.y > 0.5 ? easeIn : easeOut);
+    fx.dust(worldOf(t, 'torso'), 18); shake(0.12); sfx.hit(true);
+  } else if (st === 'reel') {
+    t.poser.set(P.hurt, 0.12);
+    // the wall is wherever they are
+    const behind = WALL_X + DIR(t) * t.g.position.x;
+    const toWall = !c.wall && behind < 3.3;
+    if (toWall) {
+      const reach = battle && battle.duel ? behind - 0.45 : (WALL_X - Math.abs(home(t).x)) - 0.35;
+      await bodyTo(t, { y: Math.min(t.body.position.y, 0.6), z: -reach, rx: -0.35 }, 0.22, easeIn);
+      c.wall = true; shake(0.35); sfx.wall();
+      const wp = worldOf(t, 'torso'); fx.burst(wp, [0xb4a690, 0x8a7e72, 0xffffff], 22, 4, 0.08, 0.7);
+      floatAt(wp.clone().add(new THREE.Vector3(0, 0.9, 0)), 'Wall bounce!', 'state st-reel big');
+      hitstop = Math.max(hitstop, 0.12);
+      const w = damage(a, t, 0.35, c, 'wall');
+      if (w > 0) c.chain.push({ who: 'Wall', name: 'Bounce', to: null }), comboUI(c);
+      if (t.alive) await bodyTo(t, { y: 0, z: -0.8, rx: -0.2 }, 0.22);
+    } else await bodyTo(t, { y: Math.max(0, t.body.position.y * 0.5), z: -0.95, rx: -0.28 }, 0.24);
+  }
+}
+
+/* ------------------------------------------------------------- moves -- */
+const MS = 0.1;
+async function approach(a, t, dist = 0.9, dur = 0.26) {
+  a.busy = true;
+  const p = worldOf(t); const air = t.state === 'launch' || t.state === 'lift';
+  const to = new THREE.Vector3(p.x - DIR(a) * dist, air ? Math.max(0, p.y - 0.55) : 0, p.z);
+  a.yawT = FACE(a); a.g.rotation.y = a.yawT;
+  sfx.whoosh();
+  if (air) { a.poser.set(POSE.leap, 0.1); await moveG(a, to, dur * 1.1, 0.6, false); }
+  else { if (!a.beast) a.poser.set(POSE.run, 0.1); await moveG(a, to, dur); }
+  for (let i = 0; i < 4; i++) fx.spawn(chest(a), { v: new THREE.Vector3(-DIR(a) * 3, 0, 0), col: 0xffffff, size: 0.04, life: 0.2, g: 0 });
+}
+function goHome(a) {
+  if (a.role === 'assist') return assistLeave(a);
+  const id = a.moveId + 1, h = home(a), p = a.g.position;
+  a.yawT = FACE(a);
+  const air = p.y > 0.2, far = p.distanceTo(h) > 0.2;
+  if (!far && !air) { a.busy = false; a.yawT = CHEAT(a); rest(a, 0.2); return Promise.resolve(); }
+  if (!a.beast) a.poser.set(POSE.leap, 0.12);
+  return moveG(a, h, air ? 0.4 : 0.34, air ? 0.3 : 0.55, false).then(() => {
+    if (a.moveId === id) { a.busy = false; a.yawT = CHEAT(a); rest(a, 0.2); fx.dust(worldOf(a), 5); }
+  });
+}
+async function swing(a, wind, strike, wt = 0.12, st = 0.07) {
+  a.poser.set(wind, wt); setFace(a, 'stern', 'flat'); await wait(wt);
+  a.poser.set(strike, st, true); setFace(a, 'stern', 'shout'); sfx.slash(); await wait(st);
+  later(0.3, () => setFace(a, 'open', 'flat'));
+}
+function slashFx(a, t, col = 0xffffff, tilt = 0, roll = 0, size = 1) { fx.arc(chest(t), FACE(a) + Math.PI / 2, col, size, tilt, roll); }
+// one blow landing: damage, sparks, a beat of hit-stop
+function blow(a, t, mult, c, kind, o = {}) {
+  const dmg = damage(a, t, mult, c, kind);
+  if (dmg > 0) {
+    const p = chest(t); fx.burst(p, o.cols || [0xffffff, 0xfff0b0, a.d.hue ? parseInt(a.d.hue.slice(1), 16) : 0xffffff], o.n || 12, o.sp || 3.2);
+    sfx.hit(o.heavy); hitstop = Math.max(hitstop, o.heavy ? 0.1 : 0.05); if (o.heavy) shake(0.18);
+    if (!t.state && t.alive) { t.poser.set(POSE.hurt, 0.05, true); later(0.25, () => { if (!t.state && t.alive && !t.busy) rest(t, 0.2); }); }
+    if (o.arc !== false && !o.noArc) slashFx(a, t, o.arcCol || 0xffffff, o.tilt || 0, o.roll || 0);
+    if (a.d.burn && o.burns && t.alive) { t.burn = { n: 3, dmg: Math.round(a.d.atk * a.d.burn) }; }
+    if (a.d.lifeShare && kind !== 'strike-art') { const al = living(a.side).sort((p2, q) => hpOf(p2) - hpOf(q))[0]; if (al && (kind === 'chase' || o.share)) heal(al, dmg * a.d.lifeShare); }
+  }
+  comboUI(c);
+  return dmg;
+}
+
+// each move: (attacker, targets, skill, combo, chaseState) -> lands its blows; returns whether the state may be applied
+const MOVES = {
+  async iai(a, T, sk, c) { const t = T[0]; await approach(a, t, 1.0); await swing(a, POSE.iaiReady, POSE.slashOut, 0.16, 0.06); const r = blow(a, t, sk.mult, c, 'strike', { roll: 0.2, heavy: true, arcCol: 0xe8f0ff }); await wait(0.12); return r > 0; },
+  async crescent(a, T, sk, c) {
+    let ok = false;
+    for (let i = 0; i < sk.hits; i++) for (const t of T) {
+      if (!t.alive) continue;
+      await approach(a, t, 0.8, 0.12);
+      await swing(a, i & 1 ? POSE.slashOut : POSE.slashIn, i & 1 ? POSE.slashIn : POSE.slashOut, 0.05, 0.05);
+      const r = blow(a, t, sk.mult, c, 'art', { roll: i * 0.7 - 0.7, arcCol: 0xffd0d8, heavy: i === sk.hits - 1 }); if (t === T[0] && r > 0) ok = true;
+    }
+    await approach(a, T[0], 0.9, 0.1); await swing(a, POSE.low, POSE.upper, 0.08, 0.06); fx.arc(chest(T[0]), FACE(a) + Math.PI / 2, 0xffe0e8, 1.6, 0, Math.PI / 2);
+    return ok && T[0].alive;
+  },
+  async airSpike(a, T, sk, c, t) {
+    await approach(a, t, 0.75, 0.22); await swing(a, POSE.raise, POSE.chop, 0.1, 0.06); blow(a, t, sk.mult, c, 'chase', { tilt: 1.2, arcCol: 0xe8f0ff });
+    await wait(0.06); await swing(a, POSE.slashIn, POSE.chop, 0.06, 0.05); return blow(a, t, sk.mult, c, 'chase', { tilt: 1.4, heavy: true }) > 0 || true;
+  },
+  async bash(a, T, sk, c) { const t = T[0]; await approach(a, t, 1.0); await swing(a, POSE.charge, POSE.bash, 0.12, 0.07); return blow(a, t, sk.mult, c, 'strike', { heavy: true, noArc: true, n: 16 }) > 0; },
+  async oath(a, T, sk, c) {
+    a.poser.set(POSE.victory, 0.2); await wait(0.25);
+    for (const al of living(a.side)) { al.shield += Math.round(al.max * sk.shieldAll); fx.rise(worldOf(al), [0x7ac0ff, 0xffffff], 16, 2.2, 0.5); floater(al, 'Shield', 'shield'); }
+    sfx.heal(); await wait(0.35);
+    const t = T[0]; await approach(a, t, 1.0); await swing(a, POSE.raise, POSE.chop, 0.12, 0.07);
+    fx.ring(worldOf(t), 0xffd070, 2.2); return blow(a, t, sk.mult, c, 'art', { heavy: true, tilt: 1.3, arcCol: 0xffe8a0, n: 22 }) > 0;
+  },
+  async scoop(a, T, sk, c, t) { await approach(a, t, 1.25, 0.2); await swing(a, POSE.scoop, POSE.bash, 0.1, 0.07); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true }) > 0 || true; },
+  async shoot(a, T, sk, c) {
+    const t = T[0]; a.busy = true; a.yawT = FACE(a); a.g.rotation.y = a.yawT;
+    a.poser.set(POSE.draw, 0.22); setFace(a, 'stern', 'flat'); await wait(0.26);
+    a.poser.set(POSE.loose, 0.05, true); sfx.bow();
+    await fly(ARROW(), worldOf(a, 'handL'), chest(t), 0.2);
+    return blow(a, t, sk.mult, c, 'strike', { noArc: true, n: 10 }) > 0;
+  },
+  async rain(a, T, sk, c) {
+    a.busy = true; a.yawT = FACE(a); a.g.rotation.y = a.yawT;
+    for (let i = 0; i < 3; i++) { a.poser.set(POSE.drawUp, 0.1); await wait(0.12); a.poser.set(POSE.loose, 0.04, true); sfx.bow(); fly(ARROW(), worldOf(a, 'handL'), worldOf(a, 'handL').add(new THREE.Vector3(DIR(a) * 2, 8, 0)), 0.3); await wait(0.08); }
+    await wait(0.2); let ok = false;
+    const drops = T.map((t, i) => (async () => {
+      await wait(i * 0.06);
+      for (let k = 0; k < 4; k++) fly(ARROW(), chest(t).add(new THREE.Vector3((rnd() - 0.5) * 1.2 - DIR(a) * 2, 7, (rnd() - 0.5) * 1.2)), chest(t).add(new THREE.Vector3((rnd() - 0.5) * 0.5, -0.4, (rnd() - 0.5) * 0.5)), 0.24);
+      await wait(0.24); const r = blow(a, t, sk.mult, c, 'art', { noArc: true }); if (i === 0 && r > 0) ok = true;
+    })());
+    await Promise.all(drops); return ok && T[0].alive;
+  },
+  async shootAir(a, T, sk, c, t) {
+    a.busy = true; a.yawT = FACE(a); a.g.rotation.y = a.yawT;
+    a.poser.set(POSE.drawUp, 0.16); await wait(0.18); a.poser.set(POSE.loose, 0.05, true); sfx.bow();
+    await fly(ARROW(), worldOf(a, 'handL'), chest(t), 0.18);
+    return blow(a, t, sk.mult, c, 'chase', { noArc: true, heavy: true }) > 0 || true;
+  },
+  async palm(a, T, sk, c) { const t = T[0]; await approach(a, t, 0.85); await swing(a, POSE.crouch, POSE.palmUp, 0.12, 0.06); fx.ring(worldOf(t), 0xffd070, 1.2); return blow(a, t, sk.mult, c, 'strike', { heavy: true, noArc: true, n: 16 }) > 0; },
+  async flurry(a, T, sk, c) {
+    const t = T[0]; await approach(a, t, 0.85); let ok = false;
+    for (let i = 0; i < sk.hits; i++) { a.poser.set(i & 1 ? POSE.punchL : POSE.punchR, 0.045, true); sfx.whoosh(); await wait(0.06); const r = blow(a, t, sk.mult, c, 'art', { noArc: true, n: 6, sp: 2 }); if (r > 0) ok = true; }
+    await swing(a, POSE.crouch, POSE.punchR, 0.08, 0.05); fx.ring(chest(t), 0xffb060, 1.4); blow(a, t, sk.mult * 1.5, c, 'art', { heavy: true, noArc: true, n: 18 });
+    if (ok && t.alive && sk.daze) { t.daze = sk.daze; floater(t, 'Dazed', 'state st-launch', 0.6); }
+    return ok && t.alive;
+  },
+  async kickUp(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.kick, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
+  async palmChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.palmLow, POSE.palmUp, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true }) > 0 || true; },
+  async chop(a, T, sk, c) { const t = T[0]; await approach(a, t, 1.0); await swing(a, POSE.raise, POSE.chop, 0.14, 0.07); return blow(a, t, sk.mult, c, 'strike', { heavy: true, tilt: 1.3 }) > 0; },
+  async whirl(a, T, sk, c) {
+    let ok = false;
+    for (let i = 0; i < sk.hits; i++) for (const t of T) {
+      if (!t.alive) continue; await approach(a, t, 0.9, 0.14);
+      a.poser.set(POSE.spin, 0.06); sfx.slash();
+      await tween(0.16, k => { a.g.rotation.y = FACE(a) + k * TAU; });
+      const r = blow(a, t, sk.mult, c, 'art', { tilt: 0.1 }); if (t === T[0] && r > 0) ok = true;
+    }
+    return ok && T[0].alive;
+  },
+  async chopChase(a, T, sk, c, t) { await approach(a, t, 0.95, 0.2); await swing(a, POSE.raise, POSE.chop, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, tilt: 1.3, share: true }) > 0 || true; },
+  async blink(a, T, sk, c) {
+    const t = T[0]; a.busy = true; fx.burst(chest(a), [0x2a2a3a, 0x4a4a6a], 16, 2, 0.1, 0.5, -1); sfx.whoosh();
+    const p = worldOf(t); a.g.position.set(p.x + DIR(a) * 0.9, 0, p.z); a.yawT = FACE(a) + Math.PI; a.g.rotation.y = a.yawT; a.moveId++;
+    fx.burst(chest(a), [0x2a2a3a, 0x4a4a6a], 16, 2, 0.1, 0.5, -1);
+    await swing(a, POSE.slashIn, POSE.slashOut, 0.08, 0.05);
+    const r = blow(a, t, sk.mult, c, 'strike', { arcCol: 0xb0a0ff });
+    await wait(0.1); fx.burst(chest(a), [0x2a2a3a, 0x4a4a6a], 12, 2, 0.1, 0.5, -1); a.g.position.copy(home(a)); a.yawT = CHEAT(a); a.g.rotation.y = a.yawT; rest(a, 0.1); a.busy = false;
+    return r > 0;
+  },
+  async shadows(a, T, sk, c) {
+    let ok = false; a.busy = true;
+    for (const [i, t] of T.entries()) {
+      if (!t.alive) continue;
+      fx.burst(chest(a), [0x2a2a3a, 0x5a4a8a], 14, 2, 0.1, 0.5, -1);
+      const p = worldOf(t); a.g.position.set(p.x - DIR(a) * 0.85, 0, p.z); a.yawT = FACE(a); a.g.rotation.y = a.yawT; a.moveId++;
+      await swing(a, POSE.slashOut, POSE.slashIn, 0.05, 0.05);
+      for (let k = 0; k < 3; k++) fx.arc(chest(t), FACE(a) + Math.PI / 2 + (k - 1) * 0.5, 0x9a8aff, 1.1, (k - 1) * 0.8, k);
+      const r = blow(a, t, sk.mult, c, 'art', { noArc: true }); if (i === 0 && r > 0) ok = true;
+    }
+    if (T[0].alive) { const p = worldOf(T[0]); a.g.position.set(p.x - DIR(a) * 0.85, 0, p.z); await swing(a, POSE.low, POSE.upper, 0.06, 0.05); }
+    return ok && T[0].alive;
+  },
+  async fang(a, T, sk, c, t) {
+    fx.burst(chest(a), [0x2a2a3a, 0x4a4a6a], 12, 2, 0.1, 0.5, -1); a.busy = true;
+    const p = worldOf(t, 'torso'); a.g.position.set(p.x - DIR(a) * 0.8, 0, p.z); a.yawT = FACE(a); a.g.rotation.y = a.yawT; a.moveId++;
+    await swing(a, POSE.low, POSE.upper, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { roll: Math.PI / 2, arcCol: 0xb0a0ff, heavy: true }) > 0 || true;
+  },
+  async bolt(a, T, sk, c) {
+    a.busy = true; a.yawT = FACE(a); a.g.rotation.y = a.yawT; a.poser.set(POSE.cast, 0.18); setFace(a, 'stern', 'flat'); await wait(0.2); sfx.magic();
+    let from = worldOf(a, 'wpnR').add(new THREE.Vector3(0, 0.6, 0)), ok = false;
+    for (const [i, t] of T.entries()) { const to = chest(t); await fly(ORB(0xb07aff), from, to, 0.12 + from.distanceTo(to) * 0.03, 0, 0xc8a0ff); const r = blow(a, t, sk.mult, c, 'strike', { noArc: true, cols: [0xd8b4ff, 0xffffff, 0x9a5cf0], burns: true }); if (i === 0 && r > 0) ok = true; from = to; }
+    return ok;
+  },
+  async starfall(a, T, sk, c) {
+    a.busy = true; a.yawT = FACE(a); a.g.rotation.y = a.yawT; a.poser.set(POSE.castHigh, 0.3); await wait(0.35); sfx.magic(); let ok = false;
+    await Promise.all(T.map((t, i) => (async () => {
+      await wait(i * 0.12); const to = chest(t); await fly(STAR(), to.clone().add(new THREE.Vector3(-DIR(a) * 3, 9, -2)), to, 0.4, 0, 0xffd070);
+      fx.ring(worldOf(t), 0xffd070, 2); sfx.boom(); shake(0.2); const r = blow(a, t, sk.mult, c, 'art', { noArc: true, heavy: true, cols: [0xffe6a0, 0xffffff, 0xb07aff], burns: true }); if (i === 0 && r > 0) ok = true;
+    })()));
+    return ok && T[0].alive;
+  },
+  async gust(a, T, sk, c, t) {
+    a.busy = true; a.yawT = FACE(a); a.g.rotation.y = a.yawT; a.poser.set(POSE.cast, 0.15); await wait(0.16); sfx.magic();
+    const p = worldOf(t, 'torso'); p.y = 0.1;
+    for (let i = 0; i < 30; i++) { const ang = rnd() * TAU, r = 0.2 + rnd() * 0.5; fx.spawn(p.clone().add(new THREE.Vector3(Math.cos(ang) * r, rnd() * 0.3, Math.sin(ang) * r)), { v: new THREE.Vector3(-Math.sin(ang) * 2, 3 + rnd() * 2, Math.cos(ang) * 2), col: rnd() < 0.5 ? 0xd8f4ff : 0xb07aff, size: 0.05, life: 0.6, g: 0 }); }
+    fx.ring(p, 0xd8f4ff, 1.4); await wait(0.1); return blow(a, t, sk.mult, c, 'chase', { noArc: true, cols: [0xd8f4ff, 0xffffff] }) > 0 || true;
+  },
+  async smite(a, T, sk, c) { const t = T[0]; await approach(a, t, 1.0); await swing(a, POSE.raise, POSE.chop, 0.13, 0.07); fx.ring(worldOf(t), 0xffe08a, 1.6); return blow(a, t, sk.mult, c, 'strike', { heavy: true, tilt: 1.3, arcCol: 0xffe8a0, share: true }) > 0; },
+  async mercy(a, T, sk, c) {
+    a.busy = true; a.poser.set(POSE.victory, 0.3); await wait(0.35); sfx.heal();
+    for (const al of living(a.side)) { fx.ring(worldOf(al), 0xffe08a, 1.2, 0.7); fx.rise(worldOf(al), [0xffe08a, 0xffffff, 0x9af07a], 20, 2.6, 0.5); heal(al, al.max * sk.heal); al.burn = null; al.daze = 0; }
+    await wait(0.5); return false;
+  },
+  async thrust(a, T, sk, c) {
+    const t = T[0]; await approach(a, t, 1.25); await swing(a, POSE.charge, POSE.thrust, 0.12, 0.06); let ok = false;
+    for (const [i, u] of T.entries()) { const r = blow(a, u, sk.mult, c, 'strike', { heavy: i === 0, noArc: true }); if (i === 0 && r > 0) ok = true; }
+    fx.arc(chest(t), FACE(a) + Math.PI / 2, 0xffe0a0, 1.2, Math.PI / 2, 0); return ok;
+  },
+  async charge(a, T, sk, c) {
+    a.shield += Math.round(a.max * sk.shieldSelf); floater(a, 'Shield', 'shield'); fx.rise(worldOf(a), [0x7ac0ff, 0xffe0a0], 14, 2); a.poser.set(POSE.charge, 0.2); await wait(0.3);
+    const t = T[0]; await approach(a, t, 1.2, 0.2); await swing(a, POSE.thrust, POSE.toss, 0.08, 0.07); fx.ring(worldOf(t), 0xffd070, 2); shake(0.25);
+    return blow(a, t, sk.mult, c, 'art', { heavy: true, noArc: true, n: 22 }) > 0;
+  },
+  async vault(a, T, sk, c, t) { await approach(a, t, 1.25, 0.2); await swing(a, POSE.low, POSE.toss, 0.1, 0.07); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true }) > 0 || true; },
+  async lunge(a, T, sk, c) { const t = T[0]; await approach(a, t, 1.35, 0.3); await swing(a, POSE.charge, POSE.thrust, 0.08, 0.06); return blow(a, t, sk.mult, c, 'strike', { heavy: true, noArc: true, n: 12 }) > 0; },
+  async coup(a, T, sk, c) {
+    const t = T[0]; await approach(a, t, 1.3); let ok = false;
+    for (let i = 0; i < sk.hits; i++) { a.poser.set(i & 1 ? POSE.charge : POSE.thrust, 0.05, true); sfx.slash(); await wait(0.07); const r = blow(a, t, sk.mult, c, 'art', { noArc: true, n: 6 }); if (r > 0) ok = true; }
+    a.poser.set(POSE.aim, 0.1); await wait(0.12); sfx.shot(); fx.burst(worldOf(a, 'wpnL').add(new THREE.Vector3(DIR(a) * 0.3, 0, 0)), [0xffe08a, 0xffffff, 0x8a8a8a], 14, 2.5); shake(0.2);
+    blow(a, t, sk.mult * 1.6, c, 'art', { heavy: true, noArc: true }); return ok && t.alive;
+  },
+  async pistol(a, T, sk, c, t) { await approach(a, t, 1.5, 0.2); a.poser.set(POSE.aim, 0.1); await wait(0.12); sfx.shot(); fx.burst(worldOf(a, 'wpnL').add(new THREE.Vector3(DIR(a) * 0.3, 0, 0)), [0xffe08a, 0xffffff, 0x8a8a8a], 14, 2.5); shake(0.15); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true }) > 0 || true; },
+};
+
+function newCombo(side) { return { n: 0, dmg: 0, used: {}, count: {}, side, target: null, wall: false, chain: [] }; }
+
+// the Legend Art's moment: letterbox, a close shot, the name
+async function artIntro(u, sk) {
+  document.body.classList.add('cine'); sfx.art();
+  u.yawT = FACE(u) - DIR(u) * 0.95;
+  cam.cine = u; cam.k = 7;
+  u.poser.set(u.beast ? {} : POSE.charge, 0.25); setFace(u, 'stern', 'shout');
+  const col = parseInt(u.d.hue.slice(1), 16);
+  fx.ring(worldOf(u), col, 1.8, 0.8);
+  const card = $('#artcard'); card.className = 'show ' + (u.side === 'A' ? 'ally' : 'foe');
+  card.innerHTML = `<img alt="" src="${portraits[u.key] || ''}"><div><div class="a1">Overdrive · ${esc(u.d.title)}</div><div class="a2">${esc(sk.name)}</div><div class="a3">${esc(sk.desc)}</div></div>`;
+  for (let i = 0; i < 10; i++) { fx.rise(worldOf(u), [col, 0xffffff], 4, 2.6, 0.5); await wait(0.09); }
+  card.className = ''; cam.cine = null; cam.k = 4; u.yawT = FACE(u);
+  document.body.classList.remove('cine');
+}
+
+/* ================================================================= duel == */
+// The fight: a 2D fighter on one strip of the hall, a wall at each end. The combat system is the owner's
+// spec, docs/combat-spec.md (Guilty Gear Strive × Melty Blood AACC); docs/engine-plan.md maps it onto this code.
+// - Buttons A B C (light, medium, heavy), D (Shield; with back held while guarding, Faultless Defense),
+//   E (Dust), and Assist. Chords: A+B dash, B+C throw, A+B+C Roman Cancel, A+D Psych Burst, A+C EX.
+// - Directions in numpad notation, read against the way you face (input.js). Up jumps, 2 then 8 super
+//   jumps, up again in the air double jumps; 66 / 44 dash and backdash. Hold back to block, crouch to block low.
+// - Every character's moves are data (engine.js). A press picks the most specific command it completes
+//   that can be done right now; one that can't yet waits a few frames for its chance.
+// - Normals chain on contact by strength, A < B < C < E; going back down is a Reverse Beat (prorated).
+//   Normals cancel into specials, specials into Overdrives, as each move's data allows.
+// - States play out physically: launch and lift juggle, knockdowns can be hit off the ground, knockbacks
+//   bounce off or splat on the wall, and a wall that has taken enough breaks. The assist works as before.
+// what each kind of legacy hit (assists, chases, cinematics) is worth, against the base damage
+const DUEL_CUT = { duel: 2.2, special: 1.15, chase: 0.55, art: 0.75, wall: 0.55, strike: 0.7, assist: 0.7, burst: 1, chip: 1 };
+const DUEL_Z = 1.15, STAGE_X = WALL_X - 0.55;
+const BUF = fr(UNI.buffer);              // how long a command waits for its chance (s)
+const P_ = n => (n ? POSE[n] || STANCE[n] || null : null);
+// how the AI plays: guard and evade chances on reaction, punish chance, aggression, teching. Damage is never
+// scaled by tactic: both sides hit equally hard
+const TP = {
+  rush: { guard: 0.3, evade: 0.08, punish: 0.55, aggr: 0.85, tech: 0.5 },
+  keep: { guard: 0.4, evade: 0.3, punish: 0.45, aggr: 0.35, tech: 0.6 },
+  counter: { guard: 0.65, evade: 0.12, punish: 0.9, aggr: 0.3, tech: 0.7 },
+  setup: { guard: 0.42, evade: 0.15, punish: 0.6, aggr: 0.55, tech: 0.55 },
+  manual: { guard: 0.45, evade: 0.14, punish: 0.6, aggr: 0.62, tech: 0.55 },
+};
+// the CPU's level: how fast it reacts, how much of its tactic's defence it keeps, and how often it drops a string
+const CPU = {
+  easy: { name: 'Easy', react: [0.17, 0.16], def: 0.5, punish: 0.5, tech: 0.4, drop: 0.3 },
+  normal: { name: 'Normal', react: [0.07, 0.09], def: 1, punish: 1, tech: 1, drop: 0.08 },
+  hard: { name: 'Hard', react: [0.045, 0.05], def: 1.25, punish: 1.25, tech: 1.3, drop: 0.03 },
+};
+// a CPU's tactic for a round, by the character's style
+function cpuTactic(u) {
+  const r = rnd(), st = (u.d.ai && u.d.ai.style) || 'all';
+  if (st === 'zone') return r < 0.7 ? 'keep' : 'setup';
+  if (st === 'grapple') return r < 0.5 ? 'counter' : 'rush';
+  if (st === 'rush') return r < 0.7 ? 'rush' : 'setup';
+  return r < 0.4 ? 'rush' : r < 0.75 ? 'setup' : 'counter';
+}
+// the assist: one each, no health bar. Back after cd seconds (a heal takes longer); one that gets hit is
+// knocked off the stage and back punish seconds later still
+const AST = { mul: 1, cd: 5, heal: 9, punish: 6 };
+const HURT = ['stun', 'tumble', 'crush', 'down', 'crumple', 'splat', 'thrown'];
+const NORMALS = ['normal', 'command', 'dust'];
+const isHuman = F => F.ctrl === 'p2' || (F.ctrl === 'p1' && !settings.auto);
+const airborne = F => F.y > 0.001 || F.vy > 0;
+const isOtg = m => !!(m.otg || (m.onHit && m.onHit.otg) || m.proj === 'wave' || m.type === 'drop' || (!m.v2 && (m.type === 'grab' || (m.sp === 'd' && ['hit', 'shot'].includes(m.type)))));
+const EPS = 1e-6;                        // frame times are sums of 1/60: compare with a little slack
+const frameOf = m => Math.max(1, Math.round(m.t * 60));
+const frameIn = (m, w) => !!w && frameOf(m) >= w[0] && frameOf(m) <= w[1];
+const invNow = (O, k) => !!(O.mode === 'atk' && O.mv && O.mv.invW && frameIn(O.mv, O.mv.invW[k]));
+// the system's own commands, read like any move's
+const SYS = [
+  { id: '#burst', sys: 'burst', name: 'Psych Burst', cmds: [parseCmd('A+D')], score: 1100 },
+  { id: '#rc', sys: 'rc', name: 'Roman Cancel', cmds: [parseCmd('A+B+C')], score: 1000 },
+  { id: '#dash', sys: 'dash', name: 'Dash', kind: 'dash', cmds: [parseCmd('A+B')], score: 350 },
+];
+const SYSID = Object.fromEntries(SYS.map(m => [m.id, m]));
+const HW = 0.38;                         // a standard fighter's half-width (hurtbox and pushbox)
+const MOVE_DEF = { walk: 3.3, back: 2.6, dash: 'run', runV: 7, dashV: 12, backdash: 'hop', jump: 9.6, jumpX: 3.1, grav: 24, jumps: 2, airdash: 1, airBack: true, superJump: true, guard: 'normal' };
+
+function makeF(u, ctrl, tac, x) {
+  const d = u.d, mvk = { ...MOVE_DEF, ...(d.move || {}) }, sz = d.size || {};
+  const lv = ctrl === 'cpu' || ctrl === 'dummy' ? CPU[settings.cpu] || CPU.normal : CPU.normal;
+  const T = TP[tac] || TP.setup, P = { ...T, guard: Math.min(0.92, T.guard * lv.def), evade: Math.min(0.6, T.evade * lv.def), punish: Math.min(0.95, T.punish * lv.punish), tech: Math.min(0.95, T.tech * lv.tech) };
+  const ih = makeHistory(); ih.face = ih.prevF = u.side === 'A' ? 1 : -1; ih.dirs[0].t = clock - 1;
+  return {
+    u, side: u.side, ctrl, pl: ctrl === 'p1' ? 1 : ctrl === 'p2' ? 2 : 0, dummy: ctrl === 'dummy', lv,
+    dir: u.side === 'A' ? 1 : -1, x, y: 0, vx: 0, vy: 0, mode: 'idle', mt: 0, dur: 0, mv: null,
+    C: u.C, mvk, kit: { reach: d.reach || 1.15 }, tac, P,
+    hold: { x: 0, up: false, down: false, btn: {} }, pend: [], ih,
+    str: new Map(), astr: new Map(), jumps: mvk.jumps - 1, adash: mvk.airdash, sup: false,
+    gg: 100, ggT: 0, bs: 0, armor: 0, armorT: 0, inv: 0, ctr: 0, cd: {}, kd: false, st: null, reel: false, wsp: false, gbP: false,
+    untech: 0, gs: 1, lowG: false, spd: 1, slowT: 0, frz: 0, powT: 0, trail: 1,
+    stance: null, stanceT: 0, aonce: new Set(), res: (d.resource && d.resource.start) || 0, resT: 0, resP: 0, inst: 0, gprot: null, gate: null, tprot: 0, shOk: 0, fd: false, homing: 0, techT: 0,
+    root: null, rootT: -1, stunned: false, freeAt: 0,
+    hh: sz.h || 1, hw: HW * (sz.w || 1),
+    ai: { t: 0.3 + rnd() * 0.3, walk: 0, blockT: 0, downT: 0, fdT: 0, hold: 0 },
+  };
+}
+function setMode(F, m, dur = 0) {
+  const u = F.u; F.mode = m; F.mt = 0; F.dur = dur;
+  // a move, a jump, a hit mid-stride: the stride becomes part of the pose it blends from (no pop, no leftover)
+  if (u.gw > 0.02 && u.gAdd && !['walk', 'dash', 'idle'].includes(m)) {
+    const c = u.poser.cur;
+    for (const n in u.gAdd) { if (n === 'drop') c.drop += u.gAdd.drop; else if (c[n]) for (let i = 0; i < 3; i++) c[n][i] += u.gAdd[n][i]; }
+    u.gw = 0; u.gAdd = null;
+  }
+  u.run = m === 'walk' || m === 'dash';
+  const shieldy = !!u.d.shield;
+  if (m === 'idle' || m === 'walk') u.poser.set(F.stance ? POSE.bash : u.stance, 0.12);
+  else if (m === 'crouch' || m === 'pre' || m === 'roll') u.poser.set(POSE.crouch, 0.06);
+  else if (m === 'dash') u.poser.set(POSE.run, 0.08);
+  else if (m === 'air' || m === 'bdash' || m === 'fall') u.poser.set(POSE.leap, 0.1);
+  else if (m === 'adash') u.poser.set(POSE.charge, 0.06);
+  else if (m === 'guard') { F.lowG = F.hold.down && !airborne(F); u.poser.set(F.lowG ? POSE.crouch : P_(u.d.guardPose) || (shieldy ? POSE.bash : POSE.charge), 0.05, true); }
+  else if (m === 'stun' || m === 'crush' || m === 'splat' || m === 'crumple' || m === 'thrown') u.poser.set(POSE.hurt, 0.05, true);
+  else if (m === 'tumble') u.poser.set(POSE.air, 0.08);
+  else if (m === 'down') u.poser.set(POSE.lie, 0.12);
+  else if (m === 'getup') u.poser.set(POSE.rise, 0.12);
+}
+
+/* --------------------------------------------------------------- reading -- */
+// a waiting command: a button event and the moves it could be (best first), a jump, a dash, an assist
+// call, or (for the AI) a move asked for by name
+// (stamped with the fight's own clock too: a press made during hitstop waits out the freeze)
+function addPend(F, p) { p.st = battle && battle.duel ? battle.duel.simT : 0; F.pend.push(p); if (F.pend.length > 24) F.pend.shift(); }
+function takeP(F, kind) { const i = F.pend.findIndex(p => p.kind === kind); return i < 0 ? null : F.pend.splice(i, 1)[0]; }
+const hasP = (F, kind) => F.pend.some(p => p.kind === kind);
+// how well the direction held fits a command's direction: exact, its class (2 for 1/3, 5 for 4/6), or not
+const DCLASS = { 2: [1, 2, 3], 5: [4, 5, 6, 7, 8, 9], 6: [6, 9], 4: [4, 7], 8: [7, 8, 9] };
+function dirFit(c, num) {
+  if (c.dir == null) return 0;
+  if (c.dir === num) return 3;
+  const cl = DCLASS[c.dir];
+  return cl && cl.includes(num) ? (c.dir === 5 ? 0 : 1) : -1;
+}
+// a button event becomes a waiting command: every move whose command it completes, most specific first
+function readEvent(F, e) {
+  if (e.b === 'S') { if (!e.up) addPend(F, { kind: 'assist', t: e.t }); return; }
+  const h = F.ih, f = F.dir, num = numAt(h, e.t, f), cands = [];
+  for (const m of SYS.concat(F.C.list)) {
+    let best = -1, cm = null;
+    for (const c of m.cmds) {
+      if (!cmdMatch(h, c, e, f)) continue;
+      // a motion read only in the facing from before a side switch (cross-up protection) loses ties to one read now
+      const fit = dirFit(c, num) - (c.motion && !motionMatch(h, c.motion, f, e.t) ? 0.5 : 0);
+      if (fit > best) { best = fit; cm = c; }
+    }
+    if (cm) cands.push({ m, c: cm, s: m.score + best });
+  }
+  if (!e.up) addPend(F, { kind: 'tech', t: e.t });          // any press gets up off the floor
+  if (!cands.length) return;
+  cands.sort((a, b) => b.s - a.s);
+  addPend(F, { kind: 'cmd', t: e.t, e, num, cands, chord: chordAt(h, e) });
+}
+// every frame, before the fight steps: directions and buttons into each fighter's history
+function sampleInputs() {
+  const D = battle && battle.duel; if (!D || !D.f.A) return;
+  for (const s of ['A', 'B']) {
+    const F = D.f[s], human = isHuman(F) && !F.dummy, I = human ? IN[F.pl] || IN[1] : null;
+    if (!D.live || D.paused || D.ending || pauseOn) { if (I) I.q.length = 0; continue; }
+    if (I) {
+      F.hold.x = inX(I); F.hold.up = inUp(I); F.hold.down = inDown(I) && !F.hold.up;
+    }
+    noteFacing(F.ih, clock, F.dir);
+    if (pushDir(F.ih, clock, F.hold.x, F.hold.up ? 1 : F.hold.down ? -1 : 0) && human) {
+      const tap = doubleTap(F.ih, clock); if (tap) addPend(F, { kind: 'dash', t: clock, dx: tap });
+      const ue = upEdge(F.ih, clock); if (ue) addPend(F, { kind: 'jump', t: clock, sup: ue.sup });
+    }
+    if (I) {
+      while (I.q.length) { const q = I.q.shift(); const e = pushBtn(F.ih, clock, q.b, !!q.up); if (e) readEvent(F, e); }
+      F.hold.btn = F.ih.held;
+    }
+  }
+}
+// a button pressed or let go by the AI or the dummy goes through the same reading
+function aiBtn(F, b, up = false) { const e = pushBtn(F.ih, clock, b, up); if (e) readEvent(F, e); if (!up) F.hold.btn[b] = clock; else delete F.hold.btn[b]; }
+const held = (F, b) => b in F.hold.btn;
+
+/* ------------------------------------------------------------- stepping -- */
+function fighterStep(D, F, O, dt) {
+  const u = F.u;
+  if (F.slowT > 0) F.slowT -= dt;
+  F.spd = (F.slowT > 0 ? 0.5 : 1) * (F.u.buf && F.u.buf.spd || 1);
+  const dts = dt * F.spd;
+  if (!u.alive || D.ending) {
+    // after a knockout: the loser falls where the last hit sent them; the winner finishes what they were doing
+    F.mt += dts; F.inv = Math.max(0, F.inv - dts);
+    if (u.alive) { F.pend.length = 0; F.hold.x = 0; F.hold.down = F.hold.up = false; act(D, F, O, dts); }
+    physics(D, F, O, dts);
+    return;
+  }
+  if (F.frz > 0) { F.frz -= dt; return; }
+  if (F.hitT === D.simT) return;                       // hit this very frame (by a fighter who stepped first)
+  const bs0 = F.bs;
+  F.mt += dts; F.inv = Math.max(0, F.inv - dts); F.bs = Math.max(0, F.bs - dts);
+  if (bs0 > 0 && F.bs <= EPS) { F.bs = 0; if (F.mode === 'guard') freed(F); }
+  F.tprot = Math.max(0, F.tprot - dts); F.shOk = Math.max(0, F.shOk - dts); F.homing = Math.max(0, F.homing - dts);
+  if (F.mode === 'tumble') F.untech -= dts;
+  if (F.mode === 'thrown') F.techT -= dts;
+  for (const k in F.cd) F.cd[k] -= dts;
+  if (F.ctr > 0) F.ctr -= dts;
+  if (F.armorT > 0 && (F.armorT -= dts) <= 0) F.armor = 0;
+  if (F.powT > 0 && (F.powT -= dts) <= 0 && u.buf) u.buf.pow = 1;
+  resTick(F, dts, HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0));
+  if (F.inst > 0 && !D.cine) instTick(D, F, dts);
+  if (F.stance && F.mode !== 'atk' && (F.stanceT -= dts) <= 0) { F.stance = null; if (F.mode === 'idle') setMode(F, 'idle'); }
+  if (F.mode !== 'guard') { F.ggT -= dts; if (F.ggT <= 0) F.gg = Math.min(100, F.gg + 28 * dts); }
+  // leaving hitstun, blockstun or a wake-up: a moment no throw can take
+  const stunned = HURT.includes(F.mode) || F.mode === 'getup' || F.mode === 'roll' || (F.mode === 'guard' && F.bs > 0);
+  if (F.stunned && !stunned) F.tprot = fr(UNI.throwProt);
+  F.stunned = stunned;
+  F.pend = F.pend.filter(p => D.simT - p.st <= (p.kind === 'do' ? 0.3 : BUF));
+  if (F.dummy) dummyStep(D, F, O, dts); else if (!isHuman(F)) aiStep(D, F, O, dts);
+  act(D, F, O, dts);
+  if (D.paused) return;
+  // Faultless Defense drains Tension while it is up; moving in builds it
+  if (F.fd && F.mode === 'guard') { battle.tension[F.side] = Math.max(0, battle.tension[F.side] - TENSION.fd * dts); if (battle.tension[F.side] <= 0) F.fd = false; }
+  if ((F.mode === 'walk' || F.mode === 'dash') && F.vx * F.dir > 0.5) gain(F.side, TENSION.forward * dts);
+  physics(D, F, O, dts);
+}
+// the moment a fighter can act again (frame advantage in training)
+function freed(F) { F.freeAt = battle && battle.duel ? battle.duel.simT : 0; }
+function act(D, F, O, dts) {
+  const m = F.mode, hurt = HURT.includes(m);
+  if (m === 'thrown') { thrownStep(D, F, O); return; }
+  if (sysStep(D, F, O)) return;
+  if (!hurt && m !== 'pre') { const p = takeP(F, 'assist'); if (p) { callAssist(D, F.side); if (D.paused) return; } }
+  if (m === 'tumble') { if (F.untech <= 0 && takeP(F, 'tech')) airTech(D, F, O); return; }
+  if (m === 'down') {
+    // a soft knockdown can be quick-risen as you land; a hard one keeps you on the floor
+    if (F.kd === 'soft' && F.mt < 0.22 && takeP(F, 'tech')) return techRoll(D, F, O);
+    if (F.mt >= F.dur) { F.st = null; F.inv = 0.32; setMode(F, 'getup', 0.26); }
+    return;
+  }
+  if (m === 'atk') {
+    moveStep(D, F, O, dts);
+    if (F.mode === 'atk') { tryCancel(D, F, O); return; }
+    if (F.mode !== 'idle' && F.mode !== 'air') return;     // the move just ended: act this same frame
+  }
+  if (m === 'pre') {
+    // the frames before take-off: a special, Overdrive or command grab still comes out (for [2]8 and 360)
+    if (tryCmd(D, F, O, 'pre')) return;
+    if (F.mt >= fr(F.mvk.pre || 4)) launchJump(F);
+    return;
+  }
+  if (m === 'stun' || m === 'crush' || m === 'getup' || m === 'roll') { if (F.mt >= F.dur + fr(1) - EPS) recover(D, F, O); if (F.mode !== 'idle' && F.mode !== 'air') return; }
+  if (m === 'crumple') { if (F.mt >= F.dur) knockdown(D, F, 'hard', 0); return; }
+  if (m === 'splat') { if (F.mt >= F.dur) { setMode(F, 'tumble'); F.vx = -Math.sign(F.x) * 0.8; F.vy = 0; F.y = Math.max(F.y, 0.001); F.kd = 'hard'; F.untech = 9; } return; }
+  if (m === 'fall') return;
+  if (m === 'bdash' || m === 'adash') {
+    if (m === 'bdash' && F.mvk.bd && !airborne(F) && F.mt > F.dur * (F.mvk.bd.move || 0.55)) F.vx *= Math.exp(-16 * dts);   // the slide stops; the rest is recovery
+    if (F.mt >= F.dur) { if (F.mvk.bd) F.vx = 0; setMode(F, airborne(F) ? 'air' : 'idle'); }
+    return;
+  }
+  if (m === 'dash') {
+    if (F.mvk.dash === 'run' && !F.dashFocus) { if (F.hold.x * F.dir <= 0 && F.mt > 0.14) { F.vx *= 0.3; setMode(F, 'idle'); } else F.vx = F.dir * (F.mvk.runV || 6); }
+    else if (F.mt >= F.dur) { F.vx *= 0.2; F.dashFocus = false; setMode(F, 'idle'); }
+    if (F.mt < 0.06) return;
+  }
+  if (m === 'guard' && F.bs > 0) {
+    // blockstun: switch high and low, Faultless Defense, or a Shield (it costs Tension here)
+    F.fd = fdWanted(F, O);
+    if (!airborne(F) && F.lowG !== F.hold.down) { F.lowG = F.hold.down; F.u.poser.set(F.lowG ? POSE.crouch : POSE.charge, 0.04, true); }
+    tryCmd(D, F, O, 'guard');
+    return;
+  }
+  if (tryStart(D, F, O)) return;
+  if (airborne(F)) {
+    if (F.hold.x) F.vx += (F.hold.x * F.mvk.walk * 1.1 - F.vx) * Math.min(1, 3 * dts);
+    if (F.mode !== 'air') setMode(F, 'air');
+    F.fd = false;
+    return;
+  }
+  if (F.mode === 'dash') return;
+  // up jumps (held up jumps again on landing); back blocks when something is coming (or with D: Faultless
+  // Defense); down crouches; left and right walk
+  if (F.hold.up) { const p = takeP(F, 'jump'); startJump(F, p && p.sup); return; }
+  const away = !!F.hold.x && Math.sign(F.hold.x) === -(Math.sign(O.x - F.x) || F.dir);
+  F.fd = away && fdWanted(F, O);
+  if (away && (F.fd || threat(D, F, O))) { if (F.mode !== 'guard' || F.lowG !== F.hold.down) { F.vx = 0; setMode(F, 'guard'); } return; }
+  if (F.hold.down) { if (F.mode !== 'crouch') { F.vx = 0; setMode(F, 'crouch'); } return; }
+  if (F.hold.x) { const back = F.hold.x * F.dir < 0; F.vx = F.hold.x * (back ? F.mvk.back : F.mvk.walk); if (F.mode !== 'walk') setMode(F, 'walk'); }
+  else if (F.mode !== 'idle') { F.vx = 0; setMode(F, 'idle'); }
+}
+// D held with back, Tension left: Faultless Defense
+function fdWanted(F, O) {
+  const away = !!F.hold.x && Math.sign(F.hold.x) === -(Math.sign(O.x - F.x) || F.dir);
+  return away && held(F, 'D') && battle.tension[F.side] > 0;
+}
+// is an attack on its way? (holding back blocks instead of walking away)
+function threat(D, F, O) {
+  const dist = Math.abs(O.x - F.x);
+  if (O.mode === 'atk' && O.mv && O.mv.phase !== 'rc' && O.mv.kind !== 'shield' && dist < (O.mv.reach || 1.2) + (O.mv.lunge || 0) + 1.6) return true;
+  if (D.projs.some(p => p.F === O && Math.abs(p.x - F.x) < 3.5 && Math.sign(F.x - p.x) === Math.sign(p.vx))) return true;
+  if (D.acts.some(A => A.side === O.side && A.phase !== 'rc' && Math.abs(A.x - F.x) < 3)) return true;
+  // a creature striking, aiming, or waiting to (over them, under the floor): a guard goes up for it
+  if (D.ents.some(e => e.F === O && (e.act || e.st === 'aim' || e.st === 'wait' || e.under) && e.st !== 'gone' && Math.abs(e.x - F.x) < 3.2)) return true;
+  return D.drops.some(d => d.F === O && Math.abs(d.x - F.x) < 1.6);
+}
+function tryStart(D, F, O) {
+  if (tryCmd(D, F, O, 'neutral')) return true;
+  let p;
+  if ((p = takeP(F, 'jump'))) {
+    if (!airborne(F)) return startJump(F, p.sup);
+    if (F.jumps > 0) { airJump(F); return true; }
+  }
+  if ((p = takeP(F, 'dash')) && dashStart(F, p.dx)) return true;
+  return false;
+}
+function recover(D, F, O) {
+  freed(F); F.kd = false; F.reel = false; F.wsp = false; F.st = null; F.gs = 1; F.gbP = false;
+  setMode(F, airborne(F) ? 'air' : 'idle');
+  endCombo(D, O.side);
+}
+function knockdown(D, F, kd, vx) {
+  setMode(F, 'down', kd === 'hard' ? 0.85 : 0.55); F.kd = kd; F.st = 'down'; F.reel = false; F.wsp = false;
+  F.y = 0; F.vy = 0; F.vx = vx || 0;
+  fx.dust(V3().set(F.x, 0, DUEL_Z), kd === 'hard' ? 16 : 10); sfx.hit(kd === 'hard'); if (kd === 'hard') shake(0.1);
+}
+function techRoll(D, F, O) {
+  const x = F.hold.x;
+  setMode(F, 'roll', 0.3); F.inv = 0.36; F.kd = false; F.st = null; F.gs = 1; F.vx = x * 5;
+  floater(F.u, x ? 'Tech roll' : 'Quick rise', 'miss', 0.2); fx.dust(V3().set(F.x, 0, DUEL_Z), 8);
+  endCombo(D, O.side);
+}
+function airTech(D, F, O) {
+  setMode(F, 'air'); F.kd = false; F.reel = false; F.wsp = false; F.gbP = false; F.st = null; F.gs = 1; F.inv = 0.3; F.mv = null;
+  F.vy = 4; F.vx = (Math.sign(F.x - O.x) || -F.dir) * 2.4;
+  F.jumps = 0; F.adash = 0;
+  floater(F.u, 'Tech', 'miss', 0.3); fx.ring(chest(F.u), 0xffffff, 0.7, 0.25); sfx.whoosh();
+  endCombo(D, O.side);
+}
+
+/* -------------------------------------------------------------- movement -- */
+function startJump(F, sup) { F.sup = !!sup && F.mvk.superJump !== false; F.vx *= 0.5; setMode(F, 'pre'); return true; }
+function launchJump(F) {
+  const sj = F.sup;
+  F.vy = F.mvk.jump * (sj ? 1.22 : 1); F.vx = Math.sign(F.hold.x) * F.mvk.jumpX * (sj ? 1.1 : 1); F.y = 0.001;
+  F.jumps = sj ? 0 : F.mvk.jumps - 1; F.adash = F.mvk.airdash; resetAir(F);
+  setMode(F, 'air'); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), sj ? 10 : 5);
+  if (sj) { fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0xe8f0ff, 0.9, 0.25); floater(F.u, 'Super jump', 'miss', 0.1); }
+}
+function airJump(F) {
+  F.jumps--; F.vy = F.mvk.jump * 0.9; F.vx = Math.sign(F.hold.x) * F.mvk.jumpX; resetAir(F); F.mv = null;
+  setMode(F, 'air'); sfx.whoosh(); fx.ring(V3().set(F.x, F.y + 0.1, DUEL_Z), 0xe8e0ff, 0.7, 0.3);
+}
+function jumpCancel(F, O) {
+  // a move that allows it cancels into a jump after the rival (MBAACC jump cancel; also the rejump)
+  const fwd = F.hold.x ? Math.sign(F.hold.x) : Math.sign(O.x - F.x) || F.dir;
+  F.mv = null; resetString(F);
+  if (airborne(F)) { if (F.jumps > 0) { airJump(F); F.vx = fwd * F.mvk.jumpX * 0.6; } else setMode(F, 'air'); return; }
+  F.vy = F.mvk.jump * 1.06; F.vx = fwd * 1.8; F.y = 0.001;
+  F.jumps = F.mvk.jumps - 1; F.adash = F.mvk.airdash; resetAir(F);
+  setMode(F, 'air'); sfx.whoosh();
+}
+// the Dust's homing jump: up after a Dust hit sends you straight after them
+function homingJump(F, O) {
+  F.mv = null; resetString(F); resetAir(F);
+  const t = 0.3;
+  F.vy = Math.max(9, (O.y + 0.2 - F.y) / t + 0.5 * F.mvk.grav * t); F.vx = (O.x - F.dir * 0.6 - F.x) / t; F.y = Math.max(F.y, 0.001);
+  F.jumps = F.mvk.jumps - 1; F.adash = F.mvk.airdash; F.homing = 0;
+  setMode(F, 'air'); sfx.whoosh(); floater(F.u, 'Homing jump', 'state st-launch', 0.2); fx.ring(chest(F.u), 0xffe08a, 0.9, 0.3);
+}
+function vanish(F, dx) {
+  fx.burst(chest(F.u), [0x2a2a3a, 0x5a4a8a, 0xd0c0ff], 14, 2, 0.1, 0.45, -1);
+  F.x = clamp(F.x + dx, -STAGE_X, STAGE_X); F.u.g.position.x = F.x;
+  fx.burst(V3().set(F.x, F.y + 1.1, DUEL_Z), [0x2a2a3a, 0x5a4a8a, 0xd0c0ff], 14, 2, 0.1, 0.45, -1);
+  sfx.magic();
+}
+function dashStart(F, dx, focus) {
+  const rel = dx * F.dir, mv = F.mvk;
+  if (focus) { F.vx = dx * 9; F.dashFocus = true; setMode(F, 'dash', 0.18); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), 6); return true; }
+  if (airborne(F)) {
+    if (F.adash <= 0 || (rel < 0 && !mv.airBack)) return false;
+    F.adash--; F.vx = dx * 8.5; F.vy = 0; setMode(F, 'adash', 0.22); sfx.whoosh(); fx.ring(chest(F.u), 0xe8f0ff, 0.6, 0.25);
+    return true;
+  }
+  if (rel > 0) {
+    if (mv.dash === 'step') { F.vx = F.dir * (mv.dashV || 13); setMode(F, 'dash', 0.2); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), 6); return true; }
+    if (mv.dash === 'run') { F.vx = F.dir * (mv.runV || 6); setMode(F, 'dash'); sfx.whoosh(); return true; }
+    if (mv.dash === 'blink') { vanish(F, F.dir * 2.4); F.inv = 0.26; F.vx = 0; setMode(F, 'bdash', 0.22); return true; }
+    return false;
+  }
+  const bd = mv.backdash;
+  if (mv.bd) {
+    // a character's own backdash: a heavy one slides back on the ground, invulnerable for its first frames
+    F.vx = -F.dir * mv.bd.vx; F.vy = mv.bd.vy || 0; if (F.vy > 0) F.y = 0.001; F.inv = fr(mv.bd.inv || 0);
+    setMode(F, 'bdash', fr(mv.bd.dur)); sfx.whoosh(); if (mv.heavy) { sfx.step(); fx.dust(V3().set(F.x, 0, DUEL_Z), 8); }
+    return true;
+  }
+  if (bd === 'hop') { F.vx = -F.dir * 5.6; F.vy = 3.2; F.y = 0.001; F.inv = 0.12; setMode(F, 'bdash', 0.26); sfx.whoosh(); return true; }
+  if (bd === 'flip') { F.vx = -F.dir * 6.8; F.vy = 6.4; F.y = 0.001; F.inv = 0.2; setMode(F, 'bdash', 0.34); sfx.whoosh(); return true; }
+  if (bd === 'blink') { vanish(F, -F.dir * 2.6); F.inv = 0.28; F.vx = 0; setMode(F, 'bdash', 0.22); return true; }
+  return false;
+}
+function resetString(F) { F.str.clear(); }
+function resetAir(F) { F.astr.clear(); }
+
+/* ------------------------------------------------------------- commands -- */
+// can this move be done right now? ctx: 'neutral', 'cancel' (out of the move under way), 'pre' (before a
+// jump leaves the ground) or 'guard' (in blockstun)
+function canDo(D, F, O, m, c, ctx, p) {
+  const air = airborne(F) && ctx !== 'pre';
+  if (m.only === 'follow' && !(ctx === 'cancel' && followOk(F, m))) return false;
+  if (m.only === 'shield' && !(F.shOk > 0)) return false;
+  if (m.only !== 'follow' && m.only !== 'shield' && m.only) return false;
+  if (m.stance && m.stance !== F.stance) return false;
+  if (!!c.air !== air) return false;
+  if (m.airOnce && air && F.aonce.has(m.airOnce === true ? m.id : m.airOnce)) return false;   // once a jump (till they land)
+  if (c.prox) { const near = isNear(F, O); if ((c.prox === 'c') !== near) return false; }
+  if (m.kind === 'shield' && p && [1, 4, 7].includes(p.num)) return false;        // back + D is Faultless Defense
+  if (m.cost > battle.tension[F.side] + 1e-6) return false;
+  if (m.inst && F.inst > 0) return false;                                       // an install does not stack with itself
+  if (m.res && m.res.cost && F.res < m.res.cost && !swallows(m)) return false;
+  const ok = ctx === 'neutral' ? true : ctx === 'pre' ? m.special || m.type === 'grab'
+    : ctx === 'guard' ? m.kind === 'shield' && battle.tension[F.side] >= TENSION.shieldBs : cancelOk(D, F, O, F.mv, m, p);
+  if (!ok) return false;
+  // what would come out but has a projectile still out, no stock or nothing to act on: F.gate says why, and the press
+  // is used up with that word (a refused super never comes out as the special its motion also spells)
+  const why = (m.res && m.res.cost) || projMove(m) || m.need ? gateWhy(D, F, m) : null;
+  if (why) { F.gate = why; return false; }
+  return true;
+}
+// a cancel out of the move under way: an upgrade to a chord or more specific command in its first frames
+// (plink / kara), its own kara window, a follow-up, an Overdrive, a special, or the next normal in a chain
+function cancelOk(D, F, O, cur, m, p) {
+  if (!cur || !cur.v2 || cur.sysMove) return false;
+  if (cur.shielded) return false;
+  const cn = cur.cancel || {}, con = cur.hit || cur.blk;
+  if (Array.isArray(cn.free) && cn.free.includes(m.id) && cur.phase !== 'st') return true;   // a summon's recovery into a command
+  if (p && cur.ev && cur.phase === 'st' && cur.t <= fr(UNI.upgrade) && p.t >= cur.ev.t - 1e-9 && p.t - cur.ev.t <= SIM + 1e-6 && m.score > cur.score && m.id !== cur.id) return true;
+  if (karaWin(cur) && cur.karaInto.includes(m.id)) return true;
+  if (m.only === 'follow') return followOk(F, m);
+  const listed = v => !Array.isArray(v) || v.includes(m.id);            // a cancel table: only the moves it names
+  if (m.kind === 'super') return !!cn.su && listed(cn.su) && (con || cn.su === 'always');
+  if (m.special || m.type === 'grab') return !!cn.sp && listed(cn.sp) && (con || cn.sp === 'always');
+  if (NORMALS.includes(m.kind)) return con && chainOk(F, cur, m);
+  // a throw that ends combos (data `comboGrab`, e.g. Myriad's air throw): straight out of a normal that hit
+  if (m.kind === 'throw' && m.comboGrab) return !!cur.hit && NORMALS.includes(cur.kind) && airborne(F) === !!m.airThrow;
+  return false;
+}
+function followOk(F, m) {
+  const cur = F.mv; if (!cur || !cur.follow || !cur.follow.includes(m.id)) return false;
+  if (cur.fwin) return frameIn(cur, cur.fwin);
+  return cur.phase !== 'st';
+}
+// gatlings: any normal not yet used in this string (Reverse Beat included), unless the data says otherwise
+function chainOk(F, cur, m) {
+  const cn = cur.cancel; if (!cn.chain || m.chainIn === false) return false;
+  if (Array.isArray(cn.chain) && !cn.chain.includes(m.id)) return false;
+  const S = airborne(F) ? F.astr : F.str, n = S.get(m.id) || 0;
+  return n < (m.rapid || 1);
+}
+// close (c.) or far (f.) normals: the gap between the bodies decides, so big bodies count from their edges
+const isNear = (F, O) => Math.abs(O.x - F.x) <= UNI.prox + ((O.hw || HW) - HW) + ((F.hw || HW) - HW);
+// the kara move's cancel window: its first start-up frames
+const karaWin = m => !!(m && m.kara && m.karaInto && m.phase === 'st' && m.t <= fr(m.kara) + EPS);
+// a dash the character can do: a fighter with no forward dash only has the backdash on A+B
+function dashOk(F, p) {
+  if (F.mvk.dash !== 'none') return true;
+  const back = p && p.num ? [1, 4, 7].includes(p.num) : F.hold.x * F.dir < 0;
+  return back;
+}
+// the waiting commands, oldest first: of a group pressed together, the most specific that can be done now
+function tryCmd(D, F, O, ctx) {
+  const P = F.pend.filter(p => p.kind === 'cmd' || p.kind === 'do');
+  if (!P.length) return false;
+  const kr = karaRead(D, F, O, P, ctx);
+  if (kr === 'wait') return false;
+  if (kr) return true;
+  const t0 = P[0].t, group = P.filter(p => p.t <= t0 + SIM + 1e-9);
+  // an EX pressed without the Tension does its fallback, and never what its chord spells otherwise (a throw)
+  const broke = k => k.m.fallback && k.m.kind === 'ex' && k.m.cost > battle.tension[F.side] + 1e-6;
+  const noThrow = group.some(p => p.kind === 'cmd' && p.cands.some(broke));
+  let best = null;
+  for (const p of group) {
+    const list = p.kind === 'do' ? (p.ctx && p.ctx !== ctx ? [] : doCand(F, p.id, ctx)) : p.cands;
+    for (const k of list) {
+      if (!k.m || k.m.sys === 'burst' || k.m.sys === 'rc') continue;
+      if (noThrow && k.m.kind === 'throw') continue;
+      if (best && best.sc >= k.m.score) break;
+      F.gate = null;
+      const ok = k.m.sys === 'dash' ? dashOk(F, p) && (ctx === 'neutral' || (ctx === 'cancel' && cancelOk(D, F, O, F.mv, k.m, p))) : canDo(D, F, O, k.m, k.c, ctx, p);
+      if (ok) { best = { p, k, sc: k.m.score }; break; }
+      // a summon with no stock or no room is used up with a word why, never read as something else
+      if (F.gate && swallows(k.m)) { best = { p, k, sc: k.m.score, why: F.gate }; break; }
+      if (p.kind === 'cmd' && broke(k)) {
+        const fb = F.C.moves[k.m.fallback], air = airborne(F) && ctx !== 'pre', fc = fb && fb.cmds.find(c => !!c.air === air);
+        if (fc && canDo(D, F, O, fb, fc, ctx, p)) { best = { p, k: { m: fb, c: k.c }, sc: k.m.score }; break; }
+      }
+    }
+  }
+  if (!best) return false;
+  // the press and the presses that made its chord are used up
+  const used = best.k.c && best.k.c.btns ? best.k.c.btns : [];
+  F.pend = F.pend.filter(p => p !== best.p && !(p.kind === 'cmd' && p.t >= best.p.t - SIM - 1e-9 && p.t <= best.p.t + 1e-9 && used.includes(p.e.b)));
+  if (best.why) { gateNote(D, F, best.why); return true; }
+  if (best.k.m.sys === 'dash') {
+    const back = best.p.num ? [1, 4, 7].includes(best.p.num) : F.hold.x * F.dir < 0;
+    if (ctx === 'cancel') noteRoot(F);
+    F.mv = null;
+    if (!dashStart(F, back ? -F.dir : F.dir)) setMode(F, airborne(F) ? 'air' : 'idle');
+    return true;
+  }
+  doMove(D, F, O, best.k.m, best.p, ctx);
+  return true;
+}
+// Kara: the kara move's command (6B) pressed with a kara target's motion done, then the target's button within
+// the kara window (6B~A after 632146): the target comes out with the kara move's forward momentum. While that
+// window is open, a press that would otherwise be something other than the kara move itself (an Overdrive, a
+// special) waits, so a kara is never read as the Overdrive and no Tension is spent until it is settled.
+function karaRead(D, F, O, P, ctx) {
+  const K = F.C.kara; if (!K || ctx === 'guard' || ctx === 'pre') return null;
+  const win = fr(K.kara) + 1e-6, f = F.dir, h = F.ih;
+  const targets = K.karaInto.map(id => F.C.moves[id]).filter(Boolean);
+  const tcmd = (T, b, ts) => T.cmds.find(c => !c.air && c.btns.length === 1 && (b == null || c.btns[0] === b) && ts.some(t => motionMatch(h, c.motion, f, t)));
+  for (const p of P) {
+    if (p.kind !== 'cmd' || p.e.up) continue;
+    const kc = p.cands.find(k => k.m === K);
+    if (!kc || !canDo(D, F, O, K, kc.c, ctx, p)) continue;
+    for (const q of P) {
+      if (q.kind !== 'cmd' || q.e.up || q.t - p.t < fr(1) - 1e-6 || q.t - p.t > win) continue;
+      let pick = null;
+      for (const T of targets) {
+        const c = tcmd(T, q.e.b, [p.t, q.t]);
+        if (c && canDo(D, F, O, T, c, 'neutral', q) && (!pick || T.score > pick.T.score)) pick = { T, c };
+      }
+      if (!pick) continue;
+      F.pend = F.pend.filter(r => r !== p && r !== q && !(r.kind === 'cmd' && r.t >= p.t - SIM - 1e-9 && r.t <= q.t + 1e-9));
+      if (ctx === 'cancel') noteRoot(F);
+      doMove(D, F, O, pick.T, { ...q, kara: true }, ctx);
+      return true;
+    }
+    // no target button yet: wait the window out if the press could still become one and would otherwise be
+    // something other than the kara move
+    if (D.simT - p.st < win && targets.some(T => tcmd(T, null, [p.t]))) {
+      const top = p.cands.find(k => !k.m.sys && canDo(D, F, O, k.m, k.c, ctx, p));
+      if (top && top.m !== K) return 'wait';
+    }
+  }
+  return null;
+}
+// what the AI asks for by name: the move, and the command of it that fits the air or the ground
+function doCand(F, id, ctx) {
+  const m = SYSID[id] || F.C.moves[id]; if (!m) return [];
+  const air = airborne(F) && ctx !== 'pre';
+  return [{ m, c: m.cmds.find(c => !!c.air === air) || m.cmds[0] }];
+}
+// the move a cancel started from, for a Roman Cancel pressed as part of the same chord
+function noteRoot(F) { if (F.mode === 'atk' && F.mv && (clock - F.rootT > SIM + fr(1))) { F.root = F.mv; F.rootT = clock; } }
+let useN = 0;                            // each use of a move, for the repeat penalty
+function doMove(D, F, O, m, p, ctx) {
+  const prev = F.mode === 'atk' ? F.mv : null;
+  if (ctx === 'cancel') noteRoot(F);
+  if (m.cost) { battle.tension[F.side] -= m.cost; }
+  if (m.res && m.res.cost && m.type !== 'summon') spendRes(F, m.res.cost);   // a summon pays when its creature appears
+  const S = airborne(F) ? F.astr : F.str;
+  let rb = false;
+  if (NORMALS.includes(m.kind)) {
+    if (prev && prev.v2 && NORMALS.includes(prev.kind) && (STRENGTH[m.btn] || 1) < (STRENGTH[prev.btn] || 1)) rb = true;
+    S.set(m.id, (S.get(m.id) || 0) + 1);
+  } else if (m.only !== 'follow') resetString(F);
+  if (m.stance !== F.stance && m.toStance === undefined) F.stance = null;
+  const x = { ...m, uid: ++useN, ev: p && p.e ? p.e : null, rb, invW: m.invW, armorW: m.armorW ? { ...m.armorW } : null, onHit: m.onHit };
+  // a kara cancel: the special carries the kara move's push through its start-up
+  const K = F.C.kara;
+  if (K && K.karaInto.includes(m.id) && ((p && p.kara) || (ctx === 'cancel' && prev && prev.id === K.id && karaWin(prev)))) {
+    x.karaV = K.karaPush || 4; x.kara = 0; x.karaInto = null;
+    floater(F.u, 'Kara', 'state', 0.15); if (D.train) D.train.kara = (D.train.kara || 0) + 1;
+  }
+  if (F.inst > 0) {                                                       // an install (Open Collection): faster summons and commands
+    if (m.type === 'summon') x.rc = m.rc * INST.summonRc;
+    if (m.need === 'command') x.st = Math.max(fr(2), m.st * INST.commandSt);
+  }
+  if (m.air && airborne(F)) x.air = true; else if (m.kind === 'shield') x.air = airborne(F);
+  if (m.airOnce && airborne(F)) F.aonce.add(m.airOnce === true ? m.id : m.airOnce);
+  if (m.kind === 'shield') { x.crouch = F.hold.down && !airborne(F); x.wind = x.crouch ? 'crouch' : F.u.d.guardPose || 'bash'; x.pose = x.wind; }
+  if (ctx === 'guard' && m.kind === 'shield') battle.tension[F.side] -= TENSION.shieldBs;
+  if (m.only === 'shield') F.shOk = 0;
+  if (F.mode === 'walk' && !airborne(F)) F.vx = 0;                      // a walk stops dead; a dash's momentum carries
+  begin(F, x);
+  if (m.flash) superFlash(D, F, m);
+}
+// the cancels out of the move under way
+function tryCancel(D, F, O) {
+  const m = F.mv; if (!m || m.kind === 'land' || m.sysMove || !m.v2) return;
+  if (m.grabbed) return;
+  if (tryCmd(D, F, O, 'cancel')) return;
+  const cn = m.cancel || {}, con = m.hit || m.blk;
+  // a Dust that hit: up for the homing jump
+  if (m.homing && m.hit && F.homing > 0 && (hasP(F, 'jump') || F.hold.up)) { takeP(F, 'jump'); homingJump(F, O); return; }
+  if (cn.jc && !m.shielded && (cn.jc === 'contact' ? con : m.hit) && m.phase !== 'st') {
+    const p = takeP(F, 'jump'); if (p || F.hold.up) { jumpCancel(F, O); return; }
+  }
+  if (cn.dc && con && hasP(F, 'dash')) { const p = takeP(F, 'dash'); F.mv = null; dashStart(F, p.dx); }
+}
+// the system: Psych Burst and Roman Cancel, before anything else
+function sysStep(D, F, O) {
+  for (const p of F.pend) {
+    if (p.kind !== 'cmd' && !(p.kind === 'do' && SYSID[p.id])) continue;
+    const k = p.kind === 'do' ? { m: SYSID[p.id] } : p.cands.find(k => k.m.sys === 'burst' || k.m.sys === 'rc');
+    if (!k || (k.m.sys !== 'burst' && k.m.sys !== 'rc')) continue;
+    const ok = k.m.sys === 'burst' ? doBurst(D, F, O) : doRC(D, F, O);
+    if (!ok) continue;
+    F.pend = F.pend.filter(q => q === p ? false : !(q.kind === 'cmd' && Math.abs(q.t - p.t) <= SIM + 1e-9));
+    return true;
+  }
+  return false;
+}
+
+/* --------------------------------------------------------------- moves -- */
+function begin(F, m) {
+  m.t = 0; m.phase = 'st'; m.hit = false; m.blk = false; m.tick = 0; m.got = -1;
+  F.mv = m; setMode(F, 'atk');
+  if (m.inv && !m.v2) F.inv = Math.max(F.inv, m.inv);
+  if (m.v2 && m.toStance !== undefined && m.type !== 'buff') { F.stance = m.toStance; F.stanceT = 3; }
+  F.u.poser.set(P_(m.wind) || F.u.stance, Math.max(0.04, Math.min(0.14, m.st * 0.8)));
+  setFace(F.u, 'stern', 'flat');
+}
+function moveStep(D, F, O, dts) {
+  const m = F.mv, u = F.u; m.t += dts;
+  const lunge = m.lunge && !m.diving && !(m.stopOnHit && (m.hit || m.blk));
+  if (m.burst && m.phase !== 'rc') { F.vy = Math.max(0, F.vy); if (airborne(F)) F.vy = 0.2; F.vx *= 0.8; }
+  if (m.type === 'brake') F.vx *= Math.exp(-(m.brake || 11) * dts);
+  if (m.stopOnHit && (m.hit || m.blk) && m.lunge && !airborne(F)) F.vx *= Math.exp(-18 * dts);
+  if (m.phase === 'st') {
+    if (lunge) F.vx = F.dir * m.lunge / (m.st + m.ac);
+    else if (m.karaV && !m.leap && !airborne(F)) F.vx = F.dir * m.karaV;          // a kara cancel's momentum, through the start-up
+    if (m.leap && !m.leapt && m.t >= fr(m.leap.at) - EPS) {
+      // a jump during the start-up: the move comes down on them and lands
+      m.leapt = true; F.vx = F.dir * (m.leap.vx + (m.karaV || 0) * 0.5); F.vy = m.leap.vy; F.y = Math.max(F.y, 0.001);
+      sfx.whoosh(); if (F.mvk.heavy) { fx.dust(V3().set(F.x, 0, DUEL_Z), 10); sfx.steam(); }
+    }
+    if (m.hold && !m.charged && m.t >= m.st - fr(1) - 1e-9) {
+      // a hold move charges at the end of its start-up while the button stays down
+      if (held(F, m.hold.btn) && (m.chg || 0) < fr(m.hold.max)) {
+        m.chg = (m.chg || 0) + dts; m.t = m.st - fr(1);
+        if (!m.glow && m.chg >= fr(m.hold.lv2 || m.hold.max)) { m.glow = true; fx.burst(chest(u), [0xfff0b0, 0xffffff], 10, 1.5, 0.05, 0.3, -1); fx.ring(chest(u), 0xfff0b0, 1.1, 0.3); }
+        return;
+      }
+      if ((m.chg || 0) >= fr(m.hold.lv2 || m.hold.max) && m.onCharged) { Object.assign(m, m.onCharged); m.charged = true; floater(u, 'Charged', 'state st-launch', 0.2); }
+      m.charged = true;
+    }
+    if (m.t >= m.st - EPS) activate(D, F, O, m);
+  }
+  if (m.phase === 'ac') {
+    if (lunge) F.vx = F.dir * m.lunge / (m.st + m.ac);
+    if (m.grabbed) { throwStep(D, F, O, m, dts); return; }
+    if (m.throwing && !m.grabbed && !m.missed) { if (throwTry(D, F, O, m)) return; }
+    if (m.melee) {
+      const n = m.hits || 1, k = Math.max(0, Math.min(n - 1, Math.floor((m.t - m.st + EPS) / (m.ac / n))));
+      if (k !== m.tick) { m.tick = k; if (m.alt && n > 1) u.poser.set(P_(k & 1 ? m.alt : m.pose), 0.04, true); }
+      if (m.got !== m.tick) tryHit(D, F, O, m);
+    }
+    if (m.diving && !airborne(F)) m.t = m.st + m.ac;
+    if (F.mode === 'atk' && F.mv === m && m.t >= m.st + m.ac - EPS && !(m.diving && airborne(F))) {
+      m.phase = 'rc'; if (!airborne(F)) F.vx = 0;
+      if (m.throwing && !m.grabbed) { m.missed = true; floater(u, 'Whiff', 'miss', 0.2); }
+      later(0.25, () => u.alive && setFace(u, 'open', 'flat'));
+    }
+  } else if (m.phase === 'rc') {
+    if (!airborne(F)) F.vx *= Math.exp(-12 * dts);
+    if (m.t >= m.st + m.ac + m.rc - EPS) endMove(F);
+  }
+  // a rising launcher takes you up after them
+  if (F.mv === m && m.follow === true && m.hit && !m.followed && m.t >= m.hitT + 0.05) {
+    m.followed = true;
+    F.vy = Math.max(7, O.vy * 0.97); F.y = Math.max(F.y, 0.001); F.vx = O.vx + (Math.sign(O.x - F.x) || F.dir) * clamp((Math.abs(O.x - F.x) - 0.8) * 3, 0.4, 3);
+    F.jumps = F.mvk.jumps - 1; F.adash = F.mvk.airdash; resetAir(F); F.mv = null; resetString(F);
+    setMode(F, 'air');
+  }
+}
+function endMove(F) {
+  const m = F.mv; F.mv = null; freed(F);
+  if (!airborne(F)) resetString(F);
+  // rising and diving specials leave you falling until you land
+  if (airborne(F)) setMode(F, m && (m.rise || m.diving || m.hop || m.special || m.burst) ? 'fall' : 'air');
+  else setMode(F, 'idle');
+}
+function activate(D, F, O, m) {
+  m.phase = 'ac'; const u = F.u, t = m.type || 'hit';
+  u.poser.set(P_(m.pose) || u.stance, 0.05, true); setFace(u, 'stern', 'shout');
+  if (m.diving && m.dive) { F.vx = F.dir * m.dive[0]; F.vy = m.dive[1]; m.ac = 2; }
+  if (m.leap) m.diving = true;                            // active until it lands
+  if (m.airHop && airborne(F)) F.vy = Math.max(F.vy, m.airHop);
+  if (m.karaV && !airborne(F) && m.type === 'grab') F.vx = 0;
+  if (m.rise) { F.vy = m.rise; F.vx = F.dir * (m.vx || 0.6); F.y = Math.max(F.y, 0.001); }
+  if (m.hop) { F.vx = -F.dir * m.hop[0]; F.vy = m.hop[1]; F.y = Math.max(F.y, 0.001); }
+  if (m.fx === 'gust') { fx.ring(worldOf(u), 0xd8f4ff, 1.6, 0.4); fx.rise(worldOf(u), [0xd8f4ff, 0xffffff], 22, 3); sfx.magic(); }
+  if (m.fx === 'flame') { fx.ring(worldOf(u), 0xff7a2a, 1.8, 0.4); fx.burst(chest(u), [0xff7a2a, 0xffc04a, 0xfff0b0], 26, 3.4); sfx.magic(); }
+  if (m.fx === 'blast') { const at = V3().set(F.x + F.dir * (m.reach || 1.3) * 0.85, F.y + 1.3 * (F.hh || 1), DUEL_Z); fx.burst(at, [0xff7a2a, 0xffc04a, 0xfff0b0, 0x6a6a6a], 34, 5, 0.1, 0.6); fx.ring(at, 0xffa040, 2.6, 0.35); sfx.boom(); shake(0.35); steamAt(u, 10); }
+  if (m.fx === 'vent') { steamAt(u, 12); sfx.steam(); }
+  if (m.fin === 'pillar') { fx.rise(V3().set(F.x + F.dir * 1.1, 0, DUEL_Z), [0xd8b4ff, 0xffffff, 0x9a5cf0], 26, 4); sfx.magic(); }
+  if (m.fin === 'pound') { fx.ring(V3().set(F.x + F.dir * 0.9, 0.05, DUEL_Z), 0xd8c8a8, 1.8, 0.35); fx.dust(V3().set(F.x + F.dir * 0.9, 0, DUEL_Z), 16); shake(0.15); }
+  if (m.shake) shake(m.shake);
+  if (m.quake) quakeOut(D, F, m);
+  m.melee = false;
+  if (m.burst) { burstWave(D, F, O, m); return; }
+  if (m.kind === 'shield') { fx.ring(chest(u), 0x9ad8ff, 0.9, m.ac); sfx.block(); return; }
+  if (m.kind === 'throw' || (m.v2 && t === 'grab')) { m.throwing = true; sfx.whoosh(); throwTry(D, F, O, m); return; }
+  if (t === 'shot') shoot(D, F, m);
+  else if (t === 'drop') dropAt(D, F, O, m);
+  else if (t === 'trap') placeTrap(D, F, m);
+  else if (t === 'buff') { applyBuff(F, m); if (m.v2 && m.toStance !== undefined) { F.stance = m.toStance; F.stanceT = m.stanceTime ? fr(m.stanceTime) : 3; } }
+  else if (t === 'counter') { F.ctr = m.window || m.ac; m.ac = m.window || m.ac; fx.ring(chest(u), 0xfff3c8, 0.9, 0.3); sfx.ui(); }
+  else if (t === 'brake') { steamAt(u, 14); sfx.steam(); fx.dust(V3().set(F.x + F.dir * 0.4, 0, DUEL_Z), 12); }
+  else if (t === 'reflect') { m.melee = !!m.dmg; m.reflecting = true; sfx.whoosh(); }
+  else if (t === 'grab') tryGrab(D, F, O, m);
+  else if (t === 'summon') summonOut(D, F, O, m);
+  else if (t === 'command') beastCommand(D, F);
+  else if (t === 'recall') beastRecall(D, F);
+  else if (t === 'blink') { blinkStrike(F, O, m); m.melee = !!m.dmg; if (m.dmg) sfx.slash(); }
+  else { m.melee = true; sfx.slash(); }
+}
+function blinkStrike(F, O, m) {
+  if (m.to === 'behind') {
+    let x = O.x + F.dir * 0.95; if (Math.abs(x) > STAGE_X) x = O.x - F.dir * 0.95;
+    vanish(F, x - F.x); F.dir = Math.sign(O.x - F.x) || F.dir;
+  } else vanish(F, (m.to === 'back' ? -1 : 1) * F.dir * (m.dist || 2.4));
+  F.vx = 0; F.inv = Math.max(F.inv, m.blinkInv ?? 0.12);
+}
+// an Overdrive's flash: the fight freezes on the one who called it
+function superFlash(D, F, m) {
+  hitstop = Math.max(hitstop, fr(UNI.superFlash)); sfx.art(); shake(0.12);
+  const col = parseInt(F.u.d.hue.slice(1), 16);
+  fx.burst(chest(F.u), [col, 0xfff0b0, 0xffffff], 34, 3.4); fx.ring(worldOf(F.u), col, 2.2, 0.5);
+  floater(F.u, m.name, 'state big burstf', 0.65);
+  if (fxLevel() > 0.5) document.body.classList.add('sflash'); clearTimeout(superFlash.t); superFlash.t = setTimeout(() => document.body.classList.remove('sflash'), fr(UNI.superFlash) * 1000 + 80);
+}
+
+/* ------------------------------------------------------ Roman Cancel, Burst -- */
+const RC_COL = { red: 0xff4a4a, purple: 0xc060ff, blue: 0x4aa8ff, yellow: 0xffd84a };
+function doRC(D, F, O) {
+  if (battle.tension[F.side] < TENSION.rc || HURT.includes(F.mode) || F.mode === 'getup' || F.mode === 'roll' || !F.u.alive) return false;
+  const root = clock - F.rootT <= SIM + fr(1) && F.root ? F.root : F.mode === 'atk' ? F.mv : null;
+  if (root && (root.sysMove || root.burst || (root.kind === 'super' && root.phase !== 'rc'))) return false;
+  if (root && (root.noRC === true || (root.noRC && (root.grabbed || root.done)))) return false;
+  let type = 'blue';
+  if (F.mode === 'guard' && F.bs > 0) type = 'yellow';
+  else if (root && root.kind !== 'land') type = root.hit || root.blk ? 'red' : 'purple';
+  else if (root && root.src) type = root.hit || root.blk ? 'red' : 'purple';      // landing out of a leap
+  battle.tension[F.side] -= TENSION.rc;
+  const col = RC_COL[type];
+  hitstop = Math.max(hitstop, fr(UNI.rcFreeze));
+  F.mv = null; F.bs = 0; F.fd = false; F.root = null; resetString(F);
+  fx.ring(chest(F.u), col, 2.8, 0.45); fx.ring(chest(F.u), 0xffffff, 1.6, 0.3); fx.burst(chest(F.u), [col, 0xffffff], 26, 3.6, 0.06, 0.5);
+  floater(F.u, { red: 'Red', purple: 'Purple', blue: 'Blue', yellow: 'Yellow' }[type] + ' Roman Cancel', 'state big rc-' + type, 0.55); sfx.art(); shake(0.15);
+  // the shockwave slows the rival if it reaches them
+  const near = Math.hypot(O.x - F.x, O.y - F.y) <= UNI.rcRadius, slow = fr(UNI.rcSlow[type]);
+  if (slow && near) O.slowT = Math.max(O.slowT, slow);
+  if (type === 'yellow') { F.inv = Math.max(F.inv, 0.25); if (near) { O.vx = (Math.sign(O.x - F.x) || -F.dir) * 7; if (O.mode === 'atk' && O.mv) O.mv.blk = O.mv.blk || false; } }
+  const air = airborne(F), dx = Math.sign(F.hold.x);
+  if (type === 'blue') { F.vx = 0; if (air) F.vy = Math.max(F.vy, 1.2); }
+  if (dx) { if (air) { F.vx = dx * 8.5; F.vy = Math.max(F.vy, 0.6); setMode(F, 'adash', 0.2); } else dashStart(F, dx, true); }
+  else setMode(F, air ? 'air' : 'idle');
+  const c = D.combo[F.side]; if (c && !c.rcd) { c.rcd = true; c.scale *= SCALE.rc; }
+  return true;
+}
+// Psych Burst: blue out of hitstun or blockstun (it breaks the combo), gold otherwise (a gold Burst that hits
+// fills Tension). Invincible start-up; the shockwave can be blocked, and then it's punishable
+function doBurst(D, F, O) {
+  if (battle.burst[F.side] < 100 || F.mode === 'thrown' || !F.u.alive || F.mode === 'down' || F.mode === 'getup') { if (isHuman(F) && battle.burst[F.side] < 100) floater(F.u, 'Burst not ready', 'miss'); return false; }
+  const blue = HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0);
+  battle.burst[F.side] = 0;
+  if (blue) { const c = D.combo[O.side]; if (c) { c.broken = true; c.chain.push({ who: nameOf(F.u), name: 'Burst', to: null }); comboUI(c); } endCombo(D, O.side); }
+  F.kd = false; F.reel = false; F.wsp = false; F.gbP = false; F.st = null; F.gs = 1; F.bs = 0; F.fd = false;
+  F.u.body.position.set(0, 0, 0); F.u.body.rotation.set(0, 0, 0);
+  const m = { v2: true, id: '#burst', kind: 'burst', burst: true, gold: !blue, sysMove: true, name: blue ? 'Psych Burst' : 'Gold Burst', special: true,
+    st: fr(UNI.burstSt), ac: fr(UNI.burstAc), rc: fr(UNI.burstRc), stF: UNI.burstSt, acF: UNI.burstAc, rcF: UNI.burstRc,
+    dmg: 0, both: true, reach: UNI.burstRange, yLo: -1.4, yHi: 2.8, lv: 4, L: LEVELS[4], hitstunF: 30, blockstunF: 18, hitstopF: 15,
+    push: 0.6, chip: 0, airOK: true, noCH: true, cancel: {}, invW: { strike: [1, UNI.burstSt + UNI.burstAc], throw: [1, 99] },
+    onHit: { launch: [7, 6], kd: 'hard', untech: 40 }, wind: 'charge', pose: 'charge' };
+  F.mv = null; begin(F, m);
+  if (F.u.d.steam) { steamAt(F.u, 24); sfx.steam(); }      // a steam fighter's gauntlets vent with it
+  if (airborne(F)) { F.vy = 0; F.vx = 0; }
+  const col = blue ? 0x58aaff : 0xffd84a;
+  hitstop = Math.max(hitstop, fr(12)); sfx.art(); sfx.wall(); shake(0.3);
+  floater(F.u, m.name + '!', 'state big burstf', 0.5);
+  fx.ring(chest(F.u), 0xfff0b0, 1.4, 0.3); fx.ring(chest(F.u), col, 1, 0.3);
+  return true;
+}
+function burstWave(D, F, O, m) {
+  const col = m.gold ? 0xffd84a : 0x58aaff;
+  fx.ring(chest(F.u), 0xfff0b0, 3, 0.6); fx.ring(chest(F.u), col, 2.2, 0.5); fx.burst(chest(F.u), [0xfff0b0, 0xffffff, col], 40, 5, 0.09, 0.8);
+  sfx.boom(); shake(0.3);
+  m.melee = true;
+}
+
+/* -------------------------------------------------------------- throws -- */
+// a throw reaches for them on its active frames: it can't take anyone airborne (or grounded, for an air
+// throw), in hitstun or blockstun or just out of it, or invulnerable to throws. Two throws at once tech.
+function throwTry(D, F, O, m) {
+  const grab = m.type === 'grab', airT = !!m.airThrow || !!m.grabAir;
+  // the reach runs to the rival's body: a wider body (theirs or the thrower's) is reached sooner
+  const wide = ((O.hw || HW) - HW) + ((F.hw || HW) - HW);
+  const dx = (O.x - F.x) * F.dir, reach = (grab ? (m.reach || UNI.throwRange) : (m.range || UNI.throwRange)) + wide, dy = O.y - F.y;
+  const yOk = m.grabY ? dy >= m.grabY[0] && dy <= m.grabY[1] : Math.abs(dy) < (airT ? 1.2 : 0.3);
+  if (!(dx >= -0.3 && dx <= reach + 0.15 && yOk && (airT ? airborne(O) : !airborne(O)))) return false;
+  if (!O.u.alive || O.inv > 0 || invNow(O, 'throw') || O.tprot > 0) return false;
+  if (O.mode === 'pre') return false;                                       // a jump's start-up can't be thrown
+  const caught = m.comboGrab && (O.mode === 'tumble' || O.mode === 'stun');  // a grab that takes them out of a combo
+  if (['getup', 'roll', 'thrown', 'down'].includes(O.mode) || (HURT.includes(O.mode) && !caught) || (O.mode === 'guard' && O.bs > 0)) return false;
+  if (m.kind === 'throw' && O.mode === 'atk' && O.mv && O.mv.throwing && !O.mv.grabbed && O.mv.phase !== 'rc') { throwTech(D, F, O); return true; }
+  m.grabbed = true; m.hit = true; m.hitT = m.t; m.gt = 0; D.quiet = 0;
+  if (D.ents.length) beastsShaken(D, O);
+  O.mv = null; O.fd = false; setMode(O, 'thrown'); O.vx = O.vy = 0; O.thrower = F;
+  O.techT = m.type === 'grab' || m.noTech ? -1 : fr(UNI.techWin);
+  m.holdT = Math.max(0, O.techT) + fr(3);
+  F.vx = 0; if (m.scene) F.vy = 0; F.u.poser.set(P_(m.grabPose) || POSE.collar, 0.05, true);
+  floater(O.u, m.type === 'grab' ? 'Grabbed!' : 'Throw', 'miss', 0.3); sfx.hit(false); if (grab) sfx.grip();
+  if (D.train && grab) D.train.grab = { t: D.simT, id: m.id };
+  return true;
+}
+// held: the tech window runs, then the throw lands
+function throwStep(D, F, O, m, dts) {
+  m.gt += dts; F.vx = 0;
+  if (m.sc) { m.t = Math.min(m.t, m.st + m.ac - fr(1)); sceneStep(D, F, O, m, dts); return; }
+  if (O.mode !== 'thrown') { m.grabbed = false; m.t = m.st + m.ac; return; }
+  O.x = clamp(F.x + F.dir * (0.72 + ((F.hw || HW) - HW) + ((O.hw || HW) - HW)), -STAGE_X, STAGE_X); O.y = F.y; O.dir = -F.dir;
+  m.t = Math.min(m.t, m.st + m.ac - fr(1));
+  if (m.gt < m.holdT) return;
+  if (m.scene && SCENE[m.scene]) { sceneStart(D, F, O, m); return; }
+  if (m.behind) {
+    const x = clamp(F.x - F.dir * 0.8, -STAGE_X, STAGE_X); O.x = x; F.dir = -F.dir;
+    F.u.yawT = F.dir > 0 ? Math.PI / 2 - 0.28 : -Math.PI / 2 + 0.28; F.u.g.rotation.y = F.u.yawT;   // turned to them at once, so the blow lands on them
+  }
+  F.u.poser.set(P_(m.airThrow ? 'chop' : 'raise') || POSE.raise, 0.06, true);
+  later(0.08, () => F.u.alive && F.u.poser.set(POSE.chop, 0.05, true));
+  setMode(O, 'stun', 0.3); O.thrower = null;
+  landHit(D, F, O, { ...m, phase: 'ac', ox: F.x - F.dir }, F.u, false);
+  m.grabbed = false; m.done = true; m.t = m.st + m.ac; m.phase = 'rc';
+  fx.dust(V3().set(O.x, 0, DUEL_Z), 18); shake(0.25);
+}
+// A grab's cinematic, played in the fight itself (the round clock waits): both bodies follow the keys, the
+// damage lands on its beats, and the fight picks up from where the scene leaves them. Keys: t (seconds from the
+// capture), y (the grabber's height; null: where it caught them), dx (the grabber's travel forward), ox, oy (where
+// the victim is held, from the grabber: a first guess; holdPass puts them on the hands), rot (the victim's tilt),
+// pose, at (what the hands hold: 'waist', the default, or 'chest'), one (one hand), fx, cam (the close shot),
+// hit (a share of the damage; the last share is the slam that ends the hold)
+const SCENE = {
+  buster: [
+    { t: 0, y: 0, dx: 0, ox: 0.95, oy: 0, rot: 0, pose: 'hug', fx: 'grip', cam: { w: 7.5, y0: 1.4, yk: 1 } },
+    { t: 0.18, y: 0, dx: 0, ox: 0.75, oy: 0.55, rot: -0.4, pose: 'hugLow', fx: 'steam', cam: { w: 8.6, y0: 2.4, yk: 1 } },
+    { t: 0.5, y: 3.1, dx: 0.5, ox: 0.25, oy: 2.0, rot: -2.7, pose: 'hoist', fx: 'launch' },
+    { t: 0.62, y: 3.35, dx: 0.6, ox: 0.2, oy: 2.05, rot: -2.95, pose: 'hoist', cam: { w: 8, y0: 1.5, yk: 1 } },
+    { t: 0.8, y: 0, dx: 0.9, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 1, fx: 'slam' },
+    { t: 1.1, end: true },
+  ],
+  busterEX: [
+    { t: 0, y: 0, dx: 0, ox: 0.95, oy: 0, rot: 0, pose: 'hug', fx: 'grip', cam: { w: 8, y0: 1.4, yk: 1 } },
+    { t: 0.16, y: 0, dx: 0, ox: 0.75, oy: 0.55, rot: -0.4, pose: 'hugLow', fx: 'steam', cam: { w: 9, y0: 2.4, yk: 1 } },
+    { t: 0.5, y: 3.8, dx: 1.1, ox: 0.25, oy: 2.0, rot: -2.7, pose: 'hoist', fx: 'launch' },
+    { t: 0.64, y: 4.0, dx: 1.4, ox: 0.2, oy: 2.05, rot: -2.95, pose: 'hoist', fx: 'flare', cam: { w: 8.5, y0: 1.5, yk: 1 } },
+    { t: 0.82, y: 0, dx: 2.0, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 1, fx: 'crater' },
+    { t: 1.08, end: true },
+  ],
+  skyfall: [
+    { t: 0, y: null, dx: 0, ox: 0.8, oy: 0.25, rot: -0.3, pose: 'hug', fx: 'grip', cam: { w: 8.5, y0: 1.8, yk: 1 } },
+    { t: 0.5, y: 7.2, dx: 0.4, ox: 0.25, oy: 1.9, rot: -2.8, pose: 'hoist', fx: 'launch', cam: { w: 9.8, y0: 2.4, yk: 1 } },
+    { t: 0.74, y: 7.7, dx: 0.5, ox: 0.2, oy: 2.0, rot: -3.0, pose: 'hoist', fx: 'flare', cam: { w: 10, y0: 1.6, yk: 1, pitch: 0.24 } },
+    { t: 0.98, y: 0, dx: 0.9, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 1, fx: 'crater', cam: { w: 9, y0: 1.3, yk: 1 } },
+    { t: 1.4, end: true },
+  ],
+  apocalypse: [
+    { t: 0, y: 0, dx: 0, ox: 0.95, oy: 0, rot: 0, pose: 'hug', fx: 'grip', cam: { w: 7.5, y0: 1.6, yk: 1 } },
+    { t: 0.34, y: 0, dx: 0, ox: 0.2, oy: 2.05, rot: -2.9, pose: 'hoist', fx: 'steam', cam: { w: 8, y0: 2.1, yk: 1 } },
+    { t: 0.56, y: 0, dx: 0.2, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 0.35, fx: 'slam', cam: { w: 7.5, y0: 1.4, yk: 1 } },
+    { t: 0.86, y: 0, dx: 0.2, ox: 0.85, oy: 0.35, rot: -1.2, pose: 'hug', fx: 'steam', cam: { w: 7.5, y0: 1.5, yk: 1, pitch: 0.4 } },
+    { t: 1.36, y: 8.6, dx: 0.5, ox: 0.4, oy: 1.1, rot: -2.4, pose: 'hoist', fx: 'launch', cam: { w: 9, y0: 2.0, yk: 1, pitch: 0.05 } },
+    { t: 1.7, y: 9.2, dx: 0.6, ox: 0.3, oy: 1.4, rot: -2.9, pose: 'hoist', fx: 'flare', cam: { w: 15, y0: 2.0, yk: 1, pitch: 0.3 } },
+    { t: 2.08, y: 0, dx: 1.0, ox: 1.05, oy: 0, rot: -1.6, pose: 'slam', hit: 0.65, fx: 'crater', cam: { w: 10, y0: 1.3, yk: 1, pitch: 0.17 } },
+    { t: 2.75, end: true },
+  ],
+};
+// a strike that turns into a scene on a clean hit: they're held where it hit them and the scene starts at once
+function sceneCatch(D, F, O, m) {
+  if (m.absorb) beastsAbsorb(D, F);
+  O.mv = null; O.fd = false; setMode(O, 'thrown'); O.vx = O.vy = 0; O.thrower = F; O.techT = -1;
+  m.grabbed = true; m.hit = true; m.hitT = m.t; m.gt = 0; m.holdT = 0; m.throwing = true; D.quiet = 0;
+}
+// Myriad (BLACK_MENAGERIE). Primordial Devourer: his hand on them, his body breaks into creatures, eyes all round,
+// beasts close in, a great mouth rises under them, swallows them and spits them across the stage; he reforms.
+SCENE.devour = [
+  { t: 0, y: 0, dx: 0, ox: 0.85, oy: 0, rot: 0, pose: 'reachOut', at: 'chest', one: true, fx: 'clutch', cam: { w: 7.5, y0: 1.5, yk: 1 } },
+  { t: 0.32, ox: 0.85, oy: 0, rot: 0, pose: 'coatOpen', hide: true, free: true, fx: 'scatter', cam: { w: 8.5, y0: 1.6, yk: 1, dx: 0.9 } },
+  { t: 0.62, ox: 0.85, oy: 0.1, rot: 0, free: true, fx: 'eyes' },
+  { t: 0.9, ox: 0.85, oy: 0.2, rot: -0.2, free: true, fx: 'closeIn' },
+  { t: 1.25, ox: 0.85, oy: 0.9, rot: -0.5, free: true, fx: 'jaws', hit: 0.3, cam: { w: 9.5, y0: 2.0, yk: 1, dx: 0.9, pitch: 0.2 } },
+  { t: 1.6, ox: 0.85, oy: 1.2, rot: -0.7, free: true, fx: 'bite', hit: 0.3 },
+  { t: 2.0, ox: 0.85, oy: 0.6, rot: -1.2, free: true, fx: 'spit', hit: 0.4, cam: { w: 9, y0: 1.5, yk: 1 } },
+  { t: 2.15, pose: 'adjust', hide: false, fx: 'reform' },
+  { t: 2.45, end: true },
+];
+// Every Living Thing (the ultimate): darkness; his body comes apart into a stampede, a sky of birds, serpents,
+// jaws on every side; they rise into one towering beast that closes on them; his calm face; it all falls in.
+SCENE.everyLiving = [
+  { t: 0, y: 0, dx: 0, ox: 1.7, oy: 0, rot: 0, pose: 'coatOpen', free: true, fx: 'dark', cam: { w: 8, y0: 1.5, yk: 1, dx: 0.9 } },
+  { t: 0.3, ox: 1.7, oy: 0, rot: 0, hide: true, free: true, fx: 'scatter', cam: { w: 12, y0: 2.0, yk: 1, dx: 1.2, pitch: 0.16 } },
+  { t: 0.6, ox: 1.7, oy: 0, free: true, fx: 'stampede', hit: 0.12 },
+  { t: 1.05, ox: 1.7, oy: 0.2, rot: -0.2, free: true, fx: 'ravens', hit: 0.1 },
+  { t: 1.4, ox: 1.7, oy: 0.3, free: true, fx: 'serpents' },
+  { t: 1.7, ox: 1.7, oy: 0.4, rot: -0.3, free: true, fx: 'surround', hit: 0.13, cam: { w: 10, y0: 1.8, yk: 1, dx: 1.2 } },
+  { t: 2.2, ox: 1.7, oy: 0.9, rot: -0.5, free: true, fx: 'colossus', cam: { w: 15, y0: 3.4, yk: 1, dx: 1.4, pitch: 0.3 } },
+  { t: 2.75, ox: 1.7, oy: 1.1, rot: -0.6, free: true, fx: 'bite', hit: 0.15 },
+  { t: 2.95, ox: 1.7, oy: 1.1, rot: -0.6, pose: 'still', hide: false, free: true, fx: 'face', cam: { w: 2.6, y0: 2.15, yk: 1, dx: 0.25, pitch: 0.02 } },
+  { t: 3.4, ox: 1.7, oy: 0, rot: -1.3, free: true, fx: 'collapse', hit: 0.5, cam: { w: 11, y0: 1.6, yk: 1, dx: 1.0 } },
+  { t: 3.75, pose: 'adjust' },
+  { t: 4.1, end: true },
+];
+function sceneStart(D, F, O, m) {
+  const K = SCENE[m.scene];
+  m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K };
+  D.cine = true; F.inv = 99; O.vx = O.vy = 0;
+  cam.cine = F.u; cam.cineO = K[0].cam || null; cam.k = 6;
+  if (m.kind === 'super') document.body.classList.add('cine');
+  sceneStep(D, F, O, m, 0);
+}
+function sceneEnd(D, F, O, m) {
+  D.cine = false; F.inv = 0; O.rotT = null;
+  F.u.body.visible = true; propsClear(D);
+  if (cam.cine === F.u) { cam.cine = null; cam.cineO = null; cam.k = 4; }
+  document.body.classList.remove('cine');
+  m.sc = null; m.grabbed = false; m.done = true;
+}
+function sceneStep(D, F, O, m, dts) {
+  const S = m.sc, K = S.K;
+  if (S.held && O.mode !== 'thrown') { sceneEnd(D, F, O, m); m.t = m.st + m.ac; return; }      // let go (a knockout)
+  S.t += dts;
+  if (D.props && D.props.length) propStep(D, dts);
+  // the beats passed this frame
+  while (S.k + 1 < K.length && S.t >= K[S.k + 1].t - EPS) {
+    const k = K[++S.k];
+    if (k.end) {
+      sceneEnd(D, F, O, m);
+      F.y = 0; F.vy = 0; F.vx = 0; m.phase = 'rc'; m.t = m.st + m.ac; m.rc = fr(m.sceneRc ?? 16);
+      F.u.poser.set(P_(m.sceneEndPose) || POSE.rise, 0.12); if (F.u.d.steam) { steamAt(F.u, 16); sfx.steam(); }
+      return;
+    }
+    if (k.pose) F.u.poser.set(P_(k.pose) || POSE.raise, k.t ? 0.1 : 0.05, true);
+    if (k.cam) cam.cineO = k.cam;
+    if (k.hide != null) F.u.body.visible = !k.hide;
+    sceneFx(D, F, O, k.fx);
+    if (k.hit && S.held) sceneHit(D, F, O, m, k);
+  }
+  const k0 = K[Math.max(0, S.k)], k1 = K[Math.min(K.length - 1, S.k + 1)];
+  if (!k0 || k1.end) return;
+  const u = clamp((S.t - k0.t) / Math.max(1e-3, k1.t - k0.t), 0, 1), e = (k1.y ?? S.y0) < (k0.y ?? S.y0) ? easeIn(u) : easeOut(u);
+  const L = (a, b) => lerp(a ?? 0, b ?? a ?? 0, e);
+  F.y = Math.max(0, L(k0.y ?? S.y0, k1.y ?? S.y0)); F.vy = 0; F.vx = 0;
+  F.x = clamp(S.x0 + F.dir * L(k0.dx, k1.dx), -STAGE_X, STAGE_X);
+  if (S.held) {
+    O.x = clamp(F.x + F.dir * (L(k0.ox, k1.ox) + ((F.hw || HW) - HW)), -STAGE_X, STAGE_X);
+    O.y = Math.max(0, F.y + L(k0.oy, k1.oy) * (F.hh || 1)); O.vx = O.vy = 0; O.dir = -F.dir;
+    O.rotT = L(k0.rot, k1.rot);
+  }
+}
+function sceneHit(D, F, O, m, k) {
+  const S = m.sc, last = !K_REST(S);
+  if (last) { S.held = false; O.y = 0; O.rotT = null; O.u.body.rotation.x = -1.5; }
+  // the scene's own damage (sceneDmg: a strike that started it did its own); what it restores comes once, at the end
+  const x = { ...m, dmg: (m.sceneDmg ?? m.dmg) * k.hit, phase: 'ac', ox: F.x, hits: 1, tick: 0, kind: 'special', cine: null, res: last ? (m.sceneRes || m.res) : null,
+    onHit: last ? (m.sceneOnHit || m.onHit || { kd: 'hard', state: 'down' }) : {} };
+  landHitV2(D, F, O, x, F.u, false);
+  if (!last && O.u.alive) { setMode(O, 'thrown'); O.vx = O.vy = 0; }
+  if (last && O.u.alive && Math.abs(O.x) > STAGE_X - 1.2) {
+    // in the corner the slam leaves a gap: they don't wake up in his arms
+    const gap = Math.abs(O.x - F.x);
+    if (gap < 1.6) F.x = clamp(O.x - F.dir * 1.6, -STAGE_X, STAGE_X);
+  }
+}
+// any damage share left after this beat?
+const K_REST = S => S.K.slice(S.k + 1).some(k => k.hit);
+function sceneFx(D, F, O, f) {
+  if (!f) return;
+  if (PFX[f]) return PFX[f](D, F, O);
+  const u = F.u, at = V3().set(F.x, 0, DUEL_Z);
+  if (f === 'grip') { sfx.grip(); steamAt(u, 10); }
+  else if (f === 'steam') { steamAt(u, 18); sfx.steam(); }
+  else if (f === 'launch') { fx.dust(at, 26); fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0xffb04a, 2.4, 0.4); fx.burst(at, [0xffb04a, 0xffe08a, 0x9a9a9a], 26, 4); sfx.boom(); shake(0.3); }
+  else if (f === 'flare') { fx.burst(chest(u), [0xffb04a, 0xfff0b0, 0xffffff], 34, 4.5); fx.ring(chest(u), 0xffb04a, 2.6, 0.45); sfx.art(); }
+  else if (f === 'slam' || f === 'crater') {
+    const big = f === 'crater', x = V3().set(O.x, 0.05, DUEL_Z);
+    fx.dust(x, big ? 40 : 26); fx.ring(x, 0xffd08a, big ? 4.2 : 2.6, big ? 0.6 : 0.45); fx.ring(x, 0xffffff, big ? 2.4 : 1.6, 0.3);
+    fx.burst(x, [0x8a7a66, 0x6a5a48, 0xffb04a, 0xfff0b0], big ? 46 : 28, big ? 7 : 5, 0.1, 0.9, 9);
+    if (big) fx.rise(x, [0xb4b8bc, 0xd8dadc], 30, 3, 1.4);
+    sfx.thud(); sfx.boom(); shake(big ? 0.75 : 0.5);
+  }
+}
+function thrownStep(D, F, O) {
+  // B+C (any chord holding both) in the window: a throw tech
+  if (F.techT > 0) {
+    const p = F.pend.find(p => (p.kind === 'cmd' && p.chord.has('B') && p.chord.has('C')) || (p.kind === 'do' && p.id === '#tech'));
+    if (p && O.mv && O.mv.grabbed) { F.pend.length = 0; throwTech(D, O, F); }
+  }
+}
+function throwTech(D, A, B) {
+  for (const [F, O] of [[A, B], [B, A]]) {
+    F.mv = null; setMode(F, 'idle'); F.vx = (Math.sign(F.x - O.x) || -F.dir) * 6; F.inv = 0.1; F.y = 0; F.vy = 0;
+  }
+  floater(B.u, 'Throw tech!', 'state st-lift', 0.35); sfx.block(); hitstop = Math.max(hitstop, fr(10));
+  fx.ring(V3().set((A.x + B.x) / 2, 1.2, DUEL_Z), 0xffffff, 1.3, 0.3);
+}
+
+/* -------------------------------------------------------------- shield -- */
+// an overhead, or an attack from the air (both source games make jump-ins standing-block only)
+const hitsHigh = (F, m) => !!(m.oh || (m.air && F && airborne(F) && m.type !== 'shot'));
+// what a shield covers: standing, highs and mids; crouching, lows and mids; in the air, everything
+function shieldCovers(O, m, F) {
+  const sh = O.mv;
+  if (m.kind === 'throw' || m.type === 'grab' || m.unblock) return false;
+  if (sh.air) return true;
+  return sh.crouch ? !hitsHigh(F, m) : !m.low;
+}
+function shieldHit(D, F, O, m) {
+  O.mv = null; setMode(O, airborne(O) ? 'air' : O.hold.down ? 'crouch' : 'idle'); O.shOk = fr(UNI.shieldWin);
+  if (F.mv === m || (m.id && F.mv && F.mv.id === m.id)) { (F.mv || m).shielded = true; F.frz = Math.max(F.frz, fr(8)); }
+  hitstop = Math.max(hitstop, fr(12));
+  fx.ring(chest(O.u), 0x9ad8ff, 1.5, 0.35); fx.burst(chest(O.u), [0x9ad8ff, 0xffffff], 18, 3);
+  floater(O.u, 'Shield!', 'state st-lift', 0.35); sfx.block(); sfx.magic();
+  gain(O.side, 4);
+}
+
+/* ------------------------------------------------------------------ hits -- */
+function hurtTop(O) {
+  const k = O.hh || 1;
+  if (O.mode === 'atk' && O.mv && O.mv.lowProfile && frameIn(O.mv, O.mv.lowProfile)) return 1.0 * k;
+  return (O.mode === 'crouch' || (O.mode === 'guard' && O.lowG) ? 1.3 : O.mode === 'down' ? 0.55 : O.mode === 'tumble' ? 1.5 : 1.9) * k;
+}
+// the hurtbox's span along the floor: the body's width, and an arm or leg still out on its frames
+function hurtSpan(O) {
+  let a = O.x - (O.hw || HW), b = O.x + (O.hw || HW);
+  const m = O.mode === 'atk' && O.mv;
+  if (m && m.ext && frameIn(m, [m.ext.from, m.ext.to])) { if (O.dir > 0) b += m.ext.len; else a -= m.ext.len; }
+  return [a, b];
+}
+/* -------------------------------------------------------------- contact -- */
+// Every hit, grab and throw shows the bodies touching (a standing rule: CLAUDE.md). The bodies are measured
+// as the eye sees them: each part of a rig is a capsule around its voxels (long way along its longest side),
+// in world space this frame.
+// - A strike that connects (hit, block, armour, Shield) snaps the attacker to the end of the attack pose
+//   (the hit-stop freezes on the full swing, not the wind-up), then closes any gap left between the bodies
+//   by leaning the two together for the hit-stop; the lean eases off over the next few frames. Gameplay
+//   positions don't change. CONTACT.max caps the lean: a gap past it is a data problem (reach longer than
+//   the pose), and the contact audit (session test contact.js) lists those.
+// - A held fighter is put on the holder's hands every frame (holdPass): between both hands when they wrap
+//   round them, against the leading hand when one hand holds; so whatever the pose does, the hands are on
+//   them. A hit-grab's catch does the same for its freeze frame.
+const CONTACT = { max: 0.5, touch: 0.02, decay: 0.82 };
+// the limb a strike lands with (move data `by`), when it is not simply the part nearest the victim
+const BY = { legR: /^(thigh|shin|foot)R$/, legL: /^(thigh|shin|foot)L$/, armR: /^(uArm|fArm|hand)R$|^stretch(Head|Jaw)?R$/, armL: /^(uArm|fArm|hand)L$|^stretch(Head|Jaw)?L$/, head: /^head$/, body: /^(torso|hips)$/ };
+const SOFT = /^(cape|scarf|tails|bandTail|crest|skirt|skirtF|skirtB|satchel|eyes|mouth|tuft[LR]|hat|lute|frets)$/;
+const capCache = new WeakMap();
+function partCap(j) {
+  let c = capCache.get(j); if (c !== undefined) return c;
+  j.updateWorldMatrix(true, false);
+  const inv = j.matrixWorld.clone().invert(), box = new THREE.Box3(), tb = new THREE.Box3(), M = new THREE.Matrix4();
+  const walk = o => {
+    for (const ch of o.children) {
+      if (!ch.visible || (ch.name && (ch.name.endsWith(':frame') || ch.name.startsWith('stretch')))) continue;     // hidden variants; child joints; a limb's extension
+      if (ch.isMesh) { if (!ch.geometry.boundingBox) ch.geometry.computeBoundingBox(); ch.updateWorldMatrix(true, false); M.multiplyMatrices(inv, ch.matrixWorld); tb.copy(ch.geometry.boundingBox).applyMatrix4(M); box.union(tb); }
+      walk(ch);
+    }
+  };
+  walk(j);
+  c = null;
+  if (!box.isEmpty()) {
+    const sz = box.getSize(V3()), m = box.getCenter(V3());
+    const ax = sz.x >= sz.y && sz.x >= sz.z ? 'x' : sz.y >= sz.z ? 'y' : 'z';
+    const r = (sz.x + sz.y + sz.z - sz[ax]) / 4, h = Math.max(0, sz[ax] / 2 - r);
+    const a = m.clone(), b = m.clone(); a[ax] -= h; b[ax] += h;
+    c = { a, b, r };
+  }
+  capCache.set(j, c); return c;
+}
+function capsOf(u, body = false) {
+  const out = [];
+  for (const n in u.rig.parts) {
+    if (SOFT.test(n) || (body && /^(wpn|swarm)/.test(n))) continue;    // what's hit is the body (a shield counts)
+    const j = u.rig.parts[n], c = partCap(j); if (!c) continue;
+    let o = j, shown = true; while (o && o !== u.g) { if (!o.visible) { shown = false; break; } o = o.parent; }
+    if (!shown) continue;
+    j.updateWorldMatrix(true, false);
+    out.push({ n, a: c.a.clone().applyMatrix4(j.matrixWorld), b: c.b.clone().applyMatrix4(j.matrixWorld), r: c.r * j.matrixWorld.getMaxScaleOnAxis() });
+  }
+  return out;
+}
+// the closest points of two segments (p1-q1, p2-q2)
+function segClosest(p1, q1, p2, q2) {
+  const d1 = V3().subVectors(q1, p1), d2 = V3().subVectors(q2, p2), r = V3().subVectors(p1, p2);
+  const a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r);
+  let sN, tN;
+  if (a <= 1e-9 && e <= 1e-9) { sN = 0; tN = 0; }
+  else if (a <= 1e-9) { sN = 0; tN = clamp(f / e, 0, 1); }
+  else {
+    const c = d1.dot(r);
+    if (e <= 1e-9) { tN = 0; sN = clamp(-c / a, 0, 1); }
+    else {
+      const b = d1.dot(d2), den = a * e - b * b;
+      sN = den > 1e-9 ? clamp((b * f - c * e) / den, 0, 1) : 0;
+      tN = (b * sN + f) / e;
+      if (tN < 0) { tN = 0; sN = clamp(-c / a, 0, 1); } else if (tN > 1) { tN = 1; sN = clamp((b - c) / a, 0, 1); }
+    }
+  }
+  return [p1.clone().addScaledVector(d1, sN), p2.clone().addScaledVector(d2, tN)];
+}
+// how far apart two fighters' bodies are as the camera sees them (on the screen plane; negative: overlapping),
+// and where. A punch passing in front of a body is on it, as far as the eye can tell.
+// (only: a pattern of the attacker's parts to measure from, e.g. the kicking leg; see BY)
+function bodyGap(uA, uB, only) {
+  camera.updateMatrixWorld();
+  const M = camera.matrixWorldInverse, flat = L => L.map(c => ({ ...c, a: c.a.applyMatrix4(M).setZ(0), b: c.b.applyMatrix4(M).setZ(0) }));
+  let capA = capsOf(uA); if (only) { const f = capA.filter(c => only.test(c.n)); if (f.length) capA = f; }
+  const A = flat(capA), B = flat(capsOf(uB, true));
+  let best = { gap: Infinity };
+  for (const x of A) for (const y of B) {
+    const [pa, pb] = segClosest(x.a, x.b, y.a, y.b), g = pa.distanceTo(pb) - x.r - y.r;
+    if (g < best.gap) {
+      const n = V3().subVectors(pb, pa); if (n.lengthSq() < 1e-9) n.set(Math.sign(uB.g.position.x - uA.g.position.x) || 1, 0, 0);   // screen axes
+      best = { gap: g, pa: pa.addScaledVector(n.normalize(), x.r), pb: pb.addScaledVector(n, -y.r), n, partA: x.n, partB: y.n };
+    }
+  }
+  return best;
+}
+// a fighter's visual root: the fight's position plus any lean still easing off
+function placeVis(F) {
+  const v = F.u.vis;
+  F.u.g.position.set(F.x + (v ? v.x : 0), Math.max(0, F.y + (v ? v.y : 0)), DUEL_Z);
+}
+// A limb that extends (move data `stretch: { len, max, limb }`): a telescoping gauntlet, a serpent neck. The
+// hand slides out along its forearm over the last 3 frames of start-up, stays out through the active frames
+// and any extended-hurtbox window (ext), and draws back over 8 frames; something fills the gap (the
+// character's `stretchLook`: a piston by default). A whiff shows `len`; on contact it is cut, or let out up to
+// `max`, to the length that just reaches the body. Purely visual: hitboxes and hurtboxes are the move's own.
+function stretchOf(F) {
+  const m = F.mode === 'atk' && F.mv; if (!m || !m.stretch) return 0;
+  const f = frameOf(m), st = m.stF, end = Math.max(st + m.acF - 1, m.ext ? m.ext.to : 0);
+  const len = m.stretchCap ?? m.stretch.len;
+  if (f < st - 2) return 0;
+  if (f < st) return len * (f - (st - 3)) / 3;
+  if (f <= end) return len;
+  return len * Math.max(0, 1 - (f - end) / 8);
+}
+const Y_UP = new THREE.Vector3(0, 1, 0), Z_FWD = new THREE.Vector3(0, 0, 1);
+// a creature's head on the end of a stretched limb (beasts.js buildHead): one model per limb and kind, made on
+// first use. Its skull and jaw are rig parts while it shows (stretchHeadL/R, stretchJawL/R), so the contact
+// rule measures the head that bites (each part on its own: the jaw opens).
+function limbHead(u, limb, kind, j, at, dir, open = 0.5) {
+  const hs = u.heads || (u.heads = {}), hand = u.rig.parts['hand' + limb], name = 'stretchHead' + limb, jaw = 'stretchJaw' + limb;
+  for (const k in hs) if (k[0] === limb && k.slice(1) !== kind) hs[k].root.visible = false;
+  if (!kind) { if (hand) hand.visible = true; delete u.rig.parts[name]; delete u.rig.parts[jaw]; return; }
+  let h = hs[limb + kind];
+  if (!h) { h = hs[limb + kind] = buildHead(kind); h.root.name = name; j.add(h.root); }
+  h.root.visible = true; h.root.position.copy(at); h.root.quaternion.setFromUnitVectors(Z_FWD, dir);
+  if (h.root.parent !== j) j.add(h.root);
+  animHead(h, open);
+  u.rig.parts[name] = h.parts.head; if (h.parts.jaw) u.rig.parts[jaw] = h.parts.jaw;
+  if (hand) hand.visible = false;
+}
+function applyStretch(u) {
+  const s = u.stretch, on = u.stretchOn || {};
+  for (const limb of ['L', 'R']) {
+    const want = s && s.len > 0 && s.limb.includes(limb) ? s.len : 0;
+    if (!want && !on[limb]) continue;
+    const n = 'hand' + limb, fr = u.rig.frames[n], j = u.rig.parts['fArm' + limb], r = u.rig.rest[n];
+    if (!fr || !j || !r) continue;
+    const f0 = u.fill && u.fill[limb];
+    if (!want) { fr.position.set(r.x, r.y, r.z); if (f0) f0.visible = false; on[limb] = 0; limbHead(u, limb, null); continue; }
+    const dir = V3().set(r.x, r.y, r.z); if (dir.lengthSq() < 1e-9) dir.set(0, -1, 0); dir.normalize();
+    j.updateWorldMatrix(true, false);
+    const k = want / (j.matrixWorld.getMaxScaleOnAxis() || 1);           // metres in the forearm's own units
+    fr.position.set(r.x + dir.x * k, r.y + dir.y * k, r.z + dir.z * k);
+    u.fill = u.fill || {};
+    let f = f0;
+    if (!f) {
+      const L = u.d.stretchLook || {}, g = new THREE.Group(); g.name = 'stretch' + limb;
+      const mat = new THREE.MeshStandardMaterial({ color: L.col ?? 0x9aa0a8, metalness: L.metal ?? 0.7, roughness: L.rough ?? 0.35 });
+      const c = partCap(j), w = c ? c.r * (L.thick ?? 0.9) : 0.05;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 10), mat); rod.name = 'stretch:rod'; rod.castShadow = true; g.add(rod);
+      g.userData = { w, rod, bands: [] };
+      for (let i = 0; i < (L.bands ?? 2); i++) {
+        const bd = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 10), new THREE.MeshStandardMaterial({ color: L.band ?? 0x2a2c30, metalness: 0.5, roughness: 0.5 }));
+        bd.name = 'stretch:band'; g.add(bd); g.userData.bands.push(bd);
+      }
+      if (L.glow) { const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8), new THREE.MeshBasicMaterial({ color: L.glow, toneMapped: false })); gl.name = 'stretch:glow'; g.add(gl); g.userData.glow = gl; }
+      j.add(g); u.fill[limb] = f = g;
+    }
+    const w = f.userData.w;
+    f.visible = true;
+    f.position.set(r.x + dir.x * k / 2, r.y + dir.y * k / 2, r.z + dir.z * k / 2);
+    f.quaternion.setFromUnitVectors(Y_UP, dir);
+    f.userData.rod.scale.set(w, k + w * 0.6, w);
+    f.userData.bands.forEach((bd, i) => { bd.scale.set(w * 1.35, w * 0.35, w * 1.35); bd.position.y = (i + 1) / (f.userData.bands.length + 1) * k - k / 2; });
+    if (f.userData.glow) f.userData.glow.scale.set(w * 0.45, k + w * 0.6, w * 1.08);
+    on[limb] = want;
+    // a limb that becomes a creature (move data stretch.head): its head where the hand was, the hand gone
+    limbHead(u, limb, s && s.head, j, V3().set(r.x + dir.x * k, r.y + dir.y * k, r.z + dir.z * k), dir, s && s.open);
+  }
+  u.stretchOn = on.L || on.R ? on : null;
+}
+// a strike connected: show it touching. Measured once the frame's poses are set (the victim's flinch
+// included), so what's measured is exactly the frame the hit-stop holds.
+const contacts = [];
+function contact(D, F, O, m) {
+  if (!F.u || !O.u || F.u === O.u || m.type === 'shot' || m.type === 'drop' || m.type === 'quake' || m.type === 'grab') return;
+  F.u.poser.finish();
+  contacts.push({ D, F, O, m });
+}
+function contactPass() {
+  while (contacts.length) { const c = contacts.shift(); touch(c.D, c.F, c.O, c.m); }
+  while (beastContacts.length) { const c = beastContacts.shift(); beastLean(c.D, c.e, c.O); }
+}
+// A creature's hit is shown touching too: measured the same way (its models against the body, on screen), and
+// any gap closed by leaning the creature in (at most CONTACT.max); the lean eases off as it moves on.
+const beastContacts = [];
+function beastUnit(e) {
+  const v = e.vis;
+  if (!v.unit) { const parts = {}; v.cs.forEach((c, i) => { for (const n in c.parts) parts['c' + i + n] = c.parts[n]; }); v.unit = { rig: { parts }, g: v.obj }; }
+  return v.unit;
+}
+function beastLean(D, e, O) {
+  if (!e.vis || !e.vis.obj.visible || e.st === 'gone' || !O.u.g.visible) return;
+  placeVis(O);
+  const g = bodyGap(beastUnit(e), O.u);
+  if (window.__onContact) window.__onContact({ id: 'beast:' + e.k, who: 'beast', gap: g.gap, partA: g.partA, partB: g.partB, t: D.simT });
+  if (!(g.gap > CONTACT.touch) || !g.n) return;
+  const w = g.n.clone().applyQuaternion(camera.quaternion); w.z = 0; if (w.lengthSq() < 1e-9) return; w.normalize();
+  const k = Math.min(g.gap, CONTACT.max) - CONTACT.touch * 0.5, L = e.lean || (e.lean = { x: 0, y: 0 });
+  L.x += w.x * k; L.y += w.y * k;
+  e.vis.obj.position.x += w.x * k; e.vis.obj.position.y += w.y * k;
+}
+function touch(D, F, O, m) {
+  if (!O.u.alive && !O.u.g.visible) return;
+  placeVis(F); placeVis(O);
+  const only = BY[m.by], gapOf = () => bodyGap(F.u, O.u, only);
+  let c = gapOf();
+  // the body leans into a long strike (move data `hipsIn`: the hips slide forward up to that many metres, or
+  // back to none when the pair are already close), so a kick or shoulder lands at any range it can hit from
+  if (m.hipsIn != null) c = fitHips(F, O, m, c, only);
+  // an extending limb is cut, or let out (up to its max), to just reach the body
+  if (m.stretch) {
+    const lim = m.stretch.limb || 'R', base = F.u.stretch ? F.u.stretch.len : 0, mx = m.stretch.max ?? m.stretch.len;
+    const arm = g => /^(hand|fArm|stretchHead|stretchJaw)[LR]$/.test(g.partA || '') && lim.includes(g.partA.slice(-1));
+    const at = L => { F.u.stretch = L > 0 ? { limb: lim, len: L, head: m.stretch.head, open: 0.05 } : null; applyStretch(F.u); return gapOf(); };
+    const fit = c => {
+      let L = base;
+      if (arm(c) && c.gap < -0.02) { L = Math.max(0, base + c.gap); c = at(L); }
+      else if (c.gap > 0.02 && mx > base + 0.01) {
+        const c2 = at(mx);
+        if (arm(c2) && c2.gap < 0) { L = Math.max(base, mx + c2.gap); c = at(L); if (arm(c) && c.gap < -0.02) { L = Math.max(base, L + c.gap); c = at(L); } }
+        else if (c2.gap < c.gap) { L = mx; c = c2; }
+        else c = at(base);
+      }
+      return { c, L };
+    };
+    let r = fit(c);
+    // a limb that can turn (stretch.aim, degrees): the shoulder swings it toward the body, the least it must
+    if (m.stretch.aim && r.c.gap > 0.02) r = aimStretch(F, lim, m.stretch.aim, () => { at(base); return fit(gapOf()); }, r);
+    c = r.c; m.stretchCap = r.L;
+  }
+  // a swarm round the body (move data `swarm`): the ring turns so a creature is on the line to them, and is let
+  // out or drawn in to just reach the body
+  if (m.swarm) c = fitSwarm(F, O, m, c);
+  if (window.__onContact) window.__onContact({ id: m.id, who: F.u.key, gap: c.gap, partA: c.partA, partB: c.partB, t: D.simT });
+  let left = Math.min(c.gap, CONTACT.max) - CONTACT.touch * 0.5, g = c;
+  // lean them together along the screen direction between the nearest points (twice: the nearest pair can change)
+  for (let i = 0; i < 2 && left > 0.005 && g.gap > CONTACT.touch; i++) {
+    const w = g.n.clone().applyQuaternion(camera.quaternion); w.z = 0;
+    if (w.lengthSq() < 1e-9) break;
+    w.normalize();
+    const need = Math.min(left, g.gap);
+    const lean = (G, k) => {
+      const v = G.u.vis || (G.u.vis = { x: 0, y: 0 });
+      v.x = clamp(v.x + w.x * need * k, -CONTACT.max, CONTACT.max);
+      if (airborne(G) || w.y * k > 0) v.y = clamp(v.y + w.y * need * k, -CONTACT.max, CONTACT.max);   // never into the floor
+      placeVis(G);
+    };
+    lean(O, -0.6); lean(F, 0.4);
+    left -= need; g = gapOf();
+  }
+}
+// Fit the hips' forward offset (the pose's `fwd`) so the strike just reaches: between none and the move's
+// `hipsIn` (or the pose's own fwd, if larger). Visual only: the fight's positions and boxes don't move.
+// turn the stretched limb(s) at the shoulder by up to `deg` (either way, the smallest turn first) until the end
+// reaches the body; the turn is the pose's own (the poser keeps it), so it holds through the hit-stop and eases
+// out with the recovery. try() re-fits the stretch at the new angle.
+function aimStretch(F, lim, deg, tryAt, best) {
+  const ps = F.u.poser, js = [...lim].map(l => 'uArm' + l).filter(n => ps.cur[n] && F.u.rig.parts[n]);
+  if (!js.length) return best;
+  const c0 = js.map(n => ps.cur[n][0]), r0 = js.map(n => F.u.rig.parts[n].rotation.x);
+  const turn = d => js.forEach((n, i) => { ps.cur[n][0] = c0[i] + d; F.u.rig.parts[n].rotation.x = r0[i] + d; });
+  const A = deg * Math.PI / 180, N = 8;
+  let bd = 0;
+  for (let i = 1; i <= N && best.c.gap > 0.02; i++) for (const sg of [-1, 1]) {
+    const d = sg * A * i / N; turn(d);
+    const r = tryAt();
+    if (r.c.gap < best.c.gap - 0.005) { best = r; bd = d; }
+    if (best.c.gap <= 0.02) break;
+  }
+  turn(bd);
+  return tryAt();
+}
+// A swarm (move data `swarm: { kind, n, r, max, scale, spin }`): creatures burst out of the body over the last
+// 4 frames of start-up, wheel round it at radius r (metres from the chest) through the active frames, and go
+// back in over 8 frames. Purely visual (the hitbox is the move's own); on contact the ring turns and is let
+// out (up to max) or drawn in to touch the body. Its creatures are rig parts while they show (swarm<i><part>),
+// so the contact rule measures them; they never count as the swarm owner's body.
+function swarmOf(F) {
+  const m = F.mode === 'atk' && F.mv; if (!m || !m.swarm) return null;
+  const f = frameOf(m), st = m.stF, end = st + m.acF - 1, r = m.swarmCap ?? m.swarm.r;
+  let R;
+  if (f < st - 3) return null;
+  if (f < st) R = 0.25 + (r - 0.25) * (f - (st - 4)) / 4;
+  else if (f <= end) R = r;
+  else { const k = 1 - (f - end) / 8; if (k <= 0) return null; R = 0.25 + (r - 0.25) * k; }
+  return { kind: m.swarm.kind || 'crow', n: m.swarm.n || 6, r: R, t: (f - st + 4) / 60, scale: m.swarm.scale ?? 0.85, spin: m.swarm.spin ?? 7 };
+}
+function applySwarm(u) {
+  const s = u.swarmS; let w = u.swarmV;
+  if (!s) {
+    if (w && w.g.visible) { w.g.visible = false; w.birds.forEach((b, i) => { for (const n in b.parts) delete u.rig.parts['swarm' + i + n]; }); }
+    return;
+  }
+  if (!w || w.kind !== s.kind || w.birds.length !== s.n) {
+    if (w) { w.g.parent && w.g.parent.remove(w.g); w.birds.forEach((b, i) => { for (const n in b.parts) delete u.rig.parts['swarm' + i + n]; }); }
+    const g = new THREE.Group(); g.name = 'swarm'; g.matrixAutoUpdate = false; u.g.add(g);
+    w = u.swarmV = { g, kind: s.kind, birds: [] };
+    for (let i = 0; i < s.n; i++) { const b = buildCreature(s.kind); g.add(b.root); w.birds.push(b); }
+  }
+  if (!w.g.visible) { w.g.visible = true; }
+  w.birds.forEach((b, i) => { for (const n in b.parts) u.rig.parts['swarm' + i + n] = b.parts[n]; });
+  placeSwarm(u);
+}
+// lay the ring out in world space (its group undoes the fighter's own transform), round the chest, in the
+// screen plane, a little flattened, never into the floor
+function placeSwarm(u) {
+  const s = u.swarmS, w = u.swarmV; if (!s || !w) return;
+  u.g.updateWorldMatrix(true, false);
+  w.g.matrix.copy(u.g.matrixWorld).invert(); w.g.matrixWorldNeedsUpdate = true;
+  const T = worldOf(u, 'torso'), n = w.birds.length;
+  w.cx = T.x; w.cy = T.y + 0.1; w.cz = T.z + 0.2;
+  w.th0 = (u.swarmPh || 0) + s.spin * s.t;
+  w.birds.forEach((b, i) => {
+    const th = w.th0 + i * 2 * Math.PI / n, R = s.r * (1 + 0.06 * Math.sin(i * 2.3));
+    b.root.position.set(w.cx + R * Math.cos(th), Math.max(0.2, w.cy + 0.8 * R * Math.sin(th)), w.cz + 0.12 * Math.sin(th * 2 + i));
+    const dir = V3().set(-Math.sin(th), 0.8 * Math.cos(th), 0.15).normalize();
+    b.root.quaternion.setFromUnitVectors(Z_FWD, dir);
+    b.root.scale.setScalar(s.scale);
+    animCreature(b, { t: s.t + i * 0.13, flap: 1 });
+  });
+}
+function fitSwarm(F, O, m, c) {
+  const u = F.u, w = u.swarmV, s = u.swarmS; if (!w || !s || !w.g.visible) return c;
+  const only = /^swarm/, mx = Math.max(m.swarm.max ?? m.swarm.r, s.r), n = w.birds.length, step = 2 * Math.PI / n;
+  placeSwarm(u);
+  const T = worldOf(O.u, 'torso'), a = Math.atan2((T.y - w.cy) / 0.8, T.x - w.cx);
+  let d = ((a - w.th0) % step + step) % step; if (d > step / 2) d -= step;
+  u.swarmPh = (u.swarmPh || 0) + d; placeSwarm(u);
+  let g = bodyGap(u, O.u, only);
+  for (let i = 0; i < 5 && Math.abs(g.gap) > 0.02; i++) {
+    const R = clamp(s.r + g.gap * 0.9, 0.35, mx); if (Math.abs(R - s.r) < 1e-3) break;
+    s.r = R; placeSwarm(u); g = bodyGap(u, O.u, only);
+  }
+  m.swarmCap = s.r;
+  return bodyGap(u, O.u);
+}
+function fitHips(F, O, m, c, only) {
+  const ps = F.u.poser, hips = F.u.rig.frames.hips, r = ps.rest.hips; if (!hips || !r) return c;
+  const mx = Math.max(ps.cur.fwd || 0, m.hipsIn);
+  const at = v => { ps.cur.fwd = v; hips.position.z = r.z + v; return bodyGap(F.u, O.u, only); };
+  for (let i = 0; i < 4 && Math.abs(c.gap) > 0.02; i++) {
+    const v0 = ps.cur.fwd || 0;
+    if (c.gap < 0 && v0 <= 0) break;
+    if (c.gap > 0 && v0 >= mx - 1e-4) break;
+    // how far the gap closes per unit of hip offset, measured (the rig's scale and the screen angle fold in)
+    const dv = c.gap > 0 ? Math.min(0.05, mx - v0) : -Math.min(0.05, v0), probe = at(v0 + dv);
+    const k = Math.max(0.2, (c.gap - probe.gap) / dv);
+    c = at(clamp(v0 + c.gap / k, 0, mx));
+  }
+  return c;
+}
+// the middle of a hand (or the end of a forearm, for a rig without hands), in its joint's frame
+function palmOf(u, n) {
+  const hand = u.rig.parts['hand' + n], j = hand || u.rig.parts['fArm' + n]; if (!j) return null;
+  const c = partCap(j); if (!c) return null;
+  const p = hand ? c.a.clone().add(c.b).multiplyScalar(0.5) : (c.a.y < c.b.y ? c.a : c.b).clone();
+  j.updateWorldMatrix(true, false);
+  return p.applyMatrix4(j.matrixWorld);
+}
+// where a held body is held: the waist, or the chest
+function gripOf(u, at) {
+  const t = worldOf(u, 'torso');
+  return at === 'chest' && u.rig.parts.head ? t.lerp(worldOf(u, 'head'), 0.5) : t;
+}
+// put O on F's hands. Both hands, when they're close enough to wrap round a body; else the nearer hand, on
+// the front of them. Returns how far the pair are drawn shifted to keep the held body inside the walls.
+function holdTo(F, O, at = 'waist', one = false) {
+  if (F.u.vis) { F.u.vis = null; placeVis(F); }                     // the holder is drawn where they are
+  const hL = palmOf(F.u, 'L'), hR = palmOf(F.u, 'R'); if (!hL || !hR) return 0;
+  const g = gripOf(O.u, at), scale = (F.hh || 1);
+  let a;
+  if (!one && hL.distanceTo(hR) < 1.1 * scale) a = hL.add(hR).multiplyScalar(0.5);
+  else { a = hL.distanceTo(g) <= hR.distanceTo(g) ? hL : hR; a.x += F.dir * 0.16 * (O.hh || 1); }
+  const p = O.u.g.position, upright = O.rotT == null || Math.abs(O.rotT) < 1;
+  let nx = p.x + a.x - g.x, ny = p.y + a.y - g.y;
+  const nz = p.z + a.z - g.z;
+  if (upright && ny < 0) ny = 0;
+  const lim = STAGE_X + 0.25, over = Math.abs(nx) > lim ? nx - Math.sign(nx) * lim : 0;
+  nx -= over;
+  // drawn only: the fight's positions stay the scene's (or the catch's), so where a throw ends is unchanged; the
+  // offset eases off (u.vis) once they are let go. At a wall both bodies are drawn shifted back together.
+  p.set(nx, ny, nz); O.u.vis = { x: nx - O.x, y: ny - O.y };
+  if (over) { F.u.vis = { x: -over, y: 0 }; F.u.g.position.x -= over; }
+  return over;
+}
+// after the poses are set each frame: everyone held goes on the hands holding them
+function holdPass() {
+  const D = battle && battle.duel; if (!D || !D.f.A) return;
+  for (const s of ['A', 'B']) {
+    const F = D.f[s], O = D.f[s === 'A' ? 'B' : 'A'], m = F.mv;
+    if (O.grip && O.grip.by === F) { holdTo(F, O, O.grip.at, O.grip.one); O.grip = null; continue; }
+    if (!m || !m.grabbed || O.mode !== 'thrown') continue;
+    const S = m.sc;
+    if (S && !S.held) continue;
+    const k = S ? S.K[Math.max(0, S.k)] : null;
+    if (k && k.free) continue;
+    holdTo(F, O, (k && k.at) || (S ? 'waist' : 'chest'), !!(k && k.one));
+  }
+}
+// a hit-grab: the hand closes on them where it caught them, and the gauntlet goes off
+function captureAt(D, F, O, m) {
+  if (!O.u.alive) return;
+  O.x = clamp(F.x + F.dir * (0.8 + ((F.hw || HW) - HW)), -STAGE_X, STAGE_X);
+  if (airborne(O)) O.y = clamp(O.y, F.y + 1.0, F.y + 2.6 * (F.hh || 1));
+  const at = V3().set(O.x, O.y + 0.9, DUEL_Z);
+  fx.burst(at, [0xff7a2a, 0xffc04a, 0xfff0b0, 0x8a8a8a], 30, 4.5, 0.09, 0.6); fx.ring(at, 0xff9a3a, 2.2, 0.4);
+  sfx.boom(); sfx.clank(); shake(0.3); hitstop = Math.max(hitstop, fr(m.captureStop ?? 14)); steamAt(F.u, 10);
+  if (!m.tick) floater(O.u, 'Caught!', 'state st-launch', 0.3);
+  O.grip = { by: F, at: 'chest', one: true };          // the freeze frame shows the hand on them (holdPass)
+}
+function tryHit(D, F, O, m) {
+  const dr = m.back ? -F.dir : F.dir;
+  const a = m.both ? F.x - m.reach : F.x + (dr > 0 ? -0.2 : -m.reach), b = m.both ? F.x + m.reach : F.x + (dr > 0 ? m.reach : 0.2);
+  const y0 = F.y + (m.yLo ?? 0.15), y1 = F.y + (m.yHi ?? 1.85);
+  if (D.acts.length && hitAssists(D, F.side, a, b, y0, y1) && !m.hit && !m.blk) m.blk = true;   // an assist in the way takes it
+  if (D.ents.length) hitBeasts(D, F, a, b, y0, y1, m);                                               // a rival's creature in the way wears down
+  const [h0, h1] = hurtSpan(O);
+  if (h1 < a || h0 > b) return;
+  if (O.y > y1 || O.y + hurtTop(O) < y0) return;
+  if (m.airOnly && !airborne(O)) return;                // an anti-air catch passes over anyone on the ground
+  const cap = !!m.capture && (m.capture !== 'air' || airborne(O));   // capture: 'air' catches only someone in the air
+  const r = resolve(D, F, O, m);
+  if (r === 'miss') return;
+  if (r !== 'countered' && !(cap && r === 'hit')) contact(D, F, O, m);
+  if (r === 'hit' && cap) captureAt(D, F, O, m);
+  if (r === 'hit' && m.scene && m.type !== 'grab' && F.mv === m && O.u.alive && SCENE[m.scene]) sceneCatch(D, F, O, m);
+  m.got = m.tick;
+  if (m.conT == null) m.conT = m.t;                    // the first contact (frame data checks)
+  if (r === 'hit' || r === 'armour') { m.hit = true; m.hitT = m.t; } else if (r === 'blocked') m.blk = true;
+}
+// what a hit runs into: invulnerability, a parry, a Shield, a guard (high, low, air, Faultless), armour,
+// the floor, or the fighter (a counter hit if they were starting or swinging an attack)
+function resolve(D, F, O, m, from = m.from || F.u) {
+  if (D.ending) return 'miss';
+  if (!O.u.alive || O.inv > 0 || O.mode === 'getup' || O.mode === 'roll' || O.mode === 'thrown') return 'miss';
+  if (O.mode === 'down') {
+    const c = D.combo[F.side];
+    if (!isOtg(m) || (c && (c.otg || 0) >= 3) || O.mt > O.dur - 0.08) return 'miss';
+  }
+  if (invNow(O, 'strike') || (m.type === 'shot' && invNow(O, 'proj')) || (m.air && invNow(O, 'air'))) return 'miss';
+  if (invNow(O, 'upper') && (m.air || (!m.beast && F && airborne(F) && F.y > 0.4) || (m.yLo ?? 0.15) >= 0.9) && m.type !== 'grab') return 'miss';
+  D.quiet = 0;
+  const cm = O.mode === 'atk' && O.mv && O.mv.type === 'counter' && O.ctr > 0 ? O.mv : null;
+  if (cm && m.kind !== 'cover' && m.kind !== 'assist' && (!(m.type === 'shot' || m.type === 'drop' || m.type === 'quake') || cm.proj)) { counterHit(D, O, F, m); return 'countered'; }
+  if (O.mode === 'atk' && O.mv && O.mv.kind === 'shield' && O.mv.phase === 'ac' && shieldCovers(O, m, F)) { shieldHit(D, F, O, m); return 'shielded'; }
+  if (guards(D, O, F, m)) { blockHit(D, F, O, m, from); return 'blocked'; }
+  const mv = O.mode === 'atk' && O.mv && O.mv.phase !== 'rc' ? O.mv : null;
+  const aw = mv && mv.armorW;
+  const arm = mv && (aw ? aw.hits > 0 && frameIn(mv, [aw.from, aw.to]) && !(m.low && aw.lows === false) : !mv.v2 && mv.armor > 0);
+  if ((arm || (O.armor > 0 && ['idle', 'walk', 'crouch', 'atk', 'dash'].includes(O.mode))) && m.kind !== 'cover' && !m.art && m.kind !== 'super' && !m.burst && !m.armorBreak) {
+    if (arm) { if (aw) aw.hits--; else mv.armor--; } else O.armor--;
+    const k = aw ? aw.dmg ?? 1 : 0.5;
+    if (m.v2) damage(from, O.u, (m.dmg || 0) * k, null, 'ptsChip'); else damage(from, O.u, m.dmg * 0.5, null, 'chip');
+    floater(O.u, 'Armour', 'shield', 0.2);
+    O.u.flash = 0.6; fx.burst(chest(O.u), [0xffb04a, 0xffe08a, 0xffffff], 14, 2.8); sfx.clank(); stopFor(m, O, m.v2 ? fr(m.hitstopF) : 0.06);
+    if (D.train) D.train.armor = { t: D.simT, left: aw ? aw.hits : O.armor };
+    return 'armour';
+  }
+  if (mv && aw && aw.hits <= 0 && frameIn(mv, [aw.from, aw.to]) && !aw.broke) { aw.broke = true; floater(O.u, 'Armour break', 'state st-reel', 0.3); }
+  const ch = !m.noCH && O.mode === 'atk' && !!O.mv && O.mv.kind !== 'land' && (O.mv.phase === 'st' || O.mv.phase === 'ac');
+  landHit(D, F, O, m, from, ch);
+  return 'hit';
+}
+// is O guarding this? Holding away from where the hit comes from, at the right height: standing blocks
+// highs and mids, crouching lows and mids, in the air everything but ground normals (those need Faultless
+// Defense). Just after the sides switch, either way blocks.
+function guards(D, O, F, m) {
+  if (m.unblock || m.kind === 'throw' || m.type === 'grab') return false;
+  // guard protection: a creature's hit within a few frames of another blocked hit from the same side is
+  // blocked whatever its height or side (no high and low, or left and right, on the same frames)
+  const gp = O.gprot;
+  if (gp && gp.side === F.side && (m.beast || gp.beast) && O.mode === 'guard' && O.bs > 0 && O.hold.x && D.simT - gp.t <= fr(GPROT) + EPS) {
+    if (D.train) D.train.gprot = (D.train.gprot || 0) + 1;
+    return true;
+  }
+  const okMode = ['idle', 'walk', 'crouch', 'guard', 'air'].includes(O.mode) || (O.mode === 'dash' && O.mt > 0.1 && O.mvk.dash !== 'run');
+  if (!okMode) return false;
+  const from = Math.sign((m.ox ?? F.x) - O.x) || -O.dir, hx = Math.sign(O.hold.x);
+  let back = !!hx && hx === -from;
+  if (!back && hx && clock - O.ih.flipT <= fr(4)) back = true;
+  if (!back) return false;
+  if (airborne(O)) return m.airOK !== false || fdWanted(O, F);
+  if (m.low && !O.hold.down) { floater(O.u, 'Low!', 'state st-down', 0.5); return false; }
+  if (hitsHigh(F, m) && O.hold.down) { floater(O.u, 'Overhead!', 'state st-launch', 0.5); return false; }
+  return true;
+}
+function blockHit(D, F, O, m, from) {
+  const fd = fdWanted(O, F), strong = O.mvk.guard === 'strong', big = m.special || m.art;
+  O.hitT = D.simT; O.gprot = { t: D.simT, side: F.side, beast: !!m.beast };
+  if (O.mode !== 'guard') { O.vx = 0; setMode(O, 'guard'); }
+  O.fd = fd;
+  if (m.v2) {
+    if (!fd && m.chip) damage(from, O.u, m.dmg * m.chip, null, 'ptsChip');
+    O.bs = Math.max(O.bs, fr(m.blockstunF + (fd ? UNI.fdBs : 0) + 1));
+    stopFor(m, O, fr(Math.max(6, m.hitstopF - 2)));
+    gain(F.side, TENSION.blocked); gain(O.side, TENSION.guard);
+  } else {
+    damage(from, O.u, m.dmg * (big ? 0.22 : 0.1) * (strong ? 0.5 : 1) * (fd ? 0 : 1), null, 'chip');
+    O.bs = Math.max(O.bs, (m.stun || 0.4) * 0.62);
+    hitstop = Math.max(hitstop, 0.04);
+  }
+  floater(O.u, fd ? 'Faultless' : 'Block', fd ? 'shield' : 'miss', 0.2); sfx.block();
+  fx.burst(chest(O.u), fd ? [0x7af0a0, 0xffffff] : [0x9ad0ff, 0xffffff], 8, 2.4, 0.05, 0.3);
+  if (fd) fx.ring(chest(O.u), 0x7af0a0, 1.1, 0.25);
+  const away = Math.sign(O.x - (m.ox ?? F.x)) || F.dir;
+  O.vx = away * ((m.push || 0.2) + 0.12) * 5 * (strong ? 0.6 : 1) * (fd ? UNI.fdPush : 1);
+  const gd = (m.guardDmg ?? (m.art || m.kind === 'super' ? 40 : m.unblockCrush || m.guardCrush ? 100 : big ? 18 : m.heavy ? 13 : 6)) * (strong ? 0.55 : 1) * (fd ? 0.5 : 1);
+  O.gg -= gd; O.ggT = 0.8;
+  if (O.gg <= 0) {
+    O.gg = 55; O.bs = 0; O.fd = false; setMode(O, 'crush', 0.9);
+    floater(O.u, 'Guard crush!', 'state st-reel', 0.4); sfx.wall(); shake(0.25); hitstop = Math.max(hitstop, 0.12);
+  }
+  if (m.phase && big && !m.v2) m.rc += 0.1;                          // a blocked special leaves a gap to punish
+  if (Math.abs(O.x) >= STAGE_X - 0.05 && m.phase) F.vx = -away * (m.push || 0.2) * 4 * (fd ? 1.4 : 1);
+  if (D.train) D.train.adv = { att: F.side, def: O.side, t: D.simT, kind: 'block', name: m.name };
+}
+function comboFor(D, side, O) {
+  let c = D.combo[side];
+  if (!c || !(HURT.includes(O.mode) || O.u.state)) {
+    if (c) endCombo(D, side);
+    c = D.combo[side] = newCombo(side); c.target = O.u;
+    D.used[side] = {}; D.count[side] = {};                    // each chase answers once a combo
+    c.used = D.used[side]; c.count = D.count[side];
+  }
+  return c;
+}
+function endCombo(D, side) {
+  const c = D.combo[side]; if (!c) return; D.combo[side] = null;
+  if (battle && c.n > battle.best[side]) battle.best[side] = c.n;
+  setTimeout(() => { if (comboEl._c === c) comboUI(null); }, 900);
+}
+// Tension: gains are doubled under Positive Bonus (after a wall break)
+function gain(side, n) { if (battle) battle.tension[side] = Math.min(100, battle.tension[side] + n * (n > 0 && battle.pos[side] > 0 ? TENSION.positive : 1)); }
+function tumble(O, vy, vx, kd, untech) {
+  setMode(O, 'tumble'); O.vy = vy; O.vx = vx; O.y = Math.max(O.y, 0.001); O.kd = kd || 'soft'; O.untech = untech;
+}
+// hitstop: the whole fight stops, except for a creature's hit far from its summoner, which stops only the
+// creature and the one it hit (the summoner isn't frozen by something happening across the stage)
+function stopFor(m, O, s) {
+  if (m && m.beast && m.far) { O.frz = Math.max(O.frz, s); O.u.frz = Math.max(O.u.frz || 0, s); m.beast.frz = Math.max(m.beast.frz, s); }
+  else hitstop = Math.max(hitstop, s);
+}
+function landHit(D, F, O, m, from = m.from || F.u, ch = false) {
+  O.hitT = D.simT;
+  if (D.ents.length) beastsShaken(D, O);
+  if (m.v2) return landHitV2(D, F, O, m, from, ch);
+  const c = comboFor(D, F.side, O);
+  const otg = O.mode === 'down';
+  if (otg) c.otg = (c.otg || 0) + 1;
+  const kind = m.kind === 'assist' ? 'assist' : m.special ? 'special' : m.kind === 'cover' ? 'cover' : 'duel';
+  const dmg = blow(from, O.u, m.dmg * (otg ? 0.85 : 1), c, kind, { heavy: m.heavy, noArc: m.noArc || m.kind === 'cover' || m.type === 'shot' || m.type === 'drop', arcCol: m.arcCol, tilt: m.tilt, burns: m.burns, share: m.share });
+  if (dmg > 0) { gain(F.side, m.special ? 3 : 1); gain(O.side, 0.5); battle.burst[O.side] = Math.min(100, battle.burst[O.side] + 1.5); }
+  O.mv = null; resetString(O); O.ctr = 0; O.stance = null; O.fd = false;
+  if (!O.u.alive) return;
+  const decay = Math.max(0.3, 1 - 0.09 * Math.max(0, c.n - 4));   // hitstun and juggle height shrink as the combo grows
+  O.gs = 1 + Math.min(0.7, 0.035 * c.n);                            // and the rival falls faster
+  const away = Math.sign(O.x - (m.ox ?? F.x)) || F.dir;
+  if (otg) { floater(O.u, 'OTG', 'state st-down', 0.15); fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xc18cff, 1.2, 0.3); }
+  if (F.mv === m && airborne(F) && m.air && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling
+  if (m.state) return applyState(D, F, O, m.state, m.name, from, c, decay, away, m);
+  if (m.fin) return finisher(D, F, O, m, from, c, decay, away);
+  if ((m.spike || (m.spikeAir && airborne(O))) && (airborne(O) || otg)) return spikeHit(D, O, c);
+  if (otg || airborne(O) || O.mode === 'tumble') {
+    if (decay <= 0.3 && !otg && c.n > 24) return airTech(D, O, F);
+    const base = otg ? 7.2 * (1 - 0.15 * (c.otg - 1)) : m.refloat || m.float || (m.pop ? m.pop + 1 : 0) || (m.knock ? 4.6 : m.heavy ? 4.8 : 3.8);
+    if (m.refloat && F.mv === m) F.vy = Math.max(F.vy, 3.5);
+    tumble(O, Math.max(0, O.vy) * 0.25 + base * decay, away * (m.knock ? 5 : (m.push || 0.2) * (otg ? 2 : 4)), O.kd || 'soft', (m.heavy ? 0.5 : 0.4) * decay);
+    if (otg) O.kd = 'hard';
+    if (m.knock) O.reel = true;
+  } else if (m.pop) {
+    tumble(O, m.pop * Math.max(0.6, decay), away * 0.6, 'soft', 0.45 * decay);
+  } else if (O.mode === 'crumple') {
+    O.vx = away * 0.6;
+  } else {
+    setMode(O, 'stun', (m.stun || 0.4) * decay);
+    O.vx = away * (m.push || 0.2) * 7 * (decay < 0.6 ? 1.5 : 1);
+  }
+  if (m.pull) O.vx = -away * m.pull;
+  if (Math.abs(O.x) >= STAGE_X - 0.05 && m.phase && !airborne(F)) F.vx = -away * (m.push || 0.2) * 5;   // cornered: the push comes back
+}
+// a hit from a character's move data: prorated damage, hitstun and hitstop by attack level, counter-hit
+// bonuses, and the reaction the data asks for. The safeguards: combo-length scaling, initial and forced
+// proration, repeated moves, Reverse Beat, Roman Cancel, hitstun and gravity scaling over combo time
+function landHitV2(D, F, O, m, from, ch) {
+  const c = comboFor(D, F.side, O), L = m.L || LEVELS[2];
+  if (!c.t0) { c.t0 = D.simT; c.scale = 1; c.uses = {}; c.seen = new Set(); }
+  const otg = O.mode === 'down';
+  if (otg) c.otg = (c.otg || 0) + 1;
+  // a use of a move counts once however many hits (or shots) it has; the same move again is prorated
+  const key = m.uid || m, first = !c.seen.has(key);
+  if (first) { c.seen.add(key); if (m.id) c.uses[m.id] = (c.uses[m.id] || 0) + 1; }
+  const reps = Math.max(0, (c.uses[m.id] || 1) - 1);
+  // combo-length scaling; a move marked scaleOnce (a multi-hit super) keeps the scaling its first hit landed with,
+  // so its own hits don't scale each other down (raw, it deals its full damage)
+  let hitF = Math.max(SCALE.floor, 1 - SCALE.perHit * Math.max(0, c.n - SCALE.after));
+  if (m.scaleOnce) { c.once = c.once || new Map(); if (!c.once.has(key)) c.once.set(key, hitF); hitF = c.once.get(key); }
+  let sc = c.scale * hitF * SCALE.repeat ** reps;
+  if (ch) sc *= SCALE.ch;
+  if (otg) sc *= 0.85;
+  if (F.inst > 0 && m.stretch && NORMALS.includes(m.kind)) sc *= INST.normDmg;   // Open Collection: the beast-limb normals bite harder
+  const dmg = blow(from, O.u, (m.dmg || 0) * sc, c, 'pts', { heavy: m.heavy, noArc: !!m.type && m.type !== 'hit', arcCol: m.arcCol, n: m.kind === 'super' ? 20 : 12 });
+  if (c.n === 1 && m.pro) c.scale *= m.pro;
+  if (m.fpro && first) c.scale *= m.fpro;
+  if (m.rb && first) { c.scale *= SCALE.rb; c.rb = (c.rb || 0) + 1; floater(F.u, 'Reverse Beat', 'miss', 0.05); }
+  if (m.gold) { battle.tension[F.side] = 100; floater(F.u, 'Tension max', 'state st-launch', 0.1); }
+  if (dmg > 0) { gain(F.side, m.special ? TENSION.special : TENSION.hit); gain(O.side, TENSION.taken); battle.burst[O.side] = Math.min(100, battle.burst[O.side] + 1.5); }
+  if (m.res && m.res.gain) F.res = Math.min((F.u.d.resource || {}).max || 100, F.res + m.res.gain);
+  O.mv = null; resetString(O); O.ctr = 0; O.stance = null; O.fd = false;
+  stopFor(m, O, fr(m.hitstopF + (ch ? L.chHs : 0)));
+  if (ch) counterFx(D, F, O, m);
+  if (D.train) D.train.adv = { att: F.side, def: O.side, t: D.simT, kind: 'hit', name: m.name };
+  if (!O.u.alive) return;
+  // deterioration: hitstun and juggle time shrink, and gravity grows, the longer the combo runs
+  const ct = D.simT - c.t0;
+  if (ct > SCALE.autoTech && !otg) return airTech(D, O, F);
+  const decay = Math.max(0.3, 1 - 0.07 * Math.max(0, ct - 1.4) - 0.05 * (c.rb || 0)) * (m.rb ? SCALE.rbStun : 1) * 0.92 ** reps;
+  O.gs = 1 + Math.min(0.8, 0.07 * ct + 0.012 * c.n);
+  const away = Math.sign(O.x - (m.ox ?? F.x)) || F.dir;
+  const last = !(m.hits > 1) || m.tick >= m.hits - 1;
+  const R = last ? { ...(m.onHit || {}), ...((ch && m.onCH) || {}) } : {};
+  if (F.mv && F.mv.id === m.id && airborne(F) && m.air && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling
+  if (m.homing && last) F.homing = fr(UNI.homing);
+  // walls: hits near one fill its gauge; a full wall breaks on the next wall bounce, splat or Overdrive
+  const ws = Math.sign(O.x) || 1;
+  if (Math.abs(O.x) > STAGE_X - 1.3) {
+    D.wallG[ws] = Math.min(100, D.wallG[ws] + (m.wallDmg ?? 4 + 0.12 * (m.dmg || 0)));
+    if (D.wallG[ws] >= 100 && m.kind === 'super' && last) return wallBreak(D, O, F);
+  }
+  if (otg) {
+    floater(O.u, 'OTG', 'state st-down', 0.15); fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xc18cff, 1.2, 0.3);
+    if (R.launch) tumble(O, R.launch[1] * Math.max(0.5, decay), away * R.launch[0], 'hard', fr(R.untech ?? L.ut + 10) * decay);
+    else tumble(O, 6.6 * (1 - 0.15 * (c.otg - 1)), away * 1.2, 'hard', 0.4);
+    O.st = 'down';
+  } else if (R.crumple) {
+    setMode(O, 'crumple', fr(R.crumple) * Math.max(0.6, decay)); O.vx = away * 0.8; O.st = null;
+    floater(O.u, 'Crumple!', 'state st-lift', 0.35); shake(0.15);
+  } else if (R.gb) {
+    if (!airborne(O)) { O.y = 0.4; }
+    spikeHit(D, O, c);
+  } else if (R.launch) {
+    const vy = R.launch[1] * (R.launch[1] > 0 ? Math.max(0.55, decay) : 1);
+    const ut = R.untech != null ? fr(R.untech) : R.launch[1] >= 9 ? fr(42) : fr(L.ut + 14);
+    tumble(O, vy, away * R.launch[0], R.kd || 'soft', ut * decay);
+    if (R.wb) O.reel = true; if (R.ws) O.wsp = true;
+  } else if (R.kd && !airborne(O)) {
+    knockdown(D, O, R.kd, away * (R.kd === 'hard' ? 1.5 : 3));
+  } else if (R.wb || R.ws) {
+    tumble(O, 3.2, away * 9, 'hard', 0.6); O.reel = !!R.wb; O.wsp = !!R.ws;
+  } else if (airborne(O) || O.mode === 'tumble') {
+    tumble(O, Math.max(0, O.vy) * 0.25 + (R.float ?? 3.4 + 0.35 * m.lv) * decay, away * (m.push || 0.2) * 4, O.kd || 'soft', fr(L.ut + (ch ? L.chHt : 0)) * decay);
+  } else if (O.mode === 'crumple') {
+    O.vx = away * 0.6;
+  } else {
+    setMode(O, 'stun', fr(m.hitstunF + (ch ? L.chHt : 0)) * decay);
+    O.vx = away * (m.push || 0.2) * 7;
+  }
+  if (R.pull) O.vx = -away * R.pull;
+  // the chase states the assists answer: from the data, or from what the hit did
+  const st = R.state || (R.launch && R.launch[1] >= 9 ? 'launch' : R.launch && R.launch[1] >= 5 ? 'lift' : R.kd ? 'down' : R.wb ? 'reel' : null);
+  if (st && !otg) stateTag(c, O, st, m, from);
+  if (R.burns && from.d.burn && O.u.alive) O.u.burn = { n: 3, dmg: Math.round(from.d.atk * from.d.burn) };
+  if (m.cine && last && F.mv && F.mv.id === m.id) runCine(D, F, O, m);
+  if (Math.abs(O.x) >= STAGE_X - 0.05 && m.phase && !airborne(F) && !m.type) F.vx = -away * (m.push || 0.2) * 5;   // cornered: the push comes back
+}
+function stateTag(c, O, st, m, from) {
+  O.st = st; c.chain.push({ who: nameOf(from), name: m.name, to: st }); comboUI(c);
+  floater(O.u, STATES[st].name + '!', 'state st-' + st, 0.35); sfx.state(st);
+}
+// a counter hit: the word, and for big hits the slowdown
+function counterFx(D, F, O, m) {
+  const big = m.bigCH || m.lv >= 3;
+  floater(O.u, big ? 'COUNTER!' : 'Counter', big ? 'state big counter' : 'state st-reel', 0.55);
+  if (big) { slowmo(0.4); shake(0.3); fx.ring(chest(O.u), 0xff4a3a, 1.8, 0.35); sfx.wall(); document.body.classList.add('chflash'); setTimeout(() => document.body.classList.remove('chflash'), 260); }
+}
+// an Overdrive's cinematic: the scene plays, then the fight picks up
+function runCine(D, F, O, m) {
+  const u = F.u, sk = { ...m, desc: m.desc || '', mult: m.mult || 1.2 };
+  runSeq(D, async () => {
+    if (O.u.alive) { const st = stateOf(O); if (st) toScene(O, st); else { O.u.body.position.set(0, 0, 0); O.u.body.rotation.set(0, 0, 0); O.u.g.position.y = 0; } }
+    await artIntro(u, sk);
+    const c = comboFor(D, F.side, O);
+    if (MOVES[m.cine]) { const ok = await MOVES[m.cine](u, [O.u], sk, c); if (ok && m.cineState && O.u.alive) await putState(O.u, m.cineState, u, c); }
+    await goHome(u);
+  });
+}
+// a chase state, played out in the fight: assists whose chase answers it light up
+function applyState(D, F, O, st, name, from, c, decay, away, m = {}) {
+  c.chain.push({ who: nameOf(from), name, to: st }); comboUI(c);
+  floater(O.u, STATES[st].name + '!', 'state st-' + st, 0.35); sfx.state(st);
+  const k = Math.max(0.6, decay), wasDown = O.mode === 'down';
+  O.st = st; O.reel = false;
+  if (st === 'launch') { tumble(O, 10.2 * k, away * 1.1, 'soft', 0.8 * decay); fx.burst(chest(O.u), [0xffffff, 0xffcf4a], 10, 3); }
+  else if (st === 'lift') tumble(O, 6.8 * k, away * 1.5, 'soft', 0.6 * decay);
+  else if (st === 'down') {
+    if (wasDown) { tumble(O, 7.2 * k, away * 1.2, 'hard', 0.5); O.st = 'down'; }        // picked up off the floor
+    else if (airborne(O)) spikeHit(D, O, c);
+    else { knockdown(D, O, 'hard', away * 1.5); shake(0.12); }
+  } else if (st === 'reel') {
+    const blast = m.fin === 'blast';
+    if (airborne(O) || blast) { tumble(O, blast ? 4 : 3, away * (blast ? 12 : 9), 'hard', 0.6); O.st = 'reel'; }
+    else { setMode(O, 'stun', 0.62); O.vx = away * 10; }
+    O.reel = true;
+  }
+  if (m.burns && from.d.burn && O.u.alive) O.u.burn = { n: 3, dmg: Math.round(from.d.atk * from.d.burn) };
+}
+function finisher(D, F, O, m, from, c, decay, away) {
+  const f = m.fin;
+  if (f === 'reel' || f === 'blast') return applyState(D, F, O, 'reel', m.name, from, c, decay, away, m);
+  if (f === 'launch' || f === 'pillar') return applyState(D, F, O, 'launch', m.name, from, c, decay, away, m);
+  if (f === 'pop') return applyState(D, F, O, 'lift', m.name, from, c, decay, away, m);
+  if (f === 'hard' || f === 'pin') return applyState(D, F, O, 'down', m.name, from, c, decay, away, m);
+  if (f === 'slide') {
+    c.chain.push({ who: nameOf(from), name: m.name, to: 'down' }); comboUI(c);
+    if (airborne(O)) return spikeHit(D, O, c);
+    knockdown(D, O, 'soft', away * 6); floater(O.u, 'Slide!', 'state st-down', 0.3);
+    return;
+  }
+  if (f === 'crumple') {
+    if (airborne(O)) return spikeHit(D, O, c);
+    setMode(O, 'crumple', 0.95 * Math.max(0.6, decay)); O.vx = away * 0.8; O.st = null;
+    floater(O.u, 'Crumple!', 'state st-lift', 0.35); hitstop = Math.max(hitstop, 0.12); shake(0.15);
+    return;
+  }
+  if (f === 'gbounce' || f === 'pound') return spikeHit(D, O, c);
+}
+// a spike or slam: off the floor once a combo, then it's a hard knockdown
+function spikeHit(D, O, c) {
+  setMode(O, 'tumble'); O.y = Math.max(O.y, 0.001); O.vy = airborne(O) && O.y > 0.3 ? -13 : -6; O.vx *= 0.2;
+  O.kd = 'hard'; O.gbP = !c.gb; O.untech = 9; O.st = 'down'; O.reel = false;
+  if (O.gbP) c.gb = true;
+  shake(0.15); hitstop = Math.max(hitstop, 0.08);
+}
+function wallHit(D, F, O) {
+  // F is the one flying into the wall, O the attacker
+  const c = D.combo[O.side], ws = Math.sign(F.x) || 1;
+  if (D.wallG[ws] >= 100 && c) return wallBreak(D, F, O);
+  const splat = F.wsp;
+  F.reel = false; F.wsp = false;
+  if (!splat && (!c || (!c.wb && !c.wall))) {
+    if (c) c.wb = true;
+    tumble(F, 6.8, -Math.sign(F.x) * 3.4, 'soft', 0.55); F.st = 'lift';
+    floater(F.u, 'Wall bounce!', 'state st-reel', 0.5); sfx.wall(); shake(0.25); hitstop = Math.max(hitstop, 0.1);
+  } else if (!c || !c.ws) {
+    if (c) c.ws = true;
+    setMode(F, 'splat', 0.55); F.vx = 0; F.vy = 0; F.st = null;
+    floater(F.u, 'Wall splat!', 'state st-reel', 0.5); sfx.wall(); shake(0.3); hitstop = Math.max(hitstop, 0.12);
+  } else { F.vx = 0; return; }
+  fx.burst(chest(F.u), [0xffd0a0, 0xffffff, 0xb4a690], 18, 3.4);
+  if (c) { D.wallG[ws] = Math.min(100, D.wallG[ws] + 18); blow(O.u, F.u, 0.12, c, 'wall', { noArc: true }); }
+}
+// a wall break: the wall gives, the fight moves to the middle of the hall with the victim on the floor, and
+// the one who broke it gets Positive Bonus
+function wallBreak(D, F, O) {
+  const ws = Math.sign(F.x) || 1, c = D.combo[O.side];
+  D.wallG = { '-1': 0, 1: 0 };
+  blow(O.u, F.u, 60, c, 'pts', { heavy: true, noArc: true, n: 30 });
+  banner('Wall Break', '', 'duelb wb', 1300); sfx.boom(); sfx.wall(); shake(0.6); hitstop = Math.max(hitstop, 0.4); slowmo(0.6);
+  fx.burst(V3().set(ws * WALL_X, 1.4, DUEL_Z), [0xb4a690, 0x8a7e72, 0xffffff, 0xffd0a0], 60, 6, 0.1, 1.2);
+  document.body.classList.add('wbflash'); setTimeout(() => document.body.classList.remove('wbflash'), 700);
+  endCombo(D, O.side); clearShots(D);
+  F.mv = null; F.reel = false; F.wsp = false; F.gbP = false; F.x = ws * 1.1; F.y = 0; F.vx = F.vy = 0;
+  if (F.u.alive) { knockdown(D, F, 'hard', 0); F.dur = 1.3; } else setMode(F, 'down', 9);
+  O.mv = null; O.x = F.x - ws * 2.4; O.y = 0; O.vx = O.vy = 0; setMode(O, 'idle'); O.dir = ws; F.dir = -ws;
+  battle.pos[O.side] = TENSION.positiveT;
+  floater(O.u, 'Positive Bonus', 'state st-launch', 0.6);
+  for (const X of [F, O]) X.u.g.position.set(X.x, X.y, DUEL_Z);
+}
+function physics(D, F, O, dts) {
+  if (F.mode === 'adash' || F.mode === 'splat' || F.mode === 'thrown' || (F.mv && F.mv.sc)) F.vy = 0;
+  else if (airborne(F)) {
+    F.vy -= (F.mvk.grav || 22) * dts * (F.mode === 'tumble' ? 0.92 * F.gs : 1);
+    F.y += F.vy * dts;
+    if (F.y <= 0) land(D, F, O);
+  }
+  if (F.mode !== 'splat' && F.mode !== 'thrown') F.x += F.vx * dts;
+  if (Math.abs(F.x) > STAGE_X) {
+    F.x = clamp(F.x, -STAGE_X, STAGE_X);
+    if ((F.reel && Math.abs(F.vx) > 3) || (F.wsp && Math.abs(F.vx) > 2)) wallHit(D, F, O); else F.vx = 0;
+  }
+  if (['stun', 'guard', 'crush', 'down', 'crumple', 'roll'].includes(F.mode)) F.vx *= Math.exp(-(F.reel ? 2.5 : F.mode === 'down' ? 3 : 9) * dts);
+  // face the opponent whenever free to turn
+  if (!airborne(F) && ['idle', 'walk', 'crouch', 'guard', 'stun', 'getup'].includes(F.mode) && Math.abs(O.x - F.x) > 0.08) F.dir = Math.sign(O.x - F.x);
+}
+function land(D, F, O) {
+  F.y = 0; F.jumps = F.mvk.jumps || 1; F.adash = F.mvk.air || 0; F.upUsed = false; resetAir(F); F.aonce.clear();
+  fx.dust(V3().set(F.x, 0, DUEL_Z), 4);
+  if (F.mode === 'tumble') {
+    if (F.gbP) {
+      F.gbP = false; F.vy = 7.6; F.y = 0.001; F.vx *= 0.3; F.kd = 'hard'; F.st = 'lift'; F.untech = 0.55;
+      floater(F.u, 'Ground bounce!', 'state st-launch', 0.4); fx.dust(V3().set(F.x, 0, DUEL_Z), 18); fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0xffe08a, 1.6, 0.35);
+      sfx.wall(); shake(0.25); hitstop = Math.max(hitstop, 0.08);
+      return;
+    }
+    F.vy = 0;
+    if (F.kd) knockdown(D, F, F.kd, F.vx * 0.4); else recover(D, F, O);
+    return;
+  }
+  F.vy = 0;
+  if (F.mode === 'atk' || F.mode === 'fall') {
+    const m = F.mv;
+    if (F.mode === 'fall' || (m && (m.air || m.diving || m.rise || m.hop))) {
+      // a little landing recovery, longer after a special
+      const lag = m && m.landRc != null ? fr(m.landRc) : F.mode === 'fall' || (m && m.special) ? 0.2 : 0.05;
+      if (m && m.leap) { fx.dust(V3().set(F.x + F.dir * 0.6, 0, DUEL_Z), 22); shake(0.18); sfx.step(true); }
+      F.vx = 0; F.mv = { kind: 'land', phase: 'rc', t: 0, st: 0, ac: 0, rc: lag, hit: !!(m && m.hit), blk: !!(m && m.blk), src: m };
+      setMode(F, 'atk'); F.u.poser.set(POSE.crouch, 0.05); resetString(F);
+    }
+    return;
+  }
+  if (F.mode === 'bdash' && F.mvk.bd) return;          // a heavy backdash keeps its recovery
+  if (F.mode === 'air' || F.mode === 'adash' || F.mode === 'bdash') {
+    F.vx = 0;
+    if (F.mvk.heavy) { fx.dust(V3().set(F.x, 0, DUEL_Z), 14); sfx.step(true); shake(0.08); }
+    // a heavy landing: a few frames on the floor before anything else
+    if (F.mvk.land) { F.mv = { kind: 'land', phase: 'rc', t: 0, st: 0, ac: 0, rc: fr(F.mvk.land), hit: false }; setMode(F, 'atk'); F.u.poser.set(POSE.crouch, 0.04); }
+    else setMode(F, 'idle');
+  }
+}
+// which chase state the rival is in right now, as far as the assists are concerned
+function stateOf(O) {
+  if (O.u.state) return O.u.state;
+  if (O.mode === 'tumble' && (O.st === 'launch' || O.st === 'lift')) return O.st;
+  if (O.mode === 'down' && O.mt < O.dur - 0.12) return 'down';
+  if ((O.mode === 'stun' || O.mode === 'tumble') && O.reel) return 'reel';
+  return null;
+}
+
+// the scenes: a chase, a throw or an Art plays out while the clock waits, then the fight picks up from there
+function runSeq(D, fn) {
+  if (D.paused) return;
+  D.paused = true;
+  clearShots(D);
+  for (const A of D.acts) goHome(A.u); D.acts.length = 0;
+  for (const s of ['A', 'B']) { const F = D.f[s], u = F.u; u.g.position.set(F.x, F.y, DUEL_Z); u.anchor = u.g.position.clone(); u.anchor.y = 0; F.vx = 0; u.run = false; }
+  (async () => {
+    try { await fn(); } catch (e) { console.error(e); }
+    if (battle && battle.duel === D) { settleScene(D); D.paused = false; }
+  })();
+}
+// the victim's live state, as the pose the scripted chases expect
+function toScene(O, st) {
+  const u = O.u; u.state = st;
+  u.g.position.set(O.x, 0, DUEL_Z); u.yawT = FACE(u); u.g.rotation.y = u.yawT;
+  if (st === 'down') { u.body.position.set(0, 0.17, 0); u.body.rotation.x = -1.48; u.poser.set(POSE.lie, 0.05); }
+  else if (st === 'reel') { u.body.position.set(0, O.y, 0); u.body.rotation.x = -0.28; u.poser.set(POSE.hurt, 0.05); }
+  else { u.body.position.set(0, Math.max(0.8, O.y), 0); u.body.rotation.x = -0.45; u.poser.set(POSE.air, 0.05); }
+}
+function settleScene(D) {
+  for (const s of ['A', 'B']) {
+    const F = D.f[s], O = D.f[foe(s)], u = F.u; u.anchor = null;
+    const w = worldOf(u);
+    F.x = clamp(w.x, -STAGE_X, STAGE_X); F.vx = 0; F.vy = 0; F.mv = null; resetString(F); resetAir(F); F.ctr = 0; F.pend.length = 0;
+    F.kd = false; F.reel = false; F.gbP = false; F.wsp = false; F.thrower = null; F.frz = 0;
+    F.jumps = F.mvk.jumps - 1; F.adash = F.mvk.airdash;
+    if (!u.alive) {                                              // knocked out in the scene: the round's end takes the body from here
+      F.y = Math.max(0, w.y); u.state = null; u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0);
+      u.g.position.set(F.x, F.y, DUEL_Z); setMode(F, 'stun', 0.3); continue;
+    }
+    const st = u.state, y = Math.max(0, w.y);
+    u.state = null; u.busy = true; u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0);
+    if (st === 'launch' || st === 'lift') { F.y = Math.max(0.5, y); tumble(F, st === 'launch' ? 3 : 2, 0, 'soft', 0.5); F.st = st; }
+    else if (st === 'down') { F.y = 0; knockdown(D, F, 'hard', 0); u.body.position.y = 0.16; u.body.rotation.x = -1.48; }
+    else if (st === 'reel') {
+      F.y = y; const away = Math.sign(F.x - O.x) || -O.dir;
+      if (y > 0.05) tumble(F, 2, away * 6, 'hard', 0.4); else { setMode(F, 'stun', 0.5); F.vx = away * 6; }
+      F.reel = true; F.st = 'reel';
+    } else { F.y = y; setMode(F, y > 0.05 ? 'air' : 'idle'); }
+    if (u.daze) {                                                // Dazed: a longer stagger, or a landing they can't tech
+      if (F.mode === 'stun') F.dur += 0.7; else if (F.mode === 'tumble') { F.kd = 'hard'; F.untech = 99; } else if (F.mode === 'idle') setMode(F, 'stun', 0.7);
+      u.daze = 0;
+    }
+    u.g.position.set(F.x, F.y, DUEL_Z);
+  }
+  const A = D.f.A, B = D.f.B;
+  if (!airborne(A) && A.mode !== 'down') A.dir = Math.sign(B.x - A.x) || 1;
+  if (!airborne(B) && B.mode !== 'down') B.dir = Math.sign(A.x - B.x) || -1;
+  separate(D);
+}
+function separate(D) {
+  if (D.cine) return;
+  const A = D.f.A, B = D.f.B, gap = ((A.hw || HW) + (B.hw || HW)) * 0.92, dx = B.x - A.x;
+  for (const F of [A, B]) F.x = clamp(F.x, -STAGE_X, STAGE_X);
+  if (Math.abs(dx) >= gap || Math.abs(A.y - B.y) > 1.3 || A.mode === 'down' || B.mode === 'down') return;
+  const s = dx === 0 ? (A.dir || 1) : Math.sign(dx);
+  const mid = clamp((A.x + B.x) / 2, -STAGE_X + gap / 2, STAGE_X - gap / 2);
+  A.x = mid - s * gap / 2; B.x = mid + s * gap / 2;
+}
+
+/* ------------------------------------------------- shots, drops, snares -- */
+const PROJ = {
+  arrow: () => ARROW(), kunai: () => KUNAI(), orb: () => ORB(0xb07aff),
+  pistol: () => { const o = ORB(0xffe08a); o.scale.setScalar(0.4); return o; },
+  javelin: () => { const o = ARROW(); o.scale.set(1.6, 1.6, 1.9); return o; },
+  axe: () => { const o = KUNAI(); o.scale.set(2, 2, 1.4); return o; },
+  wave: () => { const o = ORB(0xffd070); o.scale.set(1.4, 0.6, 1.4); return o; },
+  // a tall wall of light that walks across the stage
+  barrier: () => {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const core = new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const a = new THREE.Mesh(BARRIER_GEO[0], mat), b = new THREE.Mesh(BARRIER_GEO[1], core); g.add(a); g.add(b); g.userData.mats = [mat, core];
+    return g;
+  },
+  quake: () => new THREE.Group(),
+};
+const BARRIER_GEO = [new THREE.BoxGeometry(0.42, 3.3, 1.3), new THREE.BoxGeometry(0.14, 3.1, 0.9)];
+function shoot(D, F, m) {
+  const n = m.n || 1;
+  for (let i = 0; i < n; i++) {
+    if (!i) fireOne(D, F, m); else later(i * (m.gap || 0.1), () => { if (battle && battle.duel === D && D.live && !D.paused && F.u.alive) fireOne(D, F, m); });
+  }
+}
+function fireOne(D, F, m) {
+  const kind = m.proj || 'arrow', obj = PROJ[kind](), dir = m.odir ?? F.dir, ox = m.ox ?? F.x, oy = m.oy ?? F.y;
+  if (kind === 'pistol') { sfx.shot(); fx.burst(V3().set(ox + dir * 0.7, oy + 1.25, DUEL_Z), [0xffe08a, 0xffffff, 0x8a8a8a], 12, 2.4); shake(0.08); }
+  else if (kind === 'arrow' || kind === 'javelin') sfx.bow(); else if (kind === 'kunai' || kind === 'axe') sfx.whoosh(); else if (kind === 'wave') { sfx.hit(true); shake(0.12); }
+  else if (kind === 'barrier') { sfx.art(); sfx.boom(); shake(0.25); } else sfx.magic();
+  scene.add(obj);
+  const wave = kind === 'wave', arc = kind === 'javelin' || kind === 'axe', bar = kind === 'barrier';
+  D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + 1.15, vx: dir * (m.speed || 15), vy: m.vy0 ?? (arc ? 3 : 0), g: arc ? 6 : 0, life: m.life || 1.6,
+    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : null,
+    multi: m.multi || null, n: 0, cd: 0 });
+}
+// a ground shockwave (Earthshaker): runs along the floor from where the body landed. It can't be blocked,
+// passes under anyone in the air or on the floor, does no damage, and knocks down whoever it reaches
+function quakeOut(D, F, m) {
+  const q = m.quake, obj = PROJ.quake(); scene.add(obj);
+  const qm = { ...m, id: m.id + '~quake', name: m.name, type: 'quake', dmg: 0, chip: 0, unblock: true, noCH: true, hits: 1, tick: 0, noReflect: true,
+    hitstopF: 6, hitstunF: 20, blockstunF: 0, push: 0.1, wallDmg: 0, onHit: { kd: 'soft', state: 'down' }, onCH: null, armorW: null };
+  D.projs.push({ F, m: qm, obj, kind: 'quake', x: F.x + F.dir * (m.reach || 1.2), y: 0.05, vx: F.dir * (q.speed || 14), vy: 0, g: 0, life: q.life || 1.2, still: true, ground: true, n: 0, cd: 0, pulse: 0 });
+}
+function projStep(D, dt) {
+  for (let i = D.projs.length - 1; i >= 0; i--) {
+    const p = D.projs[i], O = D.f[foe(p.F.side)];
+    if (!p.obj.parent) { D.projs.splice(i, 1); continue; }
+    p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.cd -= dt;
+    p.obj.position.set(p.x, p.y, DUEL_Z);
+    if (p.spin) p.obj.rotation.z += dt * 18; else if (!p.still) p.obj.lookAt(p.x + p.vx, p.y + p.vy, DUEL_Z);
+    if (p.trail && rnd() < 0.6) fx.spawn(p.obj.position, { col: p.trail, size: 0.05, life: 0.25, g: 0, drag: 2 });
+    if (p.kind === 'wave' && rnd() < 0.8) fx.dust(V3().set(p.x, 0, DUEL_Z), 2);
+    if (p.kind === 'quake') {
+      if ((p.pulse -= dt) <= 0) { p.pulse = 0.07; fx.ring(V3().set(p.x, 0.04, DUEL_Z), 0xd8b48a, 0.9, 0.25); shake(0.04); }
+      fx.dust(V3().set(p.x, 0, DUEL_Z), 2, 0x9a8a72);
+      if (rnd() < 0.5) fx.spawn(V3().set(p.x + (rnd() - 0.5) * 0.4, 0.05, DUEL_Z + (rnd() - 0.5) * 0.6), { v: V3().set(0, 2 + rnd() * 2, 0), col: 0x6a5a48, size: 0.08, life: 0.5, g: 9 });
+    }
+    if (p.kind === 'barrier') {
+      const k = Math.min(1, p.life / 0.3), mats = p.obj.userData.mats;
+      mats[0].opacity = 0.42 * k + Math.sin(clock * 40) * 0.06; mats[1].opacity = 0.8 * k;
+      if (rnd() < 0.7) fx.spawn(V3().set(p.x + (rnd() - 0.5) * 0.4, rnd() * 3.2, DUEL_Z + (rnd() - 0.5) * 1.1), { v: V3().set(Math.sign(p.vx) * 0.5, 1.2, 0), col: rnd() < 0.5 ? 0xffb04a : 0xfff0c0, size: 0.06, life: 0.4, g: 0, drag: 1 });
+      if (rnd() < 0.25) fx.dust(V3().set(p.x, 0, DUEL_Z), 2);
+    }
+    // a reflector on its active frames turns a shot in front of it around: the shot is theirs now
+    const rf = O.mode === 'atk' && O.mv && O.mv.reflecting && O.mv.phase === 'ac' ? O.mv : null;
+    if (rf && !p.m.noReflect && !p.ground && p.kind !== 'barrier' && p.m.kind !== 'super' && p.vx * O.dir < 0) {
+      const ahead = (p.x - O.x) * O.dir;
+      if (ahead > -0.2 && ahead < (rf.reach || 1.2) + 0.5 && p.y > O.y && p.y < O.y + 2.6 * (O.hh || 1)) {
+        p.F = O; p.vx = -p.vx * 1.15; p.m = { ...p.m, uid: ++useN, from: O.u, refl: true, asst: false, dmg: (p.m.dmg || 0) * (rf.reflMul || 1.2) }; p.life = Math.max(p.life, 1.4); p.trail = 0xffa040;
+        const at = p.obj.position.clone();
+        fx.burst(at, [0xffa040, 0xffe08a, 0xffffff], 22, 4); fx.ring(at, 0xffa040, 1.6, 0.3); sfx.clank(); sfx.boom(); shake(0.15);
+        floater(O.u, 'Reflect!', 'state st-launch', 0.3); rf.refl = true; hitstop = Math.max(hitstop, fr(6));
+        if (D.train) D.train.reflect = (D.train.reflect || 0) + 1;
+        continue;
+      }
+    }
+    // two shots that meet cancel out; a barrier eats what it meets and keeps going; a ground wave passes under both
+    const clash = !p.ground && D.projs.find(q => q !== p && !q.ground && q.F.side !== p.F.side && Math.abs(q.x - p.x) < (p.kind === 'barrier' || q.kind === 'barrier' ? 0.55 : 0.35) && Math.abs(q.y - p.y) < (p.kind === 'barrier' || q.kind === 'barrier' ? 1.8 : 0.5));
+    if (clash) {
+      fx.burst(clash.obj.position, [0xffffff, 0xfff0b0], 10, 2);
+      if (p.kind === 'barrier' && clash.kind !== 'barrier') { scene.remove(clash.obj); clash.life = -1; continue; }
+      if (clash.kind === 'barrier' && p.kind !== 'barrier') { scene.remove(p.obj); D.projs.splice(i, 1); continue; }
+      scene.remove(p.obj); scene.remove(clash.obj); clash.life = -1; D.projs.splice(i, 1); continue;
+    }
+    // a shot that meets a rival's creature wears it down (by two for a barrier or an Overdrive's shot)
+    if (D.ents.length && !p.ground) {
+      const be = D.ents.find(e => {
+        if (e.side === p.F.side || !beastHittable(e) || (p.hitE && p.hitE.has(e))) return false;
+        const [a, b, y0, y1] = beastBox(e);
+        return p.x > a - 0.2 && p.x < b + 0.2 && p.y > y0 - 0.2 && p.y < y1 + 0.2;
+      });
+      if (be) {
+        (p.hitE || (p.hitE = new Set())).add(be);
+        beastStruck(D, be, p.kind === 'barrier' || p.m.kind === 'super' ? 2 : 1, null);
+        if (p.kind !== 'barrier' && !p.multi) { scene.remove(p.obj); D.projs.splice(i, 1); continue; }
+      }
+    }
+    const wideB = p.kind === 'barrier' ? 0.3 : 0;
+    const reachX = 0.45 + ((O.hw || HW) - HW) + wideB;
+    let hit;
+    if (p.ground) hit = O.u.alive && Math.abs(p.x - O.x) < reachX && !airborne(O) && !['down', 'getup', 'roll', 'thrown'].includes(O.mode);
+    else if (p.kind === 'barrier') hit = O.u.alive && Math.abs(p.x - O.x) < reachX && O.y < 3.3 && p.cd <= 0;
+    else hit = O.u.alive && Math.abs(p.x - O.x) < reachX && p.y > O.y - 0.3 && p.y < O.y + hurtTop(O) && (p.kind !== 'wave' || O.y < 0.45);
+    let gone = p.life <= 0 || Math.abs(p.x) > WALL_X || p.y < -0.1;
+    const sa = !hit && !p.ground && D.acts.find(A => A.side !== p.F.side && A.phase !== 'in' && !A.struck && Math.abs(p.x - A.x) < 0.45 + wideB && p.y > A.y - (wideB ? 2 : 0.3) && p.y < A.y + 1.9);
+    if (sa) { assistStruck(D, sa, p.F.side); gone = !p.multi; }
+    if (hit) {
+      const r = resolve(D, p.F, O, { ...p.m, ox: p.x - Math.sign(p.vx), tick: p.n, hits: p.multi ? p.multi.hits : p.m.hits });
+      if (r !== 'miss') {
+        if (p.multi) { p.n++; p.cd = fr(p.multi.gap || 10); if (p.n >= p.multi.hits) gone = true; } else gone = true;
+        if (p.F.mv === p.m && r === 'hit') { p.m.hit = true; p.m.hitT = p.m.t; }
+      }
+    }
+    if (gone) { scene.remove(p.obj); D.projs.splice(i, 1); }
+  }
+}
+function dropAt(D, F, O, m) {
+  const x = clamp(O.x, -STAGE_X, STAGE_X);
+  D.drops.push({ F, m, x, t: m.delay || 0.45 });
+  fx.ring(V3().set(x, 0.05, DUEL_Z), m.fx === 'arrows' ? 0xc8ffa0 : m.art ? 0xffe08a : 0x9ad8ff, (m.w || 1.1) * 0.6, m.delay || 0.45);
+  sfx.ui();
+}
+function dropStep(D, dt) {
+  for (let i = D.drops.length - 1; i >= 0; i--) {
+    const d = D.drops[i]; d.t -= dt; if (d.t > 0) continue;
+    D.drops.splice(i, 1);
+    const O = D.f[foe(d.F.side)], m = d.m, base = V3().set(d.x, 0, DUEL_Z);
+    if (m.fx === 'arrows') {
+      for (let k = 0; k < 5; k++) { const to = V3().set(d.x + (rnd() - 0.5) * (m.w || 1.2), 0.1, DUEL_Z); fly(ARROW(), to.clone().add(V3().set(-0.6, 5, 0)), to, 0.12 + k * 0.02); }
+      sfx.bow();
+    } else {
+      for (let y = 0; y < 6; y += 0.4) fx.spawn(V3().set(d.x + (rnd() - 0.5) * 0.25, y, DUEL_Z), { col: m.art ? 0xffe08a : 0xd8f4ff, size: 0.09, life: 0.25, g: 0 });
+      fx.ring(base, m.art ? 0xffe08a : 0x9ad8ff, 1.4, 0.4); sfx.magic(); shake(0.12);
+    }
+    if (O.u.alive && Math.abs(O.x - d.x) < (m.w || 1.1) / 2 + 0.38 && O.y < 3) {
+      const r = resolve(D, d.F, O, { ...m, ox: d.x - d.F.dir });
+      if (r === 'hit' && d.F.mv === m) { m.hit = true; m.hitT = m.t; }
+    }
+  }
+}
+function placeTrap(D, F, m) {
+  for (const t of D.traps.filter(t => t.F === F)) { scene.remove(t.obj); t.life = -1; }
+  D.traps = D.traps.filter(t => t.life > 0);
+  const x = clamp(F.x + F.dir * (m.place || 1.5), -STAGE_X, STAGE_X), obj = ORB(0x7ae070);
+  obj.scale.set(1.3, 0.35, 1.3); obj.position.set(x, 0.06, DUEL_Z); scene.add(obj);
+  D.traps.push({ F, m: { ...m, unblock: true }, x, life: m.life || 7, obj });
+  sfx.ui();
+}
+function trapStep(D, dt) {
+  for (let i = D.traps.length - 1; i >= 0; i--) {
+    const t = D.traps[i], O = D.f[foe(t.F.side)]; t.life -= dt;
+    let gone = t.life <= 0;
+    if (!gone && O.u.alive && O.y < 0.1 && Math.abs(O.x - t.x) < 0.45 && O.inv <= 0 && !['down', 'getup', 'roll'].includes(O.mode)) {
+      fx.burst(V3().set(t.x, 0.2, DUEL_Z), [0x7ae070, 0xffffff], 16, 3); sfx.hit(true);
+      resolve(D, t.F, O, { ...t.m, ox: t.x - t.F.dir }); gone = true;
+    }
+    if (gone) { scene.remove(t.obj); D.traps.splice(i, 1); }
+  }
+}
+function clearShots(D) {
+  for (const p of D.projs) scene.remove(p.obj); D.projs.length = 0;
+  D.drops.length = 0;
+  if (D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; }
+  propsClear(D);
+}
+/* ------------------------------------------------------------ creatures -- */
+// Creatures a summoner lets loose (the BLACK_MENAGERIE spec's summoning system; docs/characters/myriad.md;
+// reusable by any character with `beasts`). Each lives in D.ents with its own id, owner, state, position,
+// velocity, facing, durability (hp), life, hit count and hit (a move of its character, compiled by
+// engine.js: attack level, stun, scaling, counter hits as any move). Once out it acts on its own: the
+// summoner walks, blocks and attacks while it flies. States: emerge (coming out of the body), rise (a dive's
+// climb), wait (hovering, held, beside him, underground), move (travelling), aim (a dive's target taken),
+// attack (its hit is live), recover, gone. Before it commits a hit on the summoner sends it back into the
+// dark (unless its data says keep); once committed it finishes what it started.
+let entN = 0;
+const BEAST_FAR = 2.6;                   // metres from the summoner past which a creature's hit stops only it and the victim
+const GPROT = 4;                         // frames: guard protection when a creature's hit follows another blocked hit
+const BZ = 0.28;                         // creatures pass a little in front of the bodies
+const beastPool = {};
+// a creature's models (one, or a group that counts as one summon): pooled per kind
+function beastModel(def) {
+  const spec = Array.isArray(def.model) ? def.model : [[def.model || 'crow', 0, 0, 0, 1]];
+  const obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group(), cs = [];
+  obj.add(yaw); yaw.add(pitch);
+  // offsets in the creature's own frame: [kind, across (depth), up, ahead, scale]
+  for (const [kind, dx = 0, dy = 0, dz = 0, s = 1] of spec) {
+    const pool = beastPool[kind] || (beastPool[kind] = []);
+    const c = pool.pop() || buildCreature(kind);
+    const h = new THREE.Group(); h.position.set(dx, dy, dz); h.scale.setScalar(s); h.add(c.root); pitch.add(h);
+    c.ph = rnd() * 3; cs.push(c);
+  }
+  scene.add(obj);
+  return { obj, yaw, pitch, cs };
+}
+function beastFree(e) {
+  const v = e.vis; if (!v) return;
+  scene.remove(v.obj);
+  for (const c of v.cs) { if (c.root.parent) c.root.parent.remove(c.root); (beastPool[c.kind] || (beastPool[c.kind] = [])).push(c); }
+  e.vis = null;
+}
+const beastLive = e => e.st !== 'gone';
+const beastHittable = e => beastLive(e) && !e.under && (e.def.hp ?? 1) > 0;
+// a creature still to resolve: out and not yet done (it hasn't landed all its hits, been blocked, been destroyed,
+// been recalled or run out of time). A creature on its way out after its last hit has resolved; a `free` one
+// (a decoy, an anchor: nothing that hits on its own) is never a projectile.
+const beastPending = e => beastLive(e) && !e.def.free && e.st !== 'recover' && e.hitN < ((e.def.m && e.def.m.hits) || 1);
+const beastsPending = (D, F) => D.ents.reduce((n, e) => n + (e.F === F && beastPending(e) ? 1 : 0), 0);
+// THE PROJECTILE RULE (owner, every fighter): a projectile move (a shot, a creature, a ground shockwave, a drop; an
+// EX or a super that sends one too) waits until every projectile of the fighter's own has resolved: landed all its
+// hits, been blocked, clashed, been destroyed, recalled or reflected away, or left the screen or run out. One move's
+// volley is one move. An assist's shots are the assist's, not the point fighter's; a reflected shot is the reflector's.
+const projMove = m => m.type === 'shot' || m.type === 'summon' || m.type === 'drop' || !!m.quake;
+const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst) || D.drops.some(d => d.F === F && !d.m.asst) || beastsPending(D, F) > 0;
+function beastBox(e) { const b = e.def.box || { w: 0.3, y0: -0.3, y1: 0.3 }; return [e.x - b.w, e.x + b.w, e.y + b.y0, e.y + b.y1]; }
+// the creatures a command can act on: 6E sends those waiting that answer it; 4E takes back those that haven't struck
+function beastsFor(D, F, need) {
+  return D.ents.filter(e => e.F === F && beastLive(e) && (need === 'recall' ? !e.hitN : !!e.def.cmd && !e.committed && !e.go));
+}
+// a move that can't be done: a projectile of theirs still out, no stock, or no creature to act on
+function gateWhy(D, F, m) {
+  if (projMove(m) && projsOut(D, F)) return 'Still out';
+  const R = F.u.d.resource;
+  if (m.res && m.res.cost && F.res < m.res.cost - 1e-9) return 'No ' + ((R && R.name) || 'gauge').toLowerCase();
+  if (m.type === 'summon' && !(F.C.beasts && F.C.beasts[m.beast])) return 'No such creature';
+  if (m.need && !beastsFor(D, F, m.need).length) return m.need === 'recall' ? 'Nothing to recall' : 'Nothing to command';
+  return null;
+}
+const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m));   // never read as another move
+function gateNote(D, F, why) {
+  if (D.simT - (F.gateT ?? -9) > 0.35 || F.gateW !== why) { floater(F.u, why, 'miss', 0.2); F.gateT = D.simT; F.gateW = why; }
+  if (D.train) D.train.gate = { t: D.simT, why };
+}
+function spendRes(F, n) {
+  if (!n) return;
+  F.res -= n; const R = F.u.d.resource;
+  if (R && R.pause) F.resP = Math.max(F.resP || 0, fr(R.pause));
+}
+// stocks come back one at a time, paused in hit/blockstun and for a moment after one is spent
+function resTick(F, dts, stunned) {
+  const R = F.u.d.resource; if (!R || !R.regen) return;
+  if (F.res >= R.max) { F.resT = 0; return; }
+  if (F.resP > 0) { F.resP -= dts; return; }
+  if (stunned) return;
+  F.resT = (F.resT || 0) + dts * (F.inst > 0 ? R.instRegen || 1 : 1);
+  const per = fr(R.regen);
+  while (F.resT >= per - EPS && F.res < R.max) { F.resT -= per; F.res = Math.min(R.max, F.res + 1); }
+}
+// a summon's active frame: the creature comes out (the stock is spent now: a summon cancelled before this costs nothing)
+function summonOut(D, F, O, m) {
+  const why = gateWhy(D, F, m);
+  if (why) { gateNote(D, F, why); return null; }
+  spendRes(F, (m.res && m.res.cost) || 0);
+  if (m.absorb) beastsAbsorb(D, F);
+  const e = spawnEnt(D, F, O, m);
+  const at = chest(F.u); at.x += F.dir * 0.25;
+  if (fxLevel() > 0) { fx.burst(at, [0x141219, 0x2c2838, 0x6e0c16, 0x1e1a26], 14, 2.4, 0.07, 0.45, 0); fx.spawn(at, { col: 0xffb020, size: 0.05, life: 0.3, g: 0 }); }
+  sfx.whoosh();
+  return e;
+}
+function spawnEnt(D, F, O, m) {
+  const d = F.C.beasts[m.beast], dir = F.dir, at = d.at || [0.6, 1.2], p = d.path || 'line';
+  const e = { id: ++entN, uid: ++useN, F, side: F.side, k: d.key, def: d, path: p, st: 'emerge', t: 0, age: 0,
+    x: clamp(F.x + dir * at[0], -WALL_X, WALL_X), y: Math.max(0, F.y + at[1]), vx: 0, vy: 0, dir, mdir: dir,
+    hp: d.hp ?? 1, hitN: 0, cd: 0, committed: false, go: false, frz: 0, held: false, pressT: null, struck: {},
+    cost: (m.res && m.res.cost) || 0, by: m.id, act: false, under: false, rise: 1, open: 0, lunge: 0, ripT: 0 };
+  // a held summon (236[B]): it waits while the very press that made it stays down
+  if (d.hold && m.ev && F.hold.btn[d.hold.btn] === m.ev.t) { e.held = true; e.pressT = m.ev.t; }
+  if (p === 'crawl' || p === 'charge' || p === 'hound' || p === 'burrow') e.y = Math.max(0, F.y + (at[1] || 0));
+  if (p === 'burrow') e.tx = clamp(F.x + dir * (d.place || 1.4), -STAGE_X, STAGE_X);
+  if (p === 'pit') { e.x = clamp(d.place != null ? F.x + dir * d.place : O.x, -STAGE_X, STAGE_X); e.y = 0; e.st = 'wait'; e.under = true; e.rise = 0; }
+  e.vis = beastModel(d);
+  if (p === 'pit') e.vis.obj.visible = false;
+  D.ents.push(e);
+  if (D.train) D.train.summons = (D.train.summons || 0) + 1;
+  beastAnim(e, 0);
+  return e;
+}
+function beastGo(e, why) {
+  if (e.st === 'gone') return;
+  e.st = 'gone'; e.act = false; e.why = why;
+  if (e.vis && !e.under && fxLevel() > 0) {
+    const b = e.def.box || {}, at = V3().set(e.x, e.y + ((b.y0 || 0) + (b.y1 || 0)) / 2, DUEL_Z + BZ);
+    fx.burst(at, [0x141219, 0x2c2838, 0x6e0c16], why === 'destroyed' ? 20 : 10, why === 'destroyed' ? 3.2 : 1.8, 0.07, 0.45, why === 'destroyed' ? 4 : 0);
+  }
+  beastFree(e);
+}
+function beastCommit(e) { e.committed = true; }
+// a hit on the summoner: what hasn't committed goes back into the dark
+function beastsShaken(D, O) {
+  let n = 0;
+  for (const e of D.ents) if (e.F === O && beastLive(e) && !e.committed && !e.def.keep) { beastGo(e, 'shaken'); n++; }
+  if (n) floater(O.u, 'Scattered', 'miss', 0.45);
+}
+// 6E: the waiting creatures that answer it go now
+function beastCommand(D, F) {
+  const L = beastsFor(D, F, 'command');
+  for (const e of L) {
+    e.go = true; e.held = false;
+    if (fxLevel() > 0) fx.spawn(V3().set(e.x, e.y + 0.3, DUEL_Z + BZ), { col: 0xffb020, size: 0.09, life: 0.3, g: 0 });
+  }
+  if (L.length) { sfx.ui(); if (D.train) D.train.cmd = (D.train.cmd || 0) + 1; }
+  return L.length;
+}
+// 4E: creatures that haven't struck come back; one stock for each (none for those already destroyed)
+function beastRecall(D, F) {
+  const L = beastsFor(D, F, 'recall'), R = F.u.d.resource, to = chest(F.u);
+  for (const e of L) {
+    if (fxLevel() > 0) for (let i = 0; i < 8; i++) {
+      const from = V3().set(e.x + (rnd() - 0.5) * 0.4, e.y + 0.2 + (rnd() - 0.5) * 0.4, DUEL_Z + BZ);
+      fx.spawn(from, { v: to.clone().sub(from).multiplyScalar(2.2), col: i & 1 ? 0x141219 : 0x6e0c16, size: 0.07, life: 0.45, g: 0, drag: 0 });
+    }
+    e.under = true; beastGo(e, 'recalled');
+    if (R) F.res = Math.min(R.max, F.res + 1);
+  }
+  if (L.length) { sfx.magic(); floater(F.u, L.length > 1 ? `Recalled ×${L.length}` : 'Recalled', 'miss', 0.3); }
+  return L.length;
+}
+// a creature takes a hit (a strike, a shot, another creature): it wears down and, at nothing, is destroyed
+function beastStruck(D, e, n, key) {
+  if (!beastHittable(e)) return false;
+  if (key != null) { if (e.struck[key]) return false; e.struck[key] = true; }
+  e.hp -= n;
+  const at = V3().set(e.x, e.y + 0.2, DUEL_Z + BZ);
+  if (fxLevel() > 0) fx.burst(at, [0xffffff, 0xe6dcc6, 0x6e0c16], 8, 2.6, 0.05, 0.3);
+  sfx.hit(false);
+  if (e.hp <= 0) {
+    floatAt(at.add(V3().set(0, 0.4, 0)), 'Destroyed', 'state st-reel');
+    beastGo(e, 'destroyed');
+    if (D.train) D.train.destroyed = (D.train.destroyed || 0) + 1;
+  }
+  return true;
+}
+// a fighter's strike box [a, b] x [y0, y1] over a rival's creatures: each hit of the move counts once
+function hitBeasts(D, F, a, b, y0, y1, m) {
+  let n = 0;
+  for (const e of D.ents) {
+    if (e.side === F.side || !beastHittable(e)) continue;
+    const [ea, eb, ey0, ey1] = beastBox(e);
+    if (eb < a || ea > b || ey1 < y0 || ey0 > y1) continue;
+    if (beastStruck(D, e, m.lv >= 3 || m.kind === 'super' ? 2 : 1, 'm' + (m.uid || m.id) + ':' + (m.tick || 0))) n++;
+  }
+  return n;
+}
+// its hit: through the same resolution as any hit (invulnerability, Shield, guard, armour, counter hits)
+function beastTouch(D, e, O) {
+  if (!O.u.alive || D.ending) return;
+  const [a, b, y0, y1] = beastBox(e), [h0, h1] = hurtSpan(O);
+  if (h1 < a || h0 > b || O.y > y1 || O.y + hurtTop(O) < y0) return;
+  const F = e.F, m = e.def.m;
+  const mm = { ...m, type: 'shot', proj: 'beast', beast: e, uid: e.uid, ox: e.x - e.mdir * 0.4, tick: e.hitN, hits: m.hits, from: F.u,
+    far: Math.abs(e.x - F.x) > BEAST_FAR, yLo: y0 - O.y };
+  const r = resolve(D, F, O, mm);
+  if (r === 'miss') return;
+  e.hitN++; e.cd = fr(e.def.gap || 8); e.open = 1;
+  if (e.vis) beastContacts.push({ D, e, O });                            // shown touching once the frame is posed
+  if (r === 'hit' || r === 'armour') e.landed = true;
+  if (fxLevel() > 0) { const at = V3().set(clamp(e.x, h0, h1), clamp(e.y + 0.1, O.y + 0.2, O.y + hurtTop(O)), DUEL_Z + 0.1); fx.burst(at, [0xffffff, 0xe6dcc6, 0x9a1424], 10, 3, 0.06, 0.3); }
+  if (e.hitN >= m.hits && e.path !== 'pit' && e.path !== 'burrow') { e.act = false; e.st = 'recover'; e.t = 0; }
+}
+// one step of every creature: its path, its hit, what it meets
+function beastStep(D, dt) {
+  for (let i = D.ents.length - 1; i >= 0; i--) {
+    const e = D.ents[i];
+    if (e.st === 'gone') { beastFree(e); D.ents.splice(i, 1); continue; }
+    if (e.frz > 0) { e.frz -= dt; continue; }
+    beastMove(D, e, dt);
+    if (e.st === 'gone') { D.ents.splice(i, 1); continue; }
+    beastAnim(e, dt);
+  }
+  // two summoners' creatures that meet wear each other down
+  for (const e of D.ents) for (const q of D.ents) {
+    if (e.side !== 'A' || q.side !== 'B' || !beastHittable(e) || !beastHittable(q)) continue;
+    const [a, b, y0, y1] = beastBox(e), [c, d, z0, z1] = beastBox(q);
+    if (b < c || a > d || y1 < z0 || y0 > z1) continue;
+    beastStruck(D, e, 1, 'e' + q.id); beastStruck(D, q, 1, 'e' + e.id);
+  }
+}
+function beastMove(D, e, dt) {
+  const d = e.def, F = e.F, O = D.f[foe(e.side)], T = n => e.t >= fr(n) - EPS, floor = d.floor ?? 0.25;
+  e.t += dt; e.age += dt; e.cd -= dt; e.open = Math.max(0, e.open - dt * 4);
+  // a held summon: letting go of its button sends it (so does holding it past its limit, below)
+  if (e.held && F.hold.btn[d.hold.btn] !== e.pressT) { e.held = false; e.go = true; }
+  if (e.age >= fr(d.life || 600) - EPS && !e.act) return beastGo(e, 'expired');
+  const run = (vx, vy = 0) => { e.vx = vx; e.vy = vy; if (vx) e.mdir = Math.sign(vx); };
+  switch (e.path) {
+    case 'line': case 'crawl':
+      if (e.st === 'emerge') { if (T(d.emerge || 6)) { beastCommit(e); e.st = 'move'; e.t = 0; run(e.dir * (d.speed || 7), d.vy || 0); e.act = true; } }
+      else if (e.st === 'move') {
+        const k = d.stick && e.hitN > 0 && e.hitN < e.def.m.hits ? d.stick : 1;
+        e.x += e.vx * k * dt; e.y += e.vy * k * dt;
+        if (e.vy < 0 && e.y <= floor) { if (d.skim) { e.y = floor; e.vy = 0; } else return beastGo(e, 'crash'); }
+      }
+      break;
+    case 'dive':
+      if (e.st === 'emerge') { if (T(d.emerge || 6)) { e.st = 'rise'; e.t = 0; run(e.dir * ((d.rise || [1.5, 4])[0]), (d.rise || [1.5, 4])[1]); } }
+      else if (e.st === 'rise') {
+        e.x += e.vx * dt; e.y += e.vy * dt;
+        if (e.go) beastAim(e, O);
+        else if (T(d.climb || 20)) { e.st = 'wait'; e.t = 0; e.vx = e.vy = 0; }
+      } else if (e.st === 'wait') {
+        e.dir = Math.sign(O.x - e.x) || e.dir; e.y += Math.sin(e.age * 9) * 0.15 * dt;
+        if (e.held && T(d.hold.max)) { e.held = false; e.go = true; }
+        if (e.go || (!e.held && T(d.hover ?? 12))) beastAim(e, O);
+      } else if (e.st === 'aim') {
+        if (T(d.aim || 5)) { e.st = 'attack'; e.t = 0; const dx = e.tx - e.x, dy = e.ty - e.y, L = Math.hypot(dx, dy) || 1; run(dx / L * (d.speed || 9), dy / L * (d.speed || 9)); e.act = true; }
+      } else if (e.st === 'attack') { e.x += e.vx * dt; e.y += e.vy * dt; if (e.y <= floor && e.vy <= 0) return beastGo(e, 'crash'); }
+      break;
+    case 'charge':
+      if (e.st === 'emerge') { if (T(d.emerge || 8)) { e.st = 'wait'; e.t = 0; } }
+      else if (e.st === 'wait') {
+        if (e.held && T(d.hold.max)) { e.held = false; e.go = true; }
+        if (e.go || (!e.held && T(d.wait || 0))) { beastCommit(e); e.st = 'attack'; e.t = 0; run(e.dir * (d.speed || 9)); e.act = true; }
+      } else if (e.st === 'attack') { const k = d.stick && e.hitN > 0 && e.hitN < d.m.hits ? d.stick : 1; e.x += e.vx * k * dt; if (Math.abs(e.x) > STAGE_X + 0.3) return beastGo(e, 'out'); }
+      break;
+    case 'hound':
+      if (e.st === 'emerge') { if (T(d.emerge || 8)) { beastCommit(e); e.st = 'move'; e.t = 0; } }
+      else if (e.st === 'move') {
+        // it tracks the rival only until it leaps
+        e.dir = Math.sign(O.x - e.x) || e.dir; run(e.dir * (d.speed || 8));
+        e.x += e.vx * dt;
+        const lp = d.leap || { at: 2, t: 24, h: 1.4 };
+        if (Math.abs(O.x - e.x) <= lp.at || T(d.run || 90) || Math.abs(e.x) >= STAGE_X) {
+          const Tt = fr(lp.t), g = 8 * (lp.h || 1.4) / (Tt * Tt), tx = clamp(O.x, -STAGE_X, STAGE_X);
+          e.g = g; e.tx = tx; e.st = 'attack'; e.t = 0; run((tx - e.x) / Tt + e.dir * 0.4, g * Tt / 2); e.act = true; e.lunge = 1;
+        }
+      } else if (e.st === 'attack') {
+        e.vy -= e.g * dt; e.x += e.vx * dt; e.y += e.vy * dt;
+        if (e.y <= 0 && e.vy < 0) { e.y = 0; e.st = 'recover'; e.t = 0; e.act = false; e.vx *= 0.4; e.lunge = 0; if (fxLevel() > 0) fx.dust(V3().set(e.x, 0, DUEL_Z + BZ), 6, 0x2c2838); }
+      }
+      break;
+    case 'burrow':
+      if (e.st === 'emerge') { e.rise = Math.max(0, 1 - e.t / fr(d.emerge || 8)); if (T(d.emerge || 8)) { e.st = 'move'; e.t = 0; e.under = true; e.vis.obj.visible = false; } }
+      else if (e.st === 'move') {
+        const s = Math.sign(e.tx - e.x), step = (d.speed || 6) * dt;
+        e.x = Math.abs(e.tx - e.x) <= step ? e.tx : e.x + s * step; if (s) e.mdir = s;
+        if (e.x === e.tx) { e.st = 'wait'; e.t = 0; }
+        if (e.go) beastErupt(e);
+      } else if (e.st === 'wait') { if (e.go || T(d.delay || 60)) beastErupt(e); }
+      else if (e.st === 'attack') { e.rise = Math.min(1, 0.75 + e.t / fr(3) * 0.25); if (T(d.act || 12)) { e.st = 'recover'; e.t = 0; e.act = false; } }
+      else if (e.st === 'recover') { e.rise = Math.max(0, 1 - e.t / fr(8)); if (T(8)) return beastGo(e, 'done'); }
+      break;
+    case 'pit':
+      if (e.st === 'wait') { if ((d.cmd && e.go) || T(d.delay || 40)) { beastCommit(e); e.st = 'attack'; e.t = 0; e.under = false; e.vis.obj.visible = true; e.act = true; e.rise = 0.75; sfx.boom(); shake(0.12); } }
+      else if (e.st === 'attack') { e.rise = Math.min(1, 0.75 + e.t / fr(4) * 0.25); if (T(d.act || 30) || e.hitN >= d.m.hits) { e.st = 'recover'; e.t = 0; e.act = false; } }
+      else if (e.st === 'recover') { e.rise = Math.max(0, 1 - e.t / fr(10)); if (T(10)) return beastGo(e, 'done'); }
+      break;
+  }
+  if (e.st === 'recover' && e.path !== 'burrow' && e.path !== 'pit') {
+    e.x += e.vx * 0.5 * dt; e.y += Math.max(e.vy, 0) * 0.3 * dt;
+    if (T(d.fade || 6)) return beastGo(e, 'done');
+  }
+  // the ground shows where something waits under it
+  if (e.under && beastLive(e) && fxLevel() > 0 && (e.ripT -= dt) <= 0) {
+    const pit = e.path === 'pit', w = (d.box && d.box.w) || 0.4;
+    e.ripT = pit ? 0.12 : e.st === 'move' ? 0.06 : 0.2;
+    fx.ring(V3().set(e.x, 0.04, DUEL_Z + (pit ? 0 : BZ)), pit ? 0x6e0c16 : 0x3a1a2a, pit ? w * 1.4 : 0.5, pit ? 0.3 : 0.35);
+    if (pit && rnd() < 0.7) fx.spawn(V3().set(e.x + (rnd() - 0.5) * w * 2, 0.06, DUEL_Z + (rnd() - 0.5) * 0.6), { col: 0xffb020, size: 0.05, life: 0.25, g: 0 });
+    else if (rnd() < 0.5) fx.dust(V3().set(e.x, 0, DUEL_Z + BZ), 1, 0x2c2838);
+  }
+  if (e.act && e.cd <= 0 && e.hitN < e.def.m.hits) beastTouch(D, e, O);
+  if (beastLive(e) && (Math.abs(e.x) > WALL_X + 0.6 || e.y > 9)) beastGo(e, 'out');
+}
+// a dive takes its target: where the rival is now, not where they'll be
+function beastAim(e, O) {
+  beastCommit(e); e.held = false;
+  e.st = 'aim'; e.t = 0; e.vx = e.vy = 0;
+  e.tx = O.x; e.ty = O.y + Math.min(0.9, hurtTop(O) * 0.5);
+  e.dir = Math.sign(e.tx - e.x) || e.dir;
+}
+function beastErupt(e) {
+  beastCommit(e); e.st = 'attack'; e.t = 0; e.under = false; e.act = true; e.vis.obj.visible = true; e.rise = 0.75;
+  if (fxLevel() > 0) { fx.dust(V3().set(e.x, 0, DUEL_Z + BZ), 10, 0x2c2838); fx.burst(V3().set(e.x, 0.2, DUEL_Z + BZ), [0x141219, 0x6e0c16], 10, 2.4); }
+  sfx.whoosh();
+}
+function beastAnim(e, dt) {
+  const v = e.vis; if (!v) return;
+  const d = e.def;
+  const L = e.lean;
+  if (L && dt > 0) { L.x *= CONTACT.decay; L.y *= CONTACT.decay; if (Math.abs(L.x) + Math.abs(L.y) < 0.004) e.lean = null; }
+  v.obj.position.set(e.x + (e.lean ? L.x : 0), e.y + (e.lean ? L.y : 0), DUEL_Z + BZ);
+  const face = e.st === 'move' || e.st === 'attack' || e.st === 'recover' ? e.mdir : e.dir;
+  v.yaw.rotation.y = face > 0 ? Math.PI / 2 : -Math.PI / 2;
+  const fly = e.path === 'line' || e.path === 'dive';
+  v.pitch.rotation.x = fly && (e.vx || e.vy) ? clamp(Math.atan2(-e.vy, Math.abs(e.vx) + 1e-3), -1.3, 1.3) : e.st === 'aim' ? 0.5 : 0;
+  const em = e.st === 'emerge' && e.path !== 'burrow' ? easeOut(Math.min(1, e.t / Math.max(fr(d.emerge || 6), 1e-3))) : 1;
+  v.obj.scale.setScalar(0.3 + 0.7 * em);
+  const ground = !fly, spd = Math.abs(e.vx);
+  const s = { t: 0, flap: e.st === 'wait' ? 0.7 : e.st === 'attack' && e.path === 'dive' ? 0.15 : 1, run: ground && spd > 0.1 ? spd / 2.2 : 0,
+    open: Math.max(e.open, e.act ? 0.6 : 0.15), rise: e.rise, dive: e.path === 'dive' && (e.st === 'aim' || e.st === 'attack') ? 1 : 0,
+    lunge: e.lunge, lower: e.path === 'charge' && e.st === 'attack' ? 1 : 0 };
+  for (const c of v.cs) { s.t = e.age + c.ph; animCreature(c, s); }
+}
+/* --------------------------------------------------------- scene props -- */
+// A cinematic's crowd: creatures and great jaws that are only for show (no boxes, no hits). They live on the
+// duel, step with the scene, and go when it ends. model: a creature kind or a list (as a creature's), or
+// 'head:<kind>' for one of the limb heads, built big.
+const headPool = {}, mouthPool = [], voidPool = [];
+// 'void': the dark inside an opened coat, full of eyes (a flat ellipse facing the camera with pairs of eyes in it).
+// p.rise opens the dark (0..1), p.open opens the eyes one pair after another (0..1)
+function buildVoid() {
+  const root = new THREE.Group(), rx = 0.2, ry = 0.56;
+  const dark = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0x040306 }));
+  root.add(dark);
+  const geo = new THREE.PlaneGeometry(1, 1), amber = new THREE.MeshBasicMaterial({ color: 0xffb020 }), red = new THREE.MeshBasicMaterial({ color: 0xff4030 });
+  const pairs = [];
+  for (let tries = 0; pairs.length < 96 && tries < 6000; tries++) {
+    const x = (rnd() * 2 - 1) * (rx - 0.045), y = (rnd() * 2 - 1) * (ry - 0.03);
+    if ((x / (rx - 0.04)) ** 2 + (y / (ry - 0.03)) ** 2 > 1) continue;
+    if (pairs.some(q => Math.abs(q.x - x) < 0.075 && Math.abs(q.y - y) < 0.042)) continue;
+    const g = new THREE.Group(), m = rnd() < 0.85 ? amber : red, w = 0.022 + rnd() * 0.008, gap = 0.024 + w * 0.6;
+    for (const dx of [-gap, gap]) { const e = new THREE.Mesh(geo, m); e.position.x = dx; e.scale.set(w, w * 0.62, 1); g.add(e); }
+    g.position.set(x, y, 0.004); g.rotation.z = (rnd() - 0.5) * 0.25; root.add(g);
+    pairs.push({ g, x, y, o: Math.min(0.88, Math.hypot(x / rx, y / ry) * 0.6 + rnd() * 0.3), ph: rnd() * 40 });
+  }
+  return { root, dark, pairs, rx, ry };
+}
+function animVoid(V, rise, open, t) {
+  V.dark.scale.set(Math.max(0.001, V.rx * rise), V.ry * (0.55 + 0.45 * rise), 1);
+  for (const q of V.pairs) {
+    let k = clamp((open - q.o) / 0.12, 0, 1);
+    if (Math.abs(q.x) > V.rx * rise - 0.03) k = 0;                              // only inside the opening
+    if (Math.sin(t * 2.3 + q.ph) > 0.985) k *= 0.15;                            // now and then one blinks
+    q.g.scale.y = Math.max(0.001, k); q.g.visible = k > 0.02;
+  }
+}
+function propAdd(D, model, o = {}) {
+  let v;
+  if (model === 'void') {
+    const m = voidPool.pop() || buildVoid();
+    const obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
+    obj.add(yaw); yaw.add(pitch); pitch.add(m.root); scene.add(obj);
+    v = { obj, yaw, pitch, cs: [], void: m };
+  } else if (model === 'mouth') {                                                       // the great mouth: faces the camera
+    const m = mouthPool.pop() || buildMouth();
+    const obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
+    obj.add(yaw); yaw.add(pitch); pitch.add(m.root); scene.add(obj);
+    v = { obj, yaw, pitch, cs: [], mouth: m };
+  } else if (typeof model === 'string' && model.startsWith('head:')) {
+    const kind = model.slice(5), h = (headPool[kind] || (headPool[kind] = [])).pop() || buildHead(kind);
+    const obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
+    obj.add(yaw); yaw.add(pitch); pitch.add(h.root); scene.add(obj);
+    v = { obj, yaw, pitch, cs: [], head: h };
+  } else v = beastModel({ model });
+  const p = { v, t: 0, life: o.life ?? 9, x: o.x ?? 0, y: o.y ?? 0, z: o.z ?? 0, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g || 0,
+    dir: o.dir ?? 1, scale: o.scale ?? 1, pitch: o.pitch || 0, roll: o.roll || 0, open: o.open ?? 0.2, run: o.run ?? 0, flap: o.flap ?? 1, rise: o.rise ?? 1,
+    upd: o.upd || null, tag: o.tag || null };
+  (D.props || (D.props = [])).push(p); propPlace(p);
+  return p;
+}
+function propPlace(p) {
+  const v = p.v; if (!v) return;
+  v.obj.position.set(p.x, p.y, DUEL_Z + BZ + p.z); v.obj.scale.setScalar(p.scale);
+  v.yaw.rotation.y = v.mouth || v.void ? 0 : p.dir > 0 ? Math.PI / 2 : -Math.PI / 2; v.pitch.rotation.set(p.pitch, 0, p.roll);
+  if (v.void) animVoid(v.void, p.rise, p.open, p.t);
+  if (v.head) animHead(v.head, p.open);
+  if (v.mouth) animMouth(v.mouth, p.open);
+  for (const c of v.cs) animCreature(c, { t: p.t + c.ph, open: p.open, run: p.run, flap: p.flap, rise: p.rise });
+}
+function propFree(p) {
+  const v = p.v; if (!v) return;
+  scene.remove(v.obj);
+  if (v.head) { v.pitch.remove(v.head.root); headPool[v.head.kind].push(v.head); }
+  if (v.mouth) { v.pitch.remove(v.mouth.root); mouthPool.push(v.mouth); }
+  if (v.void) { v.pitch.remove(v.void.root); voidPool.push(v.void); }
+  for (const c of v.cs) { if (c.root.parent) c.root.parent.remove(c.root); (beastPool[c.kind] || (beastPool[c.kind] = [])).push(c); }
+  p.v = null;
+}
+function propStep(D, dt, tag) {
+  for (const p of D.props) {
+    if (tag && p.tag !== tag) continue;
+    p.t += dt;
+    if (p.upd) p.upd(p, dt);
+    else { p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; }
+    if (p.t >= p.life) propFree(p); else propPlace(p);
+  }
+  D.props = D.props.filter(p => p.v);
+}
+function propsClear(D) { if (D.props) { for (const p of D.props) propFree(p); D.props.length = 0; } }
+const propsTagged = (D, tag) => (D.props || []).filter(p => p.tag === tag);
+// ease a prop toward a value over time (for the jaws that rise and close)
+const toward = (a, b, k) => a + (b - a) * Math.min(1, k);
+
+// Myriad's scene beats (SCENE.devour, SCENE.everyLiving)
+const INK = [0x141219, 0x1e1a26, 0x2c2838], CRIMSON = [0x6e0c16, 0xb0182c, 0xff3040];
+function eyesAt(x, y, z, n, spread) {
+  if (fxLevel() <= 0) return;
+  for (let i = 0; i < n; i++) fx.spawn(V3().set(x + (rnd() - 0.5) * spread * 2, Math.max(0.2, y + (rnd() - 0.3) * spread * 1.4), z + (rnd() - 0.5) * 1.6),
+    { col: rnd() < 0.7 ? 0xff3040 : 0xffb020, size: 0.05 + rnd() * 0.03, life: 0.6 + rnd() * 0.8, g: 0, v: V3().set(0, 0.1, 0) });
+}
+/* ------------------------------------------------- intros and victories -- */
+// A character's entrance (data `intro`, before the first round) and win sequences (data `wins`, one picked at
+// random when they take a round): short timed sequences played while the duel is paused, with scene props
+// tagged for that side. Characters without them use the plain victory pose.
+function showRun(D, F, dur, beats) {
+  const tag = 'show' + F.side, done = new Set(); let last = 0;
+  D.props = D.props || [];
+  return tween(dur, k => {
+    const t = k * dur, dt = Math.max(0, t - last); last = t;
+    beats.forEach(([at, f], i) => { if (t >= at && !done.has(i)) { done.add(i); f(); } });
+    propStep(D, dt, tag);
+  }).then(() => { for (const p of propsTagged(D, tag)) propFree(p); D.props = D.props.filter(p => p.v); F.u.body.visible = true; });
+}
+// a prop of a show: its own path until `at`, then drawn into a point (gx, gy) and shrunk away by `at + 0.35`
+function showProp(D, F, model, o, path, at, gx, gy) {
+  return propAdd(D, model, { ...o, life: 30, tag: 'show' + F.side, upd(p) {
+    if (at == null || p.t < at) { path(p); return; }
+    if (!p.c0) p.c0 = [p.x, p.y, p.z, p.scale];
+    const k = easeIn(Math.min(1, (p.t - at) / 0.35));
+    p.x = lerp(p.c0[0], gx, k); p.y = lerp(p.c0[1], gy, k); p.z = lerp(p.c0[2], 0, k); p.scale = lerp(p.c0[3], 0.15, k); p.run = 0;
+    if (k >= 1) p.life = 0;
+  } });
+}
+const SHOW = {
+  // Myriad's entrance: black animals cross the floor, ravens land, a great wolf comes out of the dark; they run
+  // together into one mass, which becomes him; he settles his collar
+  myriadIntro(D, F) {
+    const u = F.u, x0 = F.x, s = F.dir, G = 1.55;
+    u.body.visible = false;
+    return showRun(D, F, 2.9, [
+      [0, () => {
+        for (let i = 0; i < 3; i++) {
+          const z = -1.1 + i * 1.1, xa = x0 - s * (5.2 + i * 0.7), xb = x0 + s * (0.9 + 0.4 * i) * (i === 1 ? -1 : 1), v = 5 + i * 0.4;
+          showProp(D, F, 'hound', { x: xa, z, dir: s, run: 3, scale: 0.85 }, p => { const x = xa + s * v * p.t; const past = s * (x - xb) >= 0; p.x = past ? xb : x; p.run = past ? 0 : 3; }, G, x0, 1.0);
+        }
+        for (let i = 0; i < 4; i++) {
+          const y = 2.6 + (i % 2) * 0.6, z = -1.4 + i * 0.9, ph = i * 1.3;
+          showProp(D, F, 'crow', { x: x0 + s * 6, y, z, dir: -s, scale: 0.85 }, p => { const r = 1.3 + 0.2 * i, a = ph + p.t * 3.2 * (i & 1 ? 1 : -1); p.x = lerp(x0 + s * 6, x0 + Math.cos(a) * r, Math.min(1, p.t / 0.9)); p.y = y + Math.sin(a) * 0.3; p.z = lerp(z, Math.sin(a) * r * 0.7, Math.min(1, p.t / 0.9)); p.dir = Math.sign(-Math.sin(a)) || 1; }, G, x0, 1.2);
+        }
+        sfx.whoosh();
+      }],
+      [0.45, () => {
+        for (let i = 0; i < 3; i++) {
+          const xl = x0 + (i - 1) * 1.3 + s * 0.3, zl = -0.9 + i * 0.8;
+          showProp(D, F, 'raven', { x: xl - s * 1.5, y: 4, z: zl, dir: s, scale: 0.95 }, p => { const k = Math.min(1, p.t / 0.6); p.x = lerp(xl - s * 1.5, xl, k); p.y = lerp(4, 0.05, easeOut(k)); p.flap = k >= 1 ? 0.05 : 1; }, G - 0.45, x0, 1.2);
+        }
+      }],
+      [0.85, () => {
+        if (fxLevel() > 0) fx.dust(V3().set(x0, 0, DUEL_Z + BZ - 2.4), 14, 0x2c2838);
+        eyesAt(x0, 0.6, DUEL_Z - 2.2, 6, 0.4);
+        showProp(D, F, 'hound', { x: x0, z: -2.6, dir: s, run: 1.5, scale: 1.45 }, p => { const k = Math.min(1, p.t / 0.6); p.z = lerp(-2.6, -0.5, k); p.x = x0 - s * 0.3 * (1 - k); p.run = k < 1 ? 1.5 : 0; p.open = k >= 1 ? 0.5 : 0.2; }, G - 0.85, x0, 1.0);
+        sfx.thud();
+      }],
+      [G + 0.3, () => {
+        u.poser.set(POSE.adjust, 0.01); u.body.visible = true;
+        if (fxLevel() > 0) fx.burst(V3().set(x0, 1.1, DUEL_Z), INK, 34, 2.6, 0.09, 0.7, 0);
+        sfx.whoosh(); shake(0.08);
+      }],
+      [2.45, () => rest(u, 0.4)],
+    ]);
+  },
+  // a raven comes down onto his arm; he looks at it; it melts back into his sleeve
+  myriadRaven(D, F) {
+    const u = F.u, s = F.dir;
+    u.poser.set(POSE.perch, 0.35);
+    let raven = null;
+    return showRun(D, F, 2.1, [
+      [0.05, () => {
+        const x1 = F.x + s * 4.5, y1 = 3.4;
+        raven = propAdd(D, 'raven', { x: x1, y: y1, dir: -s, scale: 0.8, life: 30, tag: 'show' + F.side, upd(p) {
+          const h = palmOf(u, 'R'); if (!h) return;
+          const k = Math.min(1, p.t / 0.8), e = easeOut(k);
+          p.x = lerp(x1, h.x, e); p.y = lerp(y1, h.y + 0.1, e); p.z = lerp(0.6, h.z - DUEL_Z - BZ, e); p.flap = k >= 1 ? 0.05 : 1;
+          if (p.fade) { p.scale = Math.max(0.01, 0.8 * (1 - (p.t - p.fade) / 0.3)); }
+        } });
+        sfx.whoosh();
+      }],
+      [1.45, () => {
+        if (raven && raven.v) { raven.fade = raven.t; if (fxLevel() > 0) fx.burst(V3().set(raven.x, raven.y, DUEL_Z + BZ + raven.z), INK, 18, 1.4, 0.06, 0.5, 0); }
+        sfx.whoosh();
+      }],
+      [1.8, () => u.poser.set(POSE.still, 0.35)],
+    ]);
+  },
+  // wolves come out of his coat round him; he turns his back on the loser and they follow him into the dark
+  myriadWolves(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x, spots = [[-1.2, 0.7], [1.2, 0.5], [-0.8, -0.9], [0.9, -1.0]];
+    u.poser.set(POSE.coatOpen, 0.25);
+    return showRun(D, F, 2.2, [
+      [0.05, () => {
+        const c = chest(u);
+        if (fxLevel() > 0) fx.burst(c, INK, 26, 2.2, 0.08, 0.5, 0);
+        spots.forEach(([dx, dz], i) => {
+          const tx = x0 + dx, tz = dz;
+          propAdd(D, 'hound', { x: c.x, y: c.y - 0.6, z: 0.3, dir: Math.sign(dx) || s, scale: 0.3, life: 30, tag: 'show' + F.side, upd(p) {
+            const k = Math.min(1, p.t / 0.45), e = easeOut(k);
+            if (p.t < 1.05) { p.x = lerp(c.x, tx, e); p.y = Math.max(0, lerp(c.y - 0.6, 0, e)); p.z = lerp(0.3, tz, e); p.scale = lerp(0.3, 1.0, e); p.run = k < 1 ? 2 : 0; p.dir = Math.sign(tx - x0) || s; }
+            else { const w = Math.min(1, (p.t - 1.05) / 1.0); p.z = lerp(tz, -4.5, w); p.x = lerp(tx, x0 + dx * 0.4, w); p.run = 1.4; p.dir = Math.sign(x0 - tx) || s; p.scale = 1.0 - 0.6 * w; }
+          } });
+        });
+        sfx.whoosh();
+      }],
+      [0.7, () => { u.poser.set(POSE.still, 0.35); u.yawT = Math.PI - s * 0.5; }],
+    ]);
+  },
+  // his coat opens on hundreds of eyes, then closes on an ordinary man
+  myriadEyes(D, F) {
+    const u = F.u, c = chest(u);
+    u.poser.set(POSE.coatOpen, 0.3);
+    // his coat opens a little: the dark inside it, and in the dark, eyes opening by the hundred; it closes again
+    propAdd(D, 'void', { life: 30, tag: 'show' + F.side, x: c.x + F.dir * 0.05, y: c.y - 0.42, z: 0.02, rise: 0, open: 0, upd(p) {
+      const t = p.t;
+      p.rise = t < 0.35 ? easeOut(t / 0.35) : t < 1.45 ? 1 : Math.max(0, 1 - (t - 1.45) / 0.25);
+      p.open = clamp((t - 0.3) / 0.85, 0, 1);
+      if (t > 1.75) p.life = 0;
+    } });
+    return showRun(D, F, 2.0, [[0.1, () => sfx.magic()], [1.45, () => u.poser.set(POSE.still, 0.35)]]);
+  },
+};
+async function playIntros(D) {
+  await Promise.all(['A', 'B'].map(sd => { const F = D.f[sd], n = F.u.d.intro; return n && SHOW[n] ? SHOW[n](D, F) : null; }));
+}
+const PFX = {
+  clutch(D, F, O) { const at = chest(O.u); fx.burst(at, INK.concat(CRIMSON.slice(0, 1)), 18, 2.2, 0.07, 0.5, 0); sfx.grip(); },
+  dark(D, F, O) { fx.burst(chest(F.u), INK, 40, 3.2, 0.1, 0.9, 0); eyesAt(F.x, 1.3, DUEL_Z, 16, 0.9); sfx.art(); shake(0.15); },
+  // his body comes apart: birds burst out of where he stood and wheel round them
+  scatter(D, F, O) {
+    const c = chest(F.u);
+    fx.burst(c, INK, 46, 3.6, 0.1, 0.8, 0); sfx.whoosh(); sfx.boom();
+    for (let i = 0; i < 9; i++) {
+      const a0 = i / 9 * TAU, r = 1.1 + (i % 3) * 0.35, h = 1.2 + (i % 4) * 0.45, sp = (i & 1 ? 1 : -1) * (2.4 + (i % 3) * 0.4);
+      propAdd(D, i % 3 ? 'crow' : 'raven', { life: 1.6, scale: 0.9, tag: 'flock', upd(p, dt) {
+        const k = Math.min(1, p.t / 0.35), a = a0 + p.t * sp;
+        p.x = lerp(c.x, O.x + Math.cos(a) * r, k); p.y = lerp(c.y, h + Math.sin(p.t * 3 + i) * 0.2, k); p.z = Math.sin(a) * r * 0.8;
+        p.dir = Math.sign(-Math.sin(a) * sp) || 1;
+      } });
+    }
+  },
+  eyes(D, F, O) { eyesAt(O.x, 1.2, DUEL_Z, 30, 1.6); sfx.magic(); },
+  // wolves and a stag close in from both sides
+  closeIn(D, F, O) {
+    for (const [kind, side, z, s] of [['hound', -1, -0.7, 1.05], ['hound', 1, 0.6, 1.0], ['stag', 1, -0.9, 1.0], ['hound', -1, 0.9, 0.95]]) {
+      const x0 = O.x + side * 3.2, x1 = O.x + side * 0.75;
+      propAdd(D, kind, { x: x0, z, dir: -side, scale: s, run: 2.6, life: 1.15, tag: 'pack', upd(p) { const k = Math.min(1, p.t / 0.32); p.x = lerp(x0, x1, easeOut(k)); p.run = k < 1 ? 2.6 : 0; p.open = k < 1 ? 0.3 : 0.9; } });
+    }
+    sfx.whoosh();
+  },
+  // a great mouth comes up out of the floor under them, open
+  jaws(D, F, O) {
+    for (const p of propsTagged(D, 'pack')) p.life = Math.min(p.life, p.t + 0.25);
+    const y1 = O.y + 1.0;
+    propAdd(D, 'mouth', { x: O.x, y: y1 - 2.2, z: 0.45, scale: 0.4, open: 1, life: 1.2, tag: 'jaws', upd(p, dt) { p.y = toward(p.y, y1, dt * 10); p.scale = toward(p.scale, 1, dt * 10); } });
+    fx.dust(V3().set(O.x, 0, DUEL_Z), 24, 0x2c2838); fx.burst(V3().set(O.x, 0.3, DUEL_Z), INK.concat(CRIMSON), 30, 4, 0.1, 0.7, 9);
+    sfx.boom(); shake(0.35);
+  },
+  // the jaws close
+  bite(D, F, O) {
+    for (const p of propsTagged(D, 'jaws')) p.upd = ((u0) => (q, dt) => { if (u0) u0(q, dt); q.open = toward(q.open, 0, dt * 18); })(p.upd);
+    fx.burst(chest(O.u), CRIMSON.concat(INK), 26, 3.4, 0.08, 0.6, 0); sfx.hit(true); sfx.boom(); shake(0.5);
+  },
+  // and spit them out across the stage
+  spit(D, F, O) {
+    for (const p of propsTagged(D, 'jaws')) p.upd = (q, dt) => { q.open = toward(q.open, 1, dt * 20); q.scale = toward(q.scale, 0.2, dt * 5); };
+    for (const p of propsTagged(D, 'flock')) p.life = Math.min(p.life, p.t + 0.2);
+    fx.burst(chest(O.u), INK.concat(CRIMSON), 36, 5, 0.1, 0.8, 0); sfx.boom(); shake(0.45);
+  },
+  reform(D, F, O) { fx.burst(chest(F.u), INK, 28, 2.4, 0.08, 0.6, 0); eyesAt(F.x, 1.4, DUEL_Z, 8, 0.5); sfx.whoosh(); },
+  // the ultimate: a stampede across the floor, the sky full of birds, serpents up from the dark, jaws on every side
+  stampede(D, F, O) {
+    for (let i = 0; i < 7; i++) {
+      const kind = i % 3 === 1 ? 'stag' : 'hound', z = -1.6 + (i % 4) * 1.05, x0 = O.x - F.dir * (6 + i * 0.9), v = F.dir * (13 + (i % 3) * 1.5);
+      propAdd(D, kind, { x: x0, z, dir: F.dir, scale: 1 + (i % 2) * 0.15, run: 3, vx: v, life: 1.3, tag: 'herd' });
+    }
+    fx.dust(V3().set(O.x - F.dir * 2, 0, DUEL_Z), 30, 0x2c2838); sfx.boom(); shake(0.4);
+  },
+  ravens(D, F, O) {
+    for (let i = 0; i < 12; i++) {
+      const y = 2.4 + (i % 4) * 0.55, z = -1.8 + (i % 5) * 0.9, s0 = (i & 1 ? 1 : -1), x0 = O.x - s0 * (4 + (i % 3)), ph = i * 0.7;
+      propAdd(D, i % 4 ? 'crow' : 'raven', { x: x0, y, z, dir: s0, scale: 0.9 + (i % 3) * 0.12, life: 1.9, tag: 'sky', upd(p) { p.x = x0 + s0 * p.t * (5 + (i % 3)); p.y = y + Math.sin(p.t * 4 + ph) * 0.35; } });
+    }
+    sfx.whoosh();
+  },
+  serpents(D, F, O) {
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * TAU + 0.4, x = O.x + Math.cos(a) * 1.3, z = Math.sin(a) * 1.3;
+      propAdd(D, 'serpent', { x, z, dir: Math.sign(O.x - x) || 1, rise: 0, scale: 1.3, open: 0.8, life: 1.6, tag: 'snakes', pitch: -0.5, upd(p, dt) { p.rise = toward(p.rise, 1, dt * 6); } });
+    }
+    fx.dust(V3().set(O.x, 0, DUEL_Z), 20, 0x2c2838); sfx.magic();
+  },
+  surround(D, F, O) {
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * TAU + Math.PI / 4, x = O.x + Math.cos(a) * 1.5, z = Math.sin(a) * 1.2, y = 0.6 + (i % 2) * 1.0;
+      propAdd(D, 'head:maw', { x, y, z, dir: Math.sign(O.x - x) || 1, scale: 2.6, open: 1, life: 0.65, tag: 'ring', pitch: (i % 2 ? 0.25 : -0.2), upd(p, dt) { p.open = p.t > 0.4 ? toward(p.open, 0, dt * 16) : 1; } });
+    }
+    eyesAt(O.x, 1.4, DUEL_Z, 24, 1.8); sfx.boom(); shake(0.3);
+  },
+  // they rise into one towering beast over them, its mouth open
+  colossus(D, F, O) {
+    for (const t of ['herd', 'sky', 'snakes', 'flock', 'ring']) for (const p of propsTagged(D, t)) p.life = Math.min(p.life, p.t + 0.3);
+    const x = O.x + F.dir * 1.6;
+    propAdd(D, [['stag', 0, 0, 0, 3.2], ['hound', 1.2, 0.2, 0.9, 2.5], ['hound', -1.2, 0.2, -0.6, 2.4], ['serpent', 0.8, 0, 1.6, 2.6], ['raven', -0.6, 3.6, 0.4, 2.2], ['crow', 1.0, 4.4, -0.5, 1.9], ['raven', -1.4, 4.8, 0.8, 1.8]],
+      { x, z: -1.4, dir: -F.dir, open: 0.8, life: 1.3, tag: 'giant', scale: 0.2, upd(p, dt) { p.scale = toward(p.scale, 1, dt * 5); } });
+    propAdd(D, 'mouth', { x: O.x, y: 5.5, z: 0.5, scale: 1.7, open: 1, life: 1.3, tag: 'jaws', upd(p, dt) { p.y = toward(p.y, O.y + 1.6, dt * 5); } });
+    fx.burst(V3().set(x, 2.5, DUEL_Z - 1), INK, 50, 5, 0.12, 1.0, 0); eyesAt(x, 3.2, DUEL_Z - 1, 40, 2.4); sfx.boom(); shake(0.6);
+  },
+  face(D, F, O) { fx.burst(chest(F.u), INK, 16, 1.6, 0.06, 0.5, 0); },
+  // the whole mass falls in on them in a burst of crimson and black
+  collapse(D, F, O) {
+    for (const p of D.props) p.life = Math.min(p.life, p.t + 0.12);
+    const at = V3().set(O.x, 1.0, DUEL_Z);
+    fx.burst(at, CRIMSON.concat(INK), 70, 7, 0.14, 1.1, 0); fx.ring(at, 0xff3040, 4.5, 0.6); fx.ring(at, 0x141219, 3.0, 0.5);
+    fx.rise(V3().set(O.x, 0, DUEL_Z), INK, 30, 3, 1.4); sfx.boom(); sfx.thud(); shake(0.8);
+  },
+};
+
+// Open Collection (an install): the time runs only out of cinematics; a dark aura with eyes in it; when it ends,
+// the stocks are clamped to what he may hold
+const INST = { summonRc: 0.7, commandSt: 0.5, normDmg: 1.1 };       // proposed, untuned (docs/characters/myriad.md)
+function instTick(D, F, dts) {
+  F.inst -= dts;
+  if (fxLevel() > 0 && F.u.alive && rnd() < dts * 14) {
+    const w = worldOf(F.u);
+    fx.spawn(V3().set(w.x + (rnd() - 0.5) * 0.9, 0.3 + rnd() * 1.8, w.z + (rnd() - 0.5) * 0.6), { col: rnd() < 0.75 ? INK[(rnd() * 3) | 0] : 0xb0182c, size: 0.06 + rnd() * 0.05, life: 0.6, g: -1.2 });
+    if (rnd() < 0.25) eyesAt(w.x, 1.3, w.z, 1, 0.4);
+  }
+  if (F.inst <= 0) {
+    F.inst = 0; const R = F.u.d.resource; if (R) F.res = Math.min(F.res, R.max);
+    floater(F.u, 'Collection closed', 'miss', 0.2);
+  }
+}
+// a super that takes back what is out (Throne of the Beasts, Every Living Thing): each streaks home
+function beastsAbsorb(D, F) {
+  for (const e of D.ents) if (e.F === F && beastLive(e)) {
+    if (fxLevel() > 0 && e.vis && !e.under) fx.burst(V3().set(e.x, e.y + 0.4, DUEL_Z + BZ), INK, 10, 1.8, 0.06, 0.4, 0);
+    beastGo(e, 'absorbed');
+  }
+}
+function applyBuff(F, m) {
+  const u = F.u;
+  if (m.heal) { heal(u, u.max * m.heal); sfx.heal(); }
+  if (m.armor) { F.armor = m.armor; F.armorT = m.dur || 6; floater(u, 'Armour', 'shield'); }
+  if (m.pow) { F.powT = m.dur || 6; if (u.buf) u.buf.pow = m.pow; floater(u, 'Power up', 'state st-launch'); }
+  if (m.guardFill) F.gg = 100;
+  if (m.inst) {
+    const R = u.d.resource;
+    F.inst = F.instMax = m.inst / 60; if (R) { F.res = R.max; F.resT = 0; F.resP = 0; }
+    sfx.art();
+    if (fxLevel() > 0) { fx.burst(chest(u), [0x141219, 0x6e0c16, 0xff3040, 0x2c2838], 40, 4, 0.08, 0.7, 0); fx.ring(worldOf(u), 0x8a1c2c, 2.4, 0.5); }
+  }
+  fx.ring(worldOf(u), parseInt(u.d.hue.slice(1), 16), 1.4, 0.5); fx.rise(worldOf(u), [parseInt(u.d.hue.slice(1), 16), 0xffffff], 14, 2);
+}
+// a command grab: it goes through a guard, picks them up off the floor, and the throw plays as a short scene
+function tryGrab(D, F, O, m) {
+  const dx = (O.x - F.x) * F.dir;
+  const c0 = D.combo[F.side];
+  const ok = dx >= -0.2 && dx <= m.reach && O.y < 0.15 && O.inv <= 0 && O.u.alive && !['getup', 'roll', 'tumble'].includes(O.mode)
+    && (O.mode !== 'down' || ((!c0 || (c0.otg || 0) < 3) && O.mt < O.dur - 0.08));
+  if (!ok) { sfx.whoosh(); return; }
+  m.hit = true; m.hitT = m.t; D.quiet = 0;
+  if (D.ents.length) beastsShaken(D, O);
+  const c = comboFor(D, F.side, O);
+  if (O.mode === 'down') { c.otg = (c.otg || 0) + 1; floater(O.u, 'OTG grab', 'state st-down', 0.2); }
+  c.chain.push({ who: nameOf(F.u), name: m.name, to: m.state }); comboUI(c);
+  O.mv = null; O.ctr = 0;
+  runSeq(D, async () => {
+    const a = F.u, t = O.u;
+    t.body.position.set(0, 0, 0); t.body.rotation.set(0, 0, 0); t.g.position.y = 0;
+    t.poser.set(POSE.hurt, 0.06, true); a.poser.set(POSE.scoop, 0.06, true); setFace(a, 'stern', 'shout');
+    floater(t, 'Grabbed!', 'miss', 0.3); sfx.hit(false); await wait(0.16);
+    a.poser.set(POSE.raise, 0.12); t.poser.set(POSE.air, 0.12);
+    await moveG(t, V3().set(clamp(F.x - F.dir * 0.85, -STAGE_X, STAGE_X), 0, DUEL_Z), 0.26, 1.9, false);
+    a.poser.set(POSE.chop, 0.06, true);
+    blow(a, t, m.dmg, c, 'special', { heavy: true, noArc: true, n: 20 }); gain(F.side, 3);
+    fx.dust(worldOf(t), 18); shake(0.3);
+    if (t.alive && m.state) await putState(t, m.state, a, c);
+  });
+}
+// a parry stance caught something: the attack is cancelled and the answer lands
+function counterHit(D, C, A, m) {
+  const cm = C.mv; C.ctr = 0;
+  floater(C.u, 'Counter!', 'state st-launch', 0.45); sfx.wall(); hitstop = Math.max(hitstop, 0.16);
+  fx.ring(chest(C.u), 0xfff3c8, 1.4, 0.35); fx.burst(chest(C.u), [0xfff3c8, 0xffffff], 16, 3);
+  if (cm.heal) heal(C.u, C.u.max * cm.heal);
+  cm.phase = 'rc'; cm.t = cm.st + cm.ac; cm.hit = true;
+  const ranged = m.type === 'shot' || m.type === 'drop' || m.type === 'quake';
+  if (ranged && Math.abs(A.x - C.x) > C.kit.reach + 0.8 && !cm.tele) return;     // a shot is just stopped
+  if (!ranged) { A.mv = null; resetString(A); if (!airborne(A)) setMode(A, 'stun', 0.3); }
+  if (cm.tele) { vanish(C, clamp(A.x - A.dir * 0.9, -STAGE_X, STAGE_X) - C.x); }
+  C.dir = Math.sign(A.x - C.x) || C.dir;
+  C.u.poser.set(P_(cm.pose) || C.u.stance, 0.05, true);
+  if (cm.v2) { landHit(D, C, A, { ...cm, phase: 'ac', ox: C.x }, C.u, false); return; }
+  landHit(D, C, A, { dmg: cm.dmg, state: cm.state, name: cm.name, special: true, heavy: true, stun: 0.5, push: 0.35, kind: 'special', arcCol: cm.arc });
+}
+
+/* ---------------------------------------------------------------- assists -- */
+// One assist each, with no health bar. Called in, they drop onto the stage from behind you (or behind the
+// rival), do their move and leave. Called mid-combo while the rival is in the state their chase answers,
+// they chase it instead, as a short scene. While they stand on the stage they can be hit: knocked off,
+// they come back late and the hitter gains Spirit.
+function chaseOf(D, side, u, st) {
+  if (!st) return null;
+  const cap = u.d.chases || 1;
+  if ((D.count[side][u.key] || 0) >= cap) return null;
+  for (const [i, ch] of u.d.chase.entries()) if (ch.on === st && !D.used[side][u.key + '#' + i]) return { ch, i };
+  return null;
+}
+function chaseReady(D, side) {
+  const st = stateOf(D.f[foe(side)]); if (!st || !D.combo[side]) return null;
+  for (const s of D.slots[side]) if (s.cd <= 0 && !s.u.busy && !D.acts.some(a => a.s === s)) { const ch = chaseOf(D, side, s.u, st); if (ch) return { s, ch, st }; }
+  return null;
+}
+function callAssist(D, side) {
+  const S = D.slots[side], F = D.f[side];
+  if (D.paused || D.ending) return false;
+  const s = S && S[0];
+  if (!s || s.cd > 0 || s.u.busy || D.acts.some(a => a.s === s)) { if (isHuman(F)) floater(F.u, s ? 'Assist not ready' : 'No assist', 'miss'); return false; }
+  const st = stateOf(D.f[foe(side)]);
+  if (st && D.combo[side]) { const ch = chaseOf(D, side, s.u, st); if (ch) { startChase(D, side, s, ch, st); return true; } }
+  startAssist(D, side, s);
+  return true;
+}
+function assistCd(s, t) { s.cd = s.max = t; }
+function startChase(D, side, s, pick, st) {
+  const F = D.f[side], O = D.f[foe(side)], u = s.u, t = O.u, ch = pick.ch;
+  assistCd(s, AST.cd);
+  D.used[side][u.key + '#' + pick.i] = 1; D.count[side][u.key] = (D.count[side][u.key] || 0) + 1;
+  const c = comboFor(D, side, O);
+  c.chain.push({ who: nameOf(u), name: ch.name, to: ch.to }); comboUI(c);
+  gain(side, 4);
+  runSeq(D, async () => {
+    toScene(O, st);
+    // they drop in just behind you, then go after the rival
+    const fwd = Math.sign(O.x - F.x) || F.dir, x = clamp(F.x - fwd * 1.1, -STAGE_X, STAGE_X);
+    u.moveId++; u.busy = true; u.state = null; u.g.visible = true; u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0);
+    u.g.position.set(x, 2.6, DUEL_Z - 0.25); u.yawT = fwd > 0 ? Math.PI / 2 : -Math.PI / 2; u.g.rotation.y = u.yawT;
+    u.poser.set(POSE.leap, 0.05); sfx.whoosh();
+    cam.extra = [u];
+    await moveG(u, V3().set(x, 0, DUEL_Z - 0.25), 0.16, 0, false); fx.dust(worldOf(u), 6);
+    floater(u, 'Chase!', 'state st-' + st, 0.3);
+    await MOVES[ch.move](u, [t], { ...ch, mult: ch.mult * AST.mul }, c, t);
+    goHome(u);
+    if (t.alive) await putState(t, ch.to, u, c);
+    cam.extra = [];
+  });
+}
+function startAssist(D, side, s) {
+  const F = D.f[side], O = D.f[foe(side)], u = s.u, a = u.d.assist;
+  assistCd(s, a.type === 'heal' ? AST.heal : AST.cd);
+  const fwd = Math.sign(O.x - F.x) || F.dir;
+  let x = a.type === 'rise' ? F.x + fwd * 0.9 : a.type === 'behind' ? O.x + fwd * 0.9 : F.x - fwd * 0.9;
+  x = clamp(x, -STAGE_X, STAGE_X);
+  const dir = a.type === 'behind' ? (Math.sign(O.x - x) || -fwd) : fwd;
+  const m = { ...a, kind: 'assist', from: u, dmg: (a.dmg || 0) * AST.mul, stun: 0.55, push: 0.3, heavy: true, special: true, low: a.type === 'behind',
+    st: 0.14, ac: a.type === 'rush' ? 0.22 : a.type === 'rise' ? 0.18 : 0.12, rc: 0.28, reach: a.reach || 1.2 };
+  // in from off the top of the screen: behind you, or behind the rival for a cross-up
+  const from = a.type === 'behind' ? V3().set(x + fwd * 2.2, 4.4, DUEL_Z) : V3().set(F.x - fwd * 2.8, 4.4, DUEL_Z);
+  const A = { u, s, side, m, x, y: 0, dir, t: 0, phase: 'in', hit: false, from };
+  D.acts.push(A);
+  u.moveId++; u.busy = true; u.run = false; u.state = null; u.g.visible = true; u.g.position.copy(from);
+  u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0); u.flash = 0;
+  u.poser.set(POSE.leap, 0.1); u.yawT = dir > 0 ? Math.PI / 2 - 0.2 : -Math.PI / 2 + 0.2; u.g.rotation.y = u.yawT;
+  floatAt(V3().set(x, 2.3, DUEL_Z), a.name, 'state st-lift'); sfx.whoosh();
+}
+function assistStep(D, dt) {
+  for (const s of ['A', 'B']) for (const sl of D.slots[s]) sl.cd = Math.max(0, sl.cd - dt);
+  for (const A of D.acts.slice()) {
+    const u = A.u, F = D.f[A.side], O = D.f[foe(A.side)], m = A.m; A.t += dt;
+    if (A.phase === 'in') {
+      const k = Math.min(1, A.t / 0.24);
+      u.g.position.lerpVectors(A.from, V3().set(A.x, 0, DUEL_Z), k); u.g.position.y += 1.1 * 4 * k * (1 - k);
+      if (k >= 1) { A.phase = 'st'; A.t = 0; fx.dust(V3().set(A.x, 0, DUEL_Z), 6); u.poser.set(P_(m.wind) || u.stance, 0.06); u.yawT = A.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
+      continue;
+    }
+    if (A.phase === 'st') { if (A.t >= m.st) { A.phase = 'ac'; A.t = 0; assistAct(D, A, F, O); } continue; }
+    if (A.phase === 'ac') {
+      if (m.type === 'rush') { A.x = clamp(A.x + A.dir * (m.lunge || 2) / m.ac * dt, -STAGE_X, STAGE_X); u.g.position.x = A.x; }
+      if (m.type === 'rise') { A.y = Math.min(1.7, A.y + 9 * dt); u.g.position.y = A.y; }
+      if (A.melee && !A.hit) assistHit(D, A, F, O);
+      if (A.t >= m.ac) { A.phase = 'rc'; A.t = 0; }
+      continue;
+    }
+    if (A.y > 0) { A.y = Math.max(0, A.y - 7 * dt); u.g.position.y = A.y; }
+    if (A.t >= m.rc) { D.acts.splice(D.acts.indexOf(A), 1); goHome(u); }
+  }
+}
+function assistAct(D, A, F, O) {
+  const u = A.u, m = A.m;
+  u.poser.set(P_(m.pose) || u.stance, 0.05, true); setFace(u, 'stern', 'shout');
+  // an assist's shots and drops are marked as the assist's (asst): they don't hold back the point fighter's own
+  if (m.type === 'shot') { fireOne(D, F, { ...m, ox: A.x, oy: 0, odir: A.dir, asst: true }); if (m.n > 1) for (let i = 1; i < m.n; i++) later(i * (m.gap || 0.1), () => { if (battle && battle.duel === D && D.live && !D.paused && D.acts.includes(A)) fireOne(D, F, { ...m, ox: A.x, oy: 0, odir: A.dir, asst: true }); }); }
+  else if (m.type === 'drop') { dropAt(D, F, O, { ...m, asst: true }); u.poser.set(POSE.castHigh, 0.08); }
+  else if (m.type === 'heal') { heal(F.u, F.u.max * m.heal); F.u.burn = null; sfx.heal(); fx.ring(worldOf(F.u), 0xffe08a, 1.3, 0.5); }
+  else { A.melee = true; sfx.slash(); }
+  if (m.shield) { F.u.shield += Math.round(F.u.max * m.shield); floater(F.u, 'Shield', 'shield'); }
+}
+function assistHit(D, A, F, O) {
+  const m = A.m, r = m.reach || 1.2;
+  const a = A.dir > 0 ? A.x - 0.2 : A.x - r, b = A.dir > 0 ? A.x + r : A.x + 0.2;
+  if (O.x + 0.38 < a || O.x - 0.38 > b) return;
+  if (O.y > A.y + (m.type === 'rise' ? 2.6 : 1.9) || O.y + hurtTop(O) < A.y + 0.1) return;
+  const res = resolve(D, F, O, { ...m, ox: A.x }, A.u);
+  if (res !== 'miss') A.hit = true;
+}
+// a rival's assist standing in a hitbox [a, b] x [y0, y1] is struck
+function hitAssists(D, side, a, b, y0, y1) {
+  let n = 0;
+  for (const A of D.acts.slice()) {
+    if (A.side === side || A.phase === 'in' || A.struck) continue;
+    if (A.x + 0.38 < a || A.x - 0.38 > b || A.y > y1 || A.y + 1.9 < y0) continue;
+    assistStruck(D, A, side); n++;
+  }
+  return n;
+}
+function assistStruck(D, A, by) {
+  if (A.struck || D.ending) return;
+  A.struck = true;
+  const i = D.acts.indexOf(A); if (i >= 0) D.acts.splice(i, 1);
+  const u = A.u;
+  assistCd(A.s, AST.cd + AST.punish);
+  gain(by, 6);
+  floater(u, 'Assist hit!', 'state st-reel', 0.3); sfx.hit(true); hitstop = Math.max(hitstop, 0.08); shake(0.12);
+  fx.burst(chest(u), [0xffffff, 0xffd0a0], 14, 3.4);
+  u.flash = 1; setFace(u, 'squeeze', 'open'); u.poser.set(POSE.hurt, 0.05, true);
+  // knocked spinning off the stage
+  const id = ++u.moveId, p = u.g.position.clone(), away = Math.sign(p.x - D.f[by].x) || -D.f[by].dir;
+  const to = V3().set(p.x + away * 5, 0, DUEL_Z - 0.4);
+  u.busy = true;
+  tween(0.6, k => { if (u.moveId !== id) return; u.g.position.lerpVectors(p, to, k); u.g.position.y = p.y + 3.2 * 4 * k * (1 - k) * 0.7 + (k > 0.5 ? (k - 0.5) * 4 : 0); u.body.rotation.x = -k * 5; })
+    .then(() => { if (u.moveId === id) { u.g.visible = false; u.busy = false; u.body.rotation.set(0, 0, 0); setFace(u, 'open', 'flat'); } });
+}
+// an assist's exit: a leap up and off the top of the screen, back the way they came
+function assistLeave(u) {
+  const id = ++u.moveId, p = u.g.position.clone(), back = u.side === 'B' ? 1 : -1;
+  const to = V3().set(p.x + back * 2.6, 5, p.z);
+  u.busy = true; u.run = false; u.state = null; u.poser.set(POSE.leap, 0.12);
+  u.yawT = back > 0 ? Math.PI / 2 : -Math.PI / 2;
+  return tween(0.36, k => { if (u.moveId !== id) return; u.g.position.lerpVectors(p, to, k); u.g.position.y = p.y + (to.y - p.y) * k * k + 1.2 * 4 * k * (1 - k); })
+    .then(() => { if (u.moveId === id) { u.g.visible = false; u.busy = false; u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0); setFace(u, 'open', 'flat'); } });
+}
+
+/* ------------------------------------------------------------------ AI -- */
+// The AI plays a character from its move data. It holds directions as a person does (back to guard, down
+// for lows, D with back for Faultless Defense) and asks for moves by name (they wait in the same queue a
+// press does, and the same rules decide whether they come out). Each move's role comes from its ai tags,
+// or is worked out from what it does. Its tactic sets how often it guards, evades, punishes and presses in.
+function aiKit(C) {
+  if (C.ai) return C.ai;
+  const K = { poke: [], antiair: [], launcher: [], ender: [], reversal: [], zoning: [], mixup: [], approach: [], air: [], airEnd: [], super: [], otg: [], all: [], buff: [], command: [], recall: [] };
+  for (const m of C.list) {
+    if (m.type === 'buff' && m.ai && m.ai.includes('buff')) { K.buff.push(m); continue; }
+    if (m.need) { K[m.need === 'command' ? 'command' : 'recall'].push(m); continue; }
+    if (m.only || m.kind === 'shield' || ['buff', 'counter', 'trap', 'reflect', 'brake'].includes(m.type)) continue;
+    const oh = m.onHit || {}, tags = new Set(m.ai || []);
+    if (!m.ai) {
+      if (m.type === 'shot') tags.add('zoning');
+      if (m.invW && m.invW.strike && m.invW.strike[0] <= 1) tags.add('reversal');
+      if (m.invW && m.invW.air) tags.add('antiair');
+      if (oh.launch && oh.launch[1] >= 7 && m.cancel.jc) tags.add('launcher');
+      if (oh.kd || oh.wb || oh.gb || oh.crumple || (oh.launch && !m.cancel.jc)) tags.add('ender');
+      if (m.kind === 'throw' || m.type === 'grab' || m.oh || m.low) tags.add('mixup');
+      if (['normal', 'command'].includes(m.kind) && !m.oh && m.stF <= 12) tags.add('poke');
+    }
+    if (m.air) (tags.has('ender') ? K.airEnd : K.air).push(m);
+    else { for (const t of tags) if (K[t]) K[t].push(m); K.all.push(m); }
+    if (m.kind === 'super' && !m.air) K.super.push(m);
+    if (isOtg(m) && !m.air) K.otg.push(m);
+  }
+  return (C.ai = K);
+}
+// can it be done now, by the rules a press would meet
+function aiFits(D, F, O, m, ctx) {
+  const air = airborne(F), near = isNear(F, O);
+  const c = m.cmds.find(c => !!c.air === air && (!c.prox || (c.prox === 'c') === near)) || m.cmds.find(c => !!c.air === air);
+  return !!c && canDo(D, F, O, m, c, ctx, null);
+}
+// would it reach them from here (extra: metres a kara cancel adds)
+function inReach(F, O, m, extra = 0) {
+  const dist = Math.abs(O.x - F.x) - extra, wide = ((O.hw || HW) - HW);
+  if (m.airOnly && !airborne(O)) return false;
+  if (m.quake) return !airborne(O) && O.mode !== 'down' && dist < (m.quake.speed || 14) * (m.quake.life || 1.2) + (m.reach || 1.2);
+  if (m.type === 'shot') return dist > 1.2 && dist < (m.speed || 15) * (m.life || 1.6) + 0.5;
+  if (m.type === 'drop') return true;
+  if (m.type === 'reflect') return false;                                     // only against a shot (think)
+  if (m.type === 'buff' || m.need) return true;                              // an install; a creature command (the caller checks the creatures)
+  if (m.type === 'summon') {
+    // a creature: where it goes decides where it's worth sending (under them, a set distance out, or across)
+    const d = F.C.beasts && F.C.beasts[m.beast]; if (!d) return false;
+    if (d.path === 'burrow' || (d.path === 'pit' && d.place != null)) return !airborne(O) && Math.abs(dist - (d.place ?? 1.3)) < 0.9;
+    if (d.path === 'pit') return !airborne(O) && dist > 1.4;
+    if (d.path === 'hound') return dist > 1.6;
+    if (m.air) return dist > 1.2 && dist < 6;
+    return dist > 1.4;
+  }
+  if (m.kind === 'throw' || m.type === 'grab') {
+    const r = (m.type === 'grab' ? m.reach || UNI.throwRange : m.range || UNI.throwRange) + wide + ((F.hw || HW) - HW);
+    if (m.grabAir) return airborne(O) && dist <= r + 0.4 && O.y - F.y < (m.rise ? 4 : 2.2) && (!HURT.includes(O.mode) || (m.comboGrab && O.mode === 'tumble'));
+    return dist <= r + 0.1 && !!m.airThrow === airborne(O) && !HURT.includes(O.mode) && O.mode !== 'down';
+  }
+  if (m.leap) {
+    const d = m.leap.vx * 2 * m.leap.vy / (F.mvk.grav || 24);
+    return d > 0 ? Math.abs(dist - d) < 0.9 && !airborne(O) : dist < 1.8;
+  }
+  if (dist > (m.reach || 1.15) + 0.3 + wide + (m.lunge || 0) * 0.85 + (m.rise ? 0.3 : 0)) return false;
+  const dy = O.y - F.y;
+  return dy <= (m.yHi ?? 1.85) + 0.1 && dy + hurtTop(O) >= (m.yLo ?? 0.15) - 0.1;
+}
+function aiPick(D, F, O, list, ctx, pred) {
+  const ok = list.filter(m => inReach(F, O, m) && (!pred || pred(m)) && aiFits(D, F, O, m, ctx));
+  return ok.length ? ok[Math.floor(rnd() * ok.length)] : null;
+}
+// ask for a move (only in the context it was chosen for); a new ask replaces an old one
+function aiDo(F, id, ctx, kara) { F.pend = F.pend.filter(p => p.kind !== 'do'); addPend(F, { kind: 'do', id, t: clock, ctx, kara: !!kara }); }
+function aiStep(D, F, O, dts) {
+  const A = F.ai, fwd = Math.sign(O.x - F.x) || F.dir;
+  A.t -= dts; A.walk -= dts; A.blockT -= dts; A.downT -= dts; A.fdT -= dts;
+  // guarding holds away from them (whichever side that is now), low or high
+  if (A.blockT > 0) { F.hold.x = -fwd; F.hold.down = !!A.low; }
+  else { if (A.walk <= 0) F.hold.x = 0; if (A.downT <= 0) F.hold.down = false; }
+  if (A.fdT > 0 && A.blockT > 0) { if (!held(F, 'D')) F.hold.btn.D = clock; } else delete F.hold.btn.D;
+  F.hold.up = false;
+  if (A.t > 0 || D.paused) return;
+  const fast = F.mode === 'atk' && F.mv && (F.mv.hit || F.mv.blk);
+  A.t = fast ? 0.025 + rnd() * 0.03 : F.lv.react[0] + rnd() * F.lv.react[1];
+  think(D, F, O);
+}
+function aiWalk(F, dx, t) { F.hold.x = dx; F.ai.walk = t; F.ai.blockT = 0; }
+function aiBlock(F, t, low) { F.ai.blockT = t; F.ai.low = !!low; F.ai.walk = 0; }
+function aiFD(F, t) { F.ai.fdT = t; }
+function aiJump(F, dx, sup) { F.hold.x = dx; F.ai.walk = 0.45; F.ai.blockT = 0; addPend(F, { kind: 'jump', t: clock, sup }); }
+function aiDash(F, dx) { addPend(F, { kind: 'dash', t: clock, dx }); }
+function think(D, F, O) {
+  const P = F.P, dist = Math.abs(O.x - F.x), fwd = Math.sign(O.x - F.x) || F.dir, K = aiKit(F.C), air = airborne(F);
+  const om = O.mode === 'atk' && O.mv ? O.mv : null, ten = battle.tension[F.side], C = F.C.moves;
+  if (F.mode === 'thrown') { if (F.techT > 0 && rnd() < P.tech * 0.8) addPend(F, { kind: 'do', id: '#tech', t: clock }); return; }
+  if (HURT.includes(F.mode)) {
+    const oc = D.combo[O.side];
+    if (battle.burst[F.side] >= 100 && oc && oc.n >= 4 && rnd() < 0.22) return aiDo(F, '#burst');
+    if (F.mode === 'tumble' && F.untech <= 0 && rnd() < P.tech * 0.6) return addPend(F, { kind: 'tech', t: clock });
+    if (F.mode === 'down' && F.kd === 'soft' && F.mt < 0.16 && rnd() < P.tech) { aiWalk(F, rnd() < 0.5 ? -fwd : 0, 0.3); return addPend(F, { kind: 'tech', t: clock }); }
+    return;
+  }
+  // a chase: the assist answers the state they're in
+  if (chaseReady(D, F.side) && rnd() < 0.42) return addPend(F, { kind: 'assist', t: clock });
+  if (F.mode === 'atk') return aiCombo(D, F, O, dist, fwd, K);
+  if (F.mode === 'guard' && F.bs > 0) {
+    // blockstun: keep guarding; Faultless Defense to push them out, a Shield or a Yellow Roman Cancel to escape
+    aiBlock(F, 0.2, om ? !!om.low : F.ai.low);
+    if (ten >= 40 && rnd() < 0.3) aiFD(F, 0.35);
+    if (ten >= TENSION.rc && rnd() < 0.025 * F.lv.def) return aiDo(F, '#rc');
+    if (C.shield && ten >= TENSION.shieldBs && rnd() < 0.04 * F.lv.def) return aiDo(F, 'shield', 'guard');
+    return;
+  }
+  if (!['idle', 'walk', 'crouch', 'guard', 'air', 'dash'].includes(F.mode)) return;
+  // a Shield that caught something: the counter
+  if (F.shOk > 0 && C.shieldCounter && rnd() < P.punish) return aiDo(F, 'shieldCounter');
+  // something coming: guard it, Shield it, beat it with an invincible move, or get away
+  const incoming = om && om.phase !== 'rc' && om.kind !== 'shield' && dist < (om.reach || 1.2) + (om.lunge || 0) + 0.9;
+  const shotIn = D.projs.some(p => p.F === O && !p.ground && Math.sign(F.x - p.x) === Math.sign(p.vx) && Math.abs(p.x - F.x) < 3.2);
+  const refl = !air && F.C.list.find(x => x.type === 'reflect' && !x.only && aiFits(D, F, O, x, 'neutral'));
+  if (refl) {
+    const sh = D.projs.find(p => p.F === O && !p.ground && p.kind !== 'barrier' && p.m.kind !== 'super' && Math.sign(F.x - p.x) === Math.sign(p.vx) && Math.abs(p.vx) > 0.5);
+    if (sh) {
+      const tArr = (Math.abs(sh.x - F.x) - 0.7) / Math.abs(sh.vx);
+      if (tArr > refl.st && tArr < refl.st + refl.ac * 0.9 && rnd() < 0.75 * F.lv.def) return aiDo(F, refl.id, 'neutral');
+    }
+  }
+  // a ground shockwave on its way: jump it
+  const quakeIn = !air && D.projs.find(p => p.F === O && p.ground && Math.sign(F.x - p.x) === Math.sign(p.vx) && Math.abs(p.x - F.x) < 2.6);
+  if (quakeIn && rnd() < P.evade + 0.3) return aiJump(F, 0);
+  if ((incoming || shotIn) && !air) {
+    const r = rnd();
+    if (r < P.guard) { aiBlock(F, 0.4, incoming && om.low); if (ten > 50 && rnd() < 0.2) aiFD(F, 0.4); return; }
+    if (r < P.guard + P.evade) {
+      const rev = incoming && om.phase === 'st' && aiPick(D, F, O, K.reversal, 'neutral');
+      if (rev && rnd() < 0.5) return aiDo(F, rev.id, 'neutral');
+      if (C.shield && incoming && om.phase === 'st' && rnd() < 0.4) return aiDo(F, 'shield', 'neutral');
+      return rnd() < 0.5 ? aiJump(F, -fwd) : aiDash(F, -fwd);
+    }
+  }
+  // jumped at: an anti-air
+  if (airborne(O) && O.mode !== 'tumble' && O.y > 0.6 && dist < 2.4 && !air && rnd() < P.punish * 0.7) {
+    const aa = aiPick(D, F, O, K.antiair.concat(K.reversal), 'neutral');
+    if (aa) return aiDo(F, aa.id, 'neutral');
+    if (rnd() < 0.5) return aiBlock(F, 0.35, false);
+  }
+  // a whiffed or blocked move still recovering: punish it
+  if (om && om.phase === 'rc' && !om.hit && !air && rnd() < P.punish) {
+    const left = om.st + om.ac + om.rc - om.t;
+    const fast = m => m.st <= left + 0.02;
+    const m = (ten >= TENSION.super && rnd() < 0.3 && aiPick(D, F, O, K.super, 'neutral', fast)) || aiPick(D, F, O, K.launcher.concat(K.ender), 'neutral', fast) || aiPick(D, F, O, K.all, 'neutral', fast);
+    if (m) return aiDo(F, m.id, 'neutral');
+    if (dist > 1.6 && F.mvk.dash !== 'none') return aiDash(F, fwd);
+  }
+  // still reeling mid-combo (after a Roman Cancel, a chase or a wall bounce): keep it going
+  if (D.combo[F.side] && (O.mode === 'stun' || O.mode === 'tumble') && !air && dist < 2.2 && rnd() < 0.85) {
+    const m = aiPick(D, F, O, K.launcher.concat(K.ender, K.all), 'neutral', x => (NORMALS.includes(x.kind) || x.special) && (x.type !== 'grab' || x.comboGrab));
+    if (m) return aiDo(F, m.id, 'neutral');
+  }
+  // they're on the floor: something that hits them there
+  if (O.mode === 'down' && D.combo[F.side] && rnd() < 0.5) { const m = aiPick(D, F, O, K.otg, 'neutral'); if (m) return aiDo(F, m.id, 'neutral'); }
+  return aiNeutral(D, F, O, dist, fwd, K);
+}
+// the combo: after contact, the next normal up the chain, a jump cancel after a launcher, a special or an
+// Overdrive to end it. Blocked, it stops where it is safe (or spends a Roman Cancel to make it safe)
+function aiCombo(D, F, O, dist, fwd, K) {
+  const m = F.mv; if (!m || !m.v2 || m.sysMove) return;
+  // a charging rush with a brake: stop short in front of them (and grab them from there)
+  if (m.phase === 'st' && Array.isArray(m.follow) && !m.hit && !m.blk) {
+    const b = m.follow.map(id => F.C.moves[id]).find(x => x && x.type === 'brake');
+    if (b && dist < 2.2 && dist > 0.9 && rnd() < 0.4 && aiFits(D, F, O, b, 'cancel')) return aiDo(F, b.id, 'cancel');
+  }
+  if (!(m.hit || m.blk) || m.phase === 'st') return;
+  const c = D.combo[F.side], n = c ? c.n : 0, ten = battle.tension[F.side], air = airborne(F);
+  if (m.hit && rnd() < F.lv.drop * 0.3) return;                                  // a dropped combo
+  if (m.homing && m.hit && F.homing > 0) return aiJump(F, fwd);                 // a Dust hit: the homing jump
+  if (m.blk && !m.hit) {
+    const fd = frameData(m);
+    if (fd.onBlock != null && fd.onBlock < -9 && ten >= TENSION.rc + 20 && rnd() < 0.12) return aiDo(F, '#rc');
+    if (rnd() < 0.55) return;
+    const nx = aiPick(D, F, O, air ? K.air : K.all, 'cancel', x => NORMALS.includes(x.kind) && (STRENGTH[x.btn] || 1) > (STRENGTH[m.btn] || 1));
+    if (nx) aiDo(F, nx.id, 'cancel');
+    return;
+  }
+  if (m.cancel.jc && m.hit && m.onHit && m.onHit.launch && (air ? F.jumps > 0 : true) && rnd() < 0.85) return aiJump(F, fwd);
+  const strikes = x => x.type !== 'grab' || x.comboGrab;
+  if (!air && ten >= TENSION.super && n >= 4 && rnd() < 0.45) { const s = aiPick(D, F, O, K.super, 'cancel', strikes); if (s) return aiDo(F, s.id, 'cancel'); }
+  // a follow-up of this move (a rekka)
+  if (m.follow && Array.isArray(m.follow)) { const f = m.follow.map(id => F.C.moves[id]).find(x => x && aiFits(D, F, O, x, 'cancel')); if (f && rnd() < 0.85) return aiDo(F, f.id, 'cancel'); }
+  const up = x => NORMALS.includes(x.kind) && x.kind !== 'dust' && (STRENGTH[x.btn] || 1) >= (STRENGTH[m.btn] || 1);
+  const chain = aiPick(D, F, O, air ? K.air : K.all, 'cancel', up);
+  if (chain && (n < 6 || rnd() < 0.4)) return aiDo(F, chain.id, 'cancel');
+  const S = D.slots[F.side].map(s => s.u);
+  const chasey = x => x.onHit && x.onHit.state && S.some(u => chaseOf(D, F.side, u, x.onHit.state));
+  const sp = air ? aiPick(D, F, O, K.airEnd, 'cancel') : aiPick(D, F, O, K.ender.concat(K.launcher), 'cancel', x => x.special && strikes(x) && (rnd() < 0.5 || chasey(x))) || aiPick(D, F, O, K.all, 'cancel', x => x.special && strikes(x));
+  if (sp) return aiDo(F, sp.id, 'cancel');
+  if (air && m.cancel.jc && F.jumps > 0 && rnd() < 0.6) return aiJump(F, fwd);
+  // nothing left to cancel into: a Red Roman Cancel keeps the combo going (think() picks it up from there)
+  if (!air && m.hit && n >= 3 && (m.phase === 'rc' || m.special) && ten >= TENSION.rc + 10 && !(m.onHit && (m.onHit.kd || m.onHit.launch)) && rnd() < 0.07 * (F.lv.def || 1)) return aiDo(F, '#rc');
+}
+// footsies: keep the tactic's distance, poke, zone, mix up, throw, jump in
+function aiNeutral(D, F, O, dist, fwd, K) {
+  const P = F.P, T = F.tac, air = airborne(F), C = F.C.moves, r = rnd();
+  if (air) {
+    // in the air: an air normal at them (a juggle, or a jump-in), an air dash in
+    if (dist < 1.8 && (O.mode === 'tumble' || F.vy < 2)) {
+      const m = aiPick(D, F, O, K.air, 'neutral', x => !F.astr.get(x.id)) || aiPick(D, F, O, K.airEnd, 'neutral');
+      if (m) return aiDo(F, m.id, 'neutral');
+    }
+    if (C.airThrow && airborne(O) && dist < 1 && rnd() < 0.3) return aiDo(F, 'airThrow', 'neutral');
+    if (F.adash > 0 && dist > 2.6 && F.vy < 3 && rnd() < 0.08) return aiDash(F, fwd);
+    return;
+  }
+  const want = T === 'keep' ? 4.2 : T === 'counter' ? 2.4 : 1.4;
+  if (K.command.length && D.ents.length && D.ents.some(e => e.F === F && e.def.cmd && !e.committed && !e.go && Math.abs(e.x - O.x) < 1.1 && !airborne(O)) && rnd() < 0.7) {
+    const c = aiPick(D, F, O, K.command, 'neutral'); if (c) return aiDo(F, c.id, 'neutral');
+  }
+  if (K.buff.length && dist > 3 && rnd() < (F.u.d.resource && F.res <= 2 ? 0.35 : 0.06)) { const b = aiPick(D, F, O, K.buff, 'neutral'); if (b) return aiDo(F, b.id, 'neutral'); }
+  if (dist > 3 && K.zoning.length && (T === 'keep' ? r < 0.6 : r < 0.18)) { const z = aiPick(D, F, O, K.zoning, 'neutral'); if (z) return aiDo(F, z.id, 'neutral'); }
+  const grappler = (F.u.d.ai || {}).style === 'grapple';
+  if (r < (grappler ? 0.3 : 0.14) * P.aggr && !HURT.includes(O.mode) && O.mode !== 'getup') {
+    // a full bar and a grounded rival in reach: sometimes the ultimate grab (aiPick checks reach, meter and legality)
+    const ult = rnd() < 0.35 * P.aggr && aiPick(D, F, O, K.mixup, 'neutral', x => x.ultimate && x.type === 'grab');
+    if (ult) return aiDo(F, ult.id, 'neutral');
+    const t = aiPick(D, F, O, K.mixup, 'neutral', x => (x.kind === 'throw' || x.type === 'grab') && !x.ultimate);
+    if (t) return aiDo(F, t.id, 'neutral');
+    // just out of reach: a kara cancel carries the grab in
+    const KM = F.C.kara;
+    if (KM && rnd() < 0.5) {
+      const kt = KM.karaInto.map(id => C[id]).find(x => x && x.type === 'grab' && !inReach(F, O, x) && inReach(F, O, x, (KM.karaPush || 4) * x.st) && aiFits(D, F, O, x, 'neutral'));
+      if (kt) return aiDo(F, kt.id, 'neutral', true);
+    }
+  }
+  if (dist < (F.kit.reach || 1.15) + 0.6) {
+    if (r < P.aggr * 0.55) { const m = aiPick(D, F, O, K.poke.concat(K.launcher), 'neutral'); if (m) return aiDo(F, m.id, 'neutral'); }
+    if (r < P.aggr * 0.75) { const m = aiPick(D, F, O, K.mixup.concat(K.ender), 'neutral', x => x.kind !== 'super'); if (m) return aiDo(F, m.id, 'neutral'); }
+    if (T === 'counter' && r < 0.85) return aiBlock(F, 0.3, rnd() < 0.4);
+    if (F.mvk.backdash !== 'none' && rnd() < 0.25) return aiDash(F, -fwd);
+    return aiWalk(F, -fwd, 0.2);
+  }
+  if (dist > want + 0.6) {
+    if (r < 0.12 * P.aggr && dist < 4.5) return aiJump(F, fwd, rnd() < 0.2);
+    if (dist > 2.6 && F.mvk.dash !== 'none' && r < 0.5) return aiDash(F, fwd);
+    if (r < 0.2) { const m = aiPick(D, F, O, K.approach, 'neutral'); if (m) return aiDo(F, m.id, 'neutral'); }
+    return aiWalk(F, fwd, 0.3);
+  }
+  if (dist < want - 0.8) { if (T === 'keep' && F.mvk.backdash !== 'none' && r < 0.5) return aiDash(F, -fwd); return aiWalk(F, -fwd, 0.25); }
+  if (T === 'counter' && r < 0.5) return aiBlock(F, 0.35, rnd() < 0.35);
+  return aiWalk(F, rnd() < 0.6 ? fwd : -fwd, 0.2);
+}
+// the training dummy: stands, guards everything (with Faultless Defense if asked), crouch-guards, jumps, or
+// fights back; and techs, if asked
+function dummyStep(D, F, O, dts) {
+  const mode = settings.dummy || 'stand', fwd = Math.sign(O.x - F.x) || F.dir;
+  if (mode === 'cpu') return aiStep(D, F, O, dts);
+  F.hold.x = 0; F.hold.up = false; F.hold.down = false; delete F.hold.btn.D;
+  const om = O.mode === 'atk' ? O.mv : null, th = threat(D, F, O) || F.bs > 0 || (om && om.throwing);
+  if (mode === 'guard' || mode === 'fd') { if (th) F.hold.x = -fwd; F.hold.down = om ? !!om.low : F.lowG; if (mode === 'fd' && th) F.hold.btn.D = clock; }
+  else if (mode === 'crouch') { if (th) F.hold.x = -fwd; F.hold.down = true; }
+  if (mode === 'jump' && F.mode === 'idle' && rnd() < dts * 2) addPend(F, { kind: 'jump', t: clock });
+  if (settings.dummyTech) {
+    if (F.mode === 'tumble' && F.untech <= 0) addPend(F, { kind: 'tech', t: clock });
+    if (F.mode === 'down' && F.kd === 'soft' && F.mt < 0.1) addPend(F, { kind: 'tech', t: clock });
+    if (F.mode === 'thrown' && F.techT > 0 && !F.pend.some(p => p.id === '#tech')) addPend(F, { kind: 'do', id: '#tech', t: clock });
+  }
+}
+
+/* --------------------------------------------------------------- input -- */
+// Two players' worth of input, as directions held and buttons pressed and released (the fight reads them
+// into each fighter's input history, input.js). Buttons A B C (light, medium, heavy), D (Shield / Faultless
+// Defense), E (Dust), S (Assist), plus two shortcuts: Roman Cancel (A+B+C at once) and Burst (A+D).
+// The keys and pad buttons are the player's to change (the Controls screen; binds.js has the defaults and
+// the rules). By default player 1 has WASD, J K L = A B C, I = D, O = E, U = Assist, Space = Roman Cancel,
+// H = Burst, P = pause; player 2 the arrows, then , . / = A B C, ; = D, ' = E, M = Assist, [ = RC, ] = Burst,
+// or the number pad. In a one-player mode both players' keys drive player 1. Esc always pauses. The touch
+// pad is always player 1; game pads go one per player in Versus.
+const mkIn = () => ({ k: { L: false, R: false, U: false, D: false }, t: { x: 0, up: false, down: false }, g: { x: 0, up: false, down: false }, src: {}, q: [] });
+const IN = { 1: mkIn(), 2: mkIn(), pads: [] };
+const MACRO = { rc: ['A', 'B', 'C'], burst: ['A', 'D'] };
+// the binding set, and the lookup from a key to { pl, act } built from it (rebuilt by rebind())
+let BIND = BK.defaults(), KMAP = BK.keyMap(BIND);
+const isPause = code => !!(KMAP[code] && KMAP[code].act === 'pause');
+const kname = c => BK.keyName(c, BIND.names);
+// <kbd> for a player's key for an action: the first one, or all of them; a dash if there is none
+function kbdOf(pl, a, all) {
+  const ks = BIND.key[pl][a].filter(Boolean);
+  if (!ks.length) return '<kbd class="nokey">–</kbd>';
+  return (all ? ks : ks.slice(0, 1)).map(c => `<kbd>${esc(kname(c))}</kbd>`).join(all ? ' ' : '');
+}
+const dirsKbd = pl => ['up', 'left', 'down', 'right'].map(a => kbdOf(pl, a)).join('');
+const akey = pl => { const c = BIND.key[pl].S.find(Boolean); return c ? kname(c) : ''; };
+// after any change to the binds: the fight's lookup and every key hint on screen
+function rebind() {
+  KMAP = BK.keyMap(BIND); refreshHints();
+  const D = battle && battle.duel;
+  if (D && D.f.A) for (const s of ['A', 'B']) { const F = D.f[s], b = $(`#duel .dp.${s === 'A' ? 'ally' : 'foe'} .as .ak`); if (b && F.pl) b.textContent = F.pl === 1 && document.body.classList.contains('touch') ? 'Assist' : akey(F.pl); }
+}
+// the training strip of player 1's keys
+function refreshHints() {
+  const el = $('#keys'); if (!el) return;
+  const k = a => kbdOf(1, a), opt = (a, t) => (BIND.key[1][a].some(Boolean) ? `<span>${k(a)} ${t}</span>` : '');
+  el.innerHTML = `<span>${dirsKbd(1)} move · ${k('up')} jump</span><span>${k('A')}${k('B')}${k('C')} A B C</span><span>${k('D')} D shield</span><span>${k('E')} E dust</span>${opt('S', 'assist')}${opt('rc', 'RC')}${opt('burst', 'burst')}<span><kbd>Esc</kbd> pause</span>`;
+}
+const versus = () => !!(battle && battle.mode === 'vs');
+// which player a key belongs to right now (0: neither)
+function keyPl(code) {
+  const o = KMAP[code]; if (!o || o.act === 'pause') return 0;
+  return versus() ? o.pl : 1;
+}
+const fOf = pl => { const D = battle && battle.duel; if (!D || !D.f.A) return null; for (const s of ['A', 'B']) if (D.f[s].pl === pl) return D.f[s]; return null; };
+// a player's presses count while their fighter is theirs to play in a live round
+function plLive(pl) { const F = fOf(pl), D = battle && battle.duel; return !!(F && isHuman(F) && D.live && !D.ending && !pauseOn); }
+const anyHuman = () => !!(battle && battle.duel && battle.duel.f.A && (isHuman(battle.duel.f.A) || isHuman(battle.duel.f.B)));
+const inX = I => Math.sign(((I.k.R ? 1 : 0) - (I.k.L ? 1 : 0)) || I.t.x || I.g.x);
+const inUp = I => I.k.U || I.t.up || I.g.up, inDown = I => I.k.D || I.t.down || I.g.down;
+// a button is down while any source (a key, a pad button, a touch button, a shortcut) holds it: the fight
+// sees one press when the first source takes it and one release when the last lets go
+const btnDown = (I, b) => Object.values(I.src).some(S => S.has(b));
+function inBtn(pl, src, b, on) {
+  const I = IN[pl];
+  for (const x of MACRO[b] || [b]) {
+    const was = btnDown(I, x), S = I.src[src] || (I.src[src] = new Set());
+    if (on) S.add(x); else S.delete(x);
+    const now = btnDown(I, x);
+    if (was !== now && (!now || plLive(pl))) I.q.push({ b: x, up: !now });
+  }
+}
+// for tests and scripts: a tap of a button (or a shortcut), pressed now and let go a few frames later
+function inPress(pl, b, ms = 50) {
+  if (!plLive(pl)) return;
+  const src = 'tap' + b + clock;
+  inBtn(pl, src, b, true); setTimeout(() => inBtn(pl, src, b, false), ms);
+}
+function clearInput() {
+  for (const pl of [1, 2]) {
+    const I = IN[pl]; for (const k in I.k) I.k[k] = false;
+    I.src = {}; I.q.length = 0; I.t = { x: 0, up: false, down: false };
+  }
+}
+function duelKeyDown(e) {
+  const pl = keyPl(e.code); if (!pl || !plLive(pl)) return false;
+  const act = KMAP[e.code].act, h = BK.HOLD[act], I = IN[pl];
+  document.body.classList.remove('touch');
+  if (h) I.k[h] = true;
+  else if (!e.repeat) inBtn(pl, 'k:' + e.code, act, true);
+  e.preventDefault();
+  return true;
+}
+addEventListener('keyup', e => {
+  const pl = keyPl(e.code); if (!pl) return;
+  const act = KMAP[e.code].act, h = BK.HOLD[act];
+  if (h) IN[pl].k[h] = false; else inBtn(pl, 'k:' + e.code, act, false);
+});
+// let go of everything held (the window lost focus, or the keys are about to change)
+function releaseAll() { for (const pl of [1, 2]) for (const src of Object.keys(IN[pl].src)) for (const b of [...IN[pl].src[src]]) inBtn(pl, src, b, false); clearInput(); }
+addEventListener('blur', releaseAll);
+// the on-screen pad: a stick on the left, the buttons on the right (player 1)
+function setupPad() {
+  const pad = $('#pad'), stick = pad.querySelector('.stick'), knob = stick.querySelector('i'), T = () => IN[1].t;
+  let sid = null;
+  const move = e => {
+    const r = stick.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const len = Math.hypot(dx, dy), max = r.width * 0.36, k = len > max ? max / len : 1;
+    knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+    T().x = Math.abs(dx) > r.width * 0.16 ? Math.sign(dx) : 0; T().up = dy < -r.height * 0.22; T().down = dy > r.height * 0.22;
+  };
+  const end = () => { sid = null; T().x = 0; T().up = T().down = false; knob.style.transform = ''; };
+  stick.addEventListener('pointerdown', e => { e.preventDefault(); sid = e.pointerId; stick.setPointerCapture(sid); document.body.classList.add('touch'); move(e); });
+  stick.addEventListener('pointermove', e => { if (e.pointerId === sid) move(e); });
+  stick.addEventListener('pointerup', e => { if (e.pointerId === sid) end(); });
+  stick.addEventListener('pointercancel', e => { if (e.pointerId === sid) end(); });
+  for (const btn of pad.querySelectorAll('[data-b]')) {
+    const b = btn.dataset.b;
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); btn.setPointerCapture(e.pointerId); btn.classList.add('on'); sfx.unlock(); document.body.classList.add('touch');
+      inBtn(1, 't:' + b, b, true);
+    });
+    const up = () => { btn.classList.remove('on'); inBtn(1, 't:' + b, b, false); };
+    btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
+  }
+}
+// game pads: stick or d-pad to move, Start to pause, the buttons as each player has them (by default X = A,
+// Y = B, B = C, A = D, RB = E, LB = Assist, RT = Roman Cancel, LT = Burst). Outside a round a pad drives the
+// menus (in Versus select, its own player's cursor): d-pad, A confirm, B back, X random.
+const PADKEYS = { 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight', 0: 'Enter', 1: 'Escape', 9: 'Escape', 2: 'KeyR' };
+let padCap = null;   // the Controls screen waiting for a pad button: gets (button, cancelled)
+function padPlayer(i, n) {
+  // in Versus the first pad is player 1 and the second player 2; a lone pad goes to player 2 (player 1 has the keys)
+  if (!versus() && !(screen === 'select' && sel.mode === 'vs')) return 1;
+  return n === 1 ? 2 : i === 0 ? 1 : 2;
+}
+function pollPad() {
+  const all = navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected) : [];
+  const held = { 1: { x: 0, up: false, down: false }, 2: { x: 0, up: false, down: false } };
+  all.forEach((g, i) => {
+    const pl = padPlayer(i, all.length);
+    const on = j => !!(g.buttons[j] && (g.buttons[j].pressed || g.buttons[j].value > 0.5)), ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+    const x = (on(15) || ax > 0.5 ? 1 : 0) - (on(14) || ax < -0.5 ? 1 : 0), up = on(12) || ay < -0.6, down = on(13) || ay > 0.6;
+    const was = IN.pads[g.index] || [], now = [];
+    for (let j = 0; j < 17; j++) now[j] = on(j);
+    now[12] = up; now[13] = down; now[14] = x < 0; now[15] = x > 0;
+    const src = 'p' + g.index + ':', map = BIND.pad[pl];
+    if (padCap) {
+      const j = BK.PAD_OK.find(n => now[n] && !was[n]), stop = now[9] && !was[9];
+      if (j != null || stop) { const f = padCap; padCap = null; f(j ?? null, j == null); }
+      IN.pads[g.index] = now; return;
+    }
+    if (plLive(pl)) {
+      const h = held[pl];
+      h.x = h.x || x; h.up = h.up || up; h.down = h.down || down;
+      if (now[9] && !was[9]) togglePause();
+      for (const [b, j] of Object.entries(map)) if (j != null && now[j] !== !!was[j]) inBtn(pl, src + j, b, now[j]);
+    } else {
+      for (const [b, j] of Object.entries(map)) if (j != null && was[j] && !now[j]) inBtn(pl, src + j, b, false);
+      for (const [j, code] of Object.entries(PADKEYS)) if (now[j] && !was[j]) onKey({ code, key: code, repeat: false, target: document.body, preventDefault() {}, pad: true, pl });
+    }
+    IN.pads[g.index] = now;
+  });
+  for (const pl of [1, 2]) IN[pl].g = held[pl];
+}
+
+/* -------------------------------------------------------------- the round -- */
+// a creature head's jaw: wide while it lunges out, shut as it bites, half open as it draws back
+function biteOf(m) { return m.phase === 'st' ? 1 : m.phase === 'ac' ? (m.hit || m.blk ? 0.05 : 0.25) : 0.45; }
+function syncF(F) {
+  const u = F.u, v = u.vis;
+  if (v && hitstop <= 0) { v.x *= CONTACT.decay; v.y *= CONTACT.decay; if (Math.abs(v.x) + Math.abs(v.y) < 0.004) u.vis = null; }
+  placeVis(F);
+  const sl = stretchOf(F); u.stretch = sl > 0 ? { limb: F.mv.stretch.limb || 'R', len: sl, head: F.mv.stretch.head, open: biteOf(F.mv) } : null;   // (the limb: 'L', 'R' or 'LR')
+  u.swarmS = swarmOf(F);
+  if (u.state) return;
+  if (u.alive || F.mode !== 'down') u.yawT = F.dir > 0 ? Math.PI / 2 - 0.28 : -Math.PI / 2 + 0.28;
+  // lying down while floored, tipping back while tumbling, folding while crumpling
+  const lie = F.mode === 'down', tum = F.mode === 'tumble', cr = F.mode === 'crumple';
+  if (F.mode === 'thrown' && F.rotT != null) {             // held in a grab's scene: tilted as the scene says
+    u.body.rotation.x = F.rotT; u.body.position.y = Math.max(0, -Math.cos(F.rotT)) * 1.7 * (F.hh || 1) + Math.abs(Math.sin(F.rotT)) * 0.2;
+    return;
+  }
+  const ty = lie ? 0.16 : 0, tx = lie ? -1.48 : tum ? -0.45 : cr ? 0.5 * Math.min(1, F.mt / Math.max(0.2, F.dur)) : F.mode === 'splat' ? 0.25 : 0;
+  u.body.position.y += (ty - u.body.position.y) * 0.3; u.body.rotation.x += (tx - u.body.rotation.x) * 0.3;
+}
+// Burn ticks once a second, three times; it never knocks anyone out
+function burnTick(u, h) {
+  if (!u.burn || !u.alive) return;
+  u.burn.t = (u.burn.t ?? 1) - h;
+  if (u.burn.t > 0) return;
+  u.burn.t = 1;
+  const d = Math.min(u.hp - 1, Math.max(1, Math.round(u.burn.dmg * 0.3)));
+  if (d > 0) { u.hp -= d; floater(u, 'Burn ' + d, 'dmg burn'); fx.burst(chest(u), [0xff7a2a, 0xffc04a], 8, 1.6); }
+  if (--u.burn.n <= 0) u.burn = null;
+}
+function duelStep(dt) {
+  const D = battle && battle.duel; if (!D || !D.live || D.paused) return;
+  if (dt <= 0) return;
+  const n = Math.max(1, Math.ceil(dt / (1 / 60) - 1e-6)), h = dt / n;
+  for (let i = 0; i < n && D.live && !D.paused && hitstop <= 0; i++) {
+    const A = D.f.A, B = D.f.B;
+    D.simT += h;
+    if (!D.ending) {
+      if (!D.cine) D.time -= h;
+      D.quiet += h;
+      for (const s of ['A', 'B']) { battle.burst[s] = Math.min(100, battle.burst[s] + 1.6 * h); burnTick(D.f[s].u, h); if (battle.pos[s] > 0) battle.pos[s] = Math.max(0, battle.pos[s] - h); }
+      if (battle.training) trainingStep(D, h);
+    }
+    fighterStep(D, A, B, h); if (!D.paused) fighterStep(D, B, A, h);
+    if (D.paused) break;
+    separate(D); projStep(D, h); beastStep(D, h); dropStep(D, h); trapStep(D, h); assistStep(D, h);
+    if (D.paused) break;
+    syncF(A); syncF(B);
+    if (D.ending) { if ((D.endT -= h) <= 0) return finishRound(D); continue; }
+    if (!A.u.alive || !B.u.alive) { startKO(D); continue; }
+    if (D.time <= 0 && ((A.mode !== 'atk' && B.mode !== 'atk') || D.time < -0.5)) { timeUp(D); continue; }
+  }
+}
+// slow motion for a knockout
+function slowmo(s) { slowT = Math.max(slowT, s); }
+function stopAssists(D) { for (const A of D.acts) goHome(A.u); D.acts.length = 0; }
+function startKO(D) {
+  D.ending = 'ko'; D.endT = 2.1;
+  for (const s of ['A', 'B']) {
+    const F = D.f[s], u = F.u, O = D.f[foe(s)];
+    endCombo(D, foe(s));
+    if (u.alive) continue;
+    // the last hit sends them flying, and they stay down
+    u.state = null; u.anchor = null; F.mv = null; F.ctr = 0; F.gbP = false; F.reel = false;
+    if (F.mode === 'tumble') { F.kd = 'hard'; F.untech = 99; F.vy = Math.max(F.vy, 2); }
+    else if (F.mode !== 'down') { const away = Math.sign(F.x - O.x) || -O.dir; tumble(F, airborne(F) ? Math.max(F.vy, 2.5) : 5.2, away * 3.4, 'hard', 99); }
+  }
+  clearShots(D); stopAssists(D);
+  const both = !D.f.A.u.alive && !D.f.B.u.alive;
+  banner(both ? 'Double K.O.' : 'K.O.', '', 'duelb ko', 1700);
+  slowmo(1.1); hitstop = Math.max(hitstop, 0.22); shake(0.4); sfx.boom();
+}
+function timeUp(D) {
+  D.ending = 'time'; D.endT = 1.3;
+  for (const s of ['A', 'B']) endCombo(D, s);
+  clearShots(D); stopAssists(D);
+  banner('Time', '', 'duelb', 1300); sfx.wall();
+}
+function finishRound(D) {
+  if (!D.live) return;
+  D.live = false;
+  clearShots(D);
+  for (const t of D.traps) scene.remove(t.obj); D.traps.length = 0;
+  stopAssists(D);
+  if (D.end) D.end(D.ending);
+}
+function applyBuffs(D, s) { const F = D.f[s]; F.u.buf = { dmg: 1, dmgIn: 1, dr: 0, pow: 1 }; F.spd = 1; }
+// a fresh round: full health, the start positions, assists back off the stage
+function newRound(final) {
+  const D = { time: battle.training || !settings.timer ? Infinity : settings.timer, live: false, paused: true, ending: null, endT: 0, final, f: {}, projs: [], drops: [], traps: [], acts: [], ents: [],
+    combo: { A: null, B: null }, used: { A: {}, B: {} }, count: { A: {}, B: {} }, end: null, quiet: 0, slots: {}, simT: 0, wallG: { '-1': 0, 1: 0 },
+    train: battle.training ? { log: [], lastT: clock, adv: null, last: null } : null };
+  battle.duel = D;
+  for (const [s, x] of [['A', -1.9], ['B', 1.9]]) {
+    const u = battle.u[s], a = battle.as[s], ctrl = battle.ctrl[s];
+    u.alive = true; u.hp = u.max; u.shield = 0; u.burn = null; u.daze = 0; u.state = null;
+    resetLook(u); placeUnit(u, s, x); rest(u, 0.1);
+    D.f[s] = makeF(u, ctrl, ctrl === 'cpu' || ctrl === 'dummy' ? cpuTactic(u) : 'manual', x);
+    D.slots[s] = a ? [{ u: a, i: 0, cd: 0, max: AST.cd }] : [];
+    if (a) { a.alive = true; a.side = s; a.role = 'assist'; resetLook(a); a.g.visible = false; a.state = null; }
+    applyBuffs(D, s);
+  }
+  return D;
+}
+function setManual() {
+  const D = battle && battle.duel;
+  document.body.classList.toggle('manual', !!(D && D.f.A && Object.values(D.f).some(F => F.pl === 1 && isHuman(F))));
+  document.body.classList.toggle('watch', !!(battle && battle.mode === 'watch'));
+}
+async function playRound(id) {
+  const need = settings.rounds, final = !battle.training && need > 1 && battle.wins.A === need - 1 && battle.wins.B === need - 1;
+  battle.round++;
+  const D = newRound(final);
+  document.body.classList.add('duel'); setManual(); syncControls();
+  hudOpen(D); comboUI(null); cue(null); clearInput(); camSnap();
+  if (battle.training) { D.live = true; D.paused = false; banner('Training', 'Esc: dummy settings', 'duelb', 1100); }
+  else {
+    if (battle.round === 1 && settings.intros !== false) { await playIntros(D); if (!battle || battle.id !== id) return null; }
+    banner(final ? 'Final Round' : 'Round ' + battle.round, '', 'duelb', 1000); sfx.state('launch');
+    await wait(1.05);
+    if (!battle || battle.id !== id) return null;
+    banner('Fight!', '', 'duelb fight', 650); sfx.art();
+    clearInput(); D.live = true; D.paused = false;
+  }
+  const how = await new Promise(res => { D.end = res; });
+  if (!battle || battle.id !== id) return null;
+  for (const s of ['A', 'B']) endCombo(D, s);
+  cue(null);
+  const A = battle.u.A, B = battle.u.B;
+  let win = null;
+  if (how === 'ko') win = A.alive && !B.alive ? 'A' : B.alive && !A.alive ? 'B' : null;
+  else { const a = hpOf(A), b = hpOf(B); win = Math.abs(a - b) < 1e-6 ? null : a > b ? 'A' : 'B'; }
+  return { how, win, D };
+}
+// first to settings.rounds; a draw gives both a round, unless that would end the match for both: then
+// the next is a Final Round. Nine rounds at most.
+async function runMatch(id) {
+  const need = settings.rounds;
+  for (;;) {
+    const r = await playRound(id);
+    if (!r || !battle || battle.id !== id) return;
+    const { how, win, D } = r;
+    if (win) battle.wins[win]++;
+    else if (!(battle.wins.A + 1 >= need && battle.wins.B + 1 >= need)) { battle.wins.A++; battle.wins.B++; }
+    for (const s of ['A', 'B']) $('#duel').querySelectorAll(`.dp.${s === 'A' ? 'ally' : 'foe'} .pips i`).forEach((p, i) => p.classList.toggle('on', i < battle.wins[s]));
+    const w = win && battle.u[win];
+    for (const s of ['A', 'B']) { const F = D.f[s]; F.mv = null; F.hold.x = 0; }
+    let show = null;
+    if (w) {
+      const F = D.f[win], ws = w.d.wins && w.d.wins.filter(n => SHOW[n]);
+      if (ws && ws.length && F && w.alive) show = SHOW[ws[Math.floor(rnd() * ws.length)]](D, F); else w.poser.set(POSE.victory, 0.4);
+      setFace(w, 'happy', 'smile');
+    }
+    const perfect = w && w.hp >= w.max;
+    const txt = !win ? (how === 'ko' ? 'Double K.O.' : 'Draw') : `${nameOf(w)} wins`;
+    banner(perfect ? 'Perfect' : txt, perfect ? txt : how === 'time' && win ? 'More health left on the clock' : '', win ? (win === 'A' ? 'ally' : 'foe') : '', 1700);
+    await Promise.all([wait(2.0), show]);
+    if (!battle || battle.id !== id) return;
+    if (battle.wins.A >= need || battle.wins.B >= need || battle.round >= 9) return endMatch(id);
+  }
+}
+function endMatch(id) {
+  if (!battle || battle.id !== id) return;
+  const W = battle.wins, win = W.A > W.B ? 'A' : W.B > W.A ? 'B' : null;
+  battle.over = win || 'draw';
+  document.body.classList.remove('manual'); cue(null);
+  showResult(win);
+}
+
+/* ============================================================= screens == */
+// Title, fighter select, the versus splash, pause, results, the move list and the how-to card. Every screen
+// runs on the keyboard, a pad (through onKey) and touch.
+let screen = 'boot', pauseOn = false, screenKeys = null, slowT = 0, matchTok = 0;
+const keyStack = [];
+const pushKeys = fn => { keyStack.push(fn); return fn; };
+const popKeys = fn => { const i = keyStack.lastIndexOf(fn); if (i >= 0) keyStack.splice(i, 1); };
+function onKey(e) {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (!e.pad) learnKey(e);
+  const top = keyStack[keyStack.length - 1];
+  if (top) { top(e); return; }
+  if (battle && battle.duel && !battle.over && duelKeyDown(e)) return;
+  if (battle && !battle.over && !e.repeat && (e.code === 'Escape' || isPause(e.code))) { e.preventDefault(); togglePause(); return; }
+  if (screenKeys) screenKeys(e);
+}
+addEventListener('keydown', onKey);
+// what the user's keyboard prints on a key, so the labels show their own layout's letters
+function learnKey(e) {
+  if (!BK.LEARNS.test(e.code) || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || typeof e.key !== 'string' || [...e.key].length !== 1) return;
+  const up = e.key.toUpperCase(), n = [...up].length === 1 ? up : e.key;
+  if (BIND.names[e.code] === n) return;
+  BIND.names[e.code] = n; refreshHints(); save();
+}
+// what a key does in the menus: the arrows, Enter, Space, Esc and Backspace always; besides those, each
+// player's bound directions move, A confirms, B backs out and C picks at random (on the select screen).
+// A pad's menu presses arrive as arrows, Enter, Esc and R.
+const MENU_FIXED = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'back', Backspace: 'back' };
+const MENU_BIND = { up: 'up', down: 'down', left: 'left', right: 'right', A: 'ok', B: 'back', C: 'rand' };
+const DXY = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+function menuAct(e) {
+  const c = e.code;
+  if (MENU_FIXED[c]) return MENU_FIXED[c];
+  if (!e.pad && KMAP[c]) return MENU_BIND[KMAP[c].act] || null;
+  return c === 'KeyR' ? 'rand' : null;
+}
+// arrow keys, WASD or the d-pad move between buttons by where they sit on screen; Enter, J or A presses
+function nearest(bs, cur, dx, dy) {
+  const r0 = cur.getBoundingClientRect(), x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2;
+  let best = null, bd = Infinity;
+  for (const b of bs) {
+    if (b === cur) continue;
+    const r = b.getBoundingClientRect(), cx = r.left + r.width / 2 - x0, cy = r.top + r.height / 2 - y0;
+    const along = dx ? cx * dx : cy * dy, across = dx ? Math.abs(cy) : Math.abs(cx);
+    if (along <= 4) continue;
+    const d = along + across * 2.2; if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+function navKeys(e, root, back) {
+  const a = menuAct(e);
+  if (a === 'back') { if (back && !e.repeat) { e.preventDefault(); back(); } return true; }
+  const bs = [...root.querySelectorAll('button:not(:disabled)')].filter(b => b.getClientRects().length);
+  if (!bs.length) return false;
+  const cur = bs.includes(document.activeElement) ? document.activeElement : null;
+  if (a === 'ok') { if (e.repeat) return true; e.preventDefault(); (cur || bs[0]).click(); return true; }
+  const [dx, dy] = DXY[a] || [0, 0];
+  if (!dx && !dy) return false;
+  e.preventDefault();
+  const n = cur ? nearest(bs, cur, dx, dy) : bs[0];
+  if (n) { n.focus({ preventScroll: false }); n.scrollIntoView({ block: 'nearest' }); }
+  return true;
+}
+function setScreen(name) {
+  screen = name;
+  const b = document.body.classList;
+  b.toggle('menu', name === 'title' || name === 'select');
+  b.toggle('scr-title', name === 'title'); b.toggle('scr-select', name === 'select');
+  b.toggle('training', name === 'training');
+  screenKeys = null;
+}
+// leave whatever fight is running, quietly
+function quitBattle() {
+  const D = battle && battle.duel;
+  if (D) { clearShots(D); for (const t of D.traps) scene.remove(t.obj); D.traps.length = 0; D.live = false; }
+  battle = null; matchTok++; tasks.length = 0; hitstop = 0; slowT = 0; pauseOn = false; keyStack.length = 0;
+  for (const id of ['#pause', '#moves', '#controls', '#vs', '#result']) $(id).classList.remove('show');
+  document.body.classList.remove('cine', 'duel', 'manual', 'paused', 'watch');
+  $('#duel').innerHTML = ''; $('#top').innerHTML = ''; $('#banner').className = ''; comboUI(null); cue(null);
+  cam.cine = null; cam.cineO = null; cam.extra = [];
+  clearInput();
+  for (const u of Object.values(units)) { u.moveId++; u.busy = false; u.run = false; u.state = null; u.anchor = null; }
+}
+function resetLook(u) {
+  u.rig.mat.transparent = false; u.rig.mat.opacity = 1; u.rig.mat.depthWrite = true; u.rig.gmat.transparent = false; u.rig.gmat.opacity = 1;
+  u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0);
+  setFace(u, 'open', 'flat'); u.flash = 0; u.rig.mat.emissive.setRGB(0, 0, 0); u.busy = false; u.run = false; u.moveId++; u.anchor = null; u.buf = null;
+}
+// focus a button in an overlay that is fading in (it can't take focus until it is visible)
+function focusIn(b) { if (!b) return; b.focus(); if (document.activeElement !== b) requestAnimationFrame(() => { if (b.isConnected) b.focus(); }); }
+const chip = st => (st ? `<b class="chip" style="--c:${STATES[st].col}">${STATES[st].icon} ${STATES[st].short}</b>` : '<b class="chip plain">Damage</b>');
+
+/* --------------------------------------------------------------- title -- */
+// two legends face off behind the menu
+function stageTitle() {
+  for (const u of Object.values(units)) { u.g.visible = false; u.role = null; u.side = null; }
+  if (!KEYS.length) return;                                   // an empty hall until the roster has legends
+  const ks = KEYS.slice().sort(() => rnd() - 0.5), used = [];
+  [[getUnit(ks[0], used), 'A', -1.3], [getUnit(ks[1] || ks[0], used), 'B', 1.3]].forEach(([u, s, x]) => { u.alive = true; u.state = null; u.role = 'point'; resetLook(u); placeUnit(u, s, x); u.poser.set(u.stance, 0); });
+}
+function openTitle() {
+  quitBattle(); setScreen('title');
+  stageTitle(); camSnap();
+  const el = $('#title');
+  el.innerHTML = `<div class="tl"><p class="kick">A voxel anime fighter</p><h1>Hall of Legends <span>Versus</span></h1><p class="tag">${KEYS.length ? `${KEYS.length === 1 ? 'One legend' : KEYS.length + ' legends'}. Pick a fighter and an assist; first to two rounds wins.` : 'The roster is being built: no legends yet.'}</p>
+    <nav class="tm" aria-label="Main menu">
+      <button type="button" data-go="cpu"><b>Versus CPU</b><span>You and an assist against the computer</span></button>
+      <button type="button" data-go="vs"><b>Versus 2P</b><span>Two players: one keyboard, or a pad each</span></button>
+      <button type="button" data-go="training"><b>Training</b><span>A dummy, no clock, input display and frame advantage</span></button>
+      <button type="button" data-go="watch"><b>Watch</b><span>CPU against CPU</span></button>
+      <button type="button" data-go="moves"><b>Move List</b><span>Every legend’s normals, specials, Overdrives, assist and chase</span></button>
+      <button type="button" data-go="how"><b>How to Play</b><span>Controls, combos, OTGs, assists and chases</span></button>
+      <button type="button" data-go="keys"><b>Controls</b><span>Change your keys and pad buttons</span></button>
+      <button type="button" data-go="options"><b>Options</b><span>Rounds, timer, CPU level, sound</span></button>
+    </nav></div>
+    <p class="tf"><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> confirm</p>`;
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sfx.unlock(); sfx.ui(); titleGo(b.dataset.go); });
+  // the fights and the move list need at least one legend on the roster
+  if (!KEYS.length) for (const b of el.querySelectorAll('[data-go="cpu"], [data-go="vs"], [data-go="training"], [data-go="watch"], [data-go="moves"]')) { b.disabled = true; b.querySelector('span').textContent = 'No legends on the roster yet'; }
+  screenKeys = e => navKeys(e, el);
+  el.querySelector('button:not(:disabled)').focus();
+}
+function titleGo(g) {
+  if (!KEYS.length && g !== 'how' && g !== 'options' && g !== 'keys') return;
+  if (['cpu', 'vs', 'training', 'watch'].includes(g)) openSelect(g);
+  else if (g === 'moves') openMoves(KEYS[0]);
+  else if (g === 'how') openControls();
+  else if (g === 'options') openOptions();
+  else if (g === 'keys') openBinds();
+}
+
+/* -------------------------------------------------------------- select -- */
+// A versus-fighter select: the roster on a grid, each side's cursor and picks drawn large on its side. Each
+// side picks a legend, then an assist (or none). In Versus both players pick at once, each with their own
+// keys or pad; in the one-player modes player 1 picks both sides in turn.
+const COLS = 5, RAND = KEYS.length, NONE = KEYS.length + 1, ROWS = Math.max(1, Math.ceil(KEYS.length / COLS));
+const sel = { mode: 'cpu', p: { A: null, B: null }, hist: [], go: 0 };
+const MODE_NAME = { cpu: 'Versus CPU', vs: 'Versus 2P', training: 'Training', watch: 'Watch' };
+const selSide = cur => ({ cur, ph: 'pt', pt: null, as: null });
+const selActive = () => (sel.mode === 'vs' ? null : sel.p.A.ph !== 'done' ? 'A' : sel.p.B.ph !== 'done' ? 'B' : null);
+const selDone = () => sel.p.A.ph === 'done' && sel.p.B.ph === 'done';
+const hasAssist = s => !(sel.mode === 'training' && s === 'B');
+const selLive = s => sel.p[s].ph !== 'done' && (sel.mode === 'vs' || selActive() === s);
+function whoOf(mode, s) {
+  if (mode === 'vs') return s === 'A' ? 'Player 1' : 'Player 2';
+  if (mode === 'watch') return s === 'A' ? 'CPU 1' : 'CPU 2';
+  if (mode === 'training') return s === 'A' ? 'You' : 'Dummy';
+  return s === 'A' ? 'You' : 'CPU';
+}
+const tagOf = s => (sel.mode === 'vs' ? (s === 'A' ? '1P' : '2P') : sel.mode === 'watch' ? (s === 'A' ? 'C1' : 'C2') : sel.mode === 'training' ? (s === 'A' ? 'You' : 'Dmy') : (s === 'A' ? 'You' : 'CPU'));
+function openSelect(mode, keep) {
+  if (!KEYS.length) return openTitle();
+  quitBattle(); setScreen('select');
+  clearTimeout(sel.go);
+  const prev = keep && sel.mode === mode && sel.last;
+  sel.mode = mode; sel.hist = [];
+  const at = k => Math.max(0, KEYS.indexOf(k));
+  sel.p.A = selSide(prev ? at(prev.A.pt) : 0); sel.p.B = selSide(prev ? at(prev.B.pt) : Math.min(COLS, KEYS.length) - 1);
+  for (const u of Object.values(units)) u.g.visible = false;
+  screenKeys = selKeys;
+  renderSelect();
+}
+function selHead() {
+  if (sel.mode === 'vs') return ['Choose your legends', 'Each player picks a legend, then an assist. Player 1: WASD and J. Player 2: arrows and Enter.'];
+  const s = selActive();
+  if (!s) return [MODE_NAME[sel.mode], 'Ready'];
+  const P = sel.p[s], yours = s === 'A' && sel.mode !== 'watch';
+  if (P.ph === 'pt') {
+    if (yours) return ['Choose your legend', 'The one you play. One health bar.'];
+    return [sel.mode === 'training' ? 'Choose the dummy' : sel.mode === 'watch' ? `Choose ${whoOf('watch', s)}` : 'Choose your rival', sel.mode === 'training' ? 'Who stands across from you.' : 'Or Random for a surprise.'];
+  }
+  return [yours ? 'Choose your assist' : `Choose ${sel.mode === 'watch' ? whoOf('watch', s) + '’s' : 'the CPU’s'} assist`, 'They jump in on the Assist button, with no health bar. Or No assist.'];
+}
+function kitInfo(k, asAssist) {
+  const d = ROSTER[k];
+  if (asAssist) return `<div class="ki"><div class="kh">${esc(nameOf(units[k]))} as an assist</div><p><b>${esc(d.assist.name)}</b> ${esc(d.assist.desc)}</p>
+    <div class="kh">Chase</div><p>${d.chase.map(x => `${chip(x.on)}<i>→</i>${chip(x.to)} ${esc(x.name)}`).join('<br>')}</p></div>`;
+  const C = units[k].C, sp = C.list.filter(m => (m.kind === 'special' || m.kind === 'super' || m.type === 'grab') && !m.only).sort(byCmd).slice(0, 7);
+  return `<div class="ki">
+    <div class="ks"><span>HP <b>${d.hp}</b></span>${d.defMod && d.defMod !== 1 ? `<span>Damage taken <b>×${d.defMod}</b></span>` : ''}${d.archetype ? `<span>${esc(d.archetype)}</span>` : ''}</div>
+    <ul class="kt">${traitsOf(d).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="kh">Specials</div><ul class="ksp">${sp.map(m => `<li><kbd>${cmdHTML(m.cmds[0])}</kbd><b>${esc(m.name)}</b>${m.kind === 'super' ? ' <b class="chip plain">Overdrive</b>' : m.onHit && m.onHit.state ? ' ' + chip(m.onHit.state) : m.type === 'grab' ? ' <b class="chip plain">Grab</b>' : ''}</li>`).join('')}</ul></div>`;
+}
+// how a character moves, in a few words
+function traitsOf(d) {
+  const mv = { ...MOVE_DEF, ...(d.move || {}) }, t = [];
+  t.push({ run: 'Run dash', step: 'Step dash', blink: 'Teleport dash', none: 'No forward dash' }[mv.dash] || 'Dash');
+  t.push(mv.bd ? 'Heavy backdash' : { hop: 'Hop backdash', flip: 'Flip backdash', blink: 'Teleport backdash', none: 'No backdash' }[mv.backdash] || 'Backdash');
+  if (mv.jumps > 1) t.push(mv.jumps > 2 ? `${mv.jumps - 1} air jumps` : 'Double jump');
+  t.push(mv.airdash ? (mv.airdash > 1 ? `${mv.airdash} air dashes` : 'Air dash') : 'No air dash');
+  if (d.size && (d.size.h > 1.15 || d.size.w > 1.15)) t.push('Huge body');
+  if (mv.guard === 'strong') t.push('Strong guard');
+  if (d.resource) t.push(d.resource.name + ' gauge');
+  return t;
+}
+// a command as arrows and buttons: 236A as ↓↘→A, [4]6C as [←]→C, j.2C as j.↓C
+function cmdHTML(c) {
+  let s = c.air ? 'j.' : c.prox === 'c' ? 'close ' : c.prox === 'f' ? 'far ' : '';
+  const mo = c.motion;
+  if (mo) s += mo.type === 'charge' ? `[${GLYPH[mo.from]}]${GLYPH[mo.to]}` : mo.type === 'spin' ? (mo.turns > 1 ? '720° ' : '360° ') : mo.name.split('').map(n => GLYPH[n]).join('');
+  else if (c.dir && c.dir !== 5) s += GLYPH[c.dir];
+  s += c.hold ? `[${c.btns[0]}]` : c.rel ? `release ${c.btns[0]}` : c.btns.join('+');
+  return esc(s);
+}
+const KORDER = { normal: 0, command: 1, dust: 2, throw: 3, shield: 4, special: 5, ex: 6, super: 7 };
+const byCmd = (a, b) => (KORDER[a.kind] ?? 5) - (KORDER[b.kind] ?? 5) || (a.cmds[0].motion ? 1 : 0) - (b.cmds[0].motion ? 1 : 0) || (STRENGTH[a.btn] || 0) - (STRENGTH[b.btn] || 0);
+function bigSide(s) {
+  const P = sel.p[s], cls = s === 'A' ? 'ally' : 'foe';
+  const hover = selLive(s) && P.cur < RAND ? KEYS[P.cur] : null;
+  const main = P.ph === 'pt' ? hover : P.pt;
+  const as = P.ph === 'as' ? (hover || (P.cur === NONE ? 'none' : null)) : P.as || (P.ph === 'done' && hasAssist(s) ? 'none' : null);
+  if (!main) return `<div class="bs ${cls} empty"><div class="bimg"><span>?</span></div><div class="bw">${esc(whoOf(sel.mode, s))}</div><div class="bn">${P.ph === 'pt' && selLive(s) && P.cur === RAND ? 'Random' : ''}</div></div>`;
+  const d = ROSTER[main];
+  const fig = as ? `<figure class="bas">${as === 'none' ? '<span>No assist</span>' : `<img alt="" src="${bodies[as] || portraits[as]}"><figcaption>+ ${esc(nameOf(units[as]))}</figcaption>`}</figure>` : '';
+  const info = P.ph === 'as' && hover ? kitInfo(hover, true) : kitInfo(main, false);
+  return `<div class="bs ${cls}"><div class="bimg"><img alt="" src="${bodies[main] || portraits[main]}">${fig}</div><div class="bw">${esc(whoOf(sel.mode, s))}</div><div class="bn">${esc(d.name)}</div><div class="bt">${esc(d.title)} · ${esc(d.role)}</div>${info}</div>`;
+}
+function tile(i) {
+  const cur = ['A', 'B'].filter(s => selLive(s) && sel.p[s].cur === i);
+  const cls = 'sg' + cur.map(s => ' cur' + s).join('');
+  if (i === RAND) return `<button type="button" class="${cls} sx" data-i="${i}" aria-label="Random"><b>?</b><span>Random</span></button>`;
+  if (i === NONE) return `<button type="button" class="${cls} sx ${['A', 'B'].some(s => sel.p[s].ph === 'as') ? '' : 'off'}" data-i="${i}" aria-label="No assist"><b>–</b><span>No assist</span></button>`;
+  const k = KEYS[i], tags = [];
+  for (const s of ['A', 'B']) { const P = sel.p[s], c = s === 'A' ? 'ally' : 'foe'; if (P.pt === k) tags.push(`<em class="${c}">${tagOf(s)}</em>`); if (P.as === k) tags.push(`<em class="${c} a">${tagOf(s)}+</em>`); }
+  return `<button type="button" class="${cls}" data-i="${i}" aria-label="${esc(ROSTER[k].name)}, ${esc(ROSTER[k].title)}"><img alt="" src="${portraits[k]}"><span>${esc(nameOf(units[k]))}</span>${tags.length ? `<div class="tg">${tags.join('')}</div>` : ''}</button>`;
+}
+function slotRow(s) {
+  const P = sel.p[s], im = k => `<img alt="${esc(ROSTER[k].name)}" src="${portraits[k]}">`;
+  return `<div class="ss ${s === 'A' ? 'ally' : 'foe'}"><span>${esc(whoOf(sel.mode, s))}</span>${P.pt ? im(P.pt) : '<i></i>'}${hasAssist(s) ? `<small>+</small>${P.as ? im(P.as) : P.ph === 'done' ? '<i class="none">–</i>' : '<i></i>'}` : ''}</div>`;
+}
+function renderSelect() {
+  const el = $('#select'), [h, sub] = selHead(); el.dataset.mode = sel.mode;
+  const hint = sel.mode === 'vs'
+    ? `<b>P1</b> ${dirsKbd(1)} move · ${kbdOf(1, 'A')} pick · ${kbdOf(1, 'B')} undo &nbsp; <b>P2</b> ${dirsKbd(2)} move · ${kbdOf(2, 'A')} pick · ${kbdOf(2, 'B')} undo &nbsp; <kbd>Esc</kbd> back`
+    : '<kbd>←↑↓→</kbd> move · <kbd>Enter</kbd> pick · <kbd>Esc</kbd> undo · <kbd>R</kbd> random · <kbd>M</kbd> move list';
+  el.innerHTML = `<header class="sh"><button type="button" class="sback" aria-label="Back">‹</button><div><h2>${esc(h)}</h2><p>${esc(sub)}</p></div><span class="smode">${MODE_NAME[sel.mode]}</span></header>
+    <div class="smain">${bigSide('A')}<div class="smid"><div class="sgrid">${KEYS.map((k, i) => tile(i)).join('')}</div><div class="sgx">${tile(RAND)}${tile(NONE)}</div>
+      <div class="sslots">${slotRow('A')}${slotRow('B')}</div><p class="skeys">${hint}</p></div>${bigSide('B')}</div>`;
+  const clickSide = () => (sel.mode === 'vs' ? (sel.p.A.ph !== 'done' ? 'A' : 'B') : selActive());
+  el.querySelectorAll('.sg').forEach(b => {
+    b.onclick = () => { sfx.unlock(); const s = clickSide(); if (!s || sel.p[s].ph === 'done') return; sel.p[s].cur = +b.dataset.i; selPick(s); };
+    b.onpointerenter = e => { const s = clickSide(); if (e.pointerType === 'mouse' && s && sel.p[s].ph !== 'done' && sel.p[s].cur !== +b.dataset.i) { sel.p[s].cur = +b.dataset.i; renderSelect(); } };
+  });
+  el.querySelector('.sback').onclick = () => selBack(clickSide() || 'A');
+  // the keyboard focus follows a one-player cursor
+  const s = selActive(), ae = document.activeElement;
+  if (s && (!ae || ae === document.body || el.contains(ae))) { const c = el.querySelector('.sg.cur' + s); if (c && !(ae && ae.classList.contains('sback'))) c.focus({ preventScroll: true }); }
+}
+const gridPos = i => (i < RAND ? [Math.floor(i / COLS), i % COLS] : i === RAND ? [ROWS, 1] : [ROWS, 3]);
+const rowLen = r => Math.min(COLS, KEYS.length - r * COLS);           // the last row of legends can be short
+const gridAt = (r, c) => (r < ROWS ? r * COLS + Math.min(c, rowLen(r) - 1) : c <= 2 ? RAND : NONE);
+function selMove(s, dx, dy) {
+  const P = sel.p[s]; if (!selLive(s)) return;
+  let [r, c] = gridPos(P.cur);
+  if (dy) r = (r + dy + ROWS + 1) % (ROWS + 1);
+  if (dx) { if (r === ROWS) { P.cur = P.cur === RAND ? NONE : RAND; sfx.ui(); renderSelect(); return; } c = (c + dx + rowLen(r)) % rowLen(r); }
+  P.cur = gridAt(r, c); sfx.ui(); renderSelect();
+}
+function selDeny(s) { const c = $('#select').querySelector('.sg.cur' + s); if (c) { c.classList.remove('deny'); void c.offsetWidth; c.classList.add('deny'); } }
+function selPick(s, rand) {
+  const P = sel.p[s]; if (!P || P.ph === 'done') return;
+  let i = rand ? RAND : P.cur;
+  if (i === RAND) { const pool = KEYS.map((_, j) => j).filter(j => P.ph !== 'as' || KEYS[j] !== P.pt); if (!pool.length) return selDeny(s); i = pool[Math.floor(rnd() * pool.length)]; }
+  if (P.ph === 'pt') {
+    if (i === NONE) return selDeny(s);
+    P.pt = KEYS[i]; P.ph = hasAssist(s) ? 'as' : 'done';
+  } else {
+    if (i !== NONE && KEYS[i] === P.pt) return selDeny(s);
+    P.as = i === NONE ? null : KEYS[i]; P.ph = 'done';
+  }
+  sel.hist.push(s); sfx.ui();
+  // in a one-player mode the cursor carries over to the other side
+  if (sel.mode !== 'vs' && s === 'A' && P.ph === 'done') sel.p.B.cur = P.cur === NONE ? sel.p.B.cur : P.cur;
+  renderSelect();
+  if (selDone()) { clearTimeout(sel.go); sel.go = setTimeout(() => { if (screen === 'select' && selDone()) { sel.last = { A: { ...sel.p.A }, B: { ...sel.p.B } }; startMatch({ mode: sel.mode, A: { pt: sel.p.A.pt, as: sel.p.A.as }, B: { pt: sel.p.B.pt, as: sel.p.B.as } }); } }, 520); }
+}
+function selUndo(s) {
+  const P = sel.p[s];
+  if (P.ph === 'done') { if (hasAssist(s)) { P.ph = 'as'; P.as = null; } else { P.ph = 'pt'; P.pt = null; } }
+  else if (P.ph === 'as') { P.ph = 'pt'; P.pt = null; }
+  else return false;
+  const i = sel.hist.lastIndexOf(s); if (i >= 0) sel.hist.splice(i, 1);
+  clearTimeout(sel.go);
+  return true;
+}
+function selBack(s) {
+  if (sel.mode !== 'vs') { const last = sel.hist[sel.hist.length - 1]; if (!last) return openTitle(); selUndo(last); }
+  else if (!selUndo(s)) { if (sel.hist.length) return; return openTitle(); }
+  sfx.ui(); renderSelect();
+}
+// Keys on the select screen are the menu keys (menuAct). In Versus each key moves its own player's cursor:
+// a bound key goes to whoever holds it; an unbound arrow, Enter or Backspace to player 2, an unbound R or
+// Space to player 1. M opens the move list.
+function selKeys(e) {
+  const k = e.code;
+  if (k === 'KeyM' && !e.repeat) { const s = selActive() || 'A', c = sel.p[s].cur; openMoves(KEYS[c < RAND ? c : 0]); return; }
+  // the focus may sit on a button outside the grid (back); Enter presses that one
+  const ae = document.activeElement;
+  if ((k === 'Enter' || k === 'Space') && ae && ae.tagName === 'BUTTON' && $('#select').contains(ae) && !ae.classList.contains('sg')) return;
+  const a = menuAct(e); if (!a) return;
+  let s;
+  if (sel.mode === 'vs') {
+    if (k === 'Escape' && !e.pad) { e.preventDefault(); if (!e.repeat) { const last = sel.hist[sel.hist.length - 1]; if (last) { selUndo(last); sfx.ui(); renderSelect(); } else openTitle(); } return; }
+    const pl = e.pad ? e.pl : KMAP[k] ? KMAP[k].pl : k === 'KeyR' || k === 'Space' ? 1 : 2;
+    s = pl === 1 ? 'A' : 'B';
+  } else s = selActive() || sel.hist[sel.hist.length - 1] || 'A';
+  if (DXY[a]) { e.preventDefault(); selMove(s, DXY[a][0], DXY[a][1]); return; }
+  if (e.repeat) return;
+  if (a === 'ok') { e.preventDefault(); selPick(s); return; }
+  if (a === 'back') { e.preventDefault(); selBack(s); return; }
+  if (a === 'rand') { e.preventDefault(); selPick(s, true); }
+}
+
+/* ------------------------------------------------------------ versus -- */
+function vsSplash(cfg) {
+  return new Promise(res => {
+    const el = $('#vs');
+    const side = (s, cls) => { const P = cfg[s]; return `<div class="vr ${cls}"><figure class="main"><img alt="" src="${bodies[P.pt] || portraits[P.pt]}"><figcaption>${esc(ROSTER[P.pt].name)}<span>${esc(whoOf(cfg.mode, s))}</span></figcaption></figure>${P.as ? `<figure class="sub"><img alt="" src="${bodies[P.as] || portraits[P.as]}"><figcaption>+ ${esc(nameOf(units[P.as]))}</figcaption></figure>` : ''}</div>`; };
+    el.innerHTML = side('A', 'ally') + '<div class="vv">VS</div>' + side('B', 'foe');
+    el.classList.add('show'); sfx.state('launch');
+    let done = false;
+    const fin = () => { if (done) return; done = true; el.classList.remove('show'); popKeys(k); el.onclick = null; clearTimeout(t); res(); };
+    const k = pushKeys(e => { const a = menuAct(e); if (!e.repeat && (a === 'ok' || a === 'back')) { e.preventDefault(); fin(); } });
+    el.onclick = fin;
+    const t = setTimeout(fin, 2200);
+  });
+}
+
+/* --------------------------------------------------------------- pause -- */
+const DUMMY = { stand: 'Stand', guard: 'Guard all', fd: 'Faultless Defense', crouch: 'Crouch guard', jump: 'Jump', cpu: 'Fight back' };
+function togglePause(on = !pauseOn) {
+  if (!battle || battle.over || on === pauseOn) return;
+  pauseOn = on; document.body.classList.toggle('paused', on);
+  clearInput();
+  if (on) { sfx.ui(); renderPause(); } else { $('#pause').classList.remove('show'); popKeys(pauseKeys); }
+}
+function pauseKeys(e) {
+  if (!e.repeat && (e.code === 'Escape' || e.code === 'Backspace' || isPause(e.code))) { e.preventDefault(); togglePause(false); return; }
+  navKeys(e, $('#pause'));
+}
+function renderPause() {
+  const el = $('#pause'), tr = battle && battle.training, mode = battle.mode;
+  el.innerHTML = `<div class="pc" role="dialog" aria-label="Paused"><h2>Paused</h2>
+    <button type="button" data-p="resume">Resume</button>
+    <button type="button" data-p="moves">Move list</button>
+    <button type="button" data-p="keys">Controls<span>Change your keys and pad buttons</span></button>
+    <button type="button" data-p="how">How to play</button>
+    ${tr ? `<button type="button" data-p="dummy">Dummy: <b>${DUMMY[settings.dummy || 'stand']}</b></button>
+      <button type="button" data-p="tech">Dummy techs: <b>${settings.dummyTech ? 'On' : 'Off'}</b><span>Air tech, quick rise, throw tech</span></button>
+      <button type="button" data-p="tfill">Tension: <b>${settings.tensionFill !== false ? 'Refills' : 'Normal'}</b></button>
+      <button type="button" data-p="reset">Reset positions</button>` : ''}
+    ${mode === 'cpu' || tr ? `<button type="button" data-p="auto">Auto: <b>${settings.auto ? 'On' : 'Off'}</b><span>The CPU plays you</span></button>` : ''}
+    ${mode === 'watch' ? `<button type="button" data-p="speed">Speed: <b>${settings.speed}×</b></button>` : ''}
+    <button type="button" data-p="sound">Sound: <b>${settings.sound ? 'On' : 'Off'}</b></button>
+    ${tr ? '' : '<button type="button" data-p="restart">Restart match</button>'}
+    <button type="button" data-p="select">Character select</button>
+    <button type="button" data-p="title" class="ghost">Quit to main menu</button></div>`;
+  el.classList.add('show');
+  if (!keyStack.includes(pauseKeys)) pushKeys(pauseKeys);
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const p = b.dataset.p; sfx.ui();
+    if (p === 'resume') return togglePause(false);
+    if (p === 'moves') return openMoves(battle.u.A.key);
+    if (p === 'how') return openControls();
+    if (p === 'keys') return openBinds();
+    if (p === 'auto') { settings.auto = !settings.auto; syncControls(); save(); }
+    if (p === 'speed') { settings.speed = settings.speed >= 3 ? 1 : settings.speed + 1; syncControls(); save(); }
+    if (p === 'sound') { settings.sound = !settings.sound; syncControls(); save(); }
+    if (p === 'dummy') { const ks = Object.keys(DUMMY); settings.dummy = ks[(ks.indexOf(settings.dummy || 'stand') + 1) % ks.length]; save(); }
+    if (p === 'tech') { settings.dummyTech = !settings.dummyTech; save(); }
+    if (p === 'tfill') { settings.tensionFill = settings.tensionFill === false; save(); }
+    if (p === 'reset') { trainingPlace(); return togglePause(false); }
+    if (p === 'restart') return startMatch(battle.cfg);
+    if (p === 'select') return openSelect(battle.mode, true);
+    if (p === 'title') return openTitle();
+    renderPause(); const nb = $('#pause').querySelector(`[data-p="${p}"]`); if (nb) nb.focus();
+  });
+  focusIn(el.querySelector('button'));
+}
+
+/* ---------------------------------------------------------- move list -- */
+// every move, from the character's data: its command, what it does, and its frame data
+const ONHIT = { launch: 'Launch', lift: 'Lift', down: 'Knockdown', reel: 'Knockback' };
+function moveTags(m, C) {
+  const t = [], oh = m.onHit || {};
+  if (m.ultimate) t.push(`Ultimate · ${m.cost} Tension`);
+  else if (m.kind === 'super') t.push(`Overdrive · ${m.cost} Tension`);
+  else if (m.kind === 'ex') t.push(`EX · ${m.cost} Tension`);
+  else if (m.cost) t.push(`${m.cost} Tension`);
+  if (m.res && m.res.cost) t.push(`${m.res.cost} ${(C.res || 'gauge')}`);
+  if (m.stance) t.push(`In ${m.stance} stance`);
+  if (m.only === 'shield') t.push('Right after a successful Shield');
+  if (m.low) t.push('Low'); if (m.oh) t.push('Overhead'); if (m.unblock) t.push('Unblockable');
+  if (m.kind === 'throw' || m.type === 'grab') t.push(m.type === 'grab' ? (m.grabAir ? 'Anti-air command grab' : 'Command grab · can’t be teched') : 'Throw');
+  if (m.airOnly) t.push('Only hits airborne rivals');
+  if (m.capture) t.push('Hit-grab');
+  if (m.quake) t.push('Ground shockwave · knocks down anyone on the ground, full screen');
+  if (m.type === 'reflect') t.push('Reflects projectiles');
+  if (m.proj === 'barrier') t.push(`Advancing barrier · ${(m.multi && m.multi.hits) || 1} hits · eats projectiles`);
+  if (m.leap) t.push(m.leap.vx < 0 ? 'Jumps back' : 'Jumps forward');
+  if (m.type === 'summon' && C.beasts && C.beasts[m.beast]) {
+    const b = C.beasts[m.beast], h = b.hit || {};
+    t.push('Creature' + (h.hits > 1 ? ` · ${h.hits} hits` : '') + (h.guard === 'low' ? ' · low' : h.guard === 'high' ? ' · overhead' : ''));
+    if (b.hold) t.push(`Hold ${b.hold.btn}: it waits (up to ${b.hold.max}f)`);
+    if (b.cmd) t.push('6E sends it');
+    if (m.absorb) t.push('Takes back every creature out');
+  }
+  if (m.need) t.push(m.need === 'recall' ? 'Takes back what hasn’t struck: a stock back' : 'Sends what is waiting');
+  if (m.inst) t.push(`Install · ${Math.round(m.inst / 60)} s`);
+  if (m.scene && m.type !== 'grab') t.push('Cinematic if it hits');
+  if (m.res && m.res.gain) t.push(`+${m.res.gain} ${(C.res || 'gauge')}`);
+  if (m.noRC) t.push('No Roman Cancel once it connects');
+  if (m.fallback) t.push('Without the Tension: ' + (C.moves[m.fallback] ? C.moves[m.fallback].name : m.fallback));
+  if (m.type === 'shot') t.push(m.n > 1 ? `${m.n} projectiles` : 'Projectile');
+  if (projMove(m)) t.push('One out at a time');
+  if (m.hits > 1) t.push(`${m.hits} hits`);
+  if (oh.launch) t.push(oh.launch[1] >= 9 ? 'Launches' : oh.launch[1] > 0 ? 'Lifts' : 'Spikes');
+  if (oh.kd) t.push(oh.kd === 'hard' ? 'Hard knockdown' : 'Knockdown');
+  if (oh.gb) t.push('Ground bounce'); if (oh.wb) t.push('Wall bounce'); if (oh.ws) t.push('Wall splat'); if (oh.crumple) t.push('Crumple');
+  if (oh.state) t.push('→ ' + ONHIT[oh.state]);
+  if (isOtg(m)) t.push('OTG');
+  if (m.invW) { const w = m.invW; if (w.strike) t.push(`Invincible ${w.strike[0]}–${w.strike[1]}f`); else if (w.air) t.push(`Air-invincible ${w.air[0]}–${w.air[1]}f`); if (w.throw && !w.strike) t.push('Throw-invincible'); if (w.proj) t.push('Projectile-invincible'); }
+  if (m.invW && m.invW.upper) t.push(`Upper-body invincible ${m.invW.upper[0]}–${m.invW.upper[1]}f`);
+  if (m.armorW) t.push((m.armorW.hits > 1 ? `${m.armorW.hits}-hit armour` : 'Armour') + ` ${m.armorW.from}–${m.armorW.to}f` + (m.armorW.lows === false ? ' (not against lows)' : ''));
+  if (m.kara) t.push(`Kara cancel: its first ${m.kara}f cancel into specials`);
+  if (m.lowProfile) t.push('Low profile');
+  if (m.hold) t.push('Hold to charge');
+  if (m.cancel.jc) t.push('Jump cancel');
+  if (m.homing) t.push('Homing jump on hit');
+  if (m.rapid > 1) t.push(`Repeats ×${m.rapid}`);
+  if (Array.isArray(m.follow)) t.push('Then: ' + m.follow.map(id => C.moves[id] ? `${cmdText(C.moves[id].cmds[0])} ${C.moves[id].name}` : id).join(', '));
+  if (m.desc) t.unshift(m.desc);
+  return t;
+}
+const cmdText = c => cmdHTML(c).replace(/&amp;/g, '&');
+function fdText(m) {
+  if (m.kind === 'shield') return `${m.stF}f · ${m.acF} active · ${m.rcF} recovery`;
+  const f = frameData(m), sg = v => (v == null ? '–' : v > 0 ? '+' + v : String(v));
+  return `${f.startup}f · ${f.active} active · ${f.recovery} recovery${f.onBlock != null ? ` · ${sg(f.onBlock)} on block` : ''}${f.onHit != null ? ` · ${sg(f.onHit)} on hit` : ''}`;
+}
+function movesHTML(k) {
+  const d = ROSTER[k], C = units[k].C;
+  const row = m => ({ in: m.cmds.map(cmdHTML).join(' / '), name: m.name, tags: moveTags(m, { ...C, res: d.resource && d.resource.name }), fd: fdText(m) });
+  const tbl = ms => `<table class="mt"><tbody>${ms.sort(byCmd).map(row).map(r => `<tr><th><kbd>${r.in}</kbd></th><td><b>${esc(r.name)}</b>${r.tags.length ? `<span>${r.tags.map(esc).join(' · ')}</span>` : ''}<span class="fd">${esc(r.fd)}</span></td></tr>`).join('')}</tbody></table>`;
+  const L = C.list, ground = L.filter(m => ['normal', 'command'].includes(m.kind) && !m.air && !m.only && !m.need), crit = L.filter(m => m.need), air = L.filter(m => ['normal', 'command'].includes(m.kind) && m.air);
+  const uni = L.filter(m => ['throw', 'dust', 'shield'].includes(m.kind) || m.only === 'shield');
+  const sp = L.filter(m => (['special', 'ex'].includes(m.kind) && m.only !== 'shield') || (m.type === 'buff' && m.kind !== 'super')), su = L.filter(m => m.kind === 'super');
+  const tech = d.techniques && d.techniques.length ? `<h4>Techniques</h4><table class="mt"><tbody>${d.techniques.map(x => `<tr><th><kbd>${esc(x.cmd)}</kbd></th><td><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></td></tr>`).join('')}</tbody></table>` : '';
+  const noFwd = ({ ...MOVE_DEF, ...(d.move || {}) }).dash === 'none';
+  const info = [d.archetype, ...traitsOf(d)].filter(Boolean).map(esc).join(' · ');
+  return `<div class="mh"><img alt="" src="${portraits[k]}"><div><h3>${esc(d.name)}</h3><p>${esc(d.title)} · ${info}</p>${d.strengths ? `<p class="sw"><b>Strengths</b> ${esc(d.strengths)} · <b>Weaknesses</b> ${esc(d.weaknesses || '')}</p>` : ''}</div></div>
+    <div class="mcols"><section><h4>Normals</h4>${tbl(ground)}<h4>Air normals</h4>${tbl(air)}</section>
+    <section>${crit.length ? `<h4>Creature commands</h4>${tbl(crit)}` : ''}<h4>Specials</h4>${tbl(sp)}${su.length ? `<h4>Overdrives</h4>${tbl(su)}` : ''}${tech}</section>
+    <section><h4>Universal</h4>${tbl(uni)}
+      <h4>System</h4><table class="mt"><tbody>
+        ${noFwd ? `<tr><th><kbd>${GLYPH[4]}+A+B</kbd></th><td><b>Backdash</b><span>Or ${GLYPH[4]}${GLYPH[4]} · no forward dash</span></td></tr>` : `<tr><th><kbd>A+B</kbd></th><td><b>Dash</b><span>Or ${GLYPH[6]}${GLYPH[6]} / ${GLYPH[4]}${GLYPH[4]}</span></td></tr>`}
+        <tr><th><kbd>A+B+C</kbd></th><td><b>Roman Cancel</b><span>50 Tension · Red on contact, Purple on whiff, Blue in neutral, Yellow in blockstun</span></td></tr>
+        <tr><th><kbd>A+D</kbd></th><td><b>Psych Burst</b><span>Full Burst gauge · breaks a combo; Gold Burst in neutral fills Tension</span></td></tr>
+        <tr><th><kbd>${GLYPH[4]}+D</kbd></th><td><b>Faultless Defense</b><span>Hold while guarding · no chip, more pushback, blocks anything in the air · drains Tension</span></td></tr></tbody></table>
+      <h4>As an assist</h4><p><b>${esc(d.assist.name)}</b> ${esc(d.assist.desc)}</p>
+      <h4>Chase <span>${d.chases > 1 ? `${d.chases} times a combo` : 'once a combo'}</span></h4><p>${d.chase.map(x => `${chip(x.on)}<i>→</i>${chip(x.to)} <b>${esc(x.name)}</b>`).join('<br>')}</p></section></div>`;
+}
+function openMoves(k) {
+  if (!KEYS.length) return;
+  const el = $('#moves'), back = document.activeElement;
+  let cur = KEYS.includes(k) ? k : KEYS[0];
+  const draw = () => {
+    el.innerHTML = `<div class="mc" role="dialog" aria-label="Move list"><div class="mtop"><h2>Move list</h2><div class="mtabs">${KEYS.map(x => `<button type="button" class="mtab ${x === cur ? 'on' : ''}" data-k="${x}" aria-label="${esc(ROSTER[x].name)}" aria-pressed="${x === cur}"><img alt="" src="${portraits[x]}"></button>`).join('')}</div><button type="button" class="mx" aria-label="Close">✕</button></div>
+      <div class="mbody">${movesHTML(cur)}</div><p class="mfoot"><kbd>←</kbd><kbd>→</kbd> fighter · <kbd>Esc</kbd> close · arrows are directions when facing right (they flip when you face left) · j. = in the air · [ ] = hold · frame data at 60 fps</p></div>`;
+    el.querySelectorAll('.mtab').forEach(b => b.onclick = () => { cur = b.dataset.k; sfx.ui(); draw(); el.querySelector('.mtab.on').focus(); });
+    el.querySelector('.mx').onclick = close;
+  };
+  const close = () => { el.classList.remove('show'); popKeys(keys); sfx.ui(); if (back && back.isConnected) back.focus(); };
+  const keys = pushKeys(e => {
+    if (e.repeat) return;
+    const a = menuAct(e), [dx, dy] = DXY[a] || [0, 0];
+    if (a === 'back' || e.code === 'KeyM') { e.preventDefault(); close(); return; }
+    if (dx) { e.preventDefault(); cur = KEYS[(KEYS.indexOf(cur) + dx + KEYS.length) % KEYS.length]; draw(); el.querySelector('.mtab.on').focus(); return; }
+    if (dy) { e.preventDefault(); el.querySelector('.mbody').scrollBy({ top: dy * 120 }); }
+  });
+  draw(); el.classList.add('show'); focusIn(el.querySelector('.mtab.on'));
+}
+
+/* ----------------------------------------------------------- controls -- */
+// How to Play's key tables, from the player's binds
+function keyRows(pl) {
+  const rows = [
+    [['up', 'left', 'down', 'right'], pl === 1 ? 'Move. Up jumps (again in the air: double jump; down then up: super jump). Double-tap forward or back to dash or backdash. Hold back to guard, down-back to guard low' : 'Move, jump, guard'],
+    [['A', 'B', 'C'], '<b>A</b> light · <b>B</b> medium · <b>C</b> heavy'],
+    [['D'], '<b>D</b>: Shield (tap) · Faultless Defense (hold with back)'],
+    [['E'], '<b>E</b>: Dust (hold to charge) · down+E sweep'],
+    [['S'], 'Assist'], [['rc'], 'Roman Cancel (or A+B+C)'], [['burst'], 'Psych Burst (or A+D)'], [['pause'], 'Pause (<kbd>Esc</kbd> always pauses)'],
+  ];
+  return rows.map(([as, t]) => {
+    const more = as.flatMap(a => BIND.key[pl][a].filter(Boolean).slice(1)).map(c => `<kbd>${esc(kname(c))}</kbd>`);
+    return `<tr><th>${as.map(a => kbdOf(pl, a)).join('')}</th><td>${t}${more.length ? `<span>Also ${more.join(' ')}</span>` : ''}</td></tr>`;
+  }).join('');
+}
+const padSame = () => BK.PAD_ACTS.every(a => BIND.pad[1][a] === BIND.pad[2][a]);
+function padRows(pl) {
+  const n = a => esc(BK.padName(BIND.pad[pl][a]) || '–');
+  return `<tr><th>Stick / D-pad</th><td>Move, jump, guard</td></tr><tr><th>${n('A')} · ${n('B')} · ${n('C')}</th><td>A · B · C</td></tr><tr><th>${n('D')} · ${n('E')}</th><td>D · E</td></tr><tr><th>${n('S')}</th><td>Assist</td></tr><tr><th>${n('rc')} · ${n('burst')}</th><td>Roman Cancel · Burst</td></tr><tr><th>Start</th><td>Pause</td></tr>`;
+}
+function openControls() {
+  const el = $('#controls'), back = document.activeElement;
+  el.innerHTML = `<div class="mc" role="dialog" aria-label="How to play"><div class="mtop"><h2>How to play</h2><button type="button" class="mbtn" data-binds>Change controls</button><button type="button" class="mx" aria-label="Close">✕</button></div><div class="mbody">
+    <div class="mcols c3">
+      <section><h4>Player 1 · keyboard</h4><table class="mt ctl"><tbody>${keyRows(1)}</tbody></table>
+        <p>In a one-player mode player 2's keys work for you too.</p></section>
+      <section><h4>Player 2 · keyboard</h4><table class="mt ctl"><tbody>${keyRows(2)}</tbody></table>
+        <h4>Commands</h4><p>Moves are written in <b>numpad notation</b>, facing right: 6 is forward, 4 back, 2 down, 8 up. <b>236A</b> is down, down-forward, forward + A (↓↘→A); <b>623C</b> is →↓↘ + C; <b>[4]6C</b> is hold back, then forward + C; <b>360C</b> is a full turn + C; <b>j.</b> means in the air.</p></section>
+      <section><h4>Game pad${padSame() ? '' : ' · player 1'}</h4><table class="mt ctl"><tbody>${padRows(1)}</tbody></table>
+        ${padSame() ? '' : `<h4>Game pad · player 2</h4><table class="mt ctl"><tbody>${padRows(2)}</tbody></table>`}
+        <p>In Versus 2P the first pad is player 1 and the second player 2; a single pad plays player 2.</p>
+        <h4>Touch</h4><p>The stick on the left moves, jumps and guards; the buttons on the right are A, B, C, E, D, Assist, Roman Cancel and Burst.</p></section>
+    </div>
+    <div class="mcols c3">
+      <section><h4>The match</h4><ul class="hw">
+        <li>One fighter each, <b>one health bar</b> each. Knock them out, or have more health left when the clock runs out. First to two rounds.</li>
+        <li><b>Tension</b> fills as you attack and move forward. Spend 50 on a <b>Roman Cancel</b> or an <b>Overdrive</b>, 25 on an <b>EX</b> special (A+C on a special's motion). After a <b>Wall Break</b>, Positive Bonus doubles it for a while.</li>
+        <li><b>Burst</b> (A+D) breaks a combo when its gauge is full: a Psych Burst while you're being hit, a Gold Burst in neutral (fills Tension if it hits).</li></ul>
+        <h4>Chains and cancels</h4><ul class="hw">
+        <li>Normals <b>chain</b> on contact into any normal you haven't used yet in the string: A → B → C → Dust. Going back down a strength is a <b>Reverse Beat</b>: allowed, but the combo is prorated.</li>
+        <li>Normals cancel into <b>specials</b>, specials into <b>Overdrives</b>. Launchers and some air normals <b>jump cancel</b> on hit.</li>
+        <li><b>Roman Cancel</b> stops whatever you're doing: Red after contact (keep the combo going), Purple on a whiff, Blue in neutral (a slowdown field), Yellow in blockstun (escape pressure). Hold a direction to dash out of it.</li></ul></section>
+      <section><h4>Juggles, walls, counters</h4><ul class="hw">
+        <li>Launched rivals <b>juggle</b>: jump cancel and air-combo them. A Dust that hits launches them: press up for the <b>homing jump</b>.</li>
+        <li>Some hits <b>ground bounce</b>, <b>wall bounce</b> or <b>splat</b>. Hits near a wall fill its gauge; a full wall <b>breaks</b> on the next big hit, moving the fight to the middle.</li>
+        <li>Hitting someone while they start or swing an attack is a <b>counter hit</b>: more hitstun, more hitstop, more damage. Heavy ones slow time.</li>
+        <li>Long combos lose damage, hitstun and float the longer they run; after 8 seconds the rival techs out.</li></ul></section>
+      <section><h4>Defence</h4><ul class="hw">
+        <li>Hold <b>back</b> to guard (down-back for lows). Overheads beat a low guard, lows a high one. In the air you block everything but ground normals.</li>
+        <li><b>Faultless Defense</b> (back + D held): no chip damage, more pushback, blocks anything in the air, drains Tension.</li>
+        <li><b>Shield</b> (tap D): catch a hit as it lands, then D again for a Shield counter. In blockstun it costs 25 Tension.</li>
+        <li><b>Throws</b> (B+C up close) beat guarding. Press B+C as you're grabbed to tech. Command grabs can't be teched.</li>
+        <li>Soft knockdowns: press any button as you land to quick-rise or roll. Air tech in hitstun once it lets you.</li>
+        <li>Your <b>assist</b> has no health bar: call them in, or mid-combo to <b>chase</b> the state the rival is in (Launch, Lift, Knockdown, Knockback).</li></ul></section>
+    </div></div></div>`;
+  const close = () => { el.classList.remove('show'); popKeys(keys); sfx.ui(); if (back && back.isConnected) back.focus(); };
+  const keys = pushKeys(e => {
+    const a = menuAct(e), ae = document.activeElement, top = [...el.querySelectorAll('.mtop button')];
+    if (e.repeat && a !== 'up' && a !== 'down') return;
+    if (a === 'back') { e.preventDefault(); close(); return; }
+    if (a === 'ok') { e.preventDefault(); (top.includes(ae) ? ae : el.querySelector('.mx')).click(); return; }
+    if (a === 'left' || a === 'right') { e.preventDefault(); const i = top.indexOf(ae); top[(i + (a === 'right' ? 1 : -1) + top.length) % top.length].focus(); return; }
+    if (a === 'up' || a === 'down') { e.preventDefault(); el.querySelector('.mbody').scrollBy({ top: (a === 'down' ? 1 : -1) * 120 }); }
+  });
+  el.querySelector('.mx').onclick = close;
+  el.querySelector('[data-binds]').onclick = () => { close(); openBinds(openControls); };
+  el.classList.add('show'); focusIn(el.querySelector('.mx'));
+}
+const TIMERS = [99, 60, 0];
+function openOptions() {
+  const el = $('#controls'), back = document.activeElement;
+  const draw = () => {
+    el.innerHTML = `<div class="mc small" role="dialog" aria-label="Options"><div class="mtop"><h2>Options</h2><button type="button" class="mx" aria-label="Close">✕</button></div><div class="pc flat">
+      <button type="button" data-o="rounds">Rounds to win: <b>${settings.rounds}</b><span>${settings.rounds === 1 ? 'One round decides it' : `Best of ${settings.rounds * 2 - 1}`}</span></button>
+      <button type="button" data-o="timer">Round timer: <b>${settings.timer || '∞'}</b><span>${settings.timer ? 'More health left when it runs out wins the round' : 'No clock'}</span></button>
+      <button type="button" data-o="cpu">CPU level: <b>${CPU[settings.cpu].name}</b></button>
+      <button type="button" data-o="auto">Auto: <b>${settings.auto ? 'On' : 'Off'}</b><span>The CPU plays player 1 for you</span></button>
+      <button type="button" data-o="speed">Watch speed: <b>${settings.speed}×</b><span>CPU against CPU</span></button>
+      <button type="button" data-o="sound">Sound: <b>${settings.sound ? 'On' : 'Off'}</b></button>
+      <button type="button" data-o="fx">Screen shake and flashes: <b>${{ full: 'Full', low: 'Reduced', off: 'Off' }[settings.fx]}</b></button>
+      <button type="button" data-o="keys">Controls<span>Change your keys and pad buttons</span></button></div></div>`;
+    el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+      const o = b.dataset.o; sfx.unlock();
+      if (o === 'keys') { close(); openBinds(openOptions); return; }
+      sfx.ui();
+      if (o === 'rounds') settings.rounds = settings.rounds >= 3 ? 1 : settings.rounds + 1;
+      if (o === 'timer') settings.timer = TIMERS[(TIMERS.indexOf(settings.timer) + 1) % TIMERS.length];
+      if (o === 'cpu') { const ks = Object.keys(CPU); settings.cpu = ks[(ks.indexOf(settings.cpu) + 1) % ks.length]; }
+      if (o === 'auto') settings.auto = !settings.auto;
+      if (o === 'speed') settings.speed = settings.speed >= 3 ? 1 : settings.speed + 1;
+      if (o === 'sound') settings.sound = !settings.sound;
+      if (o === 'fx') { const ks = Object.keys(FX_LV); settings.fx = ks[(ks.indexOf(settings.fx) + 1) % ks.length]; }
+      syncControls(); save(); draw(); el.querySelector(`[data-o="${o}"]`).focus();
+    });
+    el.querySelector('.mx').onclick = close;
+  };
+  const close = () => { el.classList.remove('show'); popKeys(keys); sfx.ui(); if (back && back.isConnected) back.focus(); };
+  const keys = pushKeys(e => navKeys(e, el, close));
+  draw(); el.classList.add('show'); focusIn(el.querySelector('[data-o]'));
+}
+
+/* ------------------------------------------------------------ controls -- */
+// The key binder: every action's two keys and pad button, for both players. Pick a slot, then press the
+// key (or pad button) for it. A key already in use moves to the new slot, and the line at the bottom says
+// where it came from. Esc cancels, Backspace or Delete clears. Every change saves at once and applies
+// at once, mid-match included. `after` reopens the screen this was opened from.
+function openBinds(after) {
+  const el = $('#controls'), back = document.activeElement;
+  let cap = null, msg = '';
+  const HELP = 'Pick a slot, then press a key or pad button for it. Esc cancels, Backspace clears. Changes save as you go.';
+  const who = (pl, act, s) => `player ${pl} ${BK.ACT[act].name}${s === 'pad' ? ' (pad)' : s === 1 ? ' (alt key)' : ''}`;
+  const isCap = (pl, a, s) => !!cap && cap.pl === pl && cap.act === a && cap.slot === s;
+  const q = (pl, a, s) => `.kb[data-pl="${pl}"][data-a="${a}"][data-s="${s}"]`;
+  const slot = (pl, a, s) => {
+    const v = s === 'pad' ? BIND.pad[pl][a] : BIND.key[pl][a][s], on = isCap(pl, a, s);
+    const lab = v == null ? '' : s === 'pad' ? BK.padName(v) : kname(v), what = s === 'pad' ? 'pad button' : s ? 'alternate key' : 'key';
+    return `<button type="button" class="kb${v == null ? ' none' : ''}${on ? ' cap' : ''}" data-pl="${pl}" data-a="${a}" data-s="${s}" aria-label="Player ${pl} ${esc(BK.ACT[a].name)} ${what}: ${on ? 'waiting for a press' : lab ? esc(lab) : 'none'}">${on ? 'Press…' : lab ? esc(lab) : '–'}</button>`;
+  };
+  const table = pl => {
+    const miss = BK.missing(BIND, pl).map(a => BK.ACT[a].name);
+    return `<section><h4>Player ${pl}</h4><table class="mt bind"><thead><tr><th scope="col">Action</th><th scope="col">Key</th><th scope="col">Alt key</th><th scope="col">Pad</th></tr></thead><tbody>
+      ${BK.ACTS.map(a => `<tr><th scope="row">${esc(a.name)}${a.sub ? `<span>${esc(a.sub)}</span>` : ''}</th><td>${slot(pl, a.id, 0)}</td><td>${slot(pl, a.id, 1)}</td><td>${a.dir ? '<span class="fixed">Stick, d-pad</span>' : a.id === 'pause' ? '<span class="fixed">Start</span>' : slot(pl, a.id, 'pad')}</td></tr>`).join('')}</tbody></table>
+      ${miss.length ? `<p class="bwarn">No key for ${esc(miss.join(', '))}: player ${pl} can't fight on the keyboard until ${miss.length > 1 ? 'these are' : 'it is'} set.</p>` : ''}
+      <button type="button" class="brst" data-reset="${pl}">Reset player ${pl} to the defaults</button></section>`;
+  };
+  const draw = focus => {
+    const body = el.querySelector('.mbody'), top = body && el.querySelector('.bind') ? body.scrollTop : 0;
+    el.innerHTML = `<div class="mc" role="dialog" aria-label="Controls"><div class="mtop"><h2>Controls</h2><button type="button" class="mx" aria-label="Close">✕</button></div>
+      <div class="mbody"><div class="mcols c2">${table(1)}${table(2)}</div>
+      <p class="bnote">In Versus 2P each player has their own keys and pad layout: the first pad is player 1, the second player 2, and a single pad plays player 2. In the other modes both players' keys drive you and every pad uses player 1's layout. Esc always pauses, and the arrows, Enter and Esc always work in menus. The touch controls don't change.</p></div>
+      <p class="mfoot bmsg" role="status">${esc(msg || HELP)}</p></div>`;
+    el.querySelector('.mbody').scrollTop = top;
+    el.querySelector('.mx').onclick = close;
+    el.querySelectorAll('.kb').forEach(b => b.onclick = () => { sfx.unlock(); arm(+b.dataset.pl, b.dataset.a, b.dataset.s === 'pad' ? 'pad' : +b.dataset.s); });
+    el.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => reset(+b.dataset.reset));
+    const f = focus && el.querySelector(focus); if (f) f.focus();
+  };
+  const arm = (pl, act, s) => {
+    if (isCap(pl, act, s)) return stop('Cancelled.');            // the waiting slot again: cancel
+    cap = { pl, act, slot: s }; sfx.ui(); releaseAll();
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected).length : 0;
+    msg = s === 'pad'
+      ? `Press a pad button for ${who(pl, act, s)}. ${pads ? '' : 'No pad found yet: connect one and press a button. '}Start or Esc cancels, Backspace clears.`
+      : `Press a key for ${who(pl, act, s)}. Esc cancels, Backspace clears.`;
+    padCap = s === 'pad' ? (j, cancelled) => (cancelled ? stop('Cancelled.') : padTo(j)) : null;
+    draw(q(pl, act, s));
+  };
+  const stop = m => { const c = cap; cap = null; padCap = null; msg = m; draw(c && q(c.pl, c.act, c.slot)); };
+  const done = m => { const c = cap; cap = null; padCap = null; msg = m; save(); rebind(); sfx.ui(); draw(q(c.pl, c.act, c.slot)); };
+  const keyTo = code => {
+    const { pl, act, slot: s } = cap, r = BK.setKey(BIND, pl, act, s, code);
+    if (r.error) { msg = `${kname(code) || 'That key'} can't be used: it belongs to the browser or the menus. Pick another key, or Esc to cancel.`; draw(q(pl, act, s)); return; }
+    const k = code && kname(code);
+    done(code == null ? `Cleared ${who(pl, act, s)}.` : r.same ? `${k} is already ${who(pl, act, s)}.`
+      : r.moved ? `${k} is now ${who(pl, act, s)}; it was ${who(r.moved.pl, r.moved.act, r.moved.slot)}.` : `${k} is now ${who(pl, act, s)}.`);
+  };
+  const padTo = j => {
+    const { pl, act } = cap, r = BK.setPad(BIND, pl, act, j), n = BK.padName(j);
+    done(j == null ? `Cleared ${who(pl, act, 'pad')}.` : r.same ? `${n} is already ${who(pl, act, 'pad')}.`
+      : r.moved ? `${n} is now ${who(pl, act, 'pad')}; it was ${who(pl, r.moved, 'pad')}.` : `${n} is now ${who(pl, act, 'pad')}.`);
+  };
+  const reset = pl => {
+    cap = null; padCap = null;
+    const taken = BK.resetPlayer(BIND, pl); save(); rebind(); sfx.ui();
+    msg = `Player ${pl} is back to the default keys and pad buttons.` + (taken.length ? ` Taken back from player ${3 - pl}: ${taken.map(t => kname(t.code)).join(', ')}.` : '');
+    draw(`[data-reset="${pl}"]`);
+  };
+  const close = () => { cap = null; padCap = null; el.classList.remove('show'); popKeys(keys); sfx.ui(); if (back && back.isConnected) back.focus(); if (after) after(); };
+  const keys = pushKeys(e => {
+    if (!cap) { navKeys(e, el, close); return; }
+    e.preventDefault();
+    if (e.repeat) return;
+    if (e.code === 'Escape') return stop('Cancelled.');
+    if (e.pad) return;                                          // a pad press while waiting for a key
+    if (e.code === 'Backspace' || e.code === 'Delete') return cap.slot === 'pad' ? padTo(null) : keyTo(null);
+    if (cap.slot === 'pad') { msg = `Waiting for a pad button for ${who(cap.pl, cap.act, 'pad')}. Esc cancels.`; draw(q(cap.pl, cap.act, 'pad')); return; }
+    keyTo(e.code);
+  });
+  releaseAll();
+  draw(); el.classList.add('show'); focusIn(el.querySelector('.kb'));
+}
+
+/* ------------------------------------------------------- chase prompt -- */
+// when your assist can chase what the rival is in, the prompt says which button calls it
+function cue(r) {
+  const el = $('#cue'); if (!el) return;
+  const key = r ? r.s.u.id + r.st + r.side : '';
+  if (el._k === key) return; el._k = key;
+  if (!r) { el.classList.remove('show'); return; }
+  const ch = r.ch.ch, kb = r.pl === 1 && document.body.classList.contains('touch') ? 'Assist' : akey(r.pl) || 'Assist';
+  el.innerHTML = `<kbd>${esc(kb)}</kbd><img alt="" src="${portraits[r.s.u.key]}"><span><b>${esc(nameOf(r.s.u))}</b> can chase · ${esc(ch.name)} ${chip(r.st)}<i>→</i>${chip(ch.to)}</span>`;
+  el.className = 'show ' + (r.side === 'A' ? 'ally' : 'foe');
+}
+
+/* ------------------------------------------------------------ training -- */
+// training: back in neutral, a fighter's health refills; Tension and Burst stay full (Tension can be set to
+// refill or not in the pause menu)
+function trainingStep(D, h) {
+  const T = D.train;
+  if (T) {
+    // the input display: player 1's direction and the buttons pressed, a line per change, with frame counts
+    const F = D.f.A, num = numAt(F.ih, clock, F.dir);
+    const btns = F.ih.ev.filter(e => !e.up && e.t > T.lastT && e.t <= clock + 1e-9).map(e => e.b).join('');
+    T.lastT = clock;
+    const top = T.log[0];
+    if (top && top.num === num && !btns) top.n++;
+    else { T.log.unshift({ num, b: btns, n: 1 }); if (T.log.length > 14) T.log.pop(); }
+    // frame advantage, once both are free again after a hit or a block
+    if (T.adv) {
+      const A = D.f[T.adv.att], B = D.f[T.adv.def], t = T.adv.t;
+      const idle = X => ['idle', 'walk', 'crouch', 'air', 'dash', 'bdash'].includes(X.mode) || (X.mode === 'guard' && X.bs <= 0);
+      if (B.freeAt > t && (A.freeAt > t || idle(A))) {
+        T.last = { name: T.adv.name, kind: T.adv.kind, f: Math.round((B.freeAt - Math.max(A.freeAt, t)) * 60), who: T.adv.att };
+        T.adv = null;
+      }
+    }
+  }
+  for (const s of ['A', 'B']) {
+    const F = D.f[s], u = F.u;
+    F.calm = HURT.includes(F.mode) || F.mode === 'getup' || F.mode === 'roll' || F.bs > 0 ? 0 : (F.calm || 0) + h;
+    if (F.calm > 0.1 && u.hp < u.max) { u.hp = u.max; u.burn = null; }
+    if (settings.tensionFill !== false) battle.tension[s] = 100;
+    battle.burst[s] = 100;
+  }
+}
+function trainingPlace() {
+  const D = battle && battle.duel; if (!D || !D.live) return;
+  for (const [s, x] of [['A', -1.9], ['B', 1.9]]) {
+    const F = D.f[s]; F.x = x; F.y = 0; F.vx = F.vy = 0; F.mv = null; F.kd = false; F.st = null; F.gs = 1; F.reel = false; F.wsp = false; F.gbP = false; F.stance = null;
+    F.dir = s === 'A' ? 1 : -1; F.pend.length = 0; F.slowT = 0; F.frz = 0; F.bs = 0; F.fd = false; F.thrower = null;
+    resetString(F); resetAir(F); setMode(F, 'idle'); F.u.body.position.set(0, 0, 0); F.u.body.rotation.set(0, 0, 0);
+  }
+  D.wallG = { '-1': 0, 1: 0 };
+  for (const s of ['A', 'B']) { endCombo(D, s); for (const sl of D.slots[s]) sl.cd = 0; }
+  clearShots(D); stopAssists(D);
+}
+
+/* -------------------------------------------------------------- the match -- */
+// cfg: { mode, A: { pt, as }, B: { pt, as } } with legend keys; the assist may be null
+let lastCfg = null;
+async function startMatch(cfg) {
+  quitBattle(); setScreen(cfg.mode === 'training' ? 'training' : 'fight');
+  const tok = matchTok;
+  lastCfg = cfg; save();
+  for (const x of Object.values(units)) { x.g.visible = false; x.role = null; x.side = null; }
+  const used = [];
+  const u = { A: getUnit(cfg.A.pt, used), B: getUnit(cfg.B.pt, used) };
+  const as = { A: cfg.A.as ? getUnit(cfg.A.as, used) : null, B: cfg.B.as ? getUnit(cfg.B.as, used) : null };
+  for (const s of ['A', 'B']) { u[s].role = 'point'; u[s].alive = true; resetLook(u[s]); placeUnit(u[s], s, s === 'A' ? -1.9 : 1.9); rest(u[s], 0); if (as[s]) { as[s].side = s; as[s].role = 'assist'; } }
+  camSnap();
+  if (cfg.mode !== 'training') await vsSplash(cfg);
+  if (tok !== matchTok) return;
+  const ctrl = cfg.mode === 'vs' ? { A: 'p1', B: 'p2' } : cfg.mode === 'watch' ? { A: 'cpu', B: 'cpu' } : cfg.mode === 'training' ? { A: 'p1', B: 'dummy' } : { A: 'p1', B: 'cpu' };
+  const sp = cfg.mode === 'training' ? 100 : 0;
+  const id = Math.random();
+  battle = { id, mode: cfg.mode, training: cfg.mode === 'training', cfg, u, as, ctrl, tension: { A: sp, B: sp }, pos: { A: 0, B: 0 }, burst: { A: 100, B: 100 }, wins: { A: 0, B: 0 }, round: 0, best: { A: 0, B: 0 }, dealt: { A: 0, B: 0 }, duel: null, over: null };
+  for (const x of [u.A, u.B, as.A, as.B]) if (x) x.dmg = 0;
+  if (battle.training) playRound(id); else runMatch(id);
+}
+function showResult(win) {
+  const r = $('#result'), b = battle, W = b.wins, u = win && b.u[win];
+  const lose = b.mode === 'cpu' && win === 'B';
+  const head = !win ? 'Draw' : b.mode === 'cpu' ? (win === 'A' ? 'You win' : 'You lose') : `${whoOf(b.mode, win)} wins`;
+  const stat = (v, lab) => `<div><b><span class="ally">${v.A}</span><i>·</i><span class="foe">${v.B}</span></b><span>${lab}</span></div>`;
+  r.innerHTML = `<div class="card ${lose ? 'lose' : 'win'} ${win === 'B' ? 'foe' : 'ally'}">
+    ${u ? `<div class="rimg"><img alt="" src="${bodies[u.key] || portraits[u.key]}"></div>` : ''}
+    <div class="rtx"><div class="r1">${esc(head)}</div>
+      ${u ? `<div class="rn">${esc(u.d.name)} <span>${esc(u.d.title)}</span></div><blockquote>“${esc(u.d.quote || '')}”</blockquote>` : '<div class="r2">Neither legend stands taller.</div>'}
+      <div class="stats"><div><b><span class="ally">${W.A}</span><i>–</i><span class="foe">${W.B}</span></b><span>Rounds</span></div>${stat(b.best, 'Longest combo')}${stat(b.dealt, 'Damage dealt')}</div>
+      <div class="rb"><button type="button" id="again">Rematch</button><button type="button" id="toSelect" class="ghost">Character select</button><button type="button" id="toTitle" class="ghost">Main menu</button></div></div></div>`;
+  r.classList.add('show');
+  pushKeys(e => navKeys(e, r));
+  $('#again').onclick = () => { sfx.ui(); startMatch(b.cfg); };
+  $('#toSelect').onclick = () => { sfx.ui(); openSelect(b.mode, true); };
+  $('#toTitle').onclick = () => { sfx.ui(); openTitle(); };
+  focusIn($('#again'));
+}
+
+/* ============================================================= controls == */
+function syncControls() {
+  const m = battle && battle.mode;
+  $('#cAuto').hidden = !(m === 'cpu' || m === 'training'); $('#cSpeed').hidden = m !== 'watch';
+  $('#cAuto').setAttribute('aria-pressed', settings.auto); $('#cAuto').querySelector('b').textContent = settings.auto ? 'On' : 'Off';
+  $('#cSpeed').querySelector('b').textContent = settings.speed + '×'; speed = settings.speed;
+  $('#cSound').setAttribute('aria-pressed', settings.sound); $('#cSound').querySelector('b').textContent = settings.sound ? 'On' : 'Off'; sfx.on = settings.sound;
+  setManual();
+}
+$('#cAuto').onclick = () => { settings.auto = !settings.auto; syncControls(); save(); };
+$('#cSpeed').onclick = () => { settings.speed = settings.speed >= 3 ? 1 : settings.speed + 1; syncControls(); save(); };
+$('#cSound').onclick = () => { settings.sound = !settings.sound; sfx.unlock(); syncControls(); save(); };
+$('#cMenu').onclick = () => togglePause(true);
+$('#pad .pz').onclick = () => togglePause(true);
+addEventListener('pointerdown', () => sfx.unlock(), { once: true });
+
+const SAVE_KEY = 'hall-of-legends-vs';
+function snapshot() { return { settings: { ...settings }, last: lastCfg, binds: BIND }; }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { } }
+function load(data) {
+  let d = data && data.settings ? data : null;
+  if (!d) try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { d = null; }
+  if (!d || !d.settings) return;
+  const s = d.settings;
+  settings.auto = !!s.auto; settings.speed = [1, 2, 3].includes(s.speed) ? s.speed : 1; settings.sound = s.sound !== false;
+  settings.dummy = DUMMY[s.dummy] ? s.dummy : 'stand'; settings.dummyTech = !!s.dummyTech; settings.tensionFill = s.tensionFill !== false;
+  settings.rounds = [1, 2, 3].includes(s.rounds) ? s.rounds : 2; settings.timer = TIMERS.includes(s.timer) ? s.timer : 99;
+  settings.cpu = CPU[s.cpu] ? s.cpu : 'normal'; settings.fx = FX_LV[s.fx] != null ? s.fx : 'full';
+  BIND = BK.sanitize(d.binds); KMAP = BK.keyMap(BIND);
+}
+
+/* ============================================================ portraits == */
+function makePortraits() {
+  const pr = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  pr.setSize(160, 160); pr.outputColorSpace = THREE.SRGBColorSpace; pr.toneMapping = THREE.ACESFilmicToneMapping;
+  const ps = new THREE.Scene(); ps.add(new THREE.HemisphereLight(0xe8e0ff, 0x6a5040, 1.5));
+  const l = new THREE.DirectionalLight(0xffe0c0, 2.2); l.position.set(1.5, 2, 3); ps.add(l);
+  const pc = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+  for (const u of Object.values(units)) {
+    const parent = u.body; parent.remove(u.rig.root); ps.add(u.rig.root); u.rig.root.position.set(0, 0, 0); u.rig.root.rotation.set(0, 0, 0);
+    if (u.beast) { const h = u.rig.info.h; pc.position.set(h * 1.25, h * 0.85, h * 1.5); pc.lookAt(0, h * 0.6, 0); }
+    else { const e = u.rig.info.eye; pc.position.set(0.32, e + 0.02, 0.92); pc.lookAt(0, e - 0.08, 0); setFace(u, 'open', 'smirk'); }
+    pr.render(ps, pc); portraits[u.key] = pr.domElement.toDataURL('image/png');
+    ps.remove(u.rig.root); parent.add(u.rig.root); setFace(u, 'open', 'flat');
+  }
+  // full-body renders, three-quarter on, in the legend's stance
+  pr.setSize(240, 340); pc.aspect = 240 / 340; pc.fov = 26; pc.updateProjectionMatrix();
+  for (const u of Object.values(units)) {
+    if (u.beast) continue;
+    const parent = u.body; parent.remove(u.rig.root); ps.add(u.rig.root); u.rig.root.position.set(0, 0, 0); u.rig.root.rotation.set(0, 0.55, 0);
+    u.poser.set(u.stance, 0); u.poser.update(1);
+    const e = u.rig.info.eye; pc.position.set(0, e * 0.62, e * 3.55); pc.lookAt(0, e * 0.52, 0); setFace(u, 'open', 'smirk');
+    pr.render(ps, pc); bodies[u.key] = pr.domElement.toDataURL('image/png');
+    ps.remove(u.rig.root); parent.add(u.rig.root); u.rig.root.rotation.set(0, 0, 0); setFace(u, 'open', 'flat');
+  }
+  pr.dispose();
+}
+
+/* ================================================================= loop == */
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  resize(); pollPad();
+  if (window.__hold) { camUpdate(dt); hudUpdate(0); if (!window.__noRender) renderer.render(scene, camera); requestAnimationFrame(frame); return; }   // tests: hold the picture still
+  const sp = pauseOn ? 0 : battle && battle.mode === 'watch' ? speed : 1;
+  if (!pauseOn) slowT = Math.max(0, slowT - dt);
+  tick(dt * sp * (slowT > 0 ? 0.35 : 1));
+  for (const [i, L] of torches.entries()) L.intensity = 8 + Math.sin(now * 0.013 + i * 2) * 1.2 + Math.sin(now * 0.031 + i) * 0.8;
+  camUpdate(dt);
+  hudUpdate(dt);
+  if (!window.__noRender) renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// for tests: run the game clock without drawing
+function simulate(sec, h = 1 / 60) {
+  for (let t = 0; t < sec - 1e-9; t += h) {
+    slowT = Math.max(0, slowT - h);
+    tick(h * (slowT > 0 ? 0.35 : 1));
+  }
+}
+// one step of game time. Inputs are read every frame (stamped with the clock, which always runs); hitstop
+// freezes the fight, its scenes and the fighters' bodies, while sparks keep flying a little
+function tick(gdt) {
+  clock += gdt;
+  sampleInputs();
+  if (hitstop > 0) {
+    hitstop = Math.max(0, hitstop - gdt);
+    fx.update(gdt * 0.25);
+    return;
+  }
+  duelStep(gdt);
+  stepTasks(gdt);
+  for (const u of Object.values(units)) unitUpdate(u, gdt);
+  contactPass(); holdPass();
+  fx.update(gdt);
+}
+
+/* ================================================================= boot == */
+async function start(data) {
+  load(data);
+  const bar = $('#loadbar i');
+  for (const [i, k] of KEYS.entries()) { makeUnit(k); bar.style.width = (100 * (i + 1) / KEYS.length) + '%'; await new Promise(r => setTimeout(r, 0)); }
+  for (const u of Object.values(units)) addAuras(u);
+  makePortraits();
+  syncControls(); setupPad(); refreshHints();
+  // the keyboard's own labels for its keys, where the browser shares its layout
+  try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { for (const [c, k] of m) if (BK.LEARNS.test(c) && [...k].length === 1 && !BIND.names[c]) BIND.names[c] = k.toUpperCase(); refreshHints(); }).catch(() => {}); } catch (e) { }
+  openTitle(); camSnap();
+  $('#loading').remove();
+  requestAnimationFrame(frame);
+  window.claude?.hot?.snapshot?.(() => snapshot());
+  window.__ready = true;
+}
+window.__game = { units, get battle() { return battle; }, get screen() { return screen; }, sel, settings, openTitle, openSelect, startMatch, togglePause, syncControls, IN, inPress, inBtn, KEYS, simulate, getUnit, CPU, aiDo, addPend, aiBtn, frameData, validate, get clock() { return clock; }, get hitstop() { return hitstop; },
+  show: (n, sd) => SHOW[n] ? SHOW[n](battle.duel, battle.duel.f[sd]) : null,
+  gap: () => { const D = battle && battle.duel; return D && D.f.A ? bodyGap(D.f.A.u, D.f.B.u) : null; }, palmOf, gripOf, bodyGap, applyStretch, BY,
+  get camera() { return camera; }, ents: () => (battle && battle.duel && battle.duel.ents) || [], clearBeasts: () => { const D = battle && battle.duel; if (D && D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; } }, beastsFor, gateWhy };
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});

@@ -1,0 +1,1042 @@
+Create a fully playable professional wrestling character for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character should be the most technically advanced grappler on the roster.
+
+His gameplay revolves around branching command grabs, wrestling combinations, running attacks, deceptive movement, counterthrows, grounded follow-ups, and psychological warfare.
+
+He should reward extensive matchup knowledge, execution, conditioning, and creativity.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create a towering, athletic professional wrestler standing approximately 6 feet 7 inches tall.
+
+His body should resemble an elite heavyweight wrestler with enough athleticism to perform spectacular aerial maneuvers.
+
+Physical features:
+
+- Extremely developed shoulders and arms.
+- Wide muscular back.
+- Powerful legs.
+- Narrow waist relative to his upper body.
+- Medium-brown skin.
+- Numerous small scars from professional competition.
+
+His defining visual feature is an elaborate full-head ceremonial mask inspired by a golden eagle.
+
+Mask design:
+
+- Sculpted golden brow.
+- Dark feather-shaped markings.
+- An angular metallic-looking beak.
+- Expressive illuminated eye openings.
+- Layered black and gold feather patterns extending down the neck.
+
+Costume:
+
+- Midnight-blue wrestling tights.
+- Gold and ivory geometric embroidery.
+- Heavy blue wrestling boots.
+- White athletic tape.
+- Reinforced gold knee pads.
+- A sleeveless entrance jacket with a dramatic feathered mantle.
+
+His costume should communicate prestige, athleticism, and theatricality.
+
+His attacks use exaggerated wrestling impact effects, flashes resembling camera photography, and brief golden feather particles.
+
+==================================================
+2. PERSONALITY
+==================================================
+
+He is a compassionate and devoted community hero who uses his professional wrestling career to support disadvantaged children and struggling families.
+
+Inside the arena, he becomes a spectacular entertainer.
+
+He communicates primarily through:
+
+- Dramatic gestures.
+- Pointing.
+- Masked cries.
+- Chest pounding.
+- Wrestling poses.
+- Respectful bows.
+
+His personality should feel honorable, heroic, theatrical, and slightly mysterious.
+
+He takes competition incredibly seriously but avoids unnecessary cruelty.
+
+==================================================
+3. GAMEPLAY STATISTICS
+==================================================
+
+Health: 11,500
+
+Damage: 9/10
+Defense: 8/10
+Mobility: 6/10
+Attack range: 7/10
+Pressure: 9/10
+Mix-ups: 10/10
+Execution difficulty: 10/10
+Air combat: 7/10
+
+Walk speed: Medium
+Forward dash: Fast wrestling run
+Backdash: Medium
+Super jump: Available
+Air dash: Unavailable
+Double jump: Unavailable
+Unique evasive movement: Available
+
+He should possess the largest command-grab selection in the roster.
+
+His single command grabs deal less damage than the pure heavyweight grappler, while completed technical throw sequences can produce comparable or greater rewards.
+
+==================================================
+4. CONTROL SCHEME
+==================================================
+
+Use numpad notation while facing right.
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+Enhanced specials use the corresponding motion + A+C.
+
+Enhanced specials cost 25%.
+Supers cost 50%.
+Ultimate attacks cost 100%.
+
+Preserve Reverse Beat, Shield, Shield Counters, Faultless Defense, Roman Cancels, Burst, and wall-break mechanics.
+
+Translate three-dimensional attack properties into appropriate 2D guard categories.
+
+A traditional standing body-level strike should generally be a mid that can be blocked standing or crouching.
+
+Only visibly downward attacks should become overheads.
+
+==================================================
+5. STANDING NORMALS
+==================================================
+
+5A — Lead Jab
+
+Startup: 5 frames
+Damage: 300
+
+Fast straight jab.
+Chains into itself and several target combinations.
+
+5B — Straight Forearm
+
+Startup: 8 frames
+Damage: 550
+
+Reliable horizontal strike.
+Special cancellable.
+
+5C — Wrestler's Hook
+
+Startup: 13 frames
+Damage: 850
+
+Wide heavy hook.
+Causes stagger on counter hit.
+
+5[C] — Championship Hook
+
+Startup: Variable
+Damage: 1,150
+
+Charged hook with one hit of late armor.
+
+Causes wall bounce on counter hit.
+
+5E — Rising Uppercut
+
+Universal overhead Dust attack.
+
+5[E] — Golden Launch
+
+Charged Dust launcher.
+
+==================================================
+6. CROUCHING NORMALS
+==================================================
+
+2A — Low Jab
+
+Startup: 5 frames
+Damage: 280
+
+Fast crouching interruption.
+
+2B — Calf Kick
+
+Startup: 8 frames
+Damage: 500
+
+Low attack with good reach.
+
+2C — Rising Elbow
+
+Startup: 12 frames
+Damage: 800
+
+Anti-air launcher.
+Jump cancellable on successful launcher hit.
+
+2E — Sweeping Leg
+
+Startup: 14 frames
+Damage: 800
+
+Low sweep causing hard knockdown.
+
+Enables designated grounded wrestling follow-ups.
+
+==================================================
+7. COMMAND NORMALS
+==================================================
+
+6A — Upward Forearm
+
+Universal anti-air.
+
+Startup: 8 frames
+
+6B — Advancing Mid Kick
+
+A long forward-moving body kick.
+
+Startup: 12 frames
+
+Excellent neutral poke.
+
+6C — Heavy Clothesline
+
+Startup: 17 frames
+Damage: 1,000
+
+Advancing horizontal arm strike.
+
+Causes wall splat on counter hit.
+
+4B — Back Elbow
+
+Startup: 10 frames
+
+Compact elbow with excellent counter-hit properties.
+
+4C — Elevated Hammer
+
+Startup: 23 frames
+
+Powerful overhead.
+
+Causes ground bounce on counter hit.
+
+3A — Crouching Uppercut
+
+Startup: 7 frames
+
+Fast combo tool with limited range.
+
+3B — Wrestling Knee
+
+Startup: 12 frames
+
+Advancing knee that avoids certain low attacks.
+
+3C — Sky Hook
+
+Startup: 15 frames
+
+Dedicated grounded launcher.
+
+6E — Twin Hammer
+
+Startup: 24 frames
+
+Leaping two-handed overhead.
+
+Can be punished if blocked at close range.
+
+4E — Retreating Boot
+
+An evasive backward-moving kick.
+
+Useful for creating space and punishing advancing opponents.
+
+==================================================
+8. TARGET COMBINATIONS
+==================================================
+
+These strings should use dedicated animation transitions.
+
+5A > 5A > 5B
+Double Jab into Forearm
+
+Fast pressure string.
+Final hit special cancellable.
+
+5A > 5B > 5C
+One-Two Hook
+
+Reliable damage-confirm string.
+
+5A > 5B > 2B
+One-Two Low Kick
+
+Low-ending pressure variation.
+
+5B > 5A
+Body Blow into Jab
+
+Short pressure-reset string.
+
+6B > 5A
+Advancing Kick into Straight
+
+Long-range punish combination.
+
+3B > 5B
+Knee into Forearm
+
+Counter-hit confirmation.
+
+4B > 5C
+Elbow into Clothesline
+
+Counter-hit launcher combination.
+
+2B > 2B > 2B
+Repeated Low Kicks
+
+Delay-cancellable low sequence.
+
+2B > 2B > 6C
+Low Kicks into Clothesline
+
+Mid-ending variation.
+
+Allow opponents to interrupt predictable gaps and punish unsafe finishers.
+
+==================================================
+9. AERIAL NORMALS
+==================================================
+
+j.A — Flying Jab
+
+Fast air-to-air attack.
+
+j.B — Aerial Knee
+
+Reliable cross-up-capable jump-in.
+
+j.C — Diving Elbow
+
+Heavy downward attack.
+
+j.E — Flying Dropkick
+
+Long horizontal aerial strike.
+
+j.2C — Falling Body Press
+
+A broad downward splash.
+
+j.2B — Diving Knee
+
+Accelerates his descent and changes jump timing.
+
+j.6C — Soaring Shoulder
+
+Moves horizontally through the air.
+
+Can only be performed once per jump.
+
+==================================================
+10. NORMAL THROWS
+==================================================
+
+B+C — Shoulder Toss
+
+Damage: 1,400
+
+Standard forward throw.
+
+4B+C — Backdrop
+
+Damage: 1,450
+
+Standard side-switching throw.
+
+j.B+C — Flying Takedown
+
+Damage: 1,350
+
+Standard air throw.
+
+All normal throws follow universal throw-tech rules.
+
+==================================================
+11. INDIVIDUAL COMMAND GRABS
+==================================================
+
+SPECIAL 1 — ORBITAL SWING
+
+Input: 632146+A
+
+A powerful spinning throw.
+
+Startup: 7 frames
+Damage: 2,000
+
+Properties:
+- Excellent wall carry.
+- Throws the opponent behind him.
+- Additional wall-impact damage of up to 400.
+- The opponent can reduce wall-impact damage with a correctly timed recovery input.
+
+Enhanced:
+632146+A+C
+
+Cost: 25%
+Damage: 2,500
+
+Increased capture range and wall carry.
+
+--------------------------------------------------
+
+SPECIAL 2 — ROYAL DRIVER
+
+Input: 632146+B
+
+A vertical lifting wrestling throw.
+
+Startup: 7 frames
+Damage: 2,200
+
+Properties:
+- Leaves the opponent close.
+- Creates a face-up hard knockdown.
+- Enables grounded wrestling pressure.
+
+--------------------------------------------------
+
+SPECIAL 3 — GOLDEN BREAKER
+
+Input: 632146+C
+
+A heavy lifting command grab with a dramatic shoulder-level slam.
+
+Startup: 9 frames
+Damage: 2,500
+
+Properties:
+- Shortest grab range.
+- Excellent raw damage.
+- Leaves the opponent at medium distance.
+
+--------------------------------------------------
+
+SPECIAL 4 — SUNSET TWISTER
+
+Input: 41236+B
+
+A rotating side-switching command grab.
+
+Startup: 8 frames
+Damage: 1,950
+
+Excellent for escaping the corner.
+
+--------------------------------------------------
+
+SPECIAL 5 — RUNNING CROWN
+
+Input: 66+C
+
+A running airborne knee capture.
+
+Grounded target:
+Functions as a running command grab.
+
+Airborne target:
+Functions as an aerial capture against designated juggle states.
+
+Damage: 2,000
+
+The character must travel forward before the capture becomes active.
+
+Whiffing results in substantial recovery.
+
+--------------------------------------------------
+
+SPECIAL 6 — FALCON CAPTURE
+
+Input: j.63214+A/B/C
+
+An aerial command grab.
+
+A Version:
+Fast capture.
+Damage: 1,500
+
+B Version:
+Balanced capture.
+Damage: 1,800
+
+C Version:
+Higher damage.
+Damage: 2,100
+
+Enhanced:
+j.63214+A+C
+
+Cost: 25%
+Damage: 2,400
+
+Can connect against designated airborne juggle states.
+
+==================================================
+12. CHAIN THROW SYSTEM
+==================================================
+
+This is the character's defining mechanic.
+
+Create a dedicated branching wrestling system in which successful initial captures transition into interactive throw sequences.
+
+Each sequence contains multiple stages.
+
+The attacker chooses follow-up commands.
+
+The defender attempts to predict and escape the next wrestling transition.
+
+The system should function consistently with rollback networking and display clear visual feedback.
+
+--------------------------------------------------
+
+CHAIN STARTER A — ARM CAPTURE
+
+Input: 623+A
+
+Startup: 9 frames
+Initial damage: 600
+
+On success, enter Chain State A.
+
+Available follow-ups:
+
+A — Shoulder Turn
+Damage: 450
+
+B — Reverse Lift
+Damage: 500
+
+C — Immediate Slam
+Damage: 900
+Ends the sequence.
+
+After Shoulder Turn:
+
+A — Rolling Carry
+Damage: 450
+
+B — Crossbody Rotation
+Damage: 550
+
+C — Heavy Release
+Damage: 850
+Ends the sequence.
+
+After Rolling Carry:
+
+A — Final Rotation
+Damage: 750
+
+B — Extended Cradle
+Damage: 1,100
+
+C — Grounded Pin
+Damage: 850
+
+Maximum sequence length: Four stages.
+
+--------------------------------------------------
+
+CHAIN STARTER B — WAIST CAPTURE
+
+Input: 623+B
+
+Startup: 10 frames
+Initial damage: 650
+
+Available follow-ups:
+
+A — Side Suplex
+Damage: 550
+
+B — Rear Transition
+Damage: 500
+
+C — Immediate Power Slam
+Damage: 950
+
+After Rear Transition:
+
+A — Rolling Backdrop
+Damage: 600
+
+B — Elevated Carry
+Damage: 500
+
+C — Reverse Driver
+Damage: 950
+
+After Elevated Carry:
+
+A — Release Suplex
+Damage: 800
+
+B — Grand Rotation
+Damage: 1,000
+
+C — Final Bridge
+Damage: 1,200
+
+Maximum sequence length: Four stages.
+
+--------------------------------------------------
+
+CHAIN STARTER C — CHAMPIONSHIP CAPTURE
+
+Input: 623+C
+
+Startup: 12 frames
+Initial damage: 500
+
+The most complex chain route.
+
+Stage 2:
+A — Front Transition
+B — Side Transition
+C — Rear Transition
+
+Stage 3:
+A — Quick Release
+B — Rotating Lift
+C — Elevated Transition
+
+Stage 4:
+A — Short Slam
+B — Continuing Rotation
+C — Aerial Carry
+
+Stage 5:
+A — Final Suplex
+B — Final Driver
+C — Golden Eclipse
+
+Golden Eclipse is the most difficult and highest-damage chain finisher.
+
+Maximum total sequence damage: 3,800
+
+--------------------------------------------------
+
+CHAIN THROW DEFENSE
+
+At each continuation stage, the attacker selects A, B, or C.
+
+The defender can escape by selecting the corresponding break input.
+
+A route is broken with A.
+B route is broken with B.
+C route is broken with C.
+
+Rules:
+
+- Provide a 15-frame defensive input window during each transition.
+- Buffer each player's selection independently.
+- Accept only the first valid defensive selection.
+- Simultaneous attack-button presses cannot cover multiple escape options.
+- Correct prediction immediately ends the sequence.
+- A successful break creates neutral separation.
+- Previously inflicted damage remains.
+- Missing the continuation input ends the sequence early.
+- Repeated automatic button presses cannot produce the strongest route.
+- Both players must receive clear feedback when a break succeeds.
+
+Include a simplified training-mode demonstration and route diagram.
+
+Do not allow an uninterrupted chain throw cinematic to exceed approximately five seconds.
+
+==================================================
+13. UNIQUE MOVEMENT SYSTEM
+==================================================
+
+SPECIAL STANCE — HUNTER STEP
+
+Input: 214+E
+
+A short rotating evasive movement.
+
+This is the 2D adaptation of a wrestler's evasive rotational footwork.
+
+Properties:
+- Brief upper-body strike evasion.
+- Vulnerable to lows and throws.
+- Can be repeated once.
+- Cannot pass freely through all attacks.
+
+Follow-ups:
+
+A — Quick Backfist
+
+Fast mid strike.
+
+B — Spinning Heel
+
+Long-range mid kick.
+
+C — Rotating Clothesline
+
+Heavy counter-hit launcher.
+
+2B — Sweeping Heel
+
+Low knockdown.
+
+B+C — Turning Capture
+
+Command grab dealing 1,800 damage.
+
+E — Additional Rotation
+
+Extends movement once.
+
+4 — Retreat
+
+Exits the stance with backward movement.
+
+--------------------------------------------------
+
+SPECIAL STANCE — PREDATOR RUN
+
+Input: 236+E
+
+He begins an aggressive forward wrestling sprint.
+
+Follow-ups:
+
+A — Running Forearm
+Fast mid strike.
+
+B — Running Knee
+Advancing mid attack.
+
+C — Running Clothesline
+Heavy armored strike after startup.
+
+2B — Sliding Kick
+Low sweep.
+
+6C — Running Dropkick
+Overhead attack.
+
+B+C — Running Capture
+Command grab.
+
+E — Sudden Stop
+Ends movement.
+
+4 — Retreating Feint
+Cancels the run into a short backward hop.
+
+The running stance should create strong pressure while remaining vulnerable to well-timed defensive options.
+
+--------------------------------------------------
+
+SPECIAL MOVEMENT — WRESTLER'S APPROACH
+
+Input: 22+E
+
+A low advancing wrestling movement.
+
+Can cancel into:
+
+A — Low Tackle
+B — Rising Knee
+C — Launcher
+B+C — Waist Capture chain starter
+4 — Retreat
+
+This replaces movement techniques that would otherwise require a third dimension.
+
+==================================================
+14. STRIKING SPECIALS
+==================================================
+
+236+A — Rapid Low Kicks
+
+Repeated low kicks.
+
+Press A for up to four total kicks.
+
+Press B during the sequence to transition into a mid kick.
+
+Press C during the sequence to transition into a heavy overhead.
+
+236+B — Rising Wrestling Knee
+
+An airborne knee launcher.
+
+Avoids grounded low attacks after takeoff.
+
+236+C — Grand Clothesline
+
+Advancing heavy strike with one hit of late armor.
+
+236+A+C — Enhanced Grand Clothesline
+
+Cost: 25%
+
+Faster startup and wall-bounce properties.
+
+214+A — Evasive Elbow
+
+Brief backward movement followed by an elbow strike.
+
+214+B — Diving Hammer
+
+Leaping overhead.
+
+214+C — Double Boot
+
+A powerful advancing dropkick.
+
+214+A+C — Enhanced Double Boot
+
+Cost: 25%
+
+Causes wall bounce and increases combo potential.
+
+==================================================
+15. COUNTERTHROWS
+==================================================
+
+22+A — High Reversal
+
+Counters designated high physical attacks.
+
+22+B — Mid Reversal
+
+Counters designated mid physical attacks.
+
+22+C — Low Reversal
+
+Counters designated low physical attacks.
+
+Successful damage: 1,400–1,700
+
+22+A+C — Enhanced Reversal
+
+Cost: 25%
+
+Covers high and mid physical strikes.
+
+Cannot counter throws, projectiles, or invulnerable supers.
+
+All missed counterthrows have punishable recovery.
+
+==================================================
+16. GROUNDED WRESTLING SYSTEM
+==================================================
+
+Allow specific hard knockdowns to create a grounded wrestling opportunity.
+
+Input: 2B+C near an eligible grounded opponent.
+
+This command takes priority over normal throws only when an eligible grounded target exists.
+
+Face-up opponent:
+Perform a rolling leg capture.
+
+Face-down opponent:
+Perform a rear wrestling capture.
+
+Damage: 700–900
+
+Alternative input: 3B+C
+
+Repositions the grounded opponent and deals 500 damage.
+
+Defensive options:
+
+- Correct recovery timing.
+- A or B break prediction.
+- Eligible directional recovery.
+- Wake-up invulnerability when granted by the universal system.
+
+Limit grounded wrestling to once per knockdown.
+
+Do not allow grounded throws to repeatedly recreate the same opportunity.
+
+==================================================
+17. CHARACTER-SPECIFIC RESOURCE
+==================================================
+
+CROWD FAVOR
+
+Create a resource ranging from 0 to 100.
+
+Gain Crowd Favor through:
+
+- Successful command grabs.
+- Completed chain-throw transitions.
+- Counterthrows.
+- Running attacks.
+- Successfully escaping an opponent's throw.
+- Completing different wrestling techniques.
+
+Repeatedly using the same move generates progressively less resource.
+
+At maximum resource, activate Showtime using 4E+5A while grounded.
+
+Treat this as a simultaneous 4+A+E input.
+
+Duration: 10 seconds.
+
+Effects:
+
+- Predator Run gains one hit of armor after startup.
+- Hunter Step recovers faster.
+- Command grabs deal 8% additional damage.
+- Chain-throw starters gain slightly increased range.
+- Certain running strikes gain improved frame advantage.
+
+The defender retains all chain-break opportunities.
+
+==================================================
+18. SUPER ATTACKS
+==================================================
+
+SUPER 1 — STADIUM FLIGHT
+
+Input: 236236+A
+Cost: 50%
+Damage: 2,900
+
+A running cinematic knee capture followed by an aerial wrestling slam.
+
+Can connect against designated airborne opponents.
+
+--------------------------------------------------
+
+SUPER 2 — GOLDEN PROCESSION
+
+Input: 214214+B
+Cost: 50%
+Damage: 3,200
+
+A cinematic sequence of three consecutive suplexes.
+
+Functions as a combo super with a strike-based opening.
+
+Can be blocked.
+
+--------------------------------------------------
+
+ULTIMATE — THE GRAND EXHIBITION
+
+Input: 6321463214+C
+Cost: 100%
+Damage: 4,600
+
+A cinematic command grab representing his greatest professional wrestling performance.
+
+The arena darkens.
+
+Camera flashes surround the fighters.
+
+He performs a spectacular sequence of wrestling transitions before leaping into a dramatic final slam.
+
+The impact produces a golden feather-shaped shockwave.
+
+If Showtime is active, consume its remaining duration for an additional 300 damage and an alternate finishing animation.
+
+==================================================
+19. COMBO ROUTES
+==================================================
+
+Basic combo:
+5A > 5A > 5B > 236C
+
+Low confirm:
+2A > 2B > 236A > A > B
+
+Launcher combo:
+3C > jump cancel > j.B > j.C > j.63214B
+
+Counter-hit combo:
+4B > 5C > 3C > j.B > j.C > j.E
+
+Wall combo:
+6C counter hit > dash > 5B > 3A > 236B > 66C
+
+Enhanced combo:
+5A > 5B > 5C > 214A+C > dash > 3C > j.B > j.C > j.63214A
+
+Super combo:
+5B > 3A > 236B > 236236A
+
+Running pressure:
+236E > E > 623A
+
+Chain throw example:
+623A > A > A > B
+
+Advanced chain throw example:
+623C > B > C > B > C
+
+The pressure and chain-throw examples are interactive sequences with defensive opportunities.
+
+==================================================
+20. BALANCING REQUIREMENTS
+==================================================
+
+Strengths:
+- Largest variety of command grabs.
+- Exceptional throw-based mix-ups.
+- Strong wall carry.
+- Technical wrestling combinations.
+- Excellent positional manipulation.
+- Numerous counterattack opportunities.
+
+Weaknesses:
+- High execution difficulty.
+- Requires extensive knowledge of branching routes.
+- Lower immediate damage than the pure grappler.
+- Chain throws can be escaped.
+- Running approaches are vulnerable to prediction.
+- Limited conventional aerial movement.
+
+Include a complete command-list interface displaying every branch, escape input, damage value, resource cost, and eligibility condition.
+
+Create training-mode options for practicing chain throws from both offensive and defensive perspectives.
+
+The character should feel like an entire professional wrestling game contained within a single fighting-game character.

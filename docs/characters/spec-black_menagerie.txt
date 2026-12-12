@@ -1,0 +1,2914 @@
+I want you to implement a new supernatural beast-summoning character into our fighting game using our established Guilty Gear Strive and Melty Blood Actress Again Current Code hybrid combat system.
+
+Read this entire specification before beginning implementation.
+
+This character is a towering, ancient supernatural scientist whose body contains hundreds of monstrous organisms. He fights by transforming parts of his body into grotesque creatures, releasing familiars, controlling space, and overwhelming opponents with unconventional attacks.
+
+His fighting style combines zoning, summoning, setplay, transformation, screen control, and powerful long-reaching physical attacks.
+
+He must feel fundamentally different from conventional martial artists, swordsmen, and projectile-based characters.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: BLACK_MENAGERIE
+
+Gender: Male
+Species: Ancient supernatural humanoid
+Apparent Age: Middle-aged adult
+Height: Approximately 188 cm
+Weight: Approximately 84 kg in human form
+
+Primary Archetype: Summoner
+Secondary Archetype: Zoner
+Tertiary Archetype: Setplay / Space Control
+Fighting Style: Biological Transformation and Beast Manipulation
+
+Primary Strength: Controlling multiple areas of the screen simultaneously.
+
+Primary Weakness: Slow attack commitment and vulnerability when overwhelmed at close range.
+
+Difficulty: Advanced
+Skill Ceiling: Extremely High
+
+This character is a mysterious, towering man dressed almost entirely in black.
+
+Although he possesses a human appearance, his body is actually an enormous collection of supernatural organisms contained within a single humanoid vessel.
+
+His physical body contains 666 individual beasts.
+
+These organisms can emerge from any part of his body, transform his limbs, travel independently across the battlefield, and attack opponents from unexpected directions.
+
+He does not carry a conventional weapon.
+
+His body is his entire arsenal.
+
+He should appear calm, composed, intelligent, intimidating, and fundamentally inhuman.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+He possesses a tall, broad-shouldered, physically imposing humanoid physique.
+
+- Tall stature.
+- Broad shoulders.
+- Thick muscular torso.
+- Long arms.
+- Large hands.
+- Strong neck.
+- Powerful legs.
+- Mature masculine facial structure.
+- Upright posture.
+- Controlled and minimal body movement.
+
+He should appear considerably larger than an average human fighter while remaining smaller than our super-heavyweight grappler.
+
+His silhouette is dominated by his height, shoulders, and enormous flowing black coat.
+
+FACIAL FEATURES
+
+- Mature masculine face.
+- Strong angular jawline.
+- Pronounced cheekbones.
+- Heavy eyebrows.
+- Narrow, intimidating eyes.
+- Deep facial shadows.
+- Cold, calculating expression.
+- Pale or lightly colored skin.
+- Subtle signs of age.
+- Extremely rare emotional expressions.
+
+He should look like an ancient intellectual who has long since abandoned ordinary human concerns.
+
+HAIR
+
+- Black hair.
+- Swept backward.
+- Slightly wild and spiked.
+- Thick, uneven strands.
+- Exposed forehead.
+- Pronounced widow's peak.
+- Subtle movement during attacks.
+
+CLOTHING
+
+His outfit consists primarily of a large, long black overcoat.
+
+The coat features:
+
+- Enormous raised collar.
+- Broad shoulders.
+- Long sleeves.
+- Heavy black fabric.
+- Large flowing lower sections.
+- Deep folds.
+- Dark interior shadows.
+- Minimal decorative elements.
+- Extremely dark, almost featureless sections.
+
+Underneath the coat, he wears:
+
+- Black formal clothing.
+- Dark trousers.
+- Black footwear.
+- A light-colored shirt or neck detail.
+- Subtle formal accessories.
+
+The coat should behave almost like an extension of his body.
+
+During transformations, the interior of his coat becomes an endless mass of darkness from which creatures emerge.
+
+COLOR PALETTE
+
+Hair: Black
+Overcoat: Near-black
+Interior clothing: Charcoal black
+Trousers: Dark gray
+Shoes: Black
+Skin: Pale natural flesh tone
+Creature bodies: Pure black and dark crimson
+Creature mouths: Deep red
+Creature eyes: Crimson, yellow, or white
+Supernatural energy: Dark red and black
+Impact effects: White, crimson, and violet-black
+
+==================================================
+3. SUPERNATURAL BODY AND CREATURE DESIGN
+==================================================
+
+The character's most important visual characteristic is his ability to transform his body into an enormous collection of supernatural animals.
+
+The creatures exist inside him and can emerge through his arms, legs, chest, back, shoulders, and coat.
+
+Available creature types include:
+
+- Wolves.
+- Hunting dogs.
+- Ravens.
+- Crows.
+- Giant birds.
+- Snakes.
+- Serpents.
+- Deer.
+- Stags.
+- Bears.
+- Sharks.
+- Crocodilian creatures.
+- Clawed beasts.
+- Horned animals.
+- Insects.
+- Bats.
+- Amorphous predatory organisms.
+- Giant monstrous jaws.
+- Tentacle-like biological appendages.
+
+The creatures should resemble living shadows given physical form.
+
+Their defining visual characteristics include:
+
+- Pitch-black bodies.
+- Distorted animal anatomy.
+- Glowing eyes.
+- Exaggerated teeth.
+- Jagged claws.
+- Visible mouths.
+- Dark red internal details.
+- Flowing shadow trails.
+- Irregular transformation silhouettes.
+
+TRANSFORMATION RULES
+
+The character's body should visibly separate, stretch, and reform into creatures during attacks.
+
+For example:
+
+- His forearm becomes a wolf's head.
+- His entire arm becomes a gigantic reptilian jaw.
+- His shoulder erupts into a flying raven.
+- His coat opens into a mass of serpents.
+- His legs temporarily become rushing animals.
+- His torso expands into a gigantic predatory organism.
+
+After attacking, the affected body part returns to its original human appearance.
+
+Maintain convincing visual continuity between the human body and the emerging creatures.
+
+Avoid making every creature appear as an unrelated projectile spawned in front of him.
+
+Some attacks should be direct extensions of his physical body.
+
+Others should produce genuinely independent familiars.
+
+==================================================
+4. PERSONALITY
+==================================================
+
+He is an ancient supernatural researcher who has spent centuries studying the nature of life, existence, transformation, and immortality.
+
+He possesses an extraordinary intellect and views living organisms as subjects of scientific fascination.
+
+His personality is:
+
+- Cold.
+- Calculating.
+- Analytical.
+- Patient.
+- Arrogant.
+- Philosophical.
+- Emotionally detached.
+- Intellectually curious.
+- Dispassionate.
+- Extremely confident.
+
+He rarely expresses anger.
+
+He speaks slowly, calmly, and with absolute authority.
+
+He often treats combat as an experiment.
+
+He observes his opponent's abilities with scientific interest and makes comments regarding their biological limitations.
+
+He considers conventional human existence to be an incomplete and restrictive state.
+
+His emotional detachment makes him especially unsettling.
+
+During combat, he should appear almost indifferent while the organisms inside his body attack with overwhelming ferocity.
+
+==================================================
+5. GAMEPLAY IDENTITY
+==================================================
+
+This character is a hybrid summoner, zoner, and space-control specialist.
+
+His primary objective is to establish control over the battlefield by occupying multiple areas with independently moving creatures and enormous physical attacks.
+
+His gameplay revolves around:
+
+- Controlling horizontal space.
+- Controlling aerial space.
+- Delayed attacks.
+- Independent creature movement.
+- Summoner-assisted pressure.
+- Long-reaching normals.
+- Anti-air attacks.
+- Restricting opponent movement.
+- Manipulating opponent positioning.
+- Creating layered offensive situations.
+- Punishing predictable approaches.
+- Converting stray creature hits into combos.
+
+Unlike a traditional projectile zoner, he can threaten several different areas at once.
+
+He can release a creature along the ground, summon a bird above the opponent, and simultaneously threaten the middle of the screen with a massive transformed arm.
+
+The opponent must navigate an environment that is constantly changing.
+
+His greatest strength is his ability to make the battlefield progressively more dangerous.
+
+==================================================
+6. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended initial attributes relative to an average character.
+
+Health: 110%
+Damage output: 105%
+Forward walk speed: 80%
+Backward walk speed: 80%
+Forward dash: Enabled
+Backdash: Enabled
+Air dash: Enabled
+Double jump: Enabled
+Super jump: Enabled
+Normal attack range: Exceptional
+Projectile control: Exceptional
+Summoning capability: Exceptional
+Body size: Large
+Attack startup: Slightly slow
+Attack recovery: Above average
+Defensive capability: Moderate
+Combo length: Medium to long
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  8/10
+Health:                  8/10
+Attack range:           10/10
+Screen control:         10/10
+Zoning:                 10/10
+Summoning:              10/10
+Setplay:                10/10
+Anti-air capability:     9/10
+Corner pressure:         9/10
+Offensive versatility:   9/10
+Movement speed:          6/10
+Attack speed:            5/10
+Air mobility:            6/10
+Defense:                 5/10
+Close-range scrambling:  4/10
+Combo length:            8/10
+Execution difficulty:    8/10
+Skill ceiling:          10/10
+
+==================================================
+7. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Dust / Unique Creature Action
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special
+Additional EX combinations are defined individually.
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter hit
+
+==================================================
+8. MOVEMENT MECHANICS
+==================================================
+
+FORWARD WALK — 6
+
+He advances with a calm and intimidating walking animation.
+
+His coat moves naturally behind him.
+
+His upper body remains relatively still.
+
+BACKWARD WALK — 4
+
+He takes measured backward steps while maintaining eye contact with his opponent.
+
+CROUCH — 2
+
+He lowers his body into a crouching stance.
+
+His coat spreads across the ground, occasionally revealing subtle movement beneath the fabric.
+
+FORWARD DASH — 66 OR A+B
+
+He rapidly advances toward the opponent.
+
+His coat expands backward into a flowing mass of darkness.
+
+Small animal silhouettes briefly appear behind him.
+
+BACKDASH — 44 OR 4+A+B
+
+He retreats as his body partially dissolves into a dark mass.
+
+Possesses standard universal backdash invulnerability.
+
+NORMAL JUMP — 7, 8, 9
+
+A controlled jump with his coat spreading outward.
+
+SUPER JUMP — 27, 28, 29
+
+A higher jump accompanied by dark animal silhouettes emerging from beneath his feet.
+
+DOUBLE JUMP
+
+Enabled once per airborne sequence.
+
+FORWARD AIR DASH
+
+Enabled.
+
+His coat briefly transforms into a pair of enormous shadowy wings.
+
+BACKWARD AIR DASH
+
+Enabled.
+
+He recoils through the air while releasing a trail of dark feathers.
+
+AIR ACTION RESTRICTIONS
+
+Use our established universal air-action rules.
+
+Do not provide unlimited air dashes or unlimited double jumps.
+
+==================================================
+9. BUTTON IDENTITY
+==================================================
+
+A BUTTON
+
+Quick physical attacks using his human limbs and smaller creature transformations.
+
+B BUTTON
+
+Medium-range beast transformations, claw attacks, and controlled physical extensions.
+
+C BUTTON
+
+Massive creature transformations, enormous jaws, heavy attacks, and launchers.
+
+D BUTTON
+
+Universal Shield and defensive mechanics.
+
+E BUTTON
+
+Dust attacks, sweeps, creature commands, and character-specific summon manipulation.
+
+==================================================
+10. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — PREDATOR'S TOUCH
+--------------------------------------------------
+
+Input: A
+
+A quick horizontal hand strike.
+
+ANIMATION:
+
+He extends one hand toward the opponent with minimal body movement.
+
+His fingertips briefly sharpen into dark claws.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Short recovery.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 5 frames.
+
+PURPOSE:
+
+His primary standing defensive check.
+
+--------------------------------------------------
+5B — WOLF'S FANG
+--------------------------------------------------
+
+Input: B
+
+His forearm transforms into a snarling wolf's head that lunges forward.
+
+ANIMATION:
+
+The sleeve of his coat expands.
+
+A pitch-black wolf emerges from his arm, snaps its jaws toward the opponent, and retracts.
+
+PROPERTIES:
+
+- Medium horizontal reach.
+- Hits mid.
+- Moderate damage.
+- Strong grounded poke.
+- Can chain into C attacks.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+PURPOSE:
+
+A reliable mid-range attack for controlling approaching opponents.
+
+--------------------------------------------------
+c.C — DEVOURING MASS
+--------------------------------------------------
+
+Input: C while close.
+
+His upper body transforms into a gigantic collection of open mouths and predatory animals.
+
+ANIMATION:
+
+His coat opens as several black animal heads erupt forward and upward.
+
+PROPERTIES:
+
+- High damage.
+- Multiple hits.
+- Strong close-range combo starter.
+- Launches slightly on the final hit.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Strong block pressure.
+- Reverse Beat permitted before final commitment.
+
+PURPOSE:
+
+His primary close-range heavy attack.
+
+--------------------------------------------------
+f.C — ABYSSAL JAWS
+--------------------------------------------------
+
+Input: C outside close proximity.
+
+His arm transforms into an enormous serpentine predator with gigantic jaws.
+
+ANIMATION:
+
+The creature extends horizontally across a substantial portion of the battlefield before biting down.
+
+PROPERTIES:
+
+- Exceptional horizontal reach.
+- High damage.
+- Hits mid.
+- Strong counter-hit reward.
+- Extended hurtbox during portions of the attack.
+- Significant recovery on whiff.
+- Special-cancelable on contact.
+
+PURPOSE:
+
+One of his defining neutral attacks.
+
+The opponent should respect the enormous area directly in front of him.
+
+--------------------------------------------------
+4C — HORNED EXECUTION
+--------------------------------------------------
+
+Input: Back + C
+
+His arm and shoulder transform into an enormous horned animal.
+
+ANIMATION:
+
+A massive stag-like head emerges from his shoulder and drives its antlers forward.
+
+PROPERTIES:
+
+- Strong horizontal knockback.
+- High damage.
+- Excellent against grounded approaches.
+- Wall bounce on qualifying counter hit.
+- Slower startup.
+- Considerable recovery.
+- Limited Reverse Beat access.
+
+PURPOSE:
+
+Creates distance and resets the opponent into his preferred zoning range.
+
+--------------------------------------------------
+5E — CROWN OF TEETH
+--------------------------------------------------
+
+Input: E
+
+A standing overhead attack.
+
+ANIMATION:
+
+His shoulder erupts into a massive predatory jaw that swings downward toward the opponent's head.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Chargeable.
+- Moderate damage.
+- Slow startup.
+- Can launch when fully charged.
+
+--------------------------------------------------
+5[E] — CROWN OF TEETH: RELEASE
+--------------------------------------------------
+
+Input: Hold E, then release.
+
+A fully charged overhead transformation.
+
+His upper body expands into a towering creature before crashing downward.
+
+PROPERTIES:
+
+- Overhead.
+- Launches opponent.
+- Enables aerial pursuit.
+- High damage.
+- Significant startup.
+- Vulnerable to interruption.
+
+==================================================
+11. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — CRAWLING CLAW
+--------------------------------------------------
+
+Input: Down + A
+
+A quick crouching hand attack.
+
+His fingers temporarily transform into small animal claws.
+
+PROPERTIES:
+
+- Fast startup.
+- Hits mid.
+- Can be repeated.
+- Useful for interrupting pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 5 frames.
+
+--------------------------------------------------
+2B — SERPENT'S BITE
+--------------------------------------------------
+
+Input: Down + B
+
+His arm transforms into a snake that rapidly extends along the ground.
+
+PROPERTIES:
+
+- Hits low.
+- Long horizontal reach.
+- Useful for catching walking opponents.
+- Can chain into 2C or 2E.
+- Special-cancelable.
+- Vulnerable to jumping attacks.
+
+PURPOSE:
+
+His fundamental low poke.
+
+--------------------------------------------------
+2C — CRAWLING ABOMINATION
+--------------------------------------------------
+
+Input: Down + C
+
+His lower body transforms into a large mass of predatory creatures that rush forward across the ground.
+
+ANIMATION:
+
+Several jaws and claws emerge from beneath his coat and sweep outward.
+
+PROPERTIES:
+
+- Hits low.
+- Excellent horizontal coverage.
+- Multiple hits.
+- Strong combo conversion.
+- Causes knockdown on final hit.
+- Special-cancelable.
+- Significant whiff recovery.
+
+PURPOSE:
+
+Controls the ground and punishes careless grounded movement.
+
+--------------------------------------------------
+3C — RISING PREDATOR
+--------------------------------------------------
+
+Input: Down-forward + C
+
+A gigantic predatory creature erupts upward from his body.
+
+ANIMATION:
+
+His entire upper torso transforms into the open jaws of a monstrous shark-like or reptilian creature.
+
+PROPERTIES:
+
+- Launches grounded opponents.
+- Strong vertical coverage.
+- Excellent anti-air capability.
+- High damage.
+- Jump-cancelable on hit.
+- Special-cancelable.
+- Strong counter-hit conversions.
+- Considerable recovery on whiff.
+
+PURPOSE:
+
+His principal launcher and heavy anti-air attack.
+
+--------------------------------------------------
+2E — SWARMING SWEEP
+--------------------------------------------------
+
+Input: Down + E
+
+A mass of shadowy snakes and small creatures spreads across the floor.
+
+PROPERTIES:
+
+- Hits low.
+- Causes hard knockdown.
+- Strong horizontal reach.
+- Special-cancelable.
+- Provides time to establish summons.
+- Useful for wake-up pressure.
+
+PURPOSE:
+
+One of his most important setplay starters.
+
+==================================================
+12. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+6A — RAVEN'S WING
+--------------------------------------------------
+
+Input: Forward + A
+
+His forearm transforms into an enormous upward-swinging wing.
+
+PROPERTIES:
+
+- Upper-body invulnerability during designated frames.
+- Strong anti-air coverage.
+- Fast relative startup.
+- Special-cancelable.
+- Useful against aerial approaches.
+
+PURPOSE:
+
+His universal anti-air normal.
+
+--------------------------------------------------
+6B — HUNTING LEAP
+--------------------------------------------------
+
+Input: Forward + B
+
+His arm transforms into a hunting beast that lunges diagonally forward.
+
+ANIMATION:
+
+He takes a short advancing step while a black wolf emerges from his shoulder.
+
+PROPERTIES:
+
+- Moves forward.
+- Hits mid.
+- Useful for approaching behind summons.
+- Can chain into heavy attacks.
+- Special-cancelable.
+- Moderate block disadvantage.
+
+PURPOSE:
+
+Allows him to advance during creature-assisted pressure.
+
+--------------------------------------------------
+6C — BEAR'S DESCENT
+--------------------------------------------------
+
+Input: Forward + C
+
+An enormous bear-like creature emerges from his upper body and slams both claws downward.
+
+PROPERTIES:
+
+- Overhead.
+- Heavy damage.
+- Slow startup.
+- Ground bounce on counter hit.
+- Strong pressure when covered by summons.
+- Punishable when used recklessly.
+- Restricted Reverse Beat options.
+
+PURPOSE:
+
+Provides a dangerous high attack during layered summon pressure.
+
+--------------------------------------------------
+6E — PREDATORY COMMAND
+--------------------------------------------------
+
+Input: Forward + E
+
+A character-specific command that orders eligible active creatures to attack immediately.
+
+ANIMATION:
+
+He raises one hand and closes his fingers.
+
+His active creatures respond simultaneously.
+
+PROPERTIES:
+
+- Commands existing creatures.
+- Does not create additional creatures.
+- Can activate waiting summons.
+- Has a short command animation.
+- Requires an eligible creature.
+- Can be used during designated summon recovery windows.
+- Cannot repeatedly reactivate an expended creature.
+
+PURPOSE:
+
+Allows the player to control the timing of delayed attacks.
+
+--------------------------------------------------
+4E — RETURN TO DARKNESS
+--------------------------------------------------
+
+Input: Back + E
+
+Recalls eligible independently summoned creatures.
+
+ANIMATION:
+
+The creatures dissolve into dark particles and return to his coat.
+
+PROPERTIES:
+
+- Removes eligible summons.
+- Restores a portion of unused summon resources.
+- Cannot recall creatures after their attack has connected.
+- Does not refund resources for destroyed creatures.
+- Has brief recovery.
+- Cannot be used during hitstun.
+
+PURPOSE:
+
+Allows intelligent resource management and repositioning.
+
+==================================================
+13. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — AIR CLAW
+--------------------------------------------------
+
+Input: A while airborne.
+
+A quick aerial claw strike.
+
+PROPERTIES:
+
+- Fast startup.
+- Useful for air-to-air engagements.
+- Can be repeated.
+- Chains into j.B and j.C.
+- Air-action cancelable on hit.
+
+--------------------------------------------------
+j.B — FLYING HOUND
+--------------------------------------------------
+
+Input: B while airborne.
+
+His arm becomes a wolf's head that bites horizontally.
+
+PROPERTIES:
+
+- Excellent horizontal aerial reach.
+- Effective air-to-air attack.
+- Useful for aerial combos.
+- Can chain into j.C.
+- Double-jump cancelable on hit.
+
+--------------------------------------------------
+j.C — MAW OF THE ABYSS
+--------------------------------------------------
+
+Input: C while airborne.
+
+His upper body transforms into an enormous mass of jaws and claws.
+
+PROPERTIES:
+
+- Extremely large aerial hitbox.
+- High damage.
+- Powerful jump-in.
+- Strong air-to-ground coverage.
+- Good blockstun.
+- Useful for aerial pressure.
+- Considerable recovery when missed.
+
+PURPOSE:
+
+One of his defining aerial attacks.
+
+--------------------------------------------------
+j.2C — DESCENDING BEAST
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+His lower body transforms into a gigantic descending predatory animal.
+
+ANIMATION:
+
+A mass of jaws extends beneath him and crashes toward the ground.
+
+PROPERTIES:
+
+- Changes downward momentum.
+- Strong downward attack coverage.
+- Hits overhead against grounded opponents.
+- Ground bounce on qualifying hit.
+- Significant landing recovery.
+- Limited to once per airborne sequence.
+
+--------------------------------------------------
+j.E — BLACK TEMPEST
+--------------------------------------------------
+
+Input: E while airborne.
+
+His coat spreads outward and becomes a violent mass of wings, claws, and snapping mouths.
+
+PROPERTIES:
+
+- Large surrounding attack coverage.
+- Multiple hits.
+- Strong aerial knockback.
+- Useful as an aerial combo ender.
+- Expendable once per aerial combo sequence.
+- Limited cancel options.
+
+==================================================
+14. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — FEAST
+--------------------------------------------------
+
+Input: 6+B+C
+
+He reaches toward the opponent and opens his coat.
+
+Several animal heads emerge, seize the opponent, and violently throw them forward.
+
+PROPERTIES:
+
+- Standard universal throw startup.
+- Unblockable.
+- Throw-techable.
+- Causes knockdown.
+- Creates distance.
+- Provides summon setup opportunities.
+
+--------------------------------------------------
+BACK THROW — REJECTION
+--------------------------------------------------
+
+Input: 4+B+C
+
+A serpentine creature wraps around the opponent, pulls them behind him, and throws them away.
+
+PROPERTIES:
+
+- Reverses positioning.
+- Causes knockdown.
+- Useful for escaping the corner.
+
+--------------------------------------------------
+AIR THROW — SKY HUNTER
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+His body expands into enormous wings and claws that capture the opponent and throw them toward the ground.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Strong anti-air utility.
+- Can function as an aerial combo ender.
+- Direction-dependent positioning.
+
+==================================================
+15. UNIQUE CHARACTER RESOURCE
+==================================================
+
+RESOURCE NAME: THE MENAGERIE
+
+The character contains 666 organisms.
+
+Represent this concept through a manageable gameplay resource rather than individually simulating 666 independent creatures at all times.
+
+INITIAL RESOURCE SYSTEM:
+
+Maximum Beast Stocks: 6
+Starting Beast Stocks: 6
+Maximum independent active creatures: 3
+
+Resource regeneration:
+
+- One stock every 120 simulation frames while eligible.
+- Regeneration continues during ordinary movement.
+- Regeneration pauses during hitstun and blockstun.
+- Regeneration pauses briefly after spending a stock.
+- Successfully recalling an unused summon may refund one stock.
+- Normal attacks require no Beast Stocks.
+- Body transformations require no Beast Stocks unless explicitly listed.
+
+RESOURCE DISPLAY:
+
+Display six small dark-red creature symbols beneath the character's health bar.
+
+Each symbol represents an available summon stock.
+
+When spent, the corresponding symbol darkens.
+
+When regenerating, the symbol gradually illuminates.
+
+Do not obscure the universal super meter or Burst gauge.
+
+The resource system should prevent uncontrolled creature spam while encouraging strategic summon placement.
+
+This resource system is an original adaptation for our hybrid game.
+
+==================================================
+16. SPECIAL MOVES
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — BLACK CROW
+--------------------------------------------------
+
+Input: 236A
+Cost: 1 Beast Stock
+
+Type: Horizontal Flying Familiar
+
+ANIMATION:
+
+He opens one side of his coat.
+
+A large pitch-black crow emerges and flies horizontally across the screen.
+
+PROPERTIES:
+
+- Travels at approximately upper-torso height.
+- Medium projectile speed.
+- Hits mid.
+- Can be air-blocked.
+- Remains active independently.
+- Can be ducked by sufficiently low-profile characters.
+- Disappears after connecting, being destroyed, or leaving the stage.
+- Allows the summoner to move after recovery.
+
+PURPOSE:
+
+Controls horizontal space and discourages careless forward movement.
+
+--------------------------------------------------
+SPECIAL 02 — HUNTING RAVEN
+--------------------------------------------------
+
+Input: 236B
+Cost: 1 Beast Stock
+
+Type: Delayed Diving Familiar
+
+ANIMATION:
+
+A raven erupts from his shoulder and flies diagonally upward.
+
+After reaching its designated position, it dives toward the opponent.
+
+PROPERTIES:
+
+- Delayed attack.
+- Targets the opponent's position at the moment of commitment.
+- Overhead against grounded opponents.
+- Can be avoided by movement.
+- Can be intercepted.
+- Creates delayed offensive pressure.
+- Responds to Predatory Command.
+
+HOLD VERSION:
+
+Input: 236[B]
+
+Holding the button causes the raven to wait above the battlefield for a limited duration.
+
+Releasing B or using 6E commands it to dive.
+
+Maximum waiting duration: 150 frames.
+
+PURPOSE:
+
+Creates high/low pressure and restricts aerial escape routes.
+
+--------------------------------------------------
+SPECIAL 03 — MURDER OF CROWS
+--------------------------------------------------
+
+Input: 236C
+Cost: 2 Beast Stocks
+
+Type: Multi-Hit Flying Swarm
+
+ANIMATION:
+
+His coat expands as several black birds erupt outward in a violent formation.
+
+PROPERTIES:
+
+- Multiple projectile hits.
+- Broad horizontal coverage.
+- Slower startup.
+- Significant blockstun.
+- Useful for advancing behind the swarm.
+- Counts as one grouped independent summon.
+- Vulnerable during summoning startup.
+- Limited duration.
+
+PURPOSE:
+
+Creates protected approaches and sustained projectile pressure.
+
+--------------------------------------------------
+SPECIAL 04 — CRAWLING SERPENT
+--------------------------------------------------
+
+Input: 214A
+Cost: 1 Beast Stock
+
+Type: Ground Familiar
+
+ANIMATION:
+
+A long black snake emerges from beneath his coat and travels across the floor.
+
+PROPERTIES:
+
+- Hits low.
+- Must be blocked crouching.
+- Travels beneath many conventional projectiles.
+- Can be jumped over.
+- Causes soft knockdown on hit.
+- Remains active independently.
+- Can be destroyed by designated attacks.
+
+PURPOSE:
+
+Controls the ground and forces opponents to consider jumping.
+
+--------------------------------------------------
+SPECIAL 05 — RAMPAGING STAG
+--------------------------------------------------
+
+Input: 214B
+Cost: 1 Beast Stock
+
+Type: Charging Ground Familiar
+
+ANIMATION:
+
+A large black deer with exaggerated antlers emerges from his body and charges across the screen.
+
+PROPERTIES:
+
+- Fast horizontal travel.
+- Hits mid.
+- Large physical presence.
+- Strong knockback.
+- Wall bounce on qualifying counter hit.
+- Can interrupt careless forward movement.
+- Can be jumped over.
+- Limited durability.
+
+HOLD VERSION:
+
+Input: 214[B]
+
+The stag waits briefly beside the summoner before charging.
+
+Release B or press 6E to initiate the charge early.
+
+PURPOSE:
+
+Controls grounded approaches and forces the opponent to respect his summon timing.
+
+--------------------------------------------------
+SPECIAL 06 — HUNTING HOUND
+--------------------------------------------------
+
+Input: 214C
+Cost: 1 Beast Stock
+
+Type: Advancing Independent Beast
+
+ANIMATION:
+
+A large wolf emerges from his chest, runs forward, and leaps toward the opponent.
+
+PROPERTIES:
+
+- Travels along the ground before jumping.
+- Hits mid during the leaping attack.
+- Can catch opponents attempting to jump.
+- Strong corner carry.
+- Useful for approaching behind a moving creature.
+- Tracks the opponent only before leap commitment.
+- Does not continuously home toward the opponent.
+
+PURPOSE:
+
+Punishes opponents attempting to bypass grounded summons through predictable jumps.
+
+--------------------------------------------------
+SPECIAL 07 — GREAT SHARK
+--------------------------------------------------
+
+Input: 623A
+Cost: None
+
+Type: Anti-Air Body Transformation
+
+ANIMATION:
+
+His upper body becomes an enormous shark-like predator.
+
+The creature erupts diagonally upward with its jaws fully open.
+
+PROPERTIES:
+
+- Strong anti-air coverage.
+- Fast relative startup.
+- Upper-body invulnerability during designated frames.
+- Captures airborne opponents through a hit-grab.
+- Can be air-blocked.
+- High damage.
+- Considerable recovery when missed.
+
+PURPOSE:
+
+His primary anti-air special move.
+
+--------------------------------------------------
+SPECIAL 08 — ABYSSAL CROCODILE
+--------------------------------------------------
+
+Input: 623B
+Cost: None
+
+Type: Advancing Anti-Air Transformation
+
+ANIMATION:
+
+His arm transforms into a gigantic crocodilian head that extends diagonally forward and upward.
+
+PROPERTIES:
+
+- Greater horizontal reach than Great Shark.
+- Slower startup.
+- Powerful aerial interception.
+- Launches opponents.
+- Useful for aerial conversions.
+- Can hit grounded opponents at appropriate distances.
+- Punishable on whiff.
+
+PURPOSE:
+
+Challenges airborne opponents who remain outside his immediate anti-air range.
+
+--------------------------------------------------
+SPECIAL 09 — BEAST OF THE DEEP
+--------------------------------------------------
+
+Input: 623C
+Cost: 1 Beast Stock
+
+Type: Massive Vertical Transformation
+
+ANIMATION:
+
+Several enormous creatures emerge from his torso simultaneously.
+
+A towering mass of jaws, horns, and claws erupts vertically.
+
+PROPERTIES:
+
+- Enormous vertical attack coverage.
+- Multiple hits.
+- High damage.
+- Strong anti-air utility.
+- Launches grounded opponents.
+- Upper-body protection after startup.
+- No unconditional frame-one invulnerability.
+- Long recovery on block or whiff.
+
+PURPOSE:
+
+A highly committed anti-air and heavy punish option.
+
+--------------------------------------------------
+SPECIAL 10 — BURROWING VIPER
+--------------------------------------------------
+
+Input: 22A
+Cost: 1 Beast Stock
+
+Type: Delayed Ground Trap
+
+ANIMATION:
+
+A serpent emerges from his coat and disappears beneath the battlefield.
+
+A subtle dark ripple indicates its current location.
+
+After a delay, the creature erupts upward.
+
+PROPERTIES:
+
+- Delayed low attack.
+- Occupies a location near the summoner.
+- Can be triggered early using 6E.
+- Remains visible through subtle ground effects.
+- Cannot remain indefinitely.
+- Causes knockdown.
+
+PURPOSE:
+
+Protects the space immediately in front of him.
+
+--------------------------------------------------
+SPECIAL 11 — DISTANT VIPER
+--------------------------------------------------
+
+Input: 22B
+Cost: 1 Beast Stock
+
+Type: Mid-Range Ground Trap
+
+Similar to Burrowing Viper, except the creature travels farther before establishing its position.
+
+PROPERTIES:
+
+- Delayed low attack.
+- Appears at medium distance.
+- Can be triggered manually.
+- Useful for controlling landing locations.
+- Can be avoided by jumping or repositioning.
+
+--------------------------------------------------
+SPECIAL 12 — DEVOURING PIT
+--------------------------------------------------
+
+Input: 22C
+Cost: 2 Beast Stocks
+
+Type: Large Delayed Trap
+
+ANIMATION:
+
+The ground beneath the opponent's recorded position becomes covered in dark shadows.
+
+Several monstrous mouths emerge and snap upward.
+
+PROPERTIES:
+
+- Records opponent position at summon commitment.
+- Delayed activation.
+- Large ground coverage.
+- Multiple hits.
+- Launches on final hit.
+- Strong combo conversion potential.
+- Visible warning effect.
+- Vulnerable summoning startup.
+- Cannot continuously track after placement.
+
+PURPOSE:
+
+Punishes stationary opponents and predictable recovery positions.
+
+--------------------------------------------------
+SPECIAL 13 — AERIAL CROW
+--------------------------------------------------
+
+Input: j.236A
+Cost: 1 Beast Stock
+
+Type: Airborne Projectile
+
+ANIMATION:
+
+He releases a black crow from his coat while airborne.
+
+The crow travels horizontally from his current height.
+
+PROPERTIES:
+
+- Independent aerial projectile.
+- Controls aerial approaches.
+- Slightly modifies aerial momentum.
+- Can be used once per airborne sequence.
+
+--------------------------------------------------
+SPECIAL 14 — DESCENDING RAVEN
+--------------------------------------------------
+
+Input: j.236B
+Cost: 1 Beast Stock
+
+Type: Diagonal Air-to-Ground Familiar
+
+ANIMATION:
+
+A raven emerges from his shoulder and dives diagonally toward the ground.
+
+PROPERTIES:
+
+- Diagonal downward trajectory.
+- Hits mid.
+- Controls grounded movement.
+- Creates opportunities to land behind the familiar.
+- Cannot be repeatedly used to stall indefinitely.
+
+--------------------------------------------------
+SPECIAL 15 — WINGS OF THE SWARM
+--------------------------------------------------
+
+Input: j.236C
+Cost: 2 Beast Stocks
+
+Type: Aerial Multi-Hit Transformation
+
+ANIMATION:
+
+His entire coat transforms into an enormous collection of wings and flying creatures.
+
+PROPERTIES:
+
+- Multiple hits.
+- Excellent aerial coverage.
+- Briefly slows his descent.
+- Useful as an aerial combo ender.
+- Significant landing recovery if missed.
+- Once per airborne sequence.
+
+--------------------------------------------------
+SPECIAL 16 — DARK MIGRATION
+--------------------------------------------------
+
+Input: 421A
+Cost: 1 Beast Stock
+
+Type: Retreating Transformation
+
+ANIMATION:
+
+His body temporarily separates into a mass of bats and shadowy creatures before reforming a short distance backward.
+
+PROPERTIES:
+
+- Retreats a fixed distance.
+- Brief projectile invulnerability.
+- Vulnerable to correctly timed physical attacks.
+- Cannot pass through the opponent.
+- Moderate recovery.
+- Cannot activate during blockstun.
+
+PURPOSE:
+
+Provides a situational repositioning option.
+
+--------------------------------------------------
+SPECIAL 17 — PREDATORY MIGRATION
+--------------------------------------------------
+
+Input: 421B
+Cost: 1 Beast Stock
+
+Type: Forward Transformation
+
+ANIMATION:
+
+He dissolves into a rushing collection of black animals before reforming farther ahead.
+
+PROPERTIES:
+
+- Advances a fixed distance.
+- Can pass through an opponent at appropriate spacing.
+- No full invulnerability.
+- Visible movement trail.
+- Cannot immediately attack during recovery.
+- Can be punished if predicted.
+
+PURPOSE:
+
+Creates unpredictable positioning during summon-assisted pressure.
+
+--------------------------------------------------
+SPECIAL 18 — CONSUMPTION
+--------------------------------------------------
+
+Input: 632146A
+Cost: None
+
+Type: Ground Command Grab
+
+ANIMATION:
+
+He extends his hand toward the opponent.
+
+His coat opens into an enormous black void filled with animal eyes and predatory mouths.
+
+Several creatures seize the opponent, pull them into the darkness, and violently eject them.
+
+PROPERTIES:
+
+- Unblockable.
+- Short grab range.
+- Slower than our dedicated grappler's signature command grab.
+- Cannot grab airborne opponents.
+- Cannot grab during protected hitstun or blockstun.
+- Moderate damage.
+- Restores 1 Beast Stock on success.
+- Highly punishable on whiff.
+- Cannot be used as a universal defensive reversal.
+
+Suggested damage: 14-17% of average health.
+
+PURPOSE:
+
+Punishes opponents who remain excessively defensive against his creature pressure.
+
+==================================================
+17. EX SPECIAL MOVES
+==================================================
+
+All standard EX special attacks cost 25% of the universal super meter.
+
+They do not require Beast Stocks unless explicitly specified.
+
+EX summons still respect the active creature limit.
+
+--------------------------------------------------
+EX 01 — NIGHTMARE FLOCK
+--------------------------------------------------
+
+Input: 236A+C
+Cost: 25% meter
+
+An enhanced swarm of flying creatures.
+
+PROPERTIES:
+
+- Multiple birds at different heights.
+- Increased projectile durability.
+- Extended screen coverage.
+- Increased blockstun.
+- Strong combo extension.
+- Allows protected advancement.
+- Counts as one grouped summon.
+
+--------------------------------------------------
+EX 02 — WILD HUNT
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% meter
+
+Several large predatory animals charge across the battlefield.
+
+PROPERTIES:
+
+- Multiple hits.
+- Increased horizontal speed.
+- Strong corner carry.
+- Improved durability.
+- Wall bounce on the final hit.
+- All attacks are mids to avoid ambiguous guarding.
+- Counts as one grouped summon.
+
+--------------------------------------------------
+EX 03 — LEVIATHAN
+--------------------------------------------------
+
+Input: 623A+C
+Cost: 25% meter
+
+His upper body transforms into an enormous aquatic predator.
+
+PROPERTIES:
+
+- Invulnerable startup.
+- Powerful anti-air attack.
+- Multiple hits.
+- Excellent vertical coverage.
+- Launches opponents.
+- Extremely punishable on block.
+- Significant recovery on whiff.
+
+PURPOSE:
+
+His primary meter-dependent defensive reversal.
+
+--------------------------------------------------
+EX 04 — ABYSSAL NEST
+--------------------------------------------------
+
+Input: 22A+C
+Cost: 25% meter
+
+Several monstrous jaws emerge across a designated section of the ground.
+
+PROPERTIES:
+
+- Large horizontal coverage.
+- Delayed activation.
+- Multiple hits.
+- Launches opponent.
+- Excellent combo extension.
+- Visible warning effect.
+- Limited active duration.
+
+--------------------------------------------------
+EX 05 — BLACK MIGRATION
+--------------------------------------------------
+
+Input: 421A+C
+Cost: 25% meter
+
+His entire body separates into a collection of rapidly moving creatures.
+
+PROPERTIES:
+
+- Improved movement speed.
+- Brief invulnerability.
+- Can pass through the opponent.
+- Reforms at a predictable distance.
+- Has punishable recovery.
+- Cannot be canceled directly into a command grab during reappearance recovery.
+
+--------------------------------------------------
+EX 06 — SKY OF FANGS
+--------------------------------------------------
+
+Input: j.236A+C
+Cost: 25% meter
+
+A massive aerial swarm attacks the area beneath him.
+
+PROPERTIES:
+
+- Multiple diagonal projectiles.
+- Strong aerial screen coverage.
+- Useful for landing safely when correctly spaced.
+- Limited to once per airborne sequence.
+- Cannot regenerate additional air actions.
+
+==================================================
+18. SUPER MOVES
+==================================================
+
+--------------------------------------------------
+SUPER 01 — THRONE OF THE BEASTS
+--------------------------------------------------
+
+Input: 236236C
+Cost: 50% super meter
+
+Type: Full-Screen Summoning Super
+
+ANIMATION:
+
+He slowly spreads his arms.
+
+His coat expands into an enormous mass of darkness.
+
+Hundreds of glowing eyes appear within the shadows.
+
+A tremendous collection of wolves, birds, serpents, deer, and other predatory organisms erupts across the battlefield.
+
+The entire screen becomes occupied by a coordinated stampede of black creatures.
+
+PROPERTIES:
+
+- Multiple hits.
+- Full-screen horizontal coverage.
+- High damage.
+- Strong chip damage where permitted.
+- Significant pressure.
+- Can convert from grounded combos.
+- Can be blocked.
+- Can be Shielded according to universal rules.
+- All overlapping hits use compatible guard properties.
+- Does not produce unavoidable simultaneous high/low attacks.
+- Existing independent summons are absorbed into the super sequence.
+
+Suggested raw damage: 28-35% of average health.
+
+PURPOSE:
+
+Overwhelms the opponent through sheer numbers and provides a powerful long-range combo ender.
+
+--------------------------------------------------
+SUPER 02 — THE HIDDEN ARK
+--------------------------------------------------
+
+Input: 214214C
+Cost: 50% super meter
+
+Type: Temporary Summoning Install
+
+ANIMATION:
+
+He places one hand over his chest.
+
+His entire body becomes covered in dark moving silhouettes.
+
+His coat opens slightly as dozens of glowing eyes appear inside.
+
+A supernatural black and crimson aura surrounds him.
+
+DURATION:
+
+Approximately 600 simulation frames.
+Equivalent to 10 seconds at 60 FPS.
+
+EFFECTS:
+
+- Immediately restores all Beast Stocks.
+- Increases Beast Stock regeneration speed.
+- Reduces designated summoning recovery.
+- Allows a maximum of four independent summons.
+- Improves manual creature command responsiveness.
+- Enhances selected transformation normals.
+- Provides additional visual effects.
+- Does not grant permanent armor or invulnerability.
+
+RESTRICTIONS:
+
+- No infinite summoning.
+- Install duration pauses during cinematics.
+- Summon limits remain enforced.
+- Install cannot stack with itself.
+- Existing resource values are clamped when the install expires.
+
+PURPOSE:
+
+Temporarily transforms him into an overwhelming battlefield-control specialist.
+
+--------------------------------------------------
+SUPER 03 — PRIMORDIAL DEVOURER
+--------------------------------------------------
+
+Input: 632146C
+Cost: 50% super meter
+
+Type: Cinematic Command Grab
+
+ANIMATION:
+
+He reaches toward the opponent with an open hand.
+
+If the grab connects, his entire humanoid form breaks apart into an enormous collection of shadowy creatures.
+
+The opponent is surrounded by hundreds of glowing eyes.
+
+Massive animal silhouettes close in from every direction.
+
+An enormous predatory mouth emerges from the darkness and consumes the opponent before violently ejecting them across the battlefield.
+
+He returns to his normal human appearance and adjusts his coat.
+
+PROPERTIES:
+
+- Unblockable.
+- Targets grounded opponents.
+- Cannot grab airborne opponents.
+- Cannot grab protected opponents.
+- High damage.
+- Restores three Beast Stocks.
+- Short effective range.
+- Highly punishable on whiff.
+- Cannot be Roman Canceled after commitment.
+
+Suggested damage: 30-36% of average health.
+
+==================================================
+19. ULTIMATE ATTACK
+==================================================
+
+--------------------------------------------------
+ULTIMATE — SIX HUNDRED AND SIXTY-SIX
+--------------------------------------------------
+
+Input: 236236E
+Cost: 100% super meter
+
+Type: Cinematic Ultimate Transformation
+
+ACTIVATION:
+
+The screen darkens.
+
+The character stands completely still.
+
+He slowly opens his coat.
+
+The interior appears infinitely deep.
+
+Hundreds upon hundreds of glowing eyes emerge from the darkness.
+
+A gigantic predatory creature rushes forward.
+
+If the initial cinematic starter connects, begin the complete animation sequence.
+
+CINEMATIC SEQUENCE:
+
+The battlefield is consumed by an enormous black shadow.
+
+The camera pulls away from the character.
+
+His human body begins separating into hundreds of individual organisms.
+
+Wolves race across the ground.
+
+Ravens fill the sky.
+
+Serpents emerge from the darkness.
+
+Gigantic predatory jaws surround the opponent.
+
+Every creature contained within his body becomes visible as part of an enormous living ecosystem.
+
+The opponent is surrounded from every direction.
+
+The creatures converge into a single towering silhouette composed of hundreds of different animal forms.
+
+The enormous creature opens its jaws.
+
+The camera cuts to the character's calm human face within the darkness.
+
+The entire mass collapses inward in an enormous burst of crimson and black energy.
+
+The battlefield gradually returns to normal.
+
+He stands alone in his original human form.
+
+He calmly adjusts his coat while the remaining creatures disappear into his shadow.
+
+PROPERTIES:
+
+- Requires full super meter.
+- Extremely high damage.
+- Initial attack is blockable.
+- Visible startup.
+- Cinematic begins only on successful hit.
+- Can be used as a scaled combo ender.
+- Removes existing independent summons upon successful activation.
+- Restores all Beast Stocks upon completion.
+- Cannot be Roman Canceled after commitment.
+- Significant recovery if blocked or avoided.
+
+Suggested raw damage: 45-52% of average health.
+
+PERFORMANCE REQUIREMENT:
+
+Do not simulate 666 independent gameplay entities during this cinematic.
+
+Use grouped animation layers, repeated silhouettes, particle systems, and optimized creature rendering to communicate the intended scale.
+
+==================================================
+20. UNIQUE SUMMONING SYSTEM
+==================================================
+
+Every independent creature must contain its own gameplay state.
+
+REQUIRED SUMMON DATA:
+
+- Unique summon ID.
+- Owner ID.
+- Creature type.
+- Position.
+- Velocity.
+- Facing direction.
+- Startup frames.
+- Active frames.
+- Recovery or disappearance frames.
+- Hitbox.
+- Hurtbox where applicable.
+- Projectile durability.
+- Damage.
+- Hitstun.
+- Blockstun.
+- Guard type.
+- Knockback.
+- Remaining lifetime.
+- Manual activation eligibility.
+- Resource cost.
+- Recall eligibility.
+- Current behavioral state.
+
+SUMMON STATES:
+
+1. Emerging
+2. Waiting
+3. Moving
+4. Target acquisition
+5. Attacking
+6. Recovering
+7. Returning
+8. Destroyed
+9. Expired
+
+SUMMON LIMITS:
+
+Normal maximum: 3 independent summons.
+Install maximum: 4 independent summons.
+
+When the maximum is reached, prevent additional ordinary summons from activating.
+
+Do not spend Beast Stocks on failed summons.
+
+Do not automatically remove an existing creature without informing the player.
+
+SUMMON DURABILITY:
+
+Small birds can be destroyed by appropriate attacks.
+
+Ground creatures possess limited durability.
+
+Large EX groups possess increased durability.
+
+Super cinematics use separate scripted behavior.
+
+SUMMON OWNER INTERACTIONS:
+
+When the summoner is hit:
+
+- Waiting creatures enter a brief inactive state or disappear according to individual move data.
+- Already committed traveling creatures may complete their current attack.
+- Uncommitted delayed traps should deactivate where necessary for fair counterplay.
+- The summoner cannot issue new commands during hitstun.
+- Summons must not automatically rescue the summoner from every successful opponent combo.
+
+==================================================
+21. LAYERED PRESSURE AND FAIRNESS
+==================================================
+
+This character must be capable of creating sophisticated multi-directional pressure.
+
+However, implement protection against unavoidable defensive situations.
+
+HIGH/LOW PROTECTION:
+
+If an independent overhead and a low attack overlap within an extremely small defensive window, use a configurable guard-protection system.
+
+The defender should not be forced to block two mutually exclusive directions on the same simulation frame.
+
+LEFT/RIGHT PROTECTION:
+
+Independent creatures should use consistent cross-up rules.
+
+Avoid forcing the defender to switch blocking directions multiple times within an impossible reaction window.
+
+COMMAND GRAB PROTECTION:
+
+A creature's blockstun must not permit an immediate guaranteed command grab.
+
+Respect universal throw protection.
+
+HITSTUN LIMITS:
+
+Repeated creature hits must contribute to combo scaling and hitstun deterioration.
+
+Independent summons cannot reset an existing combo indefinitely.
+
+SUMMON HITSTOP:
+
+Apply appropriate hitstop to the creature and affected opponent.
+
+Avoid freezing the summoner unnecessarily when an independent creature connects at long range.
+
+==================================================
+22. MOON-STYLE INFLUENCES
+==================================================
+
+This character should incorporate the most interesting aspects of the three traditional MBAACC Moon Styles.
+
+CRESCENT-STYLE INFLUENCES:
+
+- Flexible Reverse Beat.
+- Technical summon management.
+- Layered creature pressure.
+- Delayed attack timing.
+- Creative combo conversions.
+- Strong movement options.
+
+HALF-STYLE INFLUENCES:
+
+- Accessible basic attack chains.
+- Straightforward grounded confirms.
+- Reliable summon applications.
+- Practical defensive tools.
+- Beginner-friendly combo routes.
+
+FULL-STYLE INFLUENCES:
+
+- Powerful long-reaching heavy attacks.
+- High commitment transformations.
+- Strong counter-hit damage.
+- More restrictive heavy attack cancel rules.
+- Powerful super attacks.
+- Emphasis on deliberate space control.
+
+Combine these characteristics into one cohesive moveset.
+
+Do not require separate selectable Moon Styles unless our game later implements a universal style-selection system.
+
+==================================================
+23. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+This character possesses extensive Reverse Beat access.
+
+Eligible normal attack chains include:
+
+5A > 5B > c.C
+5A > 2B > 2C
+2A > 2B > 2E
+5B > f.C
+c.C > 5B > 2A
+2C > 5A
+5B > 2A
+2B > 5A
+c.C > 2C > 3C
+
+Apply standard Reverse Beat damage penalties.
+
+Restrict unrestricted Reverse Beat cancellation from:
+
+- Fully extended f.C.
+- 4C after commitment.
+- 6C.
+- 3C after launch commitment.
+- Fully charged Dust.
+- Command grabs.
+- Super attacks.
+- Ultimate attacks.
+
+SUMMON CANCELING:
+
+Selected normal attacks may be canceled into summoning specials.
+
+Examples:
+
+5B > Black Crow
+f.C > Crawling Serpent
+2E > Hunting Raven
+2C > Burrowing Viper
+c.C > Murder of Crows
+
+Summoning recovery must remain meaningful.
+
+Do not allow every unsafe attack to become universally safe through summoning.
+
+==================================================
+24. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allows the character to:
+
+- Cancel eligible summoning recovery.
+- Extend creature-assisted combos.
+- Convert stray projectile hits.
+- Modify his approach timing.
+- Create additional pressure.
+- Cancel designated transformation recovery.
+
+Roman Cancel must not duplicate creatures or refund spent Beast Stocks.
+
+SHIELD
+
+Input: D
+
+He raises one hand while his coat forms a protective wall of dark creatures.
+
+SHIELD COUNTER
+
+A gigantic animal head emerges from his shoulder and bites toward the opponent.
+
+BURST
+
+Input: A+D
+
+His entire body briefly erupts into a mass of black creatures that repel nearby opponents.
+
+FAULTLESS DEFENSE
+
+His coat expands into a circular defensive barrier filled with faintly glowing eyes.
+
+WALL BREAK
+
+Powerful transformation attacks and charging creatures contribute appropriate wall damage.
+
+Recommended high wall-damage attacks:
+
+- 4C.
+- f.C.
+- 6C.
+- Rampaging Stag.
+- Wild Hunt.
+- Leviathan.
+- Throne of the Beasts.
+
+==================================================
+25. BASIC COMBO ROUTES
+==================================================
+
+The following are intended design routes for our hybrid combat engine.
+
+Test and tune their frame data, cancel windows, launch velocity, and hitstun before considering them confirmed combos.
+
+BASIC GROUNDED COMBO:
+
+5A > 5B > c.C > 2C
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2E
+
+BASIC LAUNCHER:
+
+5A > 5B > c.C > 3C
+
+BASIC AIR COMBO:
+
+3C > Jump Cancel > j.A > j.B > j.C > Air Throw
+
+EXTENDED AIR COMBO:
+
+5B > c.C > 3C > Jump Cancel
+> j.B > j.C > Double Jump
+> j.B > j.C > j.E
+
+SUMMON SETUP:
+
+2A > 2B > 2E > Hunting Raven
+
+GROUND CONTROL CONFIRM:
+
+5B > f.C > Crawling Serpent
+
+ANTI-AIR CONVERSION:
+
+CH 6A > 3C > Jump Cancel
+> j.B > j.C > Air Throw
+
+CREATURE HIT CONFIRM:
+
+Hunting Raven Hit
+> Forward Dash
+> 5B > c.C > 3C
+> Aerial Combo
+
+CORNER COMBO:
+
+j.C > 5B > c.C > 2C
+> EX Abyssal Nest
+> 3C > Aerial Combo
+
+ROMAN CANCEL COMBO:
+
+5B > f.C > Rampaging Stag
+> Red Roman Cancel
+> Forward Dash > c.C > 3C
+> Aerial Combo
+
+METERED COMBO:
+
+5A > 5B > c.C > 2C
+> Throne of the Beasts
+
+ULTIMATE CONVERSION:
+
+Counter Hit 4C
+> Wall Bounce
+> Forward Dash
+> c.C > 3C
+> Six Hundred and Sixty-Six
+
+==================================================
+26. ADVANCED SETPLAY
+==================================================
+
+SETPLAY 01 — THE HUNT
+
+2E Knockdown
+> Hunting Raven
+> Crawling Serpent
+> Advance behind creatures
+
+The opponent must deal with a delayed aerial attack and a grounded creature while the summoner approaches.
+
+--------------------------------------------------
+SETPLAY 02 — THE CAGE
+--------------------------------------------------
+
+Burrowing Viper
+> Black Crow
+> f.C
+
+The ground trap protects the summoner while the crow and extended normal restrict forward movement.
+
+--------------------------------------------------
+SETPLAY 03 — FALSE RETREAT
+--------------------------------------------------
+
+Held Rampaging Stag
+> Backdash
+> Predatory Command
+> Forward Dash behind Stag
+
+The opponent believes the summoner is retreating before the stored creature suddenly charges.
+
+--------------------------------------------------
+SETPLAY 04 — PREDATOR'S TRAP
+--------------------------------------------------
+
+Hunting Raven
+> Opponent Jumps
+> Great Shark
+
+Punishes predictable aerial escape.
+
+--------------------------------------------------
+SETPLAY 05 — FRACTURED GUARD
+--------------------------------------------------
+
+Held Hunting Raven
+> 2B
+> Reverse Beat 2A
+> Release Raven
+> 6B
+
+Creates layered pressure with manually controlled timing.
+
+Respect the universal high/low protection system.
+
+--------------------------------------------------
+SETPLAY 06 — VANISHING POINT
+--------------------------------------------------
+
+Murder of Crows
+> Predatory Migration
+> 5B or Consumption
+
+Uses creature coverage to reposition and threaten either a strike or command grab.
+
+Respect cross-up and throw-protection rules.
+
+--------------------------------------------------
+SETPLAY 07 — THE ECOSYSTEM
+--------------------------------------------------
+
+Activate The Hidden Ark
+> Crawling Serpent
+> Hunting Raven
+> Rampaging Stag
+> Forward Dash
+> Predatory Command
+> Ground Pressure
+
+Creates an extremely dangerous period of controlled battlefield occupation.
+
+==================================================
+27. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — ESTABLISH TERRITORY
+
+Begin by occupying the battlefield with creatures.
+
+Primary tools:
+
+- Black Crow.
+- Crawling Serpent.
+- Rampaging Stag.
+- Burrowing Viper.
+- Hunting Raven.
+- f.C.
+
+PHASE 2 — RESTRICT THE OPPONENT
+
+Observe their preferred movement options.
+
+If they remain grounded:
+
+- Crawling Serpent.
+- Rampaging Stag.
+- 2B.
+- 2C.
+- f.C.
+
+If they jump:
+
+- Great Shark.
+- Rising Predator.
+- Raven's Wing.
+- Hunting Raven.
+- Air Throw.
+
+If they retreat:
+
+- Distant Viper.
+- Devouring Pit.
+- Hunting Hound.
+- Black Crow.
+
+PHASE 3 — ADVANCE WITH COVER
+
+Once creatures occupy the battlefield, advance behind them.
+
+Use:
+
+- Forward Dash.
+- 6B.
+- Jumping C.
+- Predatory Migration.
+- Medium-range normals.
+
+PHASE 4 — LAYER OFFENSIVE PRESSURE
+
+Force the opponent to defend against attacks arriving at different times.
+
+Use:
+
+- Delayed ravens.
+- Ground serpents.
+- Charging animals.
+- Overheads.
+- Low attacks.
+- Command grabs.
+- Reverse Beat pressure.
+
+PHASE 5 — CONVERT AND RESET
+
+Convert successful attacks into combos.
+
+End combos with knockdowns that provide opportunities to establish additional creatures.
+
+Repeat the process while managing Beast Stocks.
+
+==================================================
+28. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST RUSHDOWN CHARACTERS
+
+Use ground traps, anti-air transformations, and projectile coverage to restrict their approach.
+
+Once they successfully reach close range, the character must rely on fundamentals, Shield, meter, and carefully timed defensive attacks.
+
+AGAINST GRAPPLERS
+
+Maintain distance using creatures and long-reaching physical transformations.
+
+Force the grappler to navigate multiple threats.
+
+Avoid allowing summons to completely invalidate their armored approaches.
+
+AGAINST ZONERS
+
+Use independent creatures and delayed ground attacks to challenge traditional projectile patterns.
+
+AGAINST AERIAL CHARACTERS
+
+Use ravens, Great Shark, Rising Predator, and large aerial normals.
+
+AGAINST OTHER SUMMONERS
+
+Allow creature durability, positioning, and attack priority to determine interactions consistently.
+
+==================================================
+29. ANIMATION AND GAME FEEL
+==================================================
+
+IDLE ANIMATION
+
+- Upright posture.
+- Arms relaxed.
+- Calm facial expression.
+- Slow breathing.
+- Coat gently moving.
+- Occasional subtle movement beneath the fabric.
+- Brief appearance of animal eyes inside his coat.
+- Small shadow distortions near his feet.
+
+WALKING ANIMATION
+
+- Calm, measured steps.
+- Minimal upper-body movement.
+- Heavy coat movement.
+- Extremely controlled posture.
+
+DASH ANIMATION
+
+- Coat stretches backward.
+- Brief shadow trails.
+- Animal silhouettes emerge during acceleration.
+- Rapid reforming upon stopping.
+
+JUMP ANIMATION
+
+- Controlled lift.
+- Coat spreads outward.
+- Subtle dark feathers.
+- Smooth descent.
+
+NORMAL ATTACK ANIMATION
+
+Every transformation should include:
+
+1. Human anticipation.
+2. Distortion of the affected body part.
+3. Creature emergence.
+4. Creature attack.
+5. Retraction.
+6. Return to human anatomy.
+
+SUMMON ANIMATION
+
+- Coat opens.
+- Creature silhouette becomes visible.
+- Creature emerges from the character.
+- Creature establishes independent movement.
+- Coat returns to normal.
+- Creature eventually dissipates or returns.
+
+DAMAGE ANIMATION
+
+- Minor hits produce restrained physical reactions.
+- Strong hits briefly destabilize his humanoid form.
+- Dark feathers or animal silhouettes dissipate on heavy impacts.
+- Knockdowns cause his coat to spread across the floor.
+- Recovery involves scattered shadow fragments returning to his body.
+
+DEFEAT ANIMATION
+
+His humanoid form begins losing stability.
+
+Dark animal silhouettes escape from his body.
+
+He collapses as his coat becomes an amorphous black mass.
+
+The remaining creatures gradually fade into darkness.
+
+==================================================
+30. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The screen initially shows a collection of black animals moving across the battlefield.
+
+Several ravens land nearby.
+
+A large black wolf emerges from the shadows.
+
+The animals converge into a single mass.
+
+The mass gradually takes the form of a tall man wearing a black overcoat.
+
+He adjusts his collar and calmly faces his opponent.
+
+VICTORY ANIMATION 01
+
+He extends his hand.
+
+A black raven lands on his arm.
+
+He examines it briefly before the creature dissolves back into his sleeve.
+
+VICTORY ANIMATION 02
+
+Several wolves emerge from his coat and surround him.
+
+He calmly turns away from the defeated opponent.
+
+The wolves follow him into the darkness.
+
+VICTORY ANIMATION 03
+
+His coat opens slightly, revealing hundreds of glowing eyes.
+
+He closes the coat and returns to his ordinary appearance.
+
+==================================================
+31. SOUND DESIGN
+==================================================
+
+Use layered audio consisting of:
+
+- Deep animal growls.
+- Wolf snarls.
+- Raven calls.
+- Wing flapping.
+- Serpent hissing.
+- Heavy animal footsteps.
+- Predatory jaw impacts.
+- Supernatural organic transformation sounds.
+- Low-frequency rumbling.
+- Distorted animal vocalizations.
+- Dark atmospheric effects.
+- Flowing fabric.
+- Deep and controlled human speech.
+
+The character's voice should remain calm even when the creatures become extremely aggressive.
+
+Avoid excessive vocal shouting.
+
+The creatures should provide most of the character's auditory aggression.
+
+==================================================
+32. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6              Forward Walk
+4              Backward Walk
+2              Crouch
+66             Forward Dash
+A+B            Forward Dash Shortcut
+44             Backdash
+4+A+B          Backdash Shortcut
+7/8/9          Jump
+27/28/29       Super Jump
+Air 7/8/9      Double Jump
+Air 66         Forward Air Dash
+Air 44         Backward Air Dash
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A             Predator's Touch
+5B             Wolf's Fang
+c.C            Devouring Mass
+f.C            Abyssal Jaws
+4C             Horned Execution
+5E             Crown of Teeth
+5[E]           Crown of Teeth: Release
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A             Crawling Claw
+2B             Serpent's Bite
+2C             Crawling Abomination
+3C             Rising Predator
+2E             Swarming Sweep
+
+COMMAND NORMALS AND UNIQUE ACTIONS
+--------------------------------------------------
+
+6A             Raven's Wing
+6B             Hunting Leap
+6C             Bear's Descent
+6E             Predatory Command
+4E             Return to Darkness
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A            Air Claw
+j.B            Flying Hound
+j.C            Maw of the Abyss
+j.2C           Descending Beast
+j.E            Black Tempest
+
+THROWS
+--------------------------------------------------
+
+6+B+C          Feast
+4+B+C          Rejection
+j.6+B+C        Forward Sky Hunter
+j.4+B+C        Backward Sky Hunter
+
+SPECIAL MOVES
+--------------------------------------------------
+
+236A           Black Crow
+236B           Hunting Raven
+236[B]         Delayed Hunting Raven
+236C           Murder of Crows
+
+214A           Crawling Serpent
+214B           Rampaging Stag
+214[B]         Delayed Rampaging Stag
+214C           Hunting Hound
+
+623A           Great Shark
+623B           Abyssal Crocodile
+623C           Beast of the Deep
+
+22A            Burrowing Viper
+22B            Distant Viper
+22C            Devouring Pit
+
+j.236A         Aerial Crow
+j.236B         Descending Raven
+j.236C         Wings of the Swarm
+
+421A           Dark Migration
+421B           Predatory Migration
+
+632146A        Consumption
+
+EX SPECIAL MOVES — 25% METER
+--------------------------------------------------
+
+236A+C         Nightmare Flock
+214A+C         Wild Hunt
+623A+C         Leviathan
+22A+C          Abyssal Nest
+421A+C         Black Migration
+j.236A+C       Sky of Fangs
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+236236C        Throne of the Beasts
+214214C        The Hidden Ark
+632146C        Primordial Devourer
+
+ULTIMATE ATTACK — 100% METER
+--------------------------------------------------
+
+236236E        Six Hundred and Sixty-Six
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D              Shield
+2D             Low Shield
+j.D            Air Shield
+A+D            Burst
+A+B+C          Roman Cancel
+B+C            Throw
+
+==================================================
+33. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+Implement deterministic input recognition.
+
+Recommended command priority:
+
+1. Legal universal defensive overrides.
+2. Existing creature release commands.
+3. Ultimate attacks.
+4. Super attacks.
+5. EX special attacks.
+6. Command grabs.
+7. Standard special moves.
+8. Universal button combinations.
+9. Creature management commands.
+10. Command normals.
+11. Proximity normals.
+12. Standard normals.
+
+Prevent the following input conflicts:
+
+- Consumption accidentally becoming Black Crow.
+- Primordial Devourer accidentally becoming Murder of Crows.
+- Throne of the Beasts accidentally becoming an ordinary summon.
+- Predatory Command accidentally becoming Dust.
+- Return to Darkness accidentally becoming Dust.
+- Holding a raven preventing unrelated legal inputs.
+- Releasing a stored creature accidentally producing a normal attack.
+- EX attacks accidentally becoming Roman Cancels.
+- Ground traps accidentally triggering while crouching normally.
+- Airborne summons activating grounded versions.
+
+For held summons, store a unique summon reference when the creature enters its waiting state.
+
+A button release should activate only its associated eligible creature.
+
+If the creature has already disappeared, safely clear the stored reference.
+
+If a player needs to use the same button while maintaining a held creature, 6E must provide an alternative manual command method.
+
+==================================================
+34. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Inspect our existing character architecture, combat engine, input parser, collision systems, animation systems, and resource systems before beginning implementation.
+
+Integrate the character into the existing project.
+
+Preserve working functionality.
+
+Create reusable summon infrastructure that can support additional summoner characters in the future.
+
+Every independent creature must be managed through a dedicated entity system or equivalent architecture.
+
+Avoid implementing creatures as decorative visual effects without collision or combat behavior.
+
+Every move requires:
+
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes where applicable.
+- Damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Cancel windows.
+- Resource costs.
+- Resource regeneration effects.
+- Animation.
+- Sound effects.
+- Visual effects.
+- Counter-hit behavior.
+- Damage scaling.
+
+SUMMON PERFORMANCE REQUIREMENTS
+
+- Use object pooling where appropriate.
+- Enforce independent summon limits.
+- Remove expired entities.
+- Prevent duplicate hit registration.
+- Maintain correct summon ownership.
+- Prevent memory leaks.
+- Keep summon behavior deterministic.
+- Support mirrored character matches.
+- Preserve compatibility with rollback networking if implemented.
+- Ensure simultaneous summons do not cause simulation slowdown.
+
+Use a consistent 60 FPS combat simulation unless our existing engine establishes another standard.
+
+==================================================
+35. VALIDATION CHECKLIST
+==================================================
+
+Before considering this character complete, verify:
+
+- Every normal attack functions.
+- Every command normal functions.
+- Every aerial attack functions.
+- Every transformation has correct collision data.
+- Every creature can spawn successfully.
+- Every summon respects its resource cost.
+- Beast Stocks regenerate correctly.
+- The active creature limit is enforced.
+- Creature recall works correctly.
+- Manual creature activation works correctly.
+- Held summons release correctly.
+- Ground traps activate correctly.
+- Airborne summons function correctly.
+- Independent creatures retain correct ownership.
+- Creatures disappear after expiration.
+- Destroyed creatures cannot attack.
+- Hitstun interactions function correctly.
+- Summons cannot produce unintended infinite combos.
+- Guard protection prevents impossible high/low situations.
+- Command grabs respect throw protection.
+- EX attacks consume the correct meter.
+- Super attacks consume the correct meter.
+- The install ends correctly.
+- The ultimate cinematic functions correctly.
+- Reverse Beat restrictions work.
+- Roman Cancel does not duplicate summons.
+- Shield works against eligible creature attacks.
+- The character functions while facing either direction.
+- Mirror matches function correctly.
+- The character interacts correctly with the existing roster.
+- The complete command list matches the actual implementation.
+
+Report any remaining incomplete features accurately.
+
+==================================================
+36. CORE BALANCE PHILOSOPHY
+==================================================
+
+Preserve the following strengths:
+
+- Exceptional attack range.
+- Exceptional battlefield control.
+- Multiple independently moving creatures.
+- Delayed attacks.
+- Strong anti-air coverage.
+- Powerful creature-assisted pressure.
+- Flexible combo conversions.
+- Strong knockdown setups.
+- Unconventional movement.
+- High technical skill ceiling.
+
+Preserve the following weaknesses:
+
+- Large hurtbox.
+- Committed heavy attacks.
+- Vulnerable summoning startup.
+- Limited defensive reversals without meter.
+- Resource dependence.
+- Limited close-range scrambling.
+- Vulnerability when existing creatures are destroyed.
+- Significant recovery on missed transformations.
+- Dependence on preparation and positioning.
+
+The character should become increasingly dangerous when given time and space to establish his creatures.
+
+He should become considerably less comfortable when opponents successfully disrupt his preparations.
+
+==================================================
+37. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like they are commanding an entire ecosystem of supernatural predators contained within a single humanoid body.
+
+The opponent should feel as though they are fighting multiple threats simultaneously.
+
+Every creature must serve a meaningful gameplay purpose.
+
+Every transformation must communicate the supernatural nature of his body.
+
+Every summon should influence how the opponent navigates the battlefield.
+
+His fundamental gameplay loop is:
+
+ESTABLISH TERRITORY
+        ↓
+RELEASE CREATURES
+        ↓
+RESTRICT MOVEMENT
+        ↓
+OBSERVE OPPONENT RESPONSE
+        ↓
+MANIPULATE SUMMON TIMING
+        ↓
+ADVANCE BEHIND CREATURES
+        ↓
+CREATE LAYERED PRESSURE
+        ↓
+CONVERT SUCCESSFUL ATTACKS
+        ↓
+KNOCK DOWN THE OPPONENT
+        ↓
+REESTABLISH TERRITORY
+
+He should be terrifying at the hands of a player who understands positioning, timing, resource management, and opponent conditioning.
+
+Keep his human movements restrained and deliberate.
+
+Make his creatures aggressive, unpredictable in appearance, and physically imposing.
+
+Make his attacks visually spectacular while maintaining clear gameplay readability.
+
+Make his summoning system technically deep.
+
+Make his weaknesses meaningful.
+
+Make him feel like an ancient, intelligent, supernatural entity whose human appearance barely contains the enormous collection of organisms living inside him.
+
+Proceed with implementing this character into our existing fighting game using this specification.

@@ -1,0 +1,5276 @@
+I want you to implement a new vampiric alchemist character into our fighting game using our established hybrid combat system.
+
+Read this entire character specification before beginning implementation.
+
+This character is a highly intelligent young woman who has been transformed into a supernatural vampiric entity through a combination of forbidden alchemy, supernatural corruption, and an overwhelming internal thirst for blood.
+
+She possesses extraordinary physical speed, supernatural strength, the ability to manipulate microscopic magical filaments, the ability to transform her limbs into monstrous claw-like manifestations, and the ability to summon distorted phantom replicas of other individuals.
+
+Her fighting style combines extremely aggressive rushdown, sudden movement, supernatural claw attacks, delayed independent summons, vampiric command grabs, aerial combo extensions, and oppressive wake-up pressure.
+
+She should be one of the most difficult characters to escape once she establishes her offense.
+
+Her gameplay revolves around successfully knocking down the opponent, summoning a phantom replica, and using that phantom's delayed attack to establish another offensive sequence.
+
+She should possess:
+
+- Extremely fast grounded movement.
+- Aggressive rushdown.
+- Powerful stagger pressure.
+- Flexible Reverse Beat.
+- Extensive aerial combo routes.
+- Supernatural claw transformations.
+- Independent humanoid phantom summons.
+- Delayed offensive assistance.
+- Ground-targeted magical attacks.
+- Movement-based cross-ups.
+- Rapid overhead attacks.
+- Vampiric command grabs.
+- Conditional health recovery.
+- Anti-zoning movement.
+- Recurring knockdown setups.
+- High mechanical and strategic skill expression.
+
+This character should combine the strongest aspects of her Crescent Moon, Half Moon, and Full Moon fighting styles into one coherent character compatible with our combat engine.
+
+==================================================
+1. CHARACTER OVERVIEW
+==================================================
+
+Temporary Character ID: VIOLET_APOCRYPHA
+
+Gender: Female
+Species: Supernaturally transformed human
+Apparent Age: Young adult
+Height: Approximately 161 cm
+Build: Slender, athletic, and agile
+
+Primary Archetype: Summon-Assisted Rushdown
+Secondary Archetype: Vampiric Setplay Specialist
+Tertiary Archetype: Technical Anti-Zoner
+
+Fighting Style:
+
+A combination of supernatural martial arts, transformative claw attacks, alchemical filament manipulation, independent phantom summons, rapid aerial movement, and vampiric energy absorption.
+
+Primary Strengths:
+
+- Exceptional forward dash speed.
+- Extremely strong offensive pressure.
+- Powerful wake-up setups.
+- Independent phantom assistance.
+- Rapid high/low mix-ups.
+- Strong air-to-air normals.
+- Excellent Reverse Beat options.
+- Extensive aerial combo potential.
+- Conditional health recovery.
+- Powerful counter-hit conversions.
+- Strong corner pressure.
+- Unconventional anti-zoning approaches.
+- Multiple offensive routes from identical setups.
+- Exceptional momentum when attacking.
+
+Primary Weaknesses:
+
+- Below-average individual attack damage.
+- Relatively short conventional attack range.
+- Significant dependence on momentum.
+- Limited full-screen projectile options.
+- High execution requirements.
+- Resource-dependent defensive reversals.
+- Vulnerability while establishing summons.
+- Difficulty recovering momentum after unsuccessful offense.
+- Dependence on correctly timed knockdowns.
+- Reduced effectiveness against highly disciplined defensive players.
+
+Difficulty: Extremely Advanced
+Skill Ceiling: Exceptional
+
+This character should possess some of the strongest offensive setups in the entire game.
+
+However, she must earn those setups through successful neutral interactions, proper execution, meter management, and intelligent decision-making.
+
+==================================================
+2. CHARACTER APPEARANCE
+==================================================
+
+BODY PROPORTIONS
+
+She possesses a relatively short, slender, athletic humanoid physique.
+
+- Narrow shoulders.
+- Slender arms.
+- Compact torso.
+- Long legs relative to her height.
+- Elegant hands.
+- Long fingers.
+- Athletic lower body.
+- Flexible posture.
+- Slightly hunched supernatural fighting stance.
+
+Her ordinary physical appearance should initially communicate intelligence, elegance, and restraint.
+
+Her combat animations should reveal the disturbing supernatural power concealed within her body.
+
+Her silhouette should remain recognizable at all gameplay distances.
+
+FACIAL FEATURES
+
+- Pale complexion.
+- Narrow facial structure.
+- Delicate jawline.
+- Large crimson-red eyes.
+- Dark shadows beneath the eyes.
+- Sharp, expressive eyebrows.
+- Slightly elongated canine teeth.
+- Controlled but unsettling expressions.
+- Occasional predatory smiles.
+
+Her expressions should shift between:
+
+- Cold scientific concentration.
+- Emotional detachment.
+- Irritation.
+- Supernatural hunger.
+- Disturbing amusement.
+- Momentary emotional vulnerability.
+
+Her most intense facial expressions appear during supernatural transformations, vampiric attacks, and low-health situations.
+
+HAIR
+
+Her hair is an important visual characteristic.
+
+- Long violet-purple hair.
+- Dark purple shadows.
+- Lavender highlights.
+- Straight sections framing her face.
+- Long bangs.
+- A prominent, thick braided section extending behind her body.
+- Loose individual strands.
+- Strong secondary animation.
+
+Her braid should possess believable weight and momentum.
+
+It should respond independently to:
+
+- Rapid forward dashes.
+- Sudden stops.
+- Jumping.
+- Double jumping.
+- Aerial rotations.
+- Dive kicks.
+- Heavy claw transformations.
+- Knockdowns.
+- Cinematic super attacks.
+
+HEADWEAR
+
+She wears a distinctive purple beret.
+
+The beret features:
+
+- Dark violet fabric.
+- Small decorative metallic details.
+- A formal and scholarly appearance.
+- Slight asymmetry.
+- A carefully maintained silhouette.
+
+Her headwear should contrast with the increasingly unstable supernatural nature of her attacks.
+
+==================================================
+3. CLOTHING AND VISUAL DESIGN
+==================================================
+
+Her outfit combines formal academic clothing, alchemical research attire, gothic elegance, and supernatural corruption.
+
+UPPER BODY
+
+- Dark violet fitted upper garment.
+- White collared shirt elements.
+- High neckline.
+- Formal decorative necktie or ribbon.
+- Purple and black fabric.
+- Reinforced cuffs.
+- Decorative metallic fasteners.
+- Dark gloves.
+- Small alchemical accessories.
+
+LOWER BODY
+
+- Purple pleated skirt.
+- Dark legwear.
+- Black or dark purple boots.
+- Metallic footwear details.
+- Decorative straps and buckles.
+- Elegant layered fabric.
+
+ADDITIONAL ACCESSORIES
+
+- Alchemical symbols.
+- Small geometric ornaments.
+- Violet gemstones.
+- Dark metallic accessories.
+- Thin supernatural filament effects.
+- Subtle crimson decorative details.
+
+Her outfit should communicate that she was originally an intelligent and disciplined researcher before becoming corrupted by supernatural forces.
+
+The clothing should remain relatively formal and clean.
+
+The contrast between her scholarly appearance and her monstrous attack transformations is essential.
+
+CLOTHING PHYSICS
+
+The following elements require secondary movement:
+
+- Long violet braid.
+- Loose hair strands.
+- Beret ornamentation.
+- Skirt panels.
+- Neck ribbon.
+- Sleeve cuffs.
+- Magical filament effects.
+
+Avoid making every piece of clothing move as one rigid object.
+
+==================================================
+4. SUPERNATURAL TRANSFORMATIONS
+==================================================
+
+Her defining physical combat feature is the transformation of her hands and forearms into enormous supernatural claw-like manifestations.
+
+These manifestations emerge from her body through a combination of alchemical energy and vampiric corruption.
+
+VISUAL CHARACTERISTICS
+
+- Enormous black and crimson claws.
+- Distorted elongated fingers.
+- Violet supernatural energy.
+- Jagged energy silhouettes.
+- Dark red highlights.
+- Shadow trails.
+- Glowing internal patterns.
+- Brief geometric alchemical symbols.
+- Distorted surrounding air.
+
+The transformed limbs should appear temporarily disproportionate to her ordinary human body.
+
+Light attacks:
+
+- Brief finger elongation.
+- Small crimson claw effects.
+- Minimal supernatural distortion.
+
+Medium attacks:
+
+- Full hand transformations.
+- Extended supernatural fingers.
+- Medium-sized sweeping claw arcs.
+
+Heavy attacks:
+
+- Entire forearm transformations.
+- Enormous supernatural claws.
+- Broad sweeping energy effects.
+- Powerful impact distortion.
+- Dark magical particles.
+
+Special attacks:
+
+- Multiple overlapping claw manifestations.
+- Giant supernatural hand silhouettes.
+- Crimson and violet energy eruptions.
+- Distorted humanoid shadows.
+- Temporary demonic features.
+
+TRANSFORMATION ANIMATION
+
+Each transformation should contain:
+
+1. Human physical anticipation.
+2. Dark energy accumulating around the affected limb.
+3. Supernatural distortion.
+4. Emergence of an enlarged claw manifestation.
+5. Dramatic attacking motion.
+6. Retraction into flowing supernatural particles.
+7. Return to ordinary humanoid anatomy.
+
+The supernatural manifestations must appear connected to her body.
+
+Avoid making every attack appear as an unrelated projectile.
+
+==================================================
+5. ETHERLITE MANIFESTATIONS
+==================================================
+
+She possesses the ability to control supernatural alchemical filaments known as Etherlite.
+
+In our fighting game, these are represented as fictional magical extensions of her body and consciousness.
+
+ETHERLITE VISUAL DESIGN
+
+- Extremely thin luminous violet lines.
+- Crimson energy threads.
+- Intersecting geometric patterns.
+- Circular alchemical diagrams.
+- Floating mathematical symbols.
+- Thread-like supernatural trails.
+- Pulsating energy intersections.
+
+Etherlite manifestations can appear during:
+
+- Medium physical attacks.
+- Heavy attacks.
+- Advancing special moves.
+- Ground-targeted supernatural eruptions.
+- Summoning animations.
+- Command grabs.
+- Cinematic supers.
+
+Her fingers should occasionally move independently during these techniques, as though conducting an invisible supernatural orchestra.
+
+Etherlite should communicate intelligence and precise supernatural control.
+
+Her claw transformations should communicate instinct and vampiric aggression.
+
+The relationship between these two visual systems is fundamental to her character identity.
+
+==================================================
+6. COLOR PALETTE
+==================================================
+
+Hair: Violet-purple
+Hair highlights: Lavender
+Beret: Deep purple
+Eyes: Crimson red
+Skin: Pale ivory
+Primary clothing: Dark violet
+Secondary clothing: Black
+Collar and shirt details: White
+Gloves: Black or dark purple
+Footwear: Black
+Alchemical energy: Violet and lavender
+Vampiric energy: Crimson and black
+Claw manifestations: Black with red highlights
+Phantom summons: Desaturated violet and crimson
+Etherlite: Bright violet threads
+Ultimate energy: Black, crimson, violet, and white
+
+Her ordinary appearance should be dominated by purple.
+
+Her supernatural corruption should be communicated through increasing amounts of crimson, deep black, and unnatural shadow effects.
+
+==================================================
+7. PERSONALITY
+==================================================
+
+She was originally an exceptionally intelligent, logical, and disciplined alchemist.
+
+She possesses extraordinary analytical abilities and an almost obsessive desire to understand and calculate everything around her.
+
+However, supernatural corruption has gradually transformed her into a vampiric entity.
+
+She exists in a state of conflict between her rational intelligence and overwhelming supernatural hunger.
+
+Her personality is:
+
+- Highly intelligent.
+- Analytical.
+- Calculating.
+- Emotionally restrained.
+- Cold.
+- Intimidating.
+- Obsessed with knowledge.
+- Occasionally arrogant.
+- Predatory.
+- Increasingly unstable.
+- Capable of disturbing amusement.
+- Internally conflicted.
+
+She frequently describes combat through:
+
+- Mathematical predictions.
+- Probability.
+- Calculations.
+- Biological observations.
+- Alchemical terminology.
+- Expected outcomes.
+- Inefficient decisions.
+- Errors in reasoning.
+
+Her ordinary dialogue should sound like that of a researcher evaluating an experiment.
+
+As the fight becomes more intense, her vampiric personality becomes increasingly apparent.
+
+Her speech becomes:
+
+- More aggressive.
+- More emotionally unstable.
+- More excited.
+- More openly predatory.
+- Occasionally interrupted by laughter.
+
+She may become frustrated when her opponent behaves in a way that contradicts her calculations.
+
+She may also display moments of genuine emotional vulnerability when confronting aspects of her former humanity.
+
+Her intelligence should remain apparent even during her most aggressive supernatural states.
+
+VOICE DIRECTION
+
+- Calm.
+- Precise.
+- Intellectual.
+- Controlled.
+- Slightly cold.
+- Occasionally condescending.
+- Increasingly distorted during supernatural attacks.
+- Predatory laughter during powerful vampiric techniques.
+
+==================================================
+8. GAMEPLAY IDENTITY
+==================================================
+
+This character is a summon-assisted rushdown specialist.
+
+Her primary objective is to establish close-range pressure through rapid movement and convert successful attacks into knockdowns.
+
+Once the opponent is knocked down, she summons an independent phantom replica.
+
+The phantom performs a delayed attack.
+
+While the phantom is approaching or preparing its attack, the player can independently:
+
+- Dash forward.
+- Jump.
+- Perform an overhead.
+- Attack low.
+- Throw.
+- Cross through the opponent.
+- Perform a delayed strike.
+- Bait a defensive reversal.
+- Establish another offensive sequence.
+
+This creates exceptionally powerful okizeme.
+
+Okizeme refers to the offensive pressure applied while an opponent is recovering from knockdown.
+
+Her entire gameplay identity should revolve around earning and maintaining these situations.
+
+She possesses relatively modest damage from ordinary attacks.
+
+However, her ability to repeatedly establish favorable offensive situations compensates for that limitation.
+
+The player must frequently choose between:
+
+1. Ending a combo with maximum immediate damage.
+
+2. Ending a combo early to establish a hard knockdown and summon setup.
+
+3. Spending meter to obtain both damage and advantageous positioning.
+
+4. Sacrificing corner carry to establish a more dangerous mix-up.
+
+These decisions should become a central component of her gameplay.
+
+==================================================
+9. MOON-STYLE INTEGRATION
+==================================================
+
+Combine the most interesting elements of all three MBAACC Moon Styles.
+
+--------------------------------------------------
+CRESCENT MOON INFLUENCES
+--------------------------------------------------
+
+This should provide the foundation of her gameplay.
+
+Preserve:
+
+- Extremely fast grounded dash.
+- Flexible Reverse Beat.
+- Strong stagger pressure.
+- Rapid low attacks.
+- Advancing claw normals.
+- Overhead flip kick.
+- Multiple phantom summons.
+- Near and distant summon variants.
+- Recurring knockdown setups.
+- OTG combo routes.
+- Delayed phantom-assisted mix-ups.
+- Vampiric command grab.
+- Technical resource management.
+
+--------------------------------------------------
+HALF MOON INFLUENCES
+--------------------------------------------------
+
+Incorporate:
+
+- Accessible grounded confirms.
+- Reliable aerial combo structures.
+- Strong conventional offense.
+- Practical summon-assisted pressure.
+- Aerial Busy Bug attacks.
+- Useful air trajectory manipulation.
+- Straightforward defensive counterattacks.
+- Relatively beginner-friendly starter routes.
+
+--------------------------------------------------
+FULL MOON INFLUENCES
+--------------------------------------------------
+
+Incorporate:
+
+- Powerful advancing Etherlite attacks.
+- Chargeable physical normals.
+- Command dash follow-ups.
+- Anti-zoning movement.
+- Chain Letter ground eruptions.
+- Slide Air.
+- Strong airborne counter-hit conversions.
+- Flexible EX special usage.
+- Powerful meter-dependent defensive options.
+- Higher individual attack reward.
+- More committed heavy attacks.
+
+--------------------------------------------------
+UNIFIED CHARACTER DESIGN
+--------------------------------------------------
+
+Do not require the player to select a separate Moon Style.
+
+All three styles contribute to one unified character.
+
+Crescent Moon supplies her primary rushdown and summon identity.
+
+Half Moon contributes her accessible routes and additional aerial capabilities.
+
+Full Moon contributes her anti-zoning movement, Etherlite techniques, and advanced damage options.
+
+==================================================
+10. GAMEPLAY ATTRIBUTES
+==================================================
+
+Recommended starting attributes relative to an average fighter.
+
+Health: 95%
+Individual attack damage: 90%
+Optimized combo damage: 105%
+Forward walk speed: 110%
+Backward walk speed: 105%
+Forward dash speed: 130%
+Backdash speed: 115%
+Air dash speed: 120%
+Jump startup: Fast
+Air acceleration: High
+Gravity: Slightly below average
+Forward dash: Enabled
+Backdash: Enabled
+Air dash: Enabled
+Double jump: Enabled
+Super jump: Enabled
+Wall jump: Disabled
+Throw range: Average
+Physical attack range: Short to medium
+Supernatural attack range: Medium
+Combo length: Medium to extremely long
+
+RELATIVE GAMEPLAY RATINGS
+
+Damage:                  7/10
+Health:                  5/10
+Attack speed:           10/10
+Forward movement:       10/10
+Air mobility:            9/10
+Rushdown:               10/10
+Projectile control:      4/10
+Summoning:               9/10
+Setplay:                10/10
+Okizeme:                10/10
+Corner pressure:        10/10
+Mix-up potential:       10/10
+Anti-air capability:     8/10
+Defense:                 5/10
+Combo versatility:      10/10
+Execution difficulty:    9/10
+Skill ceiling:          10/10
+
+Her movement should be among the fastest in the game.
+
+Her ordinary damage should remain lower than the dedicated power characters.
+
+Her greatest reward should come from repeatedly establishing offensive momentum.
+
+==================================================
+11. UNIVERSAL CONTROL SCHEME
+==================================================
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield / Defensive Action
+E = Dust / Unique Attack
+
+A+B = Forward Dash
+4+A+B = Backdash
+B+C = Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+A+C following a valid motion = EX Special.
+
+Directional notation:
+
+7  8  9
+4  5  6
+1  2  3
+
+All commands assume the character is facing right.
+
+Automatically reverse directional inputs when facing left.
+
+j. = Airborne
+c. = Close proximity
+f. = Far proximity
+[Button] = Hold button
+]Button[ = Release button
+> = Chain or cancel
+~ = Immediate follow-up
+CH = Counter Hit
+EX = Enhanced Special
+JC = Jump Cancel
+ADC = Air Dash Cancel
+DC = Dash Cancel
+OTG = Off the Ground
+HKD = Hard Knockdown
+PR = Phantom Replica
+RC = Roman Cancel
+
+==================================================
+12. CHARACTER-SPECIFIC BUTTON ADAPTATION
+==================================================
+
+A BUTTON
+
+Quick physical attacks, compact strikes, defensive checks, and rapidly chained aerial attacks.
+
+B BUTTON
+
+Knee strikes, medium claw attacks, advancing physical attacks, and mobility-oriented attacks.
+
+C BUTTON
+
+Heavy claw transformations, launchers, sweeping attacks, and powerful combo starters.
+
+D BUTTON
+
+Universal Shield.
+
+E BUTTON
+
+Universal Dust attacks, phantom management, and supplemental Etherlite techniques.
+
+Suggested mapping:
+
+5A = Quick jab.
+5B = Advancing knee.
+5C = Two-hit claw smash.
+2A = Low kick.
+2B = Advancing low claw strike.
+2C = Low supernatural sweep.
+4B = Advancing claw swipe.
+3C = Vertical launcher.
+6C = Overhead flip kick.
+j.A = Downward kick.
+j.B = Horizontal aerial swipe.
+j.C = Somersault kick.
+j.6A = Rising aerial uppercut.
+j.2B = Dive kick.
+
+Preserve the original attack structure wherever possible.
+
+The original fighting style already uses three primary attack buttons and a Shield button.
+
+This makes it especially compatible with our hybrid combat system.
+
+Use the additional E button for expanded universal and character-specific mechanics.
+
+==================================================
+13. MOVEMENT MECHANICS
+==================================================
+
+--------------------------------------------------
+FORWARD WALK — 6
+--------------------------------------------------
+
+A controlled, slightly predatory forward walk.
+
+Her body remains low and prepared to move.
+
+Her violet braid sways behind her.
+
+--------------------------------------------------
+BACKWARD WALK — 4
+--------------------------------------------------
+
+A graceful backward movement.
+
+She maintains eye contact with the opponent while repositioning.
+
+--------------------------------------------------
+CROUCH — 2
+--------------------------------------------------
+
+She lowers herself into an extremely compact position.
+
+Her hands remain near the ground.
+
+Her fingers occasionally twitch as though preparing a supernatural transformation.
+
+--------------------------------------------------
+FORWARD DASH — 66 OR A+B
+--------------------------------------------------
+
+One of the fastest conventional forward dashes on the roster.
+
+ANIMATION:
+
+She lowers her body.
+
+Her upper torso leans forward.
+
+She rapidly accelerates across the battlefield.
+
+Her long violet braid trails behind her.
+
+Small crimson and violet afterimages appear near her feet.
+
+PROPERTIES:
+
+- Extremely fast acceleration.
+- Reaches maximum movement speed almost immediately.
+- Excellent for close-range pressure.
+- Can transition into physical attacks.
+- Can transition into a jump.
+- Can transition into designated command dash follow-ups.
+- Can transition into blocking according to ordinary dash rules.
+
+--------------------------------------------------
+COMMAND DASH FOLLOW-UP
+--------------------------------------------------
+
+Input: 6+A+B during an existing forward dash.
+
+This movement is inspired by her Full Moon command dash.
+
+ANIMATION:
+
+She briefly dissolves into a distorted crimson silhouette and surges forward.
+
+PROPERTIES:
+
+- Additional fixed-distance advancement.
+- Can pass through an opponent during designated movement frames.
+- Possesses temporary character collision bypass.
+- Does not grant complete attack invulnerability.
+- Cannot freely attack during committed movement.
+- Has visible recovery.
+- Can reverse positioning at appropriate distances.
+
+Suggested command recognition window:
+
+Frames 10-19 of ordinary forward dash.
+
+PURPOSE:
+
+Provides additional anti-zoning movement and left/right repositioning during phantom-assisted pressure.
+
+--------------------------------------------------
+BACKDASH — 44 OR 4+A+B
+--------------------------------------------------
+
+A rapid backward retreat.
+
+- Universal backdash invulnerability.
+- Good horizontal displacement.
+- Brief airborne state.
+- Punishable recovery.
+
+--------------------------------------------------
+NORMAL JUMP — 7, 8, 9
+--------------------------------------------------
+
+A fast athletic jump.
+
+Her legs compress before takeoff.
+
+Her hair and clothing follow naturally.
+
+--------------------------------------------------
+SUPER JUMP — 27, 28, 29
+--------------------------------------------------
+
+A high supernatural-assisted leap.
+
+Crimson particles briefly appear around her feet.
+
+--------------------------------------------------
+DOUBLE JUMP
+--------------------------------------------------
+
+Enabled once per ordinary airborne sequence.
+
+She performs a rapid aerial rotation while redirecting momentum.
+
+--------------------------------------------------
+FORWARD AIR DASH
+--------------------------------------------------
+
+An exceptionally fast horizontal aerial movement.
+
+- Excellent for instant air-dash pressure.
+- Can transition into aerial normals.
+- Useful for overhead attacks.
+- Strong cross-up potential.
+
+--------------------------------------------------
+BACKWARD AIR DASH
+--------------------------------------------------
+
+A rapid aerial retreat.
+
+Useful for baiting anti-air attacks or adjusting spacing.
+
+--------------------------------------------------
+FAST FALL
+--------------------------------------------------
+
+Input: j.22 without an attack button.
+
+She rapidly accelerates downward.
+
+- Alters aerial timing.
+- Enables empty landing pressure.
+- No damaging hitbox.
+- Once per airborne sequence.
+
+==================================================
+14. UNIQUE CHARACTER MECHANIC — PHANTOM REPLICAS
+==================================================
+
+This is the most important mechanic in her entire character design.
+
+She possesses the supernatural ability to manifest temporary distorted humanoid replicas.
+
+These replicas are manifestations of memories, fears, supernatural information, and corrupted alchemical calculations.
+
+They appear as independent shadowy fighters.
+
+Each phantom performs a specific predetermined attack.
+
+The player can move independently once the corresponding summoning animation completes.
+
+Ordinary phantom replicas are meterless.
+
+Do not require an additional permanent summon resource gauge for standard replica techniques.
+
+Their limitations should primarily come from:
+
+- Summoning startup.
+- Summoning recovery.
+- Active entity limits.
+- Attack timing.
+- Positioning.
+- Opponent counterplay.
+
+--------------------------------------------------
+PHANTOM REPLICA 01 — THE PALE PHANTOM
+--------------------------------------------------
+
+Visual identity:
+
+- Pale silver silhouette.
+- Short light-colored hair.
+- White and violet supernatural energy.
+- Distorted facial features.
+- Rapid claw-like manifestations.
+
+Gameplay identity:
+
+- Rapid multi-hit attack.
+- Strong pressure.
+- Extended blockstun.
+- Excellent for maintaining offensive momentum.
+- Useful for creating high/low or throw situations.
+- Disappears when the summoner is successfully struck before completing its sequence.
+
+--------------------------------------------------
+PHANTOM REPLICA 02 — THE CRIMSON PHANTOM
+--------------------------------------------------
+
+Visual identity:
+
+- Dark crimson silhouette.
+- Short dark hair.
+- Distorted supernatural posture.
+- Red energy surrounding the arms.
+- Aggressive forward movement.
+
+Gameplay identity:
+
+- Delayed rushing physical attack.
+- Strong horizontal movement.
+- Launches on successful contact.
+- Excellent combo conversion potential.
+- Useful during corner knockdown setups.
+- Can complete its committed attack after the summoner is struck.
+
+--------------------------------------------------
+PHANTOM REPLICA 03 — THE MIDNIGHT PHANTOM
+--------------------------------------------------
+
+Visual identity:
+
+- Dark violet and black silhouette.
+- Extremely long flowing hair.
+- Elegant supernatural appearance.
+- Crimson geometric energy effects.
+- Slow, threatening forward walk.
+
+Gameplay identity:
+
+- Walks forward independently.
+- Occupies physical space after establishment.
+- Performs a delayed heavy supernatural attack.
+- Creates wall collision.
+- Excellent for side-switch setups.
+- Useful for corner control.
+- Can obstruct selected grounded movement.
+- Can complete its committed attack even if the summoner is struck.
+
+--------------------------------------------------
+PHANTOM REPLICA 04 — THE AZURE PHANTOM
+--------------------------------------------------
+
+Visual identity:
+
+- Blue and black silhouette.
+- Formal supernatural clothing.
+- Floating crystalline energy shapes.
+- Rapid geometric magical effects.
+
+Gameplay identity:
+
+- Produces three sequential waves of supernatural projectiles.
+- Exceptional screen coverage.
+- Strong approach support.
+- Significant meter cost.
+- Used to establish extended offensive sequences.
+- Useful during difficult neutral situations.
+
+--------------------------------------------------
+PHANTOM DESIGN RULES
+--------------------------------------------------
+
+Use distinct original humanoid designs and silhouettes for the four replicas.
+
+All four should appear visibly supernatural.
+
+The player's main character must remain visually distinguishable from their replicas.
+
+Use color transparency, distorted facial features, shadow effects, and supernatural outlines.
+
+The phantoms are temporary gameplay entities.
+
+They are not permanent additional playable fighters.
+
+==================================================
+15. PHANTOM SUMMONING ARCHITECTURE
+==================================================
+
+Each phantom must possess independent gameplay data.
+
+Required data:
+
+- Unique phantom ID.
+- Owner ID.
+- Phantom type.
+- Spawn position.
+- Facing direction.
+- Current animation.
+- Remaining startup.
+- Current behavior state.
+- Movement velocity.
+- Physical collision availability.
+- Hitbox.
+- Hurtbox where applicable.
+- Damage.
+- Hitstun.
+- Blockstun.
+- Knockback.
+- Launch properties.
+- Maximum lifetime.
+- Persistence rules.
+- Disappearance conditions.
+
+PHANTOM STATES:
+
+1. Summoning.
+2. Materialization.
+3. Position confirmation.
+4. Waiting.
+5. Advancing.
+6. Attacking.
+7. Recovering.
+8. Disappearing.
+9. Interrupted.
+10. Expired.
+
+ORDINARY SUMMON LIMITS:
+
+Maximum ordinary active replicas: 1.
+
+Maximum enhanced or super replicas: One additional grouped entity where explicitly permitted.
+
+A new ordinary summon cannot duplicate an existing replica.
+
+The player may summon again after the existing replica has reached its designated expiration or replacement state.
+
+Do not impose a lengthy artificial cooldown on ordinary summons.
+
+The character's recurring summon pressure is an essential part of her identity.
+
+Balance ordinary summons through startup, recovery, knockdown requirements, and defensive interaction.
+
+==================================================
+16. STANDING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+5A — ANALYTICAL JAB
+--------------------------------------------------
+
+Input: A
+
+A very quick standing punch.
+
+ANIMATION:
+
+She rapidly extends one arm toward the opponent.
+
+Her fingertips briefly produce a small crimson supernatural effect.
+
+PROPERTIES:
+
+- Extremely fast startup.
+- Hits mid.
+- Connects against most crouching opponents.
+- Can be repeated.
+- Strong pressure starter.
+- Excellent Reverse Beat tool.
+- Useful for tick throws.
+- Can catch opponents attempting to jump.
+- Special-cancelable.
+
+Suggested startup: 4 frames.
+
+PURPOSE:
+
+Her primary standing jab and defensive interruption.
+
+--------------------------------------------------
+5B — PREDATORY KNEE
+--------------------------------------------------
+
+Input: B
+
+A fast advancing knee strike.
+
+ANIMATION:
+
+She steps forward and raises one knee into the opponent's torso.
+
+PROPERTIES:
+
+- Slight forward movement.
+- Fast startup.
+- Hits mid.
+- Excellent stagger pressure.
+- Strong frame-trap potential.
+- Advantageous on block.
+- Strong counter-hit reward.
+- Can link into itself under qualifying counter-hit conditions.
+- Jump-cancelable on hit.
+- Special-cancelable.
+
+Suggested startup: 6 frames.
+
+PURPOSE:
+
+One of her most important offensive normals.
+
+--------------------------------------------------
+5[B] — CHARGED PREDATORY KNEE
+--------------------------------------------------
+
+Input: Hold B.
+
+An enhanced variation of her advancing knee inspired by Full Moon.
+
+PROPERTIES:
+
+- Longer startup.
+- Increased attack coverage.
+- Higher damage.
+- Stronger airborne conversion.
+- Useful as combo filler.
+- Can catch opponents attempting to jump.
+- Reduced ordinary pressure advantage compared with the fastest version.
+
+--------------------------------------------------
+5C — DOUBLE CLAW
+--------------------------------------------------
+
+Input: C
+
+A two-hit advancing supernatural claw attack.
+
+ANIMATION:
+
+Both hands rapidly transform into enlarged black and crimson claws.
+
+She advances while delivering two consecutive sweeping attacks.
+
+PROPERTIES:
+
+- Two hits.
+- Hits mid.
+- Significant forward movement.
+- High hitstun.
+- Strong pressure continuation.
+- Primary cancel window on the second hit.
+- Can chain into other normals.
+- Special-cancelable.
+- Strong counter-hit conversion.
+
+Suggested startup: 8-10 frames.
+
+PURPOSE:
+
+Her primary standing heavy attack and one of her most important combo components.
+
+--------------------------------------------------
+5[C] — DEVOURING CLAW
+--------------------------------------------------
+
+Input: Hold C.
+
+A fully committed charged claw manifestation.
+
+ANIMATION:
+
+Her arms become surrounded by rapidly moving crimson energy.
+
+The supernatural claws expand significantly before she attacks.
+
+PROPERTIES:
+
+- Increased damage.
+- Increased horizontal reach.
+- Improved block advantage.
+- Powerful counter-hit reward.
+- Significant startup.
+- Vulnerable to Shield.
+- Useful for delayed pressure.
+- Limited repeated use during combos.
+
+--------------------------------------------------
+5E — CRIMSON DESCENT
+--------------------------------------------------
+
+Input: E
+
+A standing overhead claw attack.
+
+ANIMATION:
+
+She raises an enlarged supernatural claw and brings it downward.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- Slow startup.
+- Moderate damage.
+- Chargeable.
+- Can establish delayed phantom-assisted pressure.
+
+--------------------------------------------------
+5[E] — CRIMSON ECLIPSE
+--------------------------------------------------
+
+Input: Hold E.
+
+A fully charged overhead attack.
+
+PROPERTIES:
+
+- Overhead.
+- Launches opponents.
+- Enables aerial pursuit.
+- High damage.
+- Long startup.
+- Vulnerable to interruption.
+
+==================================================
+17. CROUCHING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+2A — LOW PREDATORY KICK
+--------------------------------------------------
+
+Input: Down + A
+
+A fast crouching low kick.
+
+PROPERTIES:
+
+- Hits low.
+- Excellent startup.
+- Good reach for a light attack.
+- Can be repeated.
+- Advantageous on block.
+- Excellent stagger pressure.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 4-5 frames.
+
+PURPOSE:
+
+Her primary close-range low attack.
+
+Unlike characters whose crouching light attack hits mid, this character should retain an actual low-hitting 2A.
+
+--------------------------------------------------
+2B — HUNGRY ADVANCE
+--------------------------------------------------
+
+Input: Down + B
+
+An advancing low supernatural hand strike.
+
+ANIMATION:
+
+She lunges forward while one arm briefly extends into a claw-like manifestation.
+
+PROPERTIES:
+
+- Hits low.
+- Forward movement.
+- Excellent pressure continuation.
+- Strong grounded reach.
+- Advantageous on block.
+- Can chain into 5C, 2C, or 3C.
+- Special-cancelable.
+- Reverse Beat enabled.
+
+Suggested startup: 6-7 frames.
+
+PURPOSE:
+
+One of the defining attacks in her close-range offense.
+
+--------------------------------------------------
+2C — CRIMSON SWEEP
+--------------------------------------------------
+
+Input: Down + C
+
+A broad low supernatural claw sweep.
+
+ANIMATION:
+
+She lowers her body and swings a large crimson claw across the ground.
+
+PROPERTIES:
+
+- Hits low.
+- Causes knockdown.
+- Fast relative startup.
+- Excellent grounded combo utility.
+- Can chain into 3C.
+- Can establish OTG routes.
+- Can be special-canceled.
+- Can be canceled into a phantom summon during designated knockdowns.
+
+PURPOSE:
+
+One of her most important combo and setplay tools.
+
+--------------------------------------------------
+2[C] — CHARGED CRIMSON SWEEP
+--------------------------------------------------
+
+Input: Hold Down + C.
+
+An enhanced low claw sweep.
+
+PROPERTIES:
+
+- Increased forward movement.
+- Increased damage.
+- Improved frame advantage.
+- Can relaunch eligible grounded opponents.
+- Useful in advanced OTG conversions.
+- Longer startup.
+- Limited repeated use during one combo.
+
+--------------------------------------------------
+2E — FALLEN CALCULATION
+--------------------------------------------------
+
+Input: Down + E
+
+A supplemental universal sweep.
+
+PROPERTIES:
+
+- Hits low.
+- Causes reliable hard knockdown.
+- Slightly slower than ordinary 2C.
+- Greater knockdown duration.
+- Lower combo extension potential.
+- Excellent phantom setup opportunity.
+
+PURPOSE:
+
+Provides a consistent beginner-friendly knockdown option within our universal combat system.
+
+==================================================
+18. COMMAND NORMALS
+==================================================
+
+--------------------------------------------------
+4B — FORWARD CLAW
+--------------------------------------------------
+
+Input: Back + B
+
+An advancing supernatural claw swipe.
+
+ANIMATION:
+
+She momentarily retracts her arm before extending a large crimson claw forward.
+
+PROPERTIES:
+
+- Moves forward despite the backward directional input.
+- Strong physical coverage.
+- Useful as a preemptive anti-air.
+- Moderate frame advantage.
+- Strong combo starter.
+- Can jump cancel on successful hit.
+- Special-cancelable.
+
+PURPOSE:
+
+Preserves one of her important Crescent Moon command normals.
+
+--------------------------------------------------
+6A — ASCENDING REJECTION
+--------------------------------------------------
+
+Input: Forward + A
+
+A quick rising supernatural strike.
+
+PROPERTIES:
+
+- Upper-body invulnerability during designated frames.
+- Standard universal anti-air.
+- Strong against approaching aerial normals.
+- Special-cancelable.
+- Can confirm into aerial combos.
+
+This is a universal hybrid-system adaptation.
+
+--------------------------------------------------
+6B — ETHERLITE DRILL
+--------------------------------------------------
+
+Input: Forward + B
+
+A concentrated forward alchemical filament attack.
+
+ANIMATION:
+
+Several violet energy threads rapidly spiral around her extended hand, forming a large magical projection.
+
+PROPERTIES:
+
+- Strong forward coverage.
+- Multiple hits.
+- Effective preemptive anti-air.
+- Can interrupt selected close-range attacks.
+- Strong combo filler.
+- Special-cancelable.
+
+--------------------------------------------------
+6[B] — CHARGED ETHERLITE DRILL
+--------------------------------------------------
+
+Input: Hold Forward + B.
+
+A larger charged alchemical formation.
+
+PROPERTIES:
+
+- Increased attack coverage.
+- Greater vertical reach.
+- Increased damage.
+- Strong counter-hit reward.
+- Slow startup.
+- Useful against predictable aerial movement.
+
+--------------------------------------------------
+3C — VAMPIRE LAUNCHER
+--------------------------------------------------
+
+Input: Down-forward + C
+
+A powerful upward two-handed strike.
+
+ANIMATION:
+
+She brings both hands upward in an exaggerated launching motion.
+
+PROPERTIES:
+
+- Launches grounded opponents.
+- Excellent conventional combo launcher.
+- Strong vertical coverage.
+- Jump-cancelable on hit.
+- Limited block cancel options.
+- Significant pushback on block.
+- Strong aerial conversion potential.
+
+PURPOSE:
+
+Her primary grounded-to-aerial combo transition.
+
+--------------------------------------------------
+6C — BLOOD SOMERSAULT
+--------------------------------------------------
+
+Input: Forward + C
+
+A rapid overhead flip kick.
+
+ANIMATION:
+
+She performs a forward somersault and brings one leg downward toward the opponent.
+
+PROPERTIES:
+
+- Overhead.
+- Must be blocked standing.
+- High profiles designated low attacks.
+- Strong high/low mix-up.
+- Can convert into grounded combos on hit.
+- Relatively safe when correctly spaced.
+- Limited cancel options on block.
+- Vulnerable to properly timed interruption and Shield.
+
+Suggested startup: 18-22 frames.
+
+PURPOSE:
+
+One of the most important mix-up tools in her entire moveset.
+
+This move becomes especially threatening when covered by a delayed phantom attack.
+
+--------------------------------------------------
+6[C] — CHARGED BLOOD SOMERSAULT
+--------------------------------------------------
+
+Input: Hold Forward + C.
+
+A slower, more powerful overhead flip kick.
+
+PROPERTIES:
+
+- Increased damage.
+- Increased horizontal travel.
+- Increased attack coverage.
+- Advantageous on block.
+- Ground bounce on qualifying counter hit.
+- Useful for combo extension.
+- More recognizable startup.
+
+--------------------------------------------------
+4C — CORRUPTED IMPULSE
+--------------------------------------------------
+
+Input: Back + C
+
+A heavy advancing claw attack derived from her more committed Full Moon physical style.
+
+PROPERTIES:
+
+- Extended horizontal reach.
+- High individual damage.
+- Strong counter-hit stagger.
+- Wall bounce on qualifying hit.
+- Long recovery when missed.
+- Restricted Reverse Beat.
+
+--------------------------------------------------
+6E — PHANTOM DIRECTION
+--------------------------------------------------
+
+Input: Forward + E
+
+A character-specific summon interaction.
+
+When an eligible delayed phantom is active, she issues an immediate supernatural command.
+
+PROPERTIES:
+
+- Commands the phantom to begin its delayed attack.
+- Can only affect eligible waiting phantoms.
+- Cannot duplicate existing attacks.
+- Has a short personal command animation.
+- Cannot be activated during hitstun.
+- Does not create a new phantom.
+
+This is an additional hybrid-system adaptation.
+
+==================================================
+19. JUMPING NORMAL ATTACKS
+==================================================
+
+--------------------------------------------------
+j.A — DESCENDING KICK
+--------------------------------------------------
+
+Input: A while airborne.
+
+A downward-angled aerial kick.
+
+PROPERTIES:
+
+- Fast startup.
+- Good downward reach.
+- Strong air-to-air interruption.
+- Useful for controlling space beneath her.
+- Can be repeated.
+- Chains into j.B and j.C.
+
+--------------------------------------------------
+j.B — TWIN CLAW
+--------------------------------------------------
+
+Input: B while airborne.
+
+A two-handed horizontal claw swipe.
+
+ANIMATION:
+
+Both arms briefly transform into supernatural claws.
+
+PROPERTIES:
+
+- Excellent horizontal reach.
+- Strong air-to-air coverage.
+- Effective against opponents near her aerial height.
+- Can function as a cross-up.
+- Double-jump cancelable.
+- Air-dash cancelable on hit.
+
+--------------------------------------------------
+j.C — CRIMSON SOMERSAULT
+--------------------------------------------------
+
+Input: C while airborne.
+
+A rapid aerial somersault kick.
+
+PROPERTIES:
+
+- Fast startup for a heavy aerial attack.
+- Excellent vertical coverage.
+- High damage.
+- Strong air-to-air attack.
+- Can challenge opponents above her.
+- Double-jump cancelable.
+- Strong counter-hit reward.
+
+PURPOSE:
+
+One of her defining aerial normals.
+
+--------------------------------------------------
+j.6A — RISING FIST
+--------------------------------------------------
+
+Input: Forward + A while airborne.
+
+A quick upward aerial punch.
+
+PROPERTIES:
+
+- Excellent rising air-to-air attack.
+- Fast startup.
+- Strong vertical coverage.
+- Can be repeated within configured chain limits.
+- Can whiff cancel during designated frames.
+- Minimal landing recovery when completed correctly.
+
+PURPOSE:
+
+Provides advanced anti-air interaction during aerial movement.
+
+--------------------------------------------------
+j.2B — PREDATORY DIVE
+--------------------------------------------------
+
+Input: Down + B while airborne.
+
+A rapid diagonal dive kick.
+
+ANIMATION:
+
+She extends one leg diagonally downward and accelerates toward the ground.
+
+Her braid trails behind her.
+
+PROPERTIES:
+
+- Minimum activation height.
+- Changes aerial trajectory.
+- Hits mid despite its airborne animation.
+- Can hit eligible grounded opponents during OTG states.
+- Can extend combos.
+- Can be advantageous when contacting near the opponent's feet.
+- Punishable when contacting too high.
+- Strong counter-hit reward.
+- Limited to once per ordinary airborne sequence.
+
+IMPORTANT:
+
+Do not automatically classify this dive kick as an overhead simply because it is performed in the air.
+
+The mid-hitting property is intentional.
+
+--------------------------------------------------
+j.2C — NIGHTMARE DESCENT
+--------------------------------------------------
+
+Input: Down + C while airborne.
+
+A heavy descending supernatural claw manifestation.
+
+PROPERTIES:
+
+- Strong downward coverage.
+- Hits overhead.
+- High damage.
+- Ground bounce on qualifying hit.
+- Significant landing recovery.
+- Limited repeated usage.
+
+This is an additional hybrid-system attack.
+
+--------------------------------------------------
+j.E — CRIMSON ORBIT
+--------------------------------------------------
+
+Input: E while airborne.
+
+A rotating supernatural energy strike.
+
+PROPERTIES:
+
+- Broad surrounding attack coverage.
+- Strong aerial knockback.
+- Useful for aerial combo endings.
+- High wall damage.
+- Can ground bounce during eligible combo states.
+
+==================================================
+20. UNIVERSAL THROWS
+==================================================
+
+--------------------------------------------------
+FORWARD THROW — FORCED EXPERIMENT
+--------------------------------------------------
+
+Input: 6+B+C
+
+She captures the opponent using violet supernatural filaments before throwing them forward.
+
+PROPERTIES:
+
+- Universal throw startup.
+- Throw-techable.
+- Causes knockdown.
+- Can permit phantom-assisted follow-ups.
+- Can establish a favorable offensive position.
+
+--------------------------------------------------
+BACK THROW — REVERSED EQUATION
+--------------------------------------------------
+
+Input: 4+B+C
+
+She reverses positions with the opponent using an alchemical energy distortion.
+
+PROPERTIES:
+
+- Reverses positioning.
+- Causes knockdown.
+- Useful for escaping corner pressure.
+- Can establish summon-assisted corner pressure.
+
+--------------------------------------------------
+AIR THROW — FALLING NIGHTMARE
+--------------------------------------------------
+
+Input: 4 or 6+B+C while airborne.
+
+She captures the opponent during an aerial rotation and throws them toward the ground.
+
+PROPERTIES:
+
+- Targets airborne opponents.
+- Strong aerial control.
+- Reliable aerial combo ender.
+- Provides higher immediate damage than selected summon-oriented enders.
+- Allows the opponent to recover normally under configured aerial recovery rules.
+
+PURPOSE:
+
+The player must choose between air throw damage and more advantageous knockdown routes.
+
+==================================================
+21. SPECIAL MOVES — TERROR NEWS: LIE
+==================================================
+
+--------------------------------------------------
+SPECIAL 01 — TERROR NEWS: LIE
+--------------------------------------------------
+
+Inputs:
+
+236A = Light.
+236B = Medium.
+236[B] = Charged Medium.
+236C = Heavy hybrid variation.
+236A+C = EX.
+
+Type: Advancing Supernatural Claw Attack.
+
+Meter cost: None for ordinary versions.
+
+ANIMATION:
+
+Her arm becomes surrounded by rapidly expanding crimson energy.
+
+The arm transforms into an enormous supernatural claw.
+
+She moves forward and delivers a broad horizontal swipe.
+
+Dark crimson particles follow the motion.
+
+--------------------------------------------------
+LIGHT VERSION — 236A
+--------------------------------------------------
+
+- Fast forward claw attack.
+- Strong horizontal reach.
+- Useful for ending grounded attack sequences.
+- Moderate damage.
+- Disadvantageous on block.
+- Can cancel into designated EX techniques.
+- Useful for confirming close-range attacks.
+
+--------------------------------------------------
+MEDIUM VERSION — 236B
+--------------------------------------------------
+
+- Slower supernatural claw attack.
+- Multiple hits.
+- Stronger pressure.
+- Advantageous on block.
+- Designated clash properties during startup.
+- Vulnerable to correctly timed interruption.
+- Can establish frame traps.
+
+--------------------------------------------------
+CHARGED MEDIUM VERSION — 236[B]
+--------------------------------------------------
+
+- Extended startup.
+- Increased supernatural claw size.
+- Improved block advantage.
+- Extended clash availability.
+- Stronger combo reward.
+- More easily recognized by attentive opponents.
+
+--------------------------------------------------
+HEAVY VERSION — 236C
+--------------------------------------------------
+
+An additional hybrid-system variation.
+
+- Large forward claw smash.
+- Increased damage.
+- Strong knockback.
+- High wall damage.
+- Can cause wall bounce on qualifying counter hit.
+- Significant recovery.
+- More committed than the medium version.
+
+--------------------------------------------------
+EX VERSION — 236A+C
+--------------------------------------------------
+
+Cost: 25% universal meter.
+
+She transforms both arms into enormous supernatural claws and performs three rapid advancing attacks.
+
+PROPERTIES:
+
+- Three hits.
+- Rapid startup.
+- Designated partial startup protection.
+- Launches opponents.
+- Improved block pressure.
+- Excellent combo extension.
+- Strong corner carry.
+- Can transition into aerial combos.
+
+PURPOSE:
+
+Terror News: Lie is one of her primary grounded offensive specials.
+
+==================================================
+22. SPECIAL MOVES — TERROR NEWS: MALICE
+==================================================
+
+--------------------------------------------------
+SPECIAL 02 — TERROR NEWS: MALICE
+--------------------------------------------------
+
+Inputs:
+
+623A = Light.
+623B = Medium.
+623C = Heavy hybrid variation.
+623A+C = EX.
+
+Type: Rising Supernatural Claw Attack.
+
+ANIMATION:
+
+She lowers her posture.
+
+Her arm transforms into an enormous upward-facing supernatural claw.
+
+She rapidly swings upward while crimson energy erupts around her body.
+
+--------------------------------------------------
+LIGHT VERSION — 623A
+--------------------------------------------------
+
+- Fast rising claw strike.
+- Single principal hit.
+- Upper-body invulnerability during designated frames.
+- Reliable anti-air utility.
+- Moderate damage.
+- Limited follow-up potential without counter hit.
+
+--------------------------------------------------
+MEDIUM VERSION — 623B
+--------------------------------------------------
+
+- Two-hit rising claw attack.
+- Launches opponents.
+- Strong combo conversion.
+- Increased vertical coverage.
+- Can transition into an aerial combo.
+- More vulnerable during recovery.
+
+--------------------------------------------------
+HEAVY VERSION — 623C
+--------------------------------------------------
+
+An additional hybrid-system variation.
+
+- Large rising supernatural claw formation.
+- Multiple hits.
+- High damage.
+- Greater vertical reach.
+- Powerful counter-hit reward.
+- Significant recovery.
+- No unrestricted frame-one invulnerability.
+
+--------------------------------------------------
+EX VERSION — 623A+C
+--------------------------------------------------
+
+Cost: 25% universal meter.
+
+An invulnerable supernatural rising capture attack.
+
+PROPERTIES:
+
+- Invulnerable startup during designated frames.
+- Excellent anti-air capability.
+- Cannot be conventionally air-blocked.
+- Captures eligible opponents through a successful strike.
+- Causes hard knockdown.
+- Strong wake-up positioning.
+- Limited conventional follow-up after the capture.
+- Extremely punishable on failure.
+
+PURPOSE:
+
+Her primary conventional meter-dependent defensive reversal.
+
+This move also allows advanced players to end selected combos with a reliable summon setup.
+
+==================================================
+23. SPECIAL MOVES — REPLICANT CONDUCTOR: OSIRIS
+==================================================
+
+These are the ordinary close-position phantom summons inherited from her Crescent and Half Moon gameplay.
+
+All three ordinary variants are meterless.
+
+--------------------------------------------------
+SPECIAL 03 — OSIRIS: PALE PHANTOM
+--------------------------------------------------
+
+Input: 214A
+
+Type: Close Multi-Hit Phantom Summon.
+
+ANIMATION:
+
+She extends one hand.
+
+Violet Etherlite threads spread outward.
+
+A distorted pale humanoid silhouette emerges in front of her.
+
+The phantom performs a rapid series of supernatural claw attacks.
+
+PROPERTIES:
+
+- Multiple independent attacks.
+- Strong block pressure.
+- Useful for delayed grounded offense.
+- Excellent for covering physical approaches.
+- Can extend combos.
+- Disappears if the summoner is successfully interrupted before the applicable attack sequence completes.
+- No universal meter cost.
+
+PURPOSE:
+
+Creates extended pressure and provides additional time for the player to approach.
+
+--------------------------------------------------
+SPECIAL 04 — OSIRIS: CRIMSON PHANTOM
+--------------------------------------------------
+
+Input: 214B
+
+Type: Delayed Rushing Phantom.
+
+ANIMATION:
+
+A crimson supernatural replica appears beside her.
+
+The phantom briefly prepares itself before rapidly advancing.
+
+It performs a powerful horizontal supernatural strike.
+
+PROPERTIES:
+
+- Hits mid.
+- Delayed startup.
+- Launches on hit.
+- Strong forward movement.
+- Excellent corner setup.
+- High combo reward.
+- Can establish follow-up aerial combos.
+- Persists after the summoner is struck once the replica is fully established.
+
+Suggested establishment point:
+
+Approximately 20 simulation frames after activation.
+
+PURPOSE:
+
+One of her strongest summon-assisted damage options.
+
+The player can attack independently while the phantom prepares its rushing strike.
+
+--------------------------------------------------
+SPECIAL 05 — OSIRIS: MIDNIGHT PHANTOM
+--------------------------------------------------
+
+Input: 214C
+
+Type: Walking Heavy Phantom.
+
+ANIMATION:
+
+A tall violet-black replica appears near the character.
+
+The replica slowly walks forward.
+
+After reaching its designated attack position or timing, it performs a large supernatural energy strike.
+
+PROPERTIES:
+
+- Delayed attack.
+- Strong physical battlefield presence.
+- Gains a pushbox after establishment.
+- Can obstruct designated grounded movement.
+- Strong wall collision.
+- Creates wall bounce or wall stagger on qualifying hit.
+- Excellent knockdown setup.
+- Can remain active after the summoner is struck once established.
+
+Suggested initial establishment:
+
+10 frames.
+
+Suggested physical collision activation:
+
+25 frames.
+
+PURPOSE:
+
+One of the most important techniques in her entire moveset.
+
+Allows the player to establish an independent delayed threat while performing:
+
+- A rapid low attack.
+- An overhead flip kick.
+- A throw.
+- A jump-in.
+- A cross-up.
+- A command dash.
+- A delayed frame trap.
+
+The phantom should provide meaningful physical presence without permanently trapping the opponent.
+
+==================================================
+24. SPECIAL MOVES — REPLICANT CONDUCTOR: ISIS
+==================================================
+
+The following moves are distant-position phantom summons inspired by Crescent Moon.
+
+They use the same phantom categories as Osiris but establish them farther away.
+
+The replicas may turn to face the opponent when their position requires it.
+
+--------------------------------------------------
+SPECIAL 06 — ISIS: PALE PHANTOM
+--------------------------------------------------
+
+Input: 421A
+
+Type: Distant Multi-Hit Phantom.
+
+PROPERTIES:
+
+- Appears farther from the main character.
+- Longer commitment than 214A.
+- Multiple supernatural strikes.
+- Strong delayed block pressure.
+- Useful for controlling retreating opponents.
+- Can appear on the opposite side of the opponent where legal.
+- Disappears when the summoner is interrupted according to its persistence rules.
+
+--------------------------------------------------
+SPECIAL 07 — ISIS: CRIMSON PHANTOM
+--------------------------------------------------
+
+Input: 421B
+
+Type: Distant Rushing Phantom.
+
+PROPERTIES:
+
+- Establishes a replica farther away.
+- Can approach the opponent from behind.
+- Hits mid.
+- Launches opponents.
+- Creates unusual cross-up combo opportunities.
+- Persists after commitment.
+- Useful for reversing opponent positioning.
+
+--------------------------------------------------
+SPECIAL 08 — ISIS: MIDNIGHT PHANTOM
+--------------------------------------------------
+
+Input: 421C
+
+Type: Distant Walking Heavy Phantom.
+
+PROPERTIES:
+
+- Establishes the walking phantom farther away.
+- Can face toward the opponent from behind.
+- Gains collision after its establishment frames.
+- Can restrict retreat.
+- Creates strong corner-positioning opportunities.
+- Can produce wall collision.
+- Can pull the overall offensive sequence toward the opposite side of the screen.
+
+Suggested physical collision activation:
+
+Approximately 39 frames.
+
+PURPOSE:
+
+This is one of her most technical summon options.
+
+It allows advanced players to establish offensive situations where the main character and phantom occupy opposite sides of the opponent.
+
+Implement universal cross-up protection so these situations remain defendable.
+
+==================================================
+25. SPECIAL MOVES — REPLICANT CONDUCTOR: HORUS
+==================================================
+
+--------------------------------------------------
+SPECIAL 09 — HORUS: AZURE PHANTOM
+--------------------------------------------------
+
+Input: 63214C
+Cost: 25% universal super meter.
+
+Type: Enhanced Independent Ranged Phantom.
+
+ANIMATION:
+
+She extends several violet Etherlite filaments across the battlefield.
+
+A large alchemical circle appears.
+
+An azure humanoid silhouette materializes behind her.
+
+The apparition generates three successive waves of supernatural crystalline energy projections.
+
+Each wave travels through a different designated section of the battlefield.
+
+PROPERTIES:
+
+- Three independent projectile waves.
+- Strong horizontal screen coverage.
+- Delayed attack timing.
+- Excellent protected approach.
+- Can extend combos.
+- Strong corner pressure.
+- Can coexist with one ordinary replica during designated enhanced setups.
+- Remains active for its committed attack sequence.
+- Disappears after completion.
+
+PURPOSE:
+
+Provides a meter-dependent answer to difficult neutral situations.
+
+Allows her to establish extended independent pressure without requiring an immediate close-range knockdown.
+
+This is a special move with meter cost because its original gameplay identity includes a more powerful dedicated summon.
+
+==================================================
+26. SPECIAL MOVES — BUSY BUG
+==================================================
+
+Busy Bug combines selected Full Moon grounded attacks and Half Moon aerial attacks.
+
+Use the supplemental E button for the grounded family so it does not conflict with Terror News: Lie.
+
+--------------------------------------------------
+SPECIAL 10 — BUSY BUG
+--------------------------------------------------
+
+Inputs:
+
+236E = Standard version.
+236[E] = Charged overhead version.
+236B+E = EX version.
+
+Type: Large Supernatural Claw Transformation.
+
+--------------------------------------------------
+STANDARD VERSION — 236E
+--------------------------------------------------
+
+ANIMATION:
+
+Her right arm transforms into an enormous claw.
+
+She produces a broad forward and upward supernatural strike.
+
+PROPERTIES:
+
+- Large vertical coverage.
+- Strong physical reach.
+- High damage.
+- Causes hard knockdown during qualifying grounded combos.
+- Excellent setup ender.
+- Can challenge airborne opponents.
+- Significant recovery when avoided.
+
+PURPOSE:
+
+One of her most important meterless knockdown techniques.
+
+--------------------------------------------------
+CHARGED VERSION — 236[E]
+--------------------------------------------------
+
+A slower, overhead variation.
+
+PROPERTIES:
+
+- Overhead.
+- Increased range.
+- Increased supernatural claw size.
+- Strong pressure potential.
+- Can initiate a combo on successful hit.
+- Significant startup.
+- Vulnerable to interruption.
+
+--------------------------------------------------
+EX VERSION — 236B+E
+--------------------------------------------------
+
+Cost: 25% universal meter.
+
+An enhanced multi-hit supernatural strike.
+
+PROPERTIES:
+
+- Increased damage.
+- Improved hitstun.
+- Improved pressure.
+- Can create additional combo extensions.
+- Strong corner carry.
+- Limited startup protection.
+- Cannot be repeatedly chained into itself.
+
+==================================================
+27. AERIAL BUSY BUG
+==================================================
+
+--------------------------------------------------
+SPECIAL 11 — AIRBORNE BUSY BUG
+--------------------------------------------------
+
+Inputs:
+
+j.236A = Stationary variation.
+j.236B = Retreating variation.
+j.236C = Heavy hybrid variation.
+j.236A+C = EX variation.
+
+Type: Airborne Supernatural Claw Attack.
+
+--------------------------------------------------
+LIGHT VERSION — j.236A
+--------------------------------------------------
+
+She produces a large airborne horizontal claw strike.
+
+PROPERTIES:
+
+- Temporarily stops forward aerial momentum.
+- Useful against approaching airborne attacks.
+- Can alter expected landing timing.
+- Strong air-to-air coverage.
+- Meaningful landing recovery.
+
+--------------------------------------------------
+MEDIUM VERSION — j.236B
+--------------------------------------------------
+
+She produces a similar airborne claw attack while drifting backward.
+
+PROPERTIES:
+
+- Retreating aerial movement.
+- Useful for baiting anti-air attacks.
+- Strong aerial repositioning.
+- Can punish opponents attempting to pursue her.
+
+--------------------------------------------------
+HEAVY VERSION — j.236C
+--------------------------------------------------
+
+An additional hybrid-system variation.
+
+- Larger supernatural manifestation.
+- Increased damage.
+- Strong aerial knockback.
+- Longer recovery.
+- Can cause wall bounce during eligible counter hits.
+
+--------------------------------------------------
+EX VERSION — j.236A+C
+--------------------------------------------------
+
+Cost: 25% universal meter.
+
+PROPERTIES:
+
+- Brief startup invulnerability.
+- Enhanced supernatural claw coverage.
+- Increased damage.
+- Forces a designated grounded recovery state.
+- Useful as an aerial combo ender.
+- Limited landing cancel opportunities.
+
+PURPOSE:
+
+Preserves her Half Moon aerial attack identity and provides creative air trajectory manipulation.
+
+==================================================
+28. SPECIAL MOVES — ETHERLITE THRUST
+==================================================
+
+These special moves are adapted from her Full Moon advancing Etherlite attacks.
+
+Their original quarter-circle-back inputs overlap with her Crescent Moon phantom summons.
+
+Move the entire family to half-circle-forward inputs.
+
+--------------------------------------------------
+SPECIAL 12 — ETHERLITE THRUST
+--------------------------------------------------
+
+Inputs:
+
+41236A = Light.
+41236B = Medium.
+41236[B] = Charged Medium.
+41236C = Heavy hybrid variation.
+41236A+C = EX.
+
+Type: Advancing Alchemical Energy Attack.
+
+ANIMATION:
+
+Her extended hand becomes surrounded by rapidly rotating violet supernatural filaments.
+
+The filaments converge into a concentrated spiral of magical energy.
+
+She rapidly advances toward the opponent.
+
+--------------------------------------------------
+LIGHT VERSION — 41236A
+--------------------------------------------------
+
+- Fast horizontal movement.
+- Moderate damage.
+- Useful for approaching.
+- Can cancel into designated other special moves during its recovery.
+- Cannot cancel directly into itself.
+- Strong anti-zoning utility.
+- Can lead into Rising Malice against airborne opponents.
+
+--------------------------------------------------
+MEDIUM VERSION — 41236B
+--------------------------------------------------
+
+- Increased damage.
+- Launches opponents.
+- Strong combo extension.
+- Jump-cancelable on hit.
+- Greater commitment.
+- Less safe than the light version.
+
+--------------------------------------------------
+CHARGED MEDIUM — 41236[B]
+--------------------------------------------------
+
+- Extended startup.
+- Increased attack coverage.
+- Improved pressure.
+- Jump-cancelable on hit or block.
+- Strong movement-based mix-up potential.
+- Vulnerable to correctly timed Shield.
+
+--------------------------------------------------
+HEAVY VERSION — 41236C
+--------------------------------------------------
+
+An additional hybrid variation.
+
+- Extended forward travel.
+- Multiple hits.
+- High corner carry.
+- Powerful knockback.
+- Longer recovery.
+- Restricted follow-up options.
+
+--------------------------------------------------
+EX VERSION — 41236A+C
+--------------------------------------------------
+
+Cost: 25% universal super meter.
+
+An enhanced advancing supernatural filament attack.
+
+PROPERTIES:
+
+- Multiple hits.
+- Rapid forward movement.
+- Designated startup protection.
+- Strong anti-zoning capability.
+- Exceptional corner carry.
+- Causes tumbling knockdown.
+- Can create a safe-jump setup.
+- Remains vulnerable to throws after its initial protected frames.
+- Highly punishable when blocked at close range.
+
+PURPOSE:
+
+One of the most important ways for this character to challenge opposing zoners.
+
+This technique should allow her to rapidly change the direction of a match when an opponent becomes careless with lengthy attack recovery.
+
+==================================================
+29. SPECIAL MOVES — CHAIN LETTER
+==================================================
+
+--------------------------------------------------
+SPECIAL 13 — CHAIN LETTER
+--------------------------------------------------
+
+Inputs:
+
+22A = Near placement.
+22B = Medium placement.
+22C = Far placement.
+
+Type: Ground-Targeted Supernatural Eruption.
+
+Meter cost: None.
+
+ANIMATION:
+
+She lowers one hand toward the ground.
+
+Violet Etherlite filaments travel beneath the battlefield.
+
+A small alchemical symbol appears at a designated location.
+
+Several concentrated supernatural energy formations erupt upward.
+
+LIGHT VERSION:
+
+- Near horizontal placement.
+- Useful for close-range combo extension.
+- Useful for challenging predictable grounded approaches.
+
+MEDIUM VERSION:
+
+- Medium-distance placement.
+- Useful for confirming extended attack strings.
+- Controls common neutral positions.
+
+HEAVY VERSION:
+
+- Far placement.
+- Useful for challenging distant recovery.
+- Requires accurate spacing.
+- Significant recovery when missed.
+
+GENERAL PROPERTIES:
+
+- Hits low.
+- Can relaunch eligible grounded opponents.
+- Can be jump-canceled on hit.
+- Strong OTG conversion.
+- Narrow game-space attack area.
+- Grounded opponents must block low.
+- Limited airborne defensive interaction where configured.
+- High initial combo scaling.
+- Does not automatically track opponent movement.
+
+PURPOSE:
+
+Provides a precise mid-range grounded attack and an additional anti-zoning tool.
+
+The player must predict where the opponent will be positioned.
+
+==================================================
+30. SPECIAL MOVES — SLIDE AIR
+==================================================
+
+--------------------------------------------------
+SPECIAL 14 — SLIDE AIR
+--------------------------------------------------
+
+Inputs:
+
+j.214A = Fast aerial variation.
+j.214B = Slow command-grab variation.
+j.214C = Hybrid heavy variation.
+j.214A+C = EX variation.
+
+Type: Descending Supernatural Capture Attack.
+
+ANIMATION:
+
+She temporarily distorts her body into a dark crimson silhouette.
+
+She rapidly descends toward a grounded opponent.
+
+Violet supernatural filaments appear during the capture animation.
+
+--------------------------------------------------
+LIGHT VERSION — j.214A
+--------------------------------------------------
+
+- Fast descending movement.
+- Overhead.
+- Must be blocked standing.
+- Captures on successful strike.
+- Targets grounded opponents.
+- Can be performed at low legal aerial heights.
+- High commitment.
+- Extremely punishable when avoided or blocked incorrectly spaced.
+
+PURPOSE:
+
+Provides a rapid overhead threat inspired by her Full Moon aerial techniques.
+
+--------------------------------------------------
+MEDIUM VERSION — j.214B
+--------------------------------------------------
+
+- Slower descending movement.
+- Distinct audio notification.
+- Unblockable against eligible grounded opponents.
+- Functions as a supernatural command grab.
+- Cannot capture airborne opponents.
+- Cannot capture protected opponents.
+- Can be interrupted or avoided.
+- Significant recovery on whiff.
+
+PURPOSE:
+
+Punishes opponents who excessively block during phantom-assisted pressure.
+
+The move must possess a recognizable cue and sufficient startup to support counterplay.
+
+--------------------------------------------------
+HEAVY VERSION — j.214C
+--------------------------------------------------
+
+An additional hybrid-system variation.
+
+- Extended horizontal travel.
+- Strong supernatural impact.
+- Blockable overhead.
+- Causes knockdown on successful hit.
+- Significant landing recovery.
+- Does not automatically track opponents.
+
+--------------------------------------------------
+EX VERSION — j.214A+C
+--------------------------------------------------
+
+Cost: 25% universal meter.
+
+PROPERTIES:
+
+- Improved activation speed.
+- Brief designated startup protection.
+- High combo-ending damage.
+- Untechable knockdown.
+- Can alter landing position through a directional follow-up.
+
+DIRECTIONAL FOLLOW-UPS:
+
+Hold Forward:
+Land on the opposite side where legal.
+
+Hold Back:
+Remain on the original side.
+
+Neutral:
+Use the default landing position.
+
+This technique should provide an advanced positioning choice after successful aerial combo conversions.
+
+==================================================
+31. ADDITIONAL HYBRID SPECIAL MOVES
+==================================================
+
+The following techniques expand her moveset specifically for our hybrid combat engine.
+
+--------------------------------------------------
+SPECIAL 15 — ETHERLITE RESTRAINT
+--------------------------------------------------
+
+Input: 214E
+
+Type: Short-Range Ground Command Grab.
+
+ANIMATION:
+
+She extends one hand.
+
+Several glowing violet supernatural filaments form around the opponent.
+
+She pulls them toward herself before delivering a supernatural impact.
+
+PROPERTIES:
+
+- Unblockable.
+- Targets grounded opponents.
+- Cannot capture airborne opponents.
+- Cannot capture opponents during ordinary protected hitstun or blockstun.
+- Moderate damage.
+- Causes knockdown.
+- Does not restore health.
+- Highly punishable on whiff.
+
+Suggested raw damage:
+
+13-16% of average health.
+
+PURPOSE:
+
+Provides a supplemental close-range threat without replacing her signature vampiric super command grab.
+
+--------------------------------------------------
+SPECIAL 16 — CRIMSON ESCAPE
+--------------------------------------------------
+
+Input: 421E
+
+Type: Supernatural Retreat.
+
+She momentarily dissolves into crimson afterimages and retreats a short distance.
+
+PROPERTIES:
+
+- Fixed backward displacement.
+- Brief upper-body evasion.
+- No damaging hitbox.
+- Vulnerable to low attacks.
+- Vulnerable to throws outside designated protection.
+- Cannot be repeatedly chained.
+- Meaningful recovery.
+
+--------------------------------------------------
+SPECIAL 17 — PHANTOM SACRIFICE
+--------------------------------------------------
+
+Input: 22E
+
+Requires an eligible active ordinary phantom.
+
+She recalls an uncommitted phantom into a concentrated alchemical energy effect.
+
+PROPERTIES:
+
+- Removes the existing ordinary phantom.
+- Creates a brief localized supernatural strike at its previous position.
+- Can extend designated combos.
+- Cannot activate after an expended phantom has completed its attack.
+- Does not duplicate the original phantom's attack.
+- Has a brief personal recovery animation.
+
+PURPOSE:
+
+Allows advanced players to change the timing and function of an existing summon.
+
+==================================================
+32. ADDITIONAL EX SPECIAL MOVES
+==================================================
+
+These accompany the original enhanced fighting techniques already described.
+
+--------------------------------------------------
+EX REPLICANT CONDUCTOR
+--------------------------------------------------
+
+Input: 214A+C
+Cost: 25% universal meter.
+
+An enhanced phantom-assisted attack.
+
+Two shadow replicas appear in a coordinated scripted sequence.
+
+PROPERTIES:
+
+- One grouped enhanced entity.
+- Two delayed attacks.
+- Improved combo extension.
+- Strong pressure.
+- Longer summoning commitment.
+- Limited active duration.
+- Cannot create multiple additional ordinary summons.
+
+--------------------------------------------------
+EX DISTANT REPLICANT
+--------------------------------------------------
+
+Input: 421A+C
+Cost: 25% universal meter.
+
+An enhanced distant phantom formation.
+
+PROPERTIES:
+
+- Establishes a delayed phantom behind or beyond the opponent.
+- Strong corner-steal potential.
+- Can create side-switch combo routes.
+- Visible establishment effect.
+- Defined attack timing.
+- Respects universal cross-up protection.
+
+--------------------------------------------------
+EX CHAIN LETTER
+--------------------------------------------------
+
+Input: 22A+C
+Cost: 25% universal meter.
+
+Several sequential supernatural Etherlite eruptions appear across the ground.
+
+PROPERTIES:
+
+- Increased area coverage.
+- Multiple hits.
+- Launches opponents.
+- OTG conversion.
+- Strong combo extension.
+- One shared activation ID for relaunch limitations.
+
+==================================================
+33. SUPERNATURAL SUPER — CRUEL BLOOD
+==================================================
+
+Input: 632146C
+Cost: 50% universal super meter.
+
+Type: Vampiric Ground Command Grab.
+
+This is her signature Arc Drive-style super attack.
+
+ANIMATION:
+
+The battlefield darkens.
+
+Her eyes illuminate bright crimson.
+
+Her calm expression becomes an unsettling predatory smile.
+
+She rapidly closes the distance through supernatural movement.
+
+If she captures an eligible grounded opponent, begin the cinematic sequence.
+
+CINEMATIC SEQUENCE:
+
+Violet filaments surround the opponent.
+
+A large circular alchemical diagram appears beneath both characters.
+
+Dark crimson energy accumulates around her body.
+
+She performs a brief stylized vampiric feeding animation, represented through silhouettes and supernatural energy rather than graphic detail.
+
+Crimson energy flows from the opponent into the surrounding alchemical circle.
+
+Her eyes glow intensely.
+
+She releases the opponent.
+
+The opponent collapses into a knockdown state.
+
+She calmly adjusts her glove and resumes her fighting stance.
+
+PROPERTIES:
+
+- Ground command grab.
+- Unblockable.
+- Cannot be conventionally throw-teched.
+- Cannot capture airborne opponents.
+- Cannot capture opponents during protected hitstun or blockstun.
+- Designated invulnerable startup.
+- Moderate effective range.
+- High damage.
+- Restores a portion of her missing health.
+- Provides excellent wake-up positioning.
+- Significant recovery on failure.
+
+Suggested raw damage:
+
+23-28% of average health.
+
+Suggested healing:
+
+5% of her maximum health.
+
+May also restore a limited amount of recoverable health if the game supports a separate recoverable-health system.
+
+HEALING RULES:
+
+- Healing occurs only after successful capture.
+- Healing cannot exceed maximum health.
+- Cannot heal from blocked or missed activation.
+- Cannot heal through an interrupted cinematic.
+- Healing is limited by a per-round restoration cap.
+- No ordinary command grab provides equivalent healing.
+
+PURPOSE:
+
+Punishes opponents who become overly defensive against her phantom-assisted pressure.
+
+Provides a unique comeback opportunity without creating unrestricted health regeneration.
+
+==================================================
+34. ENHANCED SUPER — CRUEL BLOOD: AWAKENED
+==================================================
+
+Input: 632146C during Blood Heat.
+
+Cost: Remaining Blood Heat duration.
+
+Type: Enhanced Vampiric Command Grab.
+
+This is the adaptation of her Another Arc Drive.
+
+ANIMATION:
+
+Her entire body becomes surrounded by a violent crimson aura.
+
+Several distorted phantom silhouettes appear behind her.
+
+Her eyes become almost completely red.
+
+She captures the opponent inside an enormous supernatural alchemical field.
+
+The environment darkens.
+
+Several overlapping versions of herself appear around the opponent.
+
+The field rapidly collapses inward.
+
+The opponent is released in an explosion of dark crimson energy.
+
+She returns to her ordinary physical appearance with a disturbing smile.
+
+ENHANCED PROPERTIES:
+
+- Increased effective range.
+- Increased damage.
+- Increased healing.
+- Strong knockdown advantage.
+- More dramatic cinematic presentation.
+- Consumes the remaining Blood Heat state.
+
+Suggested raw damage:
+
+34-40% of average health.
+
+Suggested healing:
+
+10-12% of maximum health, subject to the per-round healing cap.
+
+Retain meaningful counterplay through jumping, avoidance, and appropriate defensive anticipation.
+
+==================================================
+35. ADDITIONAL SUPER — NIGHTMARE THEATER
+==================================================
+
+Input: 236236A
+Cost: 50% universal super meter.
+
+Type: Coordinated Phantom Assault.
+
+This is an original hybrid-system adaptation.
+
+ANIMATION:
+
+She raises both hands.
+
+An enormous network of violet Etherlite strands spreads across the battlefield.
+
+Several supernatural alchemical circles appear.
+
+The four phantom replicas materialize one after another.
+
+Each replica performs a distinct predetermined attack.
+
+PHANTOM SEQUENCE:
+
+1. Pale Phantom produces a rapid horizontal attack.
+
+2. Crimson Phantom advances with a launching strike.
+
+3. Midnight Phantom performs a heavy delayed supernatural impact.
+
+4. Azure Phantom produces a final sequence of magical projectiles.
+
+The original character remains visible and can resume movement after designated recovery.
+
+PROPERTIES:
+
+- Multiple independent delayed attacks.
+- Strong corner carry.
+- Excellent combo extension.
+- Strong approach coverage.
+- Creates extended pressure opportunities.
+- Can be conventionally blocked.
+- Can be Shielded according to universal rules.
+- Uses compatible guard properties.
+- Does not create permanent independent entities.
+
+Suggested raw damage:
+
+23-30% of average health.
+
+Suggested maximum entity duration:
+
+180 frames.
+
+PURPOSE:
+
+Allows her to establish an exceptionally powerful offensive situation using universal meter.
+
+==================================================
+36. ADDITIONAL SUPER — ETHERLITE CATASTROPHE
+==================================================
+
+Input: 214214C
+Cost: 50% universal super meter.
+
+Type: Cinematic Alchemical Attack.
+
+ANIMATION:
+
+She momentarily stops moving.
+
+Several mathematical symbols and alchemical diagrams appear around her body.
+
+She extends one hand.
+
+Thousands of glowing violet supernatural filaments spread across the surrounding space.
+
+If the initial attack connects, the opponent becomes suspended within a geometric network of energy.
+
+The character performs a rapid sequence of supernatural claw attacks.
+
+Each impact causes different sections of the network to illuminate.
+
+She closes her hand.
+
+The entire geometric formation collapses into a concentrated violet energy explosion.
+
+The opponent is launched across the battlefield.
+
+PROPERTIES:
+
+- Multi-hit supernatural attack.
+- Blockable initial hit.
+- Strong horizontal reach.
+- High damage.
+- Strong wall carry.
+- Can confirm from grounded normals.
+- Can confirm from Etherlite Thrust.
+- Can function as an aerial combo ender when appropriately routed.
+- Significant recovery on failure.
+
+Suggested raw damage:
+
+30-36% of average health.
+
+==================================================
+37. CHARACTER-SPECIFIC INSTALL — BLOOD HEAT
+==================================================
+
+Input: 22D
+Cost: 100% universal super meter.
+
+Type: Temporary Vampiric Awakening.
+
+This adaptation preserves the idea of Blood Heat without conflicting with our universal Roman Cancel input.
+
+ANIMATION:
+
+She places one hand against her forehead.
+
+Her ordinary composure begins to collapse.
+
+Her crimson eyes illuminate intensely.
+
+Her braid and clothing move upward as supernatural energy surrounds her.
+
+An enormous dark alchemical circle appears beneath her.
+
+Several phantom silhouettes rapidly appear and disappear.
+
+Her hands temporarily transform into enormous supernatural claws.
+
+She releases a short, distorted laugh.
+
+DURATION:
+
+Suggested duration:
+
+600 simulation frames.
+
+Approximately 10 seconds at 60 FPS.
+
+ENHANCED PROPERTIES:
+
+- Improved forward movement.
+- Reduced recovery on designated supernatural attacks.
+- Improved Reverse Beat flexibility.
+- Enhanced claw attack visuals.
+- Faster phantom establishment.
+- Increased phantom lifetime.
+- Improved Etherlite visual effects.
+- Access to Awakened Cruel Blood.
+- Access to Last Arc.
+- Limited recovery of existing recoverable health.
+
+RESTRICTIONS:
+
+- No permanent invulnerability.
+- No unrestricted passive health regeneration.
+- No unlimited phantom generation.
+- No unlimited EX attack use.
+- No automatic meter restoration.
+- No unlimited movement cancels.
+- No stacking Blood Heat activations.
+
+The universal meter is consumed when Blood Heat activates.
+
+Awakened Cruel Blood and Last Arc use the remaining install state as their resource.
+
+They do not require another full super meter.
+
+This prevents impossible resource requirements.
+
+==================================================
+38. ULTIMATE COUNTER — NO ARK
+==================================================
+
+Activation:
+
+Perform a successful grounded Perfect Shield during Blood Heat.
+
+Optional manual confirmation:
+
+Press E within the designated Perfect Shield confirmation window.
+
+Cost: All remaining Blood Heat duration.
+
+Type: Cinematic Supernatural Counterattack.
+
+This is her Last Arc-style ultimate attack.
+
+The attack should feel terrifying, unexpected, and overwhelmingly powerful.
+
+==================================================
+ACTIVATION
+==================================================
+
+The opponent attempts an eligible attack.
+
+She performs an extremely precise grounded Shield.
+
+The battlefield immediately darkens.
+
+Her eyes illuminate completely crimson.
+
+The opponent's movement briefly freezes through cinematic super activation.
+
+She smiles.
+
+An enormous distorted alchemical symbol appears behind her.
+
+The ground becomes covered in black crystalline shadows.
+
+==================================================
+CINEMATIC SEQUENCE
+==================================================
+
+The battlefield transforms into a surreal supernatural void.
+
+Countless mathematical symbols, fragmented memories, and distorted shadow silhouettes appear throughout the environment.
+
+A gigantic monstrous claw begins emerging from the darkness.
+
+The claw is dramatically larger than either fighter.
+
+The character slowly raises one arm.
+
+The enormous supernatural manifestation mirrors her movement.
+
+Several geometric filaments connect her fingers to the gigantic claw.
+
+The opponent becomes surrounded by collapsing alchemical formations.
+
+The camera gradually reveals the full scale of the supernatural entity behind her.
+
+She closes her hand.
+
+The gigantic claw crashes downward.
+
+A tremendous crimson and violet supernatural impact fills the screen.
+
+The alchemical symbols fracture into countless luminous fragments.
+
+The battlefield returns to normal.
+
+The opponent crashes to the ground.
+
+The character stands silently as the supernatural manifestation retracts.
+
+She adjusts her beret and returns to her ordinary stance.
+
+==================================================
+ULTIMATE PROPERTIES
+==================================================
+
+- Requires active Blood Heat.
+- Requires successful grounded Perfect Shield.
+- Can activate against eligible physical or supernatural attacks.
+- Can reach the attacking opponent from substantial distances after valid activation.
+- Cannot activate against ordinary throws.
+- Cannot activate from a failed Shield.
+- Consumes all remaining Blood Heat duration.
+- Ends the install.
+- Extremely high damage.
+- Cannot be Roman Canceled after commitment.
+- Uses remaining Blood Heat duration to determine additional damage.
+
+Suggested raw damage:
+
+Minimum activation damage:
+32% of average health.
+
+Maximum activation damage:
+50-55% of average health.
+
+The earlier the character successfully activates Last Arc during Blood Heat, the higher the potential reward.
+
+PURPOSE:
+
+Creates an extraordinarily threatening defensive interaction.
+
+Once Blood Heat is active, the opponent must decide whether to continue attacking aggressively, attempt a throw, delay their offense, or disengage until the install expires.
+
+==================================================
+39. OPTIONAL DIRECT ULTIMATE
+==================================================
+
+--------------------------------------------------
+ULTIMATE — THEOREM OF THE FINAL NIGHT
+--------------------------------------------------
+
+Input: 236236E
+Cost: 100% universal super meter.
+
+Availability: Outside Blood Heat.
+
+This is an additional hybrid-system option for players who prefer a conventional full-meter cinematic ultimate.
+
+It provides an alternative to spending full meter on Blood Heat.
+
+ANIMATION:
+
+Her expression becomes cold and completely emotionless.
+
+She extends her arms.
+
+Violet Etherlite strands form an enormous mathematical grid surrounding the battlefield.
+
+The four phantom replicas appear simultaneously.
+
+A gigantic red moon materializes in the background.
+
+If the initial supernatural attack successfully connects, initiate the cinematic.
+
+CINEMATIC SEQUENCE:
+
+Each phantom performs a rapid predetermined attack.
+
+The character repeatedly appears between the phantoms through supernatural movement.
+
+Her hands transform into enormous crimson claws.
+
+Several intersecting alchemical circles appear around the opponent.
+
+She calmly announces the completion of her calculation.
+
+The phantom replicas dissolve into threads.
+
+All remaining supernatural energy converges into one enormous claw manifestation.
+
+She performs a final sweeping supernatural impact.
+
+The geometric grid fractures.
+
+The moon disappears.
+
+The opponent is projected across the battlefield.
+
+She remains standing calmly while the last violet particles dissolve.
+
+PROPERTIES:
+
+- Requires full meter.
+- Blockable initial attack.
+- High damage.
+- Can be confirmed from qualifying combo states.
+- Consumes all universal meter.
+- Removes existing ordinary phantom replicas.
+- Does not restore health.
+- Does not activate Blood Heat.
+- Does not stack with Last Arc.
+
+Suggested raw damage:
+
+42-48% of average health.
+
+==================================================
+40. ADVANCED CHARACTER MECHANICS — OTG
+==================================================
+
+OTG means attacking an opponent who is already in an eligible grounded knockdown state.
+
+This character must possess more extensive OTG interaction than most of the roster.
+
+Eligible OTG attacks:
+
+- 2C.
+- 2[C].
+- j.2B.
+- Chain Letter.
+- Designated Etherlite techniques.
+- Selected enhanced attacks.
+
+OTG RULES:
+
+- Only eligible grounded knockdown states may be attacked.
+- Apply increased damage scaling during OTG hits.
+- Apply limited OTG hitstun.
+- Limit ordinary OTG relaunches to one per combo.
+- Allow selected enhanced attacks to provide one additional designated extension.
+- Prevent indefinite grounded capture.
+- Preserve legal recovery opportunities where intended.
+- Track whether the opponent has already been relaunched.
+
+Example:
+
+2C
+> j.2B OTG
+> 2C
+> Phantom Summon
+
+Another example:
+
+Charged 2C
+> OTG Relaunch
+> 3C
+> Aerial Combo
+
+The purpose of OTG attacks is to allow the player to optimize positioning, damage, and summon setup timing.
+
+They must not permit permanent grounded loops.
+
+==================================================
+41. ADVANCED CHARACTER MECHANICS — OKIZEME
+==================================================
+
+Okizeme is the central feature of this character's gameplay.
+
+The player should be capable of ending a combo with an advantageous knockdown and immediately preparing a phantom-assisted offensive sequence.
+
+GENERAL OKIZEME STRUCTURE:
+
+1. Successfully knock down the opponent.
+
+2. Summon a phantom replica.
+
+3. Move toward the opponent while the replica prepares.
+
+4. Choose an offensive action.
+
+5. Allow the delayed phantom attack to support or extend that action.
+
+6. Convert successful interactions into another knockdown.
+
+7. Repeat with a different setup.
+
+POSSIBLE OFFENSIVE CHOICES:
+
+- Immediate 2A low.
+- Delayed 2B low.
+- 6C overhead.
+- Charged 6C overhead.
+- Instant Air Dash j.B.
+- Empty jump low.
+- Universal throw.
+- Etherlite Restraint.
+- Command Dash side switch.
+- Delayed 5B.
+- Shield bait.
+- Defensive reversal bait.
+
+The character should be especially dangerous because multiple different offensive choices can begin from an identical summon setup.
+
+The opponent must retain legitimate defensive decisions.
+
+Do not create guaranteed unblockable sequences through simultaneous conflicting guard requirements.
+
+==================================================
+42. ADVANCED CHARACTER MECHANICS — PHANTOM PERSISTENCE
+==================================================
+
+Different phantom replicas behave differently when the summoner is interrupted.
+
+PALE PHANTOM:
+
+- Disappears upon designated owner interruption.
+- Strong immediate pressure.
+- Greater vulnerability during establishment.
+
+CRIMSON PHANTOM:
+
+- Gains independent persistence after establishment.
+- May complete its rushing attack after the owner is struck.
+- Cannot repeatedly rescue the owner after its attack has expired.
+
+MIDNIGHT PHANTOM:
+
+- Gains independent persistence after establishment.
+- Possesses a defined temporary physical collision state.
+- May complete its heavy attack independently.
+
+AZURE PHANTOM:
+
+- Uses a committed enhanced attack sequence.
+- Persists through designated ordinary interruptions.
+- Disappears after completing its sequence.
+- Cannot remain after round end.
+
+Use explicit per-phantom persistence data.
+
+Do not globally remove every summoned entity whenever the main character is hit.
+
+Do not allow every summon to automatically interrupt every successful opposing combo.
+
+==================================================
+43. ADVANCED CHARACTER MECHANICS — PHANTOM COLLISION
+==================================================
+
+The Midnight Phantom possesses temporary physical presence.
+
+It must have a separate configurable pushbox.
+
+Its collision rules should permit:
+
+- Restricting selected grounded movement.
+- Creating temporary positioning pressure.
+- Preventing an opponent from casually walking through its established body.
+- Encouraging jumps and defensive decisions.
+- Creating corner-steal opportunities.
+
+Its collision rules must prevent:
+
+- Permanent opponent immobilization.
+- Crushing an opponent between overlapping pushboxes.
+- Movement outside stage boundaries.
+- Unavoidable infinite corner pressure.
+- Unintended teleportation.
+- Invalid character overlap.
+
+When the phantom disappears, remove its collision immediately.
+
+==================================================
+44. ADVANCED CHARACTER MECHANICS — HEALTH RECOVERY
+==================================================
+
+This character possesses conditional vampiric health recovery.
+
+Health restoration must be tied to designated successful vampiric attacks and Blood Heat mechanics.
+
+Recommended healing sources:
+
+Ordinary Cruel Blood:
+5% maximum health.
+
+Awakened Cruel Blood:
+10-12% maximum health.
+
+Blood Heat activation:
+Limited recoverable-health restoration if supported.
+
+Maximum health restoration per round:
+
+Suggested starting cap of 20% maximum health.
+
+Rules:
+
+- Cannot exceed maximum health.
+- Cannot restore health from ordinary normals.
+- Cannot restore health from phantom attacks.
+- Cannot restore health from missed command grabs.
+- Cannot restore health through blocked ordinary attacks.
+- Cannot repeatedly restore health from one cinematic activation.
+- Healing must remain deterministic.
+- Healing must not duplicate through rollback or Roman Cancel.
+
+Her vampiric attacks should provide meaningful comeback potential without creating permanent health regeneration.
+
+==================================================
+45. REVERSE BEAT AND CANCEL SYSTEM
+==================================================
+
+This character possesses some of the most extensive Reverse Beat functionality in our entire roster.
+
+Eligible grounded chains include:
+
+5A > 5B > 5C
+2A > 2B > 2C
+2A > 5B > 5C
+5B > 2B > 5C
+5C > 5B > 2A
+5C > 2A
+2C > 2A
+2B > 5A
+4B > 5B > 5C
+5C > 2C > 3C
+2B > 5C > 2C > 3C
+
+AERIAL CHAINS:
+
+j.A > j.B > j.C
+j.B > j.C
+j.C > j.B > j.A
+j.6A > j.B > j.C
+j.C > Double Jump > j.B > j.C
+j.B > Air Dash > j.C
+
+Apply standard Reverse Beat damage penalties.
+
+ALLOW DESIGNATED NORMAL CANCELS INTO:
+
+- Terror News: Lie.
+- Terror News: Malice.
+- Phantom summons.
+- Busy Bug.
+- Etherlite Thrust.
+- Chain Letter.
+- Aerial Busy Bug.
+- Slide Air.
+- EX attacks.
+- Super attacks.
+
+RESTRICT UNRESTRAINED CANCELS FROM:
+
+- Uncharged 6C on block.
+- 3C on block.
+- Fully committed 4C.
+- Failed command grabs.
+- Failed invincible reversals.
+- Completed EX capture attacks.
+- Super cinematics.
+- Last Arc.
+
+Phantom hits must not automatically reset the entire normal-chain table.
+
+Use explicit chain-reset rules and hitstun deterioration.
+
+==================================================
+46. UNIVERSAL SYSTEM INTERACTIONS
+==================================================
+
+ROMAN CANCEL
+
+Input: A+B+C
+
+Allow:
+
+- Extended phantom-assisted combos.
+- Summoning recovery cancellation.
+- Delayed overhead pressure.
+- Dive-kick conversion.
+- Etherlite movement adjustment.
+- Air combo extensions.
+- OTG positioning.
+- Creative movement resets.
+
+Roman Cancel must not:
+
+- Duplicate ordinary replicas.
+- Restore exhausted phantom attack activations.
+- Reset OTG relaunch limits.
+- Duplicate health restoration.
+- Extend Blood Heat indefinitely.
+- Duplicate Last Arc activation.
+
+SHIELD
+
+Input: D
+
+She raises one hand and creates a circular violet alchemical defense formation.
+
+Several glowing Etherlite filaments intersect around the barrier.
+
+SHIELD COUNTER
+
+She produces a fast supernatural claw retaliation.
+
+The standard counter provides enough knockback or launch to create an appropriate conversion.
+
+During Blood Heat, a successful grounded Perfect Shield becomes eligible for Last Arc.
+
+BURST
+
+Input: A+D
+
+Her supernatural corruption temporarily overwhelms the surrounding space.
+
+A massive crimson energy eruption forces nearby opponents away.
+
+Dark silhouettes briefly appear behind her.
+
+FAULTLESS DEFENSE
+
+A geometric violet alchemical formation surrounds her.
+
+COUNTER-HIT EFFECTS
+
+Heavy counter hits should produce:
+
+- Crimson claw trails.
+- Violet electrical particles.
+- Distorted supernatural silhouettes.
+- Dramatic hitstop.
+- Brief screen distortion.
+- Intensified eye illumination.
+
+WALL BREAK
+
+High wall-damage attacks include:
+
+- Charged 5C.
+- 4C.
+- Charged 6C.
+- Heavy Terror News: Lie.
+- EX Etherlite Thrust.
+- Midnight Phantom.
+- Etherlite Catastrophe.
+- Last Arc.
+
+==================================================
+47. BASIC COMBO STRUCTURES
+==================================================
+
+The following are intended design routes.
+
+Some are based on the source character's traditional combo structure.
+
+Others are adaptations for our hybrid engine.
+
+Validate all frame data, hitstun, launch velocity, gravity, and cancel windows.
+
+BASIC LIGHT CONFIRM:
+
+2A > 2A > 5B > 5C > 236A
+
+BASIC LOW CONFIRM:
+
+2A > 2B > 2C
+
+BASIC HARD KNOCKDOWN:
+
+2A > 2B > 5C > 236E
+
+BASIC LAUNCHER:
+
+2A > 5B > 5C > 2C > 3C
+
+BASIC AERIAL COMBO:
+
+3C
+> Jump Cancel
+> j.B
+> j.C
+> Double Jump
+> j.B
+> j.C
+> Air Throw
+
+STANDARD GROUNDED-TO-AIR COMBO:
+
+2A
+> 2B
+> 5C
+> 2C
+> 3C
+> Jump Cancel
+> j.B
+> j.C
+> Double Jump
+> j.B
+> j.C
+> Air Throw
+
+JUMP-IN COMBO:
+
+j.B
+> 5B
+> 5C
+> 2C
+> 3C
+> Aerial Combo
+
+OVERHEAD CONFIRM:
+
+6C
+> 5A
+> 5B
+> 5C
+> 2C
+> 3C
+> Aerial Combo
+
+COUNTER-HIT KNEE:
+
+CH 5B
+> 5B
+> 5C
+> 2C
+> 3C
+> Aerial Combo
+
+ANTI-AIR CONVERSION:
+
+CH 4B
+> Jump Cancel
+> j.B
+> j.C
+> Double Jump
+> j.B
+> j.C
+> Air Throw
+
+ETHERNAL PRESSURE CONFIRM:
+
+2A
+> 5B
+> 2B
+> 5C
+> Etherlite Thrust
+
+==================================================
+48. PHANTOM-ASSISTED COMBOS
+==================================================
+
+PHANTOM COMBO 01 — MIDNIGHT STARTER
+
+214C connects
+> Forward Dash
+> 4B
+> Jump Cancel
+> j.B
+> j.C
+> Double Jump
+> j.B
+> j.C
+> Air Dash
+> j.C
+> Air Throw
+
+PHANTOM COMBO 02 — OVERHEAD STARTER
+
+214C established
+> 6C
+> Phantom Attack Connects
+> Forward Dash
+> 5A
+> 5B
+> Jump Cancel
+> j.B
+> j.C
+> Double Jump
+> j.B
+> j.C
+> Air Throw
+
+PHANTOM COMBO 03 — THROW CONVERSION
+
+214C established
+> Forward Dash
+> Delayed Universal Throw
+> Phantom Attack Connects
+> Jump Cancel
+> j.B
+> j.C
+> Double Jump
+> j.C
+> Air Throw
+
+Configure designated throw follow-up eligibility.
+
+Do not allow every universal throw in the game to become freely comboable.
+
+PHANTOM COMBO 04 — CRIMSON LAUNCHER
+
+214B established
+> 2A
+> 2B
+> 5C
+> Delayed Phantom Launch
+> 3C
+> Aerial Combo
+
+PHANTOM COMBO 05 — CROSS-UP SUMMON
+
+421B
+> Forward Dash
+> 2C
+> Delayed 5C
+> Distant Phantom Connects
+> 6[C]
+> 2[C]
+> j.2B
+> 2C
+> Summon Setup
+
+PHANTOM COMBO 06 — PALE PRESSURE
+
+214A
+> Forward Dash
+> 5B
+> Phantom Multi-Hit
+> 5C
+> 2C
+> 3C
+> Aerial Combo
+
+PHANTOM COMBO 07 — HORUS APPROACH
+
+63214C
+> Advance Behind Supernatural Projectiles
+> 421B
+> Forward Dash
+> 2B
+> Phantom Conversion
+> Launcher
+> Aerial Combo
+
+==================================================
+49. OTG AND KNOCKDOWN COMBOS
+==================================================
+
+OTG COMBO 01:
+
+5B
+> 5C
+> 2C
+> Jump Cancel
+> j.2B OTG
+> 2C
+> 214C
+
+OTG COMBO 02:
+
+214C connects
+> 2[C]
+> j.2B
+> 2C
+> 214B
+
+OTG COMBO 03:
+
+2A
+> 2B
+> 5C
+> 2C
+> Chain Letter
+> OTG Relaunch
+> 3C
+> Aerial Combo
+
+OTG COMBO 04:
+
+CH 4C
+> Ground Bounce
+> 2[C]
+> 5B
+> 5C
+> Busy Bug
+> Phantom Setup
+
+CORNER OTG COMBO:
+
+Midnight Phantom connects
+> 2[C]
+> j.2B
+> 2C
+> Whiff-Cancel 2A
+> 2[C]
+> Phantom Setup
+
+If the route exceeds our ordinary OTG relaunch limit, configure a designated exception with additional scaling or substitute the appropriate legal ender.
+
+Do not permit indefinite grounded loops.
+
+==================================================
+50. ADVANCED ETHERLITE COMBOS
+==================================================
+
+ETHERLITE COMBO 01:
+
+5B
+> 5C
+> 41236A
+> 623B
+> Jump Cancel
+> Aerial Combo
+
+ETHERLITE COMBO 02:
+
+5B
+> 2B
+> 41236B
+> Jump Cancel
+> j.B
+> j.C
+> Double Jump
+> j.B
+> j.C
+> Air Throw
+
+ETHERLITE COMBO 03:
+
+5C
+> 41236[B]
+> Jump Cancel
+> j.B
+> j.C
+> Aerial Busy Bug
+
+ETHERLITE COMBO 04:
+
+2A
+> 5B
+> 5C
+> 41236A+C
+> Corner Knockdown
+> Safe Jump
+
+ETHERLITE COMBO 05:
+
+623B
+> Jump Cancel
+> j.B
+> j.C
+> EX Slide Air
+> Directional Landing
+> Phantom Setup
+
+AIR COUNTER-HIT COMBO:
+
+Air CH j.C
+> Land
+> 5B
+> 5C
+> 2C
+> 3C
+> Extended Aerial Combo
+
+==================================================
+51. METERED COMBOS
+==================================================
+
+EX CLAW COMBO:
+
+5A
+> 5B
+> 5C
+> 236A+C
+> 2C
+> 3C
+> Aerial Combo
+
+EX REVERSAL SETUP:
+
+623A+C
+> Hard Knockdown
+> 214C
+> Wake-Up Pressure
+
+ROMAN CANCEL EXTENSION:
+
+5B
+> 5C
+> Heavy Terror News: Lie
+> Red Roman Cancel
+> Forward Dash
+> 2B
+> 2C
+> 3C
+> Aerial Combo
+
+METERED CORNER CARRY:
+
+2A
+> 5B
+> 5C
+> EX Etherlite Thrust
+> Red Roman Cancel
+> c.5B
+> 2C
+> Busy Bug
+
+PHANTOM SUPER COMBO:
+
+5B
+> 5C
+> 236A
+> Nightmare Theater
+> Phantom-Assisted Extension
+
+CINEMATIC SUPER COMBO:
+
+j.B
+> 5B
+> 5C
+> 2C
+> Etherlite Catastrophe
+
+ULTIMATE COMBO:
+
+CH 4C
+> Ground Bounce
+> 5C
+> 236236E
+
+Apply appropriate combo scaling and meter restrictions.
+
+==================================================
+52. ADVANCED PRESSURE AND SETPLAY
+==================================================
+
+--------------------------------------------------
+SETPLAY 01 — BASIC SUMMON LOOP
+--------------------------------------------------
+
+Successful grounded combo
+> Hard Knockdown
+> 214C
+> Forward Dash
+> Low or Overhead
+> Phantom Conversion
+> Another Knockdown
+
+This is the fundamental gameplay loop.
+
+--------------------------------------------------
+SETPLAY 02 — LOW/OVERHEAD
+--------------------------------------------------
+
+214C established.
+
+Choose:
+
+2A > 2B
+
+OR
+
+6C
+
+The delayed phantom should cover the following offensive interaction where properly timed.
+
+--------------------------------------------------
+SETPLAY 03 — EMPTY JUMP LOW
+--------------------------------------------------
+
+214B established
+> Forward Jump
+> No Aerial Attack
+> Land
+> 2A
+
+--------------------------------------------------
+SETPLAY 04 — INSTANT AIR DASH
+--------------------------------------------------
+
+214C established
+> Instant Air Dash
+> j.B
+> 5B
+> Phantom Conversion
+
+--------------------------------------------------
+SETPLAY 05 — THROW SETUP
+--------------------------------------------------
+
+214C
+> Forward Dash
+> Delay
+> Universal Throw
+> Phantom Follow-Up
+
+--------------------------------------------------
+SETPLAY 06 — COMMAND DASH CROSS-UP
+--------------------------------------------------
+
+421C
+> Forward Dash
+> Command Dash Follow-Up
+> Attack from Opposite Side
+> Phantom Pressure
+
+Implement consistent left/right defensive protection.
+
+--------------------------------------------------
+SETPLAY 07 — SHIELD BAIT
+--------------------------------------------------
+
+214B
+> Forward Dash
+> Stop
+> Wait for Opponent Shield
+> Throw or Delayed Strike
+
+--------------------------------------------------
+SETPLAY 08 — DELAYED OVERHEAD
+--------------------------------------------------
+
+214A
+> 5B
+> Reverse Beat 2A
+> Delay
+> 6C
+> Phantom Conversion
+
+--------------------------------------------------
+SETPLAY 09 — CHARGED CLAW PRESSURE
+--------------------------------------------------
+
+5B
+> 5C
+> 236[B]
+> Forward Dash
+> 2A or Throw
+
+--------------------------------------------------
+SETPLAY 10 — AERIAL COMMAND GRAB
+--------------------------------------------------
+
+Phantom established
+> Forward Jump
+> j.214B
+
+Ensure the opponent is legally throwable.
+
+The phantom's blockstun must not create a guaranteed command grab.
+
+--------------------------------------------------
+SETPLAY 11 — VAMPIRIC SUPER THREAT
+--------------------------------------------------
+
+Phantom established
+> Forward Dash
+> Delayed 5A
+> Cruel Blood
+
+--------------------------------------------------
+SETPLAY 12 — HORUS LOCKDOWN
+--------------------------------------------------
+
+63214C
+> Forward Dash
+> Near Phantom Summon
+> Delayed Physical Pressure
+> High/Low Mix-Up
+
+--------------------------------------------------
+SETPLAY 13 — CORNER STEAL
+--------------------------------------------------
+
+421C
+> Distant Phantom Establishes Collision
+> Command Dash
+> Reverse Position
+> Phantom Attack
+> Wall Conversion
+
+--------------------------------------------------
+SETPLAY 14 — BLOOD HEAT PRESSURE
+--------------------------------------------------
+
+Blood Heat
+> Summon
+> Forward Dash
+> 5B
+> Overhead or Awakened Cruel Blood
+
+The opponent must also account for the possibility of Last Arc if they attempt to interrupt.
+
+==================================================
+53. GAMEPLAY STRATEGY
+==================================================
+
+PHASE 1 — ESTABLISH MOVEMENT
+
+Begin by testing the opponent's preferred defensive and offensive patterns.
+
+Use:
+
+- Extremely fast forward dash.
+- Dash stops.
+- 5A.
+- 5B.
+- 4B.
+- 2B.
+- Instant air dash.
+- Aerial counter-hit attempts.
+- Etherlite Thrust.
+
+Avoid unnecessary long-range exchanges.
+
+PHASE 2 — OBTAIN A KNOCKDOWN
+
+Use physical attacks and supernatural strikes to obtain an advantageous grounded state.
+
+Primary tools:
+
+- 2C.
+- 2E.
+- Busy Bug.
+- EX Terror News: Malice.
+- Ground Throw.
+- Selected OTG routes.
+
+PHASE 3 — ESTABLISH A PHANTOM
+
+Choose the appropriate replica.
+
+Pale Phantom:
+
+- Immediate multi-hit pressure.
+- Approach support.
+- Extended blockstun.
+
+Crimson Phantom:
+
+- Delayed launcher.
+- High-damage conversions.
+- Corner setups.
+
+Midnight Phantom:
+
+- Physical positioning.
+- Wall collision.
+- High/low mix-ups.
+- Throw conversions.
+- Corner pressure.
+
+Azure Phantom:
+
+- Meter-dependent screen control.
+- Protected approaches.
+- Extended supernatural offense.
+
+PHASE 4 — FORCE DEFENSIVE DECISIONS
+
+Once the phantom is established, approach aggressively.
+
+If the opponent blocks low:
+
+- Blood Somersault.
+- Jumping overhead.
+- Charged Dust.
+
+If the opponent blocks standing:
+
+- 2A.
+- 2B.
+- 2C.
+
+If the opponent attempts to jump:
+
+- 5A.
+- 4B.
+- Terror News: Malice.
+- Rising j.6A.
+
+If the opponent uses Shield:
+
+- Delayed physical attack.
+- Universal throw.
+- Etherlite Restraint.
+- Cruel Blood.
+
+If the opponent attempts a reversal:
+
+- Empty approach.
+- Block.
+- Shield.
+- Phantom-assisted punishment.
+
+PHASE 5 — CHOOSE YOUR REWARD
+
+After successfully opening the opponent's defense, decide whether to prioritize:
+
+- Maximum immediate damage.
+- Hard knockdown.
+- Continued summon pressure.
+- Corner positioning.
+- Health recovery.
+- Universal meter conservation.
+
+PHASE 6 — MAINTAIN MOMENTUM
+
+Repeat the offensive cycle using different timing and positioning.
+
+The opponent should never be able to assume that an identical knockdown will produce an identical mix-up.
+
+==================================================
+54. CHARACTER MATCHUP PHILOSOPHY
+==================================================
+
+AGAINST OUR SUPER-HEAVYWEIGHT GRAPPLER
+
+Use speed and phantom pressure to overwhelm slower grounded responses.
+
+Avoid unnecessary stationary pressure within command-grab range.
+
+Use delayed phantoms to punish poorly timed armored approaches.
+
+AGAINST OUR BEAST SUMMONER
+
+Use rapid movement and Etherlite Thrust to challenge lengthy creature-summoning animations.
+
+Use phantom replicas to cover offensive approaches.
+
+The beast summoner should possess greater independent battlefield coverage.
+
+This character should possess superior close-range pressure and immediate movement speed.
+
+AGAINST OUR SUPERNATURAL MARTIAL ARTIST
+
+Use stagger pressure and delayed phantom attacks to bait invincible reversals.
+
+Exploit lower opposing health through recurring knockdown situations.
+
+Remain vulnerable to his extremely high individual damage.
+
+AGAINST OUR RESOURCE-BASED MARKSMAN
+
+Use command dash movement and Etherlite Thrust to disrupt targeting.
+
+Use delayed phantom replicas to challenge resource recovery.
+
+Approach aggressively when the opponent's resources are depleted.
+
+AGAINST OUR CYBERNETIC NINJA
+
+Use rising j.6A, j.C, 4B, and Terror News: Malice to contest aerial movement.
+
+Use delayed phantom attacks to challenge his rapid repositioning.
+
+Both characters should possess highly technical aerial gameplay.
+
+AGAINST OUR CYBERNETIC BRUISER
+
+Use delayed attacks and throws to challenge defensive absorption.
+
+Avoid predictable heavy physical attacks.
+
+Exploit cooldown recovery.
+
+Respect his ability to convert one successful counterattack into tremendous damage.
+
+AGAINST OUR TRANSFORMING MECHANICAL FIGHTER
+
+Use aggressive movement to prevent comfortable battlefield establishment.
+
+Use Etherlite movement to challenge conventional zoning.
+
+Avoid remaining inside gravitational fields.
+
+Use delayed phantom attacks to challenge transformed defensive pressure.
+
+AGAINST OUR CHAOTIC TRAP SPECIALIST
+
+Use command dash movement and rapid aerial approaches to navigate traps.
+
+Use phantom replicas to cover movement.
+
+Avoid predictable aerial routes.
+
+Capitalize on her limited conventional defensive options.
+
+AGAINST OUR GOTHIC STATUS-EFFECT SPECIALIST
+
+Use extreme forward acceleration to bypass their preferred mid-range distance.
+
+Use Etherlite attacks to challenge supernatural projectile recovery.
+
+Avoid predictable aerial movement against their extensive anti-air coverage.
+
+Once close, establish phantom-assisted pressure before they can reset neutral.
+
+==================================================
+55. ANIMATION AND GAME FEEL
+==================================================
+
+IDLE ANIMATION
+
+- Slightly hunched posture.
+- One hand raised near her face.
+- Fingers moving independently.
+- Controlled breathing.
+- Subtle violet Etherlite movement.
+- Long braid swaying.
+- Occasional crimson eye illumination.
+- Small claw transformations.
+- Brief predatory smiles.
+- Sudden return to a calm expression.
+
+WALKING ANIMATION
+
+- Controlled and deliberate steps.
+- Slightly predatory forward posture.
+- Minimal unnecessary movement.
+- Natural braid follow-through.
+- Subtle hand movements.
+
+RUNNING ANIMATION
+
+- Extremely rapid acceleration.
+- Low forward lean.
+- Long braid trailing behind.
+- Crimson and violet afterimages.
+- Rapid footwork.
+- Distinct sudden stopping animations.
+
+JUMP ANIMATION
+
+- Fast takeoff.
+- Compact athletic posture.
+- Visible supernatural energy.
+- Hair following aerial movement.
+- Controlled landing.
+
+DOUBLE-JUMP ANIMATION
+
+- Rapid aerial rotation.
+- Violet geometric energy burst.
+- Sudden trajectory change.
+- Strong secondary braid movement.
+
+NORMAL ATTACK ANIMATION
+
+Her ordinary attacks should communicate:
+
+- Speed.
+- Aggression.
+- Precision.
+- Sudden supernatural transformation.
+- Predatory movement.
+- Controlled technical execution.
+
+CLAW ATTACK ANIMATION
+
+- Hand distortion.
+- Crimson energy accumulation.
+- Rapid supernatural expansion.
+- Broad sweeping motion.
+- Strong impact.
+- Dark particle dispersion.
+- Return to human anatomy.
+
+ETHERLITE ANIMATION
+
+- Precise finger movement.
+- Violet filament generation.
+- Intersecting supernatural lines.
+- Geometric alchemical symbols.
+- Rapid energy convergence.
+- Controlled disappearance.
+
+SUMMON ANIMATION
+
+- One hand extends.
+- Violet filaments appear.
+- Alchemical circle materializes.
+- Distorted humanoid silhouette emerges.
+- Phantom establishes independent behavior.
+- Character returns to an actionable stance.
+- Phantom performs its designated attack.
+- Phantom dissolves into corrupted particles.
+
+BLOOD HEAT ANIMATION
+
+- Increased crimson aura.
+- Bright supernatural eye illumination.
+- Stronger shadow distortion.
+- More aggressive posture.
+- Occasional uncontrolled claw manifestation.
+- Faster and more intense idle movement.
+
+DAMAGE ANIMATION
+
+- Rapid physical recoil.
+- Distorted supernatural energy.
+- Braid reacting to momentum.
+- Brief facial expression changes.
+- Crimson particles escaping during heavy damage.
+- Visible frustration during repeated attacks.
+
+DEFEAT ANIMATION
+
+She attempts to stand upright.
+
+Her supernatural manifestations begin disappearing.
+
+The violet filaments surrounding her hands break apart.
+
+Her glowing eyes gradually dim.
+
+She reaches toward her forehead.
+
+Her beret falls beside her.
+
+She collapses as a final phantom silhouette briefly appears behind her before fading away.
+
+==================================================
+56. INTRO AND VICTORY ANIMATIONS
+==================================================
+
+INTRO ANIMATION
+
+The battlefield initially contains a small violet alchemical circle.
+
+Several mathematical symbols materialize above it.
+
+The character appears while studying a floating geometric formation.
+
+She completes a calculation.
+
+The formation disappears.
+
+She looks toward the opponent.
+
+Her eyes briefly illuminate crimson.
+
+One hand transforms into a supernatural claw before returning to normal.
+
+She adjusts her beret and assumes a fighting stance.
+
+VICTORY ANIMATION 01
+
+She studies a floating alchemical diagram.
+
+She calmly announces that the outcome matched her calculations.
+
+She dismisses the diagram and walks away.
+
+VICTORY ANIMATION 02
+
+A phantom replica appears beside her.
+
+She observes it critically.
+
+She raises one hand.
+
+The phantom dissolves into violet supernatural filaments.
+
+She briefly smiles.
+
+VICTORY ANIMATION 03
+
+She raises one hand toward her forehead.
+
+Her crimson eyes illuminate.
+
+She begins laughing.
+
+She suddenly becomes quiet and appears disturbed by her own reaction.
+
+She turns away.
+
+SPECIAL VAMPIRIC VICTORY
+
+If the opponent is defeated through Cruel Blood:
+
+She stands calmly as crimson energy surrounds her hand.
+
+The energy gradually disappears.
+
+She closes her eyes.
+
+Her expression briefly changes from satisfaction to emotional discomfort.
+
+SPECIAL LAST ARC VICTORY
+
+If the opponent is defeated by No Ark:
+
+Retain the enormous supernatural claw silhouette in the background.
+
+The character adjusts her glove.
+
+The surrounding mathematical symbols dissolve.
+
+The supernatural manifestation disappears as she walks away.
+
+==================================================
+57. SOUND DESIGN
+==================================================
+
+VOICE DIRECTION
+
+- Calm.
+- Intellectual.
+- Precise.
+- Occasionally arrogant.
+- Emotionally restrained.
+- Increasingly unstable.
+- Predatory laughter.
+- Distorted supernatural vocal layers during powerful attacks.
+
+NORMAL ATTACK SOUNDS
+
+- Fast martial arts impacts.
+- Sharp movement effects.
+- Clothing movement.
+- Light supernatural resonance.
+
+CLAW ATTACK SOUNDS
+
+- Distorted supernatural energy.
+- Heavy impact layers.
+- Deep crimson resonance.
+- Sharp magical air displacement.
+- Brief organic transformation effects.
+
+ETHERLITE SOUNDS
+
+- High-frequency crystalline tones.
+- Geometric magical resonance.
+- String-like supernatural vibration.
+- Electrical distortion.
+- Sharp energy impacts.
+
+SUMMON SOUNDS
+
+- Alchemical activation.
+- Distorted humanoid voices.
+- Supernatural materialization.
+- Echoed movement effects.
+- Unique audio cue for each phantom type.
+- Distinct disappearance sound.
+
+VAMPIRIC ATTACK SOUNDS
+
+- Low supernatural heartbeat.
+- Crimson magical resonance.
+- Distorted breathing.
+- Reversed audio effects.
+- Dramatic energy absorption.
+
+BLOOD HEAT SOUNDS
+
+- Rising supernatural intensity.
+- Layered vocal distortion.
+- Deep rhythmic pulses.
+- Increased energy resonance.
+- Distinct activation notification.
+
+LAST ARC SOUNDS
+
+- Sudden silence.
+- Crystalline supernatural distortion.
+- Deep mechanical-sounding magical resonance.
+- Enormous supernatural movement.
+- Devastating final impact.
+- Gradual environmental audio restoration.
+
+==================================================
+58. USER INTERFACE REQUIREMENTS
+==================================================
+
+PHANTOM STATUS DISPLAY
+
+Display a small indicator showing the currently active ordinary phantom.
+
+Pale Phantom:
+White symbol.
+
+Crimson Phantom:
+Red symbol.
+
+Midnight Phantom:
+Violet symbol.
+
+Azure Phantom:
+Blue symbol.
+
+Display whether the phantom is:
+
+- Materializing.
+- Waiting.
+- Advancing.
+- Attacking.
+- Expiring.
+
+BLOOD HEAT DISPLAY
+
+Display a dedicated crimson duration gauge during Blood Heat.
+
+Include:
+
+- Remaining duration.
+- Enhanced Cruel Blood availability.
+- Last Arc availability.
+- Expiration warning.
+- Enhanced portrait effects.
+
+HEALTH RECOVERY DISPLAY
+
+When health is restored:
+
+- Display a crimson energy transfer effect.
+- Smoothly restore the appropriate amount of health.
+- Indicate recoverable health separately if supported.
+
+TRAINING MODE INFORMATION
+
+Display:
+
+- Active phantom type.
+- Phantom location.
+- Phantom startup.
+- Phantom collision state.
+- Phantom remaining lifetime.
+- Phantom persistence eligibility.
+- Current OTG hit count.
+- Remaining OTG relaunch availability.
+- Remaining airborne actions.
+- Command dash availability.
+- Blood Heat duration.
+- Last Arc eligibility.
+- Remaining health restoration allowance.
+- Current cancel windows.
+- Current combo scaling.
+- Input history.
+
+==================================================
+59. COMPLETE COMMAND LIST
+==================================================
+
+MOVEMENT
+--------------------------------------------------
+
+6                Forward Walk
+4                Backward Walk
+2                Crouch
+66               Forward Dash
+A+B              Forward Dash Shortcut
+6+A+B            Command Dash During Forward Dash
+44               Backdash
+4+A+B            Backdash Shortcut
+7/8/9            Jump
+27/28/29         Super Jump
+Air 7/8/9        Double Jump
+Air 66           Forward Air Dash
+Air 44           Backward Air Dash
+j.22             Fast Fall
+
+STANDING NORMALS
+--------------------------------------------------
+
+5A               Analytical Jab
+5B               Predatory Knee
+5[B]             Charged Predatory Knee
+5C               Double Claw
+5[C]             Devouring Claw
+5E               Crimson Descent
+5[E]             Crimson Eclipse
+
+CROUCHING NORMALS
+--------------------------------------------------
+
+2A               Low Predatory Kick
+2B               Hungry Advance
+2C               Crimson Sweep
+2[C]             Charged Crimson Sweep
+2E               Fallen Calculation
+
+COMMAND NORMALS
+--------------------------------------------------
+
+4B               Forward Claw
+6A               Ascending Rejection
+6B               Etherlite Drill
+6[B]             Charged Etherlite Drill
+3C               Vampire Launcher
+6C               Blood Somersault
+6[C]             Charged Blood Somersault
+4C               Corrupted Impulse
+6E               Phantom Direction
+
+JUMPING NORMALS
+--------------------------------------------------
+
+j.A              Descending Kick
+j.B              Twin Claw
+j.C              Crimson Somersault
+j.6A             Rising Fist
+j.2B             Predatory Dive
+j.2C             Nightmare Descent
+j.E              Crimson Orbit
+
+THROWS
+--------------------------------------------------
+
+6+B+C            Forced Experiment
+4+B+C            Reversed Equation
+j.6+B+C          Forward Falling Nightmare
+j.4+B+C          Backward Falling Nightmare
+
+TERROR NEWS: LIE
+--------------------------------------------------
+
+236A             Light Claw
+236B             Medium Claw
+236[B]           Charged Medium Claw
+236C             Heavy Claw
+236A+C           EX Claw
+
+TERROR NEWS: MALICE
+--------------------------------------------------
+
+623A             Light Rising Claw
+623B             Medium Rising Claw
+623C             Heavy Rising Claw
+623A+C           EX Rising Capture
+
+REPLICANT CONDUCTOR: OSIRIS
+--------------------------------------------------
+
+214A             Near Pale Phantom
+214B             Near Crimson Phantom
+214C             Near Midnight Phantom
+214A+C           Enhanced Phantom Formation
+
+REPLICANT CONDUCTOR: ISIS
+--------------------------------------------------
+
+421A             Distant Pale Phantom
+421B             Distant Crimson Phantom
+421C             Distant Midnight Phantom
+421A+C           Enhanced Distant Formation
+
+REPLICANT CONDUCTOR: HORUS
+--------------------------------------------------
+
+63214C           Azure Phantom — 25% Meter
+
+BUSY BUG
+--------------------------------------------------
+
+236E             Standard Busy Bug
+236[E]           Charged Overhead Busy Bug
+236B+E           EX Busy Bug
+
+AERIAL BUSY BUG
+--------------------------------------------------
+
+j.236A           Stationary Air Claw
+j.236B           Retreating Air Claw
+j.236C           Heavy Air Claw
+j.236A+C         EX Air Claw
+
+ETHERLITE THRUST
+--------------------------------------------------
+
+41236A           Light Etherlite Thrust
+41236B           Medium Etherlite Thrust
+41236[B]         Charged Etherlite Thrust
+41236C           Heavy Etherlite Thrust
+41236A+C         EX Etherlite Thrust
+
+CHAIN LETTER
+--------------------------------------------------
+
+22A              Near Chain Letter
+22B              Medium Chain Letter
+22C              Far Chain Letter
+22A+C            EX Chain Letter
+
+SLIDE AIR
+--------------------------------------------------
+
+j.214A           Fast Slide Air
+j.214B           Command Grab Slide Air
+j.214C           Heavy Slide Air
+j.214A+C         EX Slide Air
+Hold 6           Opposite-Side EX Landing
+Hold 4           Same-Side EX Landing
+
+ADDITIONAL SPECIALS
+--------------------------------------------------
+
+214E             Etherlite Restraint
+421E             Crimson Escape
+22E              Phantom Sacrifice
+
+SUPER MOVES — 50% METER
+--------------------------------------------------
+
+632146C          Cruel Blood
+236236A          Nightmare Theater
+214214C          Etherlite Catastrophe
+
+BLOOD HEAT — 100% METER
+--------------------------------------------------
+
+22D              Activate Blood Heat
+
+BLOOD HEAT EXCLUSIVE
+--------------------------------------------------
+
+632146C          Awakened Cruel Blood
+Perfect Shield   Last Arc Eligibility
+E after Shield   Confirm No Ark
+
+DIRECT ULTIMATE — 100% METER
+--------------------------------------------------
+
+236236E          Theorem of the Final Night
+
+UNIVERSAL MECHANICS
+--------------------------------------------------
+
+D                Shield
+2D               Low Shield
+j.D              Air Shield
+A+D              Burst
+A+B+C            Roman Cancel
+B+C              Throw
+
+==================================================
+60. INPUT PARSER AND COMMAND PRIORITY
+==================================================
+
+Implement deterministic command recognition.
+
+Recommended priority:
+
+1. Legal universal defensive overrides.
+2. Blood Heat Last Arc confirmation.
+3. Awakened Cruel Blood.
+4. Completed ultimate motions.
+5. Completed super motions.
+6. Completed EX motions.
+7. Enhanced Azure Phantom summon.
+8. Command Dash follow-up.
+9. Phantom-specific follow-ups.
+10. Completed half-circle motions.
+11. Completed dragon-punch and reverse dragon-punch motions.
+12. Completed quarter-circle motions.
+13. Double-down special motions.
+14. Universal button combinations.
+15. Directional normals.
+16. Ordinary normals.
+
+INPUT CONFLICTS TO SOLVE
+
+236A must activate Terror News: Lie.
+
+41236A must activate Etherlite Thrust when the complete half-circle motion is intentional.
+
+623A must activate Terror News: Malice.
+
+Forward movement into a quarter-circle attack must not cause an unintended rising attack.
+
+214A must activate the near Pale Phantom.
+
+421A must activate the distant Pale Phantom.
+
+214C must activate the near Midnight Phantom.
+
+63214C must activate the Azure Phantom when sufficient meter is available.
+
+632146C must activate Cruel Blood.
+
+632146C during Blood Heat must activate Awakened Cruel Blood.
+
+214214C must activate Etherlite Catastrophe.
+
+236E must activate Busy Bug.
+
+236B+E must activate EX Busy Bug.
+
+236A+C must activate EX Terror News: Lie.
+
+22A/B/C must activate the corresponding Chain Letter placement.
+
+22D must activate Blood Heat when full meter is available.
+
+Ordinary 2D must remain universal low Shield.
+
+22E must activate Phantom Sacrifice only when an eligible phantom exists.
+
+j.214A must activate Slide Air.
+
+j.236A must activate Airborne Busy Bug.
+
+j.2B must activate Predatory Dive.
+
+j.6A must activate Rising Fist.
+
+6+A+B during an existing forward dash must activate Command Dash.
+
+A+B outside that state must remain universal Forward Dash.
+
+Holding B or C must select the intended charged normal or charged special without producing duplicate attacks.
+
+Do not consume meter until a valid attack has been confirmed.
+
+If a summon cannot activate because another incompatible replica is already present, provide clear feedback.
+
+Do not default to unrelated attacks.
+
+==================================================
+61. CHARACTER-SPECIFIC ENGINE REQUIREMENTS
+==================================================
+
+The combat engine must support:
+
+- Independent humanoid summon entities.
+- Near and distant summoning.
+- Conditional summon persistence.
+- Summon-specific collision boxes.
+- Summon-specific disappearance rules.
+- Multiple delayed attack timings.
+- Phantom-assisted throw conversions.
+- Phantom-assisted combo extensions.
+- Grounded opponent OTG interactions.
+- Configurable OTG relaunch limits.
+- Temporary character collision bypass.
+- Command dash follow-up states.
+- Airborne momentum modification.
+- Charged physical normals.
+- Charged special moves.
+- Vampiric health restoration.
+- Per-round healing limits.
+- Temporary Blood Heat transformation.
+- Conditional ultimate counters.
+- Alternate super variants.
+- Airborne command grabs.
+- Direction-dependent landing positions.
+
+Every phantom must use a unique entity ID.
+
+Every delayed supernatural attack must resolve using deterministic simulation.
+
+Do not implement the replicas as purely decorative animations.
+
+Their attacks must physically interact with the gameplay simulation.
+
+The player must be able to move independently after the associated summoning recovery ends.
+
+==================================================
+62. IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Before implementing this character, inspect our existing project architecture, combat engine, character configuration, animation systems, collision detection, input parser, resource management, and independent summon infrastructure.
+
+Reuse existing game systems where appropriate.
+
+In particular, inspect our existing supernatural summoner's independent entity architecture.
+
+Expand that architecture where necessary to support humanoid phantom replicas and conditional persistence.
+
+Preserve all existing working functionality.
+
+Every move requires:
+
+- Move name.
+- Input command.
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Total frames.
+- Hitboxes.
+- Hurtboxes.
+- Throwboxes.
+- Pushboxes.
+- Damage.
+- Chip damage.
+- Hitstun.
+- Blockstun.
+- Hitstop.
+- Frame advantage.
+- Guard type.
+- Knockback.
+- Launch velocity.
+- Gravity.
+- Ground bounce.
+- Wall bounce.
+- Wall damage.
+- OTG eligibility.
+- OTG relaunch properties.
+- Phantom interaction permissions.
+- Charge duration.
+- Invulnerability.
+- Clash properties.
+- Movement properties.
+- Cancel windows.
+- Resource consumption.
+- Health restoration.
+- Counter-hit properties.
+- Damage scaling.
+- Animation timing.
+- Sound effects.
+- Visual effects.
+
+Use a consistent 60 FPS combat simulation unless our existing game establishes another standard.
+
+Keep gameplay values configurable.
+
+Do not hardcode the entire combat engine around this character.
+
+The character must be fully playable, selectable by either player, compatible with the existing roster, and functional in mirror matches.
+
+==================================================
+63. BALANCING AND ANTI-INFINITE REQUIREMENTS
+==================================================
+
+This character is intended to possess extremely powerful recurring offensive setups.
+
+Preserve that identity while preventing genuinely infinite or unavoidable situations.
+
+Implement safeguards against:
+
+- Infinite independent phantom generation.
+- Phantom duplication through Roman Cancel.
+- Permanent phantom collision.
+- Unlimited OTG relaunches.
+- Infinite grounded attack loops.
+- Permanent wake-up immobilization.
+- Unavoidable simultaneous overhead and low attacks.
+- Unavoidable simultaneous left/right attacks.
+- Guaranteed command grabs during blockstun.
+- Infinite charge-cancel loops.
+- Repeated free command dash invulnerability.
+- Unlimited aerial movement.
+- Unrestricted vampiric health regeneration.
+- Permanent Blood Heat.
+- Multiple Last Arc activations from one install.
+- Duplicate healing during cinematic attacks.
+- Infinite Reverse Beat chains.
+
+A successful knockdown should allow her to establish another dangerous offensive situation.
+
+It should not automatically guarantee another hit.
+
+The opponent must retain opportunities to:
+
+- Block correctly.
+- Shield.
+- Jump during legal gaps.
+- Backdash.
+- Throw.
+- Use an invincible reversal.
+- Burst.
+- Challenge vulnerable summoning startup.
+- Interrupt predictable movement.
+- Punish failed command grabs.
+- Escape poorly timed phantom pressure.
+
+Her exceptional offensive pressure should reward intelligent decisions and precise timing.
+
+==================================================
+64. VALIDATION CHECKLIST
+==================================================
+
+Before considering the character complete, verify:
+
+- Every standing normal functions.
+- Every charged standing normal functions.
+- Every crouching normal functions.
+- Every command normal functions.
+- Every aerial normal functions.
+- Every throw functions.
+- Forward dash reaches its intended speed.
+- Command Dash activates during the correct window.
+- Command Dash collision bypass functions.
+- Rapid overhead flip kick functions.
+- Charged overhead flip kick functions.
+- Predatory Dive respects minimum height.
+- Predatory Dive correctly hits mid.
+- Terror News: Lie functions.
+- Terror News: Malice functions.
+- Busy Bug functions.
+- Airborne Busy Bug functions.
+- Etherlite Thrust functions.
+- Chain Letter functions.
+- Slide Air functions.
+- All near phantom summons function.
+- All distant phantom summons function.
+- Azure Phantom functions.
+- Phantom persistence rules are correct.
+- Phantom collision does not trap opponents permanently.
+- Phantom-assisted throws use legal follow-up states.
+- Phantom-assisted combos respect damage scaling.
+- OTG attacks function.
+- OTG relaunch limits are respected.
+- Every EX attack consumes the appropriate meter.
+- Cruel Blood is unblockable against eligible opponents.
+- Cruel Blood cannot capture airborne opponents.
+- Health restoration functions correctly.
+- Healing cannot exceed the configured cap.
+- Blood Heat activates correctly.
+- Blood Heat consumes full meter.
+- Blood Heat duration expires correctly.
+- Awakened Cruel Blood functions.
+- Perfect Shield enables Last Arc.
+- Last Arc consumes remaining Blood Heat.
+- Direct ultimate functions correctly.
+- Roman Cancel does not duplicate entities.
+- Reverse Beat restrictions function correctly.
+- No infinite combos exist.
+- No permanent wake-up loops exist.
+- No impossible input conflicts exist.
+- The character functions while facing either direction.
+- Mirror matches maintain correct phantom ownership.
+- The character interacts correctly with every existing fighter.
+- The complete command list matches the actual implementation.
+
+Report any incomplete, unimplemented, or unverified features accurately.
+
+==================================================
+65. FINAL DESIGN OBJECTIVE
+==================================================
+
+The player controlling this character should feel like they are controlling an extraordinarily intelligent alchemist whose rational mind is constantly competing with overwhelming vampiric instincts.
+
+Her ordinary movement should feel calculated and precise.
+
+Her supernatural claw attacks should feel aggressive and predatory.
+
+Her phantom summons should feel like distorted manifestations of reality.
+
+Her most important gameplay characteristic is the ability to turn a single successful knockdown into a series of increasingly dangerous offensive decisions.
+
+Her fundamental gameplay loop is:
+
+USE EXTREME MOVEMENT SPEED
+        ↓
+ESTABLISH CLOSE-RANGE PRESSURE
+        ↓
+SUCCESSFULLY OPEN THE OPPONENT'S DEFENSE
+        ↓
+PERFORM A GROUNDED OR AERIAL COMBO
+        ↓
+CHOOSE DAMAGE OR KNOCKDOWN
+        ↓
+ESTABLISH A PHANTOM REPLICA
+        ↓
+APPROACH BEHIND THE DELAYED ATTACK
+        ↓
+THREATEN LOW, OVERHEAD, THROW OR CROSS-UP
+        ↓
+CONVERT THE PHANTOM'S SUCCESSFUL HIT
+        ↓
+CREATE ANOTHER KNOCKDOWN
+        ↓
+REPEAT WITH A DIFFERENT OFFENSIVE SETUP
+
+When full meter is available:
+
+CHOOSE BETWEEN:
+
+BLOOD HEAT
+        ↓
+ENHANCED OFFENSIVE CAPABILITIES
+        ↓
+AWAKENED VAMPIRIC COMMAND GRAB
+OR
+PERFECT SHIELD LAST ARC
+
+Alternatively:
+
+SPEND FULL METER ON A DIRECT CINEMATIC ULTIMATE
+
+An inexperienced player should immediately enjoy her speed, supernatural claw transformations, simple attack chains, and independent phantom summons.
+
+An experienced player should be capable of combining:
+
+- Rapid dash pressure.
+- Reverse Beat.
+- Charged normals.
+- Airborne trajectory manipulation.
+- Aerial counter-hit conversions.
+- OTG extensions.
+- Phantom positioning.
+- Phantom persistence.
+- Delayed phantom pressure.
+- Command Dash cross-ups.
+- Etherlite movement.
+- Vampiric command grabs.
+- Blood Heat.
+- Perfect Shield counters.
+- Roman Cancel extensions.
+- Recurring knockdown setups.
+
+An expert player should appear capable of predicting every defensive choice while maintaining seemingly endless offensive creativity.
+
+Make her extremely fast.
+
+Make her personality intelligent and unsettling.
+
+Make her supernatural transformations visually disturbing and elegant.
+
+Make her physical attacks feel responsive.
+
+Make her phantom summons strategically meaningful.
+
+Make her wake-up pressure exceptionally powerful.
+
+Make her combo routes technically expressive.
+
+Make her vampiric health recovery rewarding.
+
+Make Blood Heat feel dangerous.
+
+Make her Last Arc terrifying.
+
+Make her weaknesses meaningful.
+
+Above all, preserve her identity as a highly aggressive vampiric alchemist who combines supernatural corruption, calculated movement, independent phantom assistance, and relentless offensive pressure.
+
+Proceed with implementing this character into our existing fighting game using this specification.

@@ -1,0 +1,986 @@
+Create a fully playable American heavyweight street wrestler for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character combines professional wrestling, aggressive street fighting, explosive forward movement, charge attacks, command grabs, and high-stun physical strikes.
+
+He is the most offensively mobile of our heavyweight grapplers.
+
+He should be capable of winning through conventional strike pressure while making opponents constantly afraid of being grabbed.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create a muscular young adult male wrestler approximately 6 feet 5 inches tall and weighing around 260 pounds.
+
+His physique should resemble a powerful heavyweight athlete with surprising agility.
+
+Physical characteristics:
+
+- Broad shoulders.
+- Extremely defined upper back.
+- Thick arms and forearms.
+- Powerful legs.
+- Athletic waist.
+- Angular facial features.
+- Heavy eyebrows.
+- A confident, intimidating expression.
+- Medium-length dark auburn hair tied into a rough ponytail.
+- A small scar crossing one eyebrow.
+- Light facial stubble.
+
+Clothing:
+
+- Faded charcoal wrestling trousers.
+- Burnt-orange suspenders hanging loosely around his waist.
+- Dark industrial wrestling boots.
+- White athletic tape wrapped around both hands.
+- A sleeveless denim entrance jacket.
+- A faded orange band wrapped around one upper arm.
+- A worn metal pendant representing his old neighborhood gym.
+
+His appearance should combine professional wrestling culture with an underground urban fighting aesthetic.
+
+His animations should feel explosive, rough, and slightly impatient.
+
+Visual effects emphasize:
+
+- Dust.
+- Sharp impact flashes.
+- Orange motion trails.
+- Ground fractures.
+- Brief camera shake.
+- Heavy hitstop during successful chops and throws.
+
+==================================================
+2. PERSONALITY
+==================================================
+
+He is blunt, confident, competitive, stubborn, and fiercely protective of his friends.
+
+He grew up training in a neighborhood gym and entering underground wrestling competitions.
+
+He enjoys proving himself against physically stronger opponents.
+
+He respects determination and dislikes arrogance.
+
+Idle animations:
+
+- Rolls his shoulders.
+- Cracks his knuckles.
+- Leans forward impatiently.
+- Adjusts his hand wraps.
+- Gestures for the opponent to approach.
+
+Victory animations:
+
+- Raises one fist.
+- Throws his jacket over his shoulder.
+- Performs a brief wrestling pose.
+- Gives a respectful nod to worthy opponents.
+
+==================================================
+3. GAMEPLAY STATISTICS
+==================================================
+
+Health: 11,000
+
+Damage: 9/10
+Defense: 7/10
+Mobility: 8/10
+Attack range: 8/10
+Pressure: 9/10
+Mix-ups: 9/10
+Execution difficulty: 7/10
+Air combat: 7/10
+
+Walk speed: Medium-fast
+Forward dash: Fast
+Backdash: Medium
+Super jump: Available
+Air dash: One short forward air dash
+Double jump: Unavailable
+
+The forward air dash should have less travel distance than lighter roster characters.
+
+He should excel at explosive bursts of movement and forcing close-range decisions.
+
+==================================================
+4. CONTROL SCHEME
+==================================================
+
+Use standard numpad notation while facing right.
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+[4]6 = Hold backward, then press forward.
+[2]8 = Hold downward, then press upward.
+
+Charge requirement: 40 frames at 60 FPS.
+
+Allow charge accumulation during crouching, blocking, jumping, normal attacks, and eligible recovery states.
+
+Enhanced specials use the corresponding motion + A+C.
+
+Enhanced specials cost 25%.
+Supers cost 50%.
+Ultimate attacks cost 100%.
+
+Preserve universal Shield, Shield Counter, Reverse Beat, Faultless Defense, Burst, Roman Cancels, and wall-break mechanics.
+
+==================================================
+5. STANDING NORMALS
+==================================================
+
+5A — Quick Jab
+
+Startup: 5 frames
+Damage: 320
+
+Fast strike with good horizontal reach.
+
+Chains into itself and heavier attacks.
+
+5B — Straight Punch
+
+Startup: 8 frames
+Damage: 600
+
+Primary grounded combo starter.
+
+Excellent special-cancel properties.
+
+5C — Heavy Chop
+
+Startup: 13 frames
+Damage: 900
+
+A powerful downward diagonal chop.
+
+Properties:
+- High stun damage.
+- Excellent counter-hit reward.
+- Strong forward reach.
+- Special cancellable.
+
+5[C] — Lumberjack Chop
+
+Maximum charge: 38 frames
+Damage: 1,200
+
+Properties:
+- Increased guard damage.
+- Causes stagger on counter hit.
+- Causes wall bounce near the corner.
+- Creates a positional advantage on clean hit.
+
+5E — Double Hammer
+
+Universal overhead Dust attack.
+
+5[E] — Rising Impact
+
+Charged Dust launcher.
+
+==================================================
+6. CROUCHING NORMALS
+==================================================
+
+2A — Crouching Jab
+
+Startup: 5 frames
+Damage: 280
+
+Fast interruption and combo starter.
+
+2B — Low Roundhouse
+
+Startup: 8 frames
+Damage: 550
+
+Long-reaching low attack.
+
+Special cancellable.
+
+2C — Rising Backfist
+
+Startup: 11 frames
+Damage: 850
+
+Anti-air launcher.
+
+Jump cancellable on successful airborne hit.
+
+2E — Concrete Sweep
+
+Startup: 13 frames
+Damage: 800
+
+Low sweep causing hard knockdown.
+
+Excellent setup for charge movement.
+
+==================================================
+7. COMMAND NORMALS
+==================================================
+
+6A — Rising Elbow
+
+Universal anti-air.
+
+Startup: 7 frames
+
+Upper-body invulnerability during the active interception window.
+
+6B — Advancing Boot
+
+Startup: 12 frames
+Damage: 650
+
+A long advancing kick.
+
+Excellent for closing distance.
+
+6C — Wrecking Elbow
+
+Startup: 16 frames
+Damage: 1,000
+
+A powerful advancing elbow.
+
+Properties:
+- High stun damage.
+- Causes stagger on counter hit.
+- Excellent pressure tool when spaced correctly.
+
+4B — Short Elbow
+
+Startup: 8 frames
+Damage: 550
+
+A compact elbow strike.
+
+Excellent for close-range pressure and punishing unsafe attacks.
+
+4C — Reverse Chop
+
+Startup: 14 frames
+Damage: 900
+
+A turning chop.
+
+On counter hit, forces the opponent into the Off-Balance state.
+
+3B — Forward Knee
+
+Startup: 10 frames
+Damage: 650
+
+An advancing knee.
+
+Can pass over designated low attacks after startup.
+
+3C — Rising Shoulder
+
+Startup: 14 frames
+Damage: 900
+
+A grounded launcher with strong combo potential.
+
+6E — Diving Forearm
+
+Startup: 23 frames
+Damage: 850
+
+A forward-moving overhead.
+
+Causes ground bounce on counter hit.
+
+4E — Retreating Heel
+
+A backward-moving kick used to punish advancing opponents.
+
+==================================================
+8. TARGET COMBINATIONS
+==================================================
+
+5A > 5B
+
+Jab into straight punch.
+
+5B > 5C
+
+Straight punch into heavy chop.
+
+5B > 4C
+
+Straight punch into reverse chop.
+
+5A > 5B > 6C
+
+Jab, straight punch, advancing elbow.
+
+2A > 2B > 6B
+
+Crouching jab, low kick, advancing boot.
+
+4B > 5C
+
+Close elbow into heavy chop.
+
+6B > 5B
+
+Advancing kick into straight punch.
+
+Allow dedicated target-combination transitions to reduce startup when necessary.
+
+Keep unsafe finishers punishable.
+
+==================================================
+9. AERIAL NORMALS
+==================================================
+
+j.A — Air Jab
+
+Fast air-to-air attack.
+
+j.B — Flying Knee
+
+Reliable jump-in with cross-up capability.
+
+j.C — Diving Chop
+
+A downward heavy chop.
+
+High hitstun and excellent jump-in damage.
+
+j.E — Flying Heavy Boot
+
+A long horizontal aerial kick.
+
+Causes wall splat near the corner.
+
+j.2C — Falling Elbow
+
+A descending elbow attack that accelerates his fall.
+
+j.2B — Body Splash
+
+A broad downward attack with ambiguous cross-up potential.
+
+j.6C — Air Clothesline
+
+A forward-moving heavy aerial strike.
+
+Consumes his remaining air dash.
+
+==================================================
+10. NORMAL THROWS
+==================================================
+
+B+C — Front Slam
+
+Damage: 1,400
+
+Standard forward wrestling throw.
+
+4B+C — Back Suplex
+
+Damage: 1,450
+
+Side-switching standard throw.
+
+j.B+C — Air Backdrop
+
+Damage: 1,350
+
+Standard aerial throw.
+
+All normal throws follow universal throw-tech rules.
+
+==================================================
+11. SPECIAL MOVES
+==================================================
+
+SPECIAL 1 — RAZOR CHOP
+
+Input: 236+A/B/C
+
+A powerful horizontal open-handed chop.
+
+This is one of his most important offensive tools.
+
+A Version:
+Startup: 11 frames
+Damage: 750
+
+Fastest version.
+Reliable combo ender.
+Leaves the opponent relatively close.
+
+B Version:
+Startup: 16 frames
+Damage: 950
+
+Greater range.
+Higher stun damage.
+Forces Off-Balance on counter hit.
+
+C Version:
+Startup: 23 frames
+Damage: 1,200
+
+Slowest version.
+Forces Off-Balance on a successful grounded hit.
+Strong guard damage.
+Excellent for conditioning opponents.
+
+Enhanced Version:
+236+A+C
+
+Cost: 25%
+Startup: 13 frames
+Damage: 1,350
+
+Two consecutive chops.
+
+Causes an extended Off-Balance state and allows additional combo routes.
+
+--------------------------------------------------
+
+SPECIAL 2 — POWER PLUNGE
+
+Input: 63214+A/B/C
+
+A devastating close-range lifting command grab.
+
+A Version:
+Startup: 6 frames
+Damage: 1,800
+
+Longest capture range.
+
+B Version:
+Startup: 6 frames
+Damage: 2,100
+
+Balanced range and positioning.
+
+C Version:
+Startup: 7 frames
+Damage: 2,400
+
+Shortest range.
+Highest regular damage.
+
+Enhanced Version:
+63214+A+C
+
+Cost: 25%
+Damage: 2,700
+
+Improved range and positioning.
+
+If the opponent is Off-Balance, automatically transition into the alternate Rear Plunge animation.
+
+Rear Plunge deals an additional 15% damage before combo scaling.
+
+Ordinary versions cannot grab opponents during standard hitstun or blockstun.
+
+--------------------------------------------------
+
+SPECIAL 3 — FREIGHT ELBOW
+
+Input: [4]6+A/B/C
+
+He explosively charges forward with a heavy elbow.
+
+A Version:
+Startup: 10 frames after charge
+Damage: 750
+
+Short travel distance.
+Fast recovery.
+Reliable combo ender.
+
+B Version:
+Startup: 13 frames
+Damage: 950
+
+Medium travel distance.
+Strong neutral tool.
+
+C Version:
+Startup: 17 frames
+Damage: 1,150
+
+Long travel distance.
+Causes wall bounce on counter hit.
+
+Enhanced Version:
+[4]6+A+C
+
+Cost: 25%
+
+Fast forward movement.
+One hit of strike armor after startup.
+Causes wall bounce on successful hit.
+
+Damage: 1,300
+
+Allow charge to be stored during eligible normal attacks.
+
+--------------------------------------------------
+
+SPECIAL 4 — SKYLINE KNEE
+
+Input: 623+A/B/C
+
+A rising airborne capture designed to intercept jumping opponents.
+
+A Version:
+Fastest startup.
+Short diagonal movement.
+Damage: 1,300
+
+B Version:
+Medium diagonal movement.
+Damage: 1,600
+
+C Version:
+Highest travel distance.
+Damage: 1,900
+
+Enhanced Version:
+623+A+C
+
+Cost: 25%
+Damage: 2,200
+
+Improved anti-air invulnerability.
+
+Captures airborne opponents and designated juggle states.
+
+Cannot capture grounded opponents.
+
+Missed versions have punishable landing recovery.
+
+--------------------------------------------------
+
+SPECIAL 5 — PAVEMENT STAMPEDE
+
+Input: [2]8+A/B/C
+
+He leaps forward in an exaggerated arc before descending with a heavy stomp.
+
+A Version:
+Short arc.
+Damage: 850
+
+B Version:
+Medium arc.
+Damage: 1,000
+
+C Version:
+Long arc.
+Damage: 1,150
+
+Properties:
+
+- Overhead attack.
+- Can cross over the opponent depending on spacing.
+- Avoids grounded low attacks after takeoff.
+- Punishable if predicted and intercepted.
+- Creates pressure when the descending portion connects late.
+
+Enhanced Version:
+[2]8+A+C
+
+Cost: 25%
+Damage: 1,300
+
+Faster ascent.
+Causes ground bounce.
+Allows a follow-up on clean hit.
+
+--------------------------------------------------
+
+SPECIAL 6 — FLYING CAPTURE
+
+Input: [2]8+E
+
+He leaps along a fixed arc and attempts to capture a grounded opponent.
+
+Hold direction during takeoff to select distance.
+
+4 = Short distance
+5 = Medium distance
+6 = Long distance
+
+Damage: 1,900
+
+Properties:
+
+- Airborne command-grab approach.
+- Cannot capture airborne opponents.
+- Cannot capture opponents in blockstun.
+- Vulnerable to anti-air attacks.
+- Punishable landing recovery on miss.
+
+Enhanced Version:
+[2]8+A+E
+
+Cost: 25%
+Damage: 2,200
+
+Improved travel speed and reduced landing recovery.
+
+This is a deliberate exception to the normal enhanced-special input because [2]8+A+C is already assigned to the enhanced stomp.
+
+The two leap options should share similar early movement before visibly diverging.
+
+--------------------------------------------------
+
+SPECIAL 7 — BREAKTHROUGH
+
+Input: 214+A/B/C
+
+A new offensive movement special designed for the hybrid combat system.
+
+A Version:
+Short forward feint.
+
+B Version:
+Forward shoulder strike.
+Damage: 800
+
+C Version:
+Heavy advancing shoulder.
+Damage: 1,100
+
+The heavy version gains one hit of late armor.
+
+Enhanced Version:
+214+A+C
+
+Cost: 25%
+
+Performs a shoulder strike followed by an advancing elbow.
+
+Damage: 1,350
+
+Can be Roman Cancelled on contact.
+
+==================================================
+12. CHARACTER-SPECIFIC MECHANIC
+==================================================
+
+OFF-BALANCE
+
+Certain powerful attacks temporarily force the opponent into an unstable standing animation.
+
+The opponent visually turns away or stumbles sideways.
+
+Moves that can cause Off-Balance:
+
+- Heavy Razor Chop.
+- Enhanced Razor Chop.
+- Counter-hit Reverse Chop.
+- Fully charged Lumberjack Chop on clean grounded hit.
+- Specific super-attack finishers.
+
+Off-Balance creates additional offensive possibilities.
+
+Options against an Off-Balance opponent:
+
+1. Rear Plunge
+
+Input: 63214+A/B/C
+
+Performs an alternate command-grab animation.
+
+Deals 15% increased base damage.
+
+2. Reverse Elbow
+
+Input: 6C
+
+Causes an extended launch.
+
+3. Turning Strike
+
+Input: 5C
+
+Returns the opponent to ordinary hitstun with enhanced stun damage.
+
+4. Corner Redirect
+
+Input: 4B+C
+
+Throws the opponent toward the opposite side.
+
+Rules:
+
+- Off-Balance is a special designated capture state.
+- Only specifically authorized throws may connect during this state.
+- Apply normal combo scaling when a throw is used as a combo extension.
+- Allow only one Off-Balance application per combo.
+- Prevent repeated rear-grab loops.
+- Display a visible impact effect when the state begins.
+- Provide extra training-mode information explaining capture eligibility.
+
+The mechanic should reward landing slower, committed attacks.
+
+==================================================
+13. CHARACTER-SPECIFIC STUN SYSTEM
+==================================================
+
+Introduce a visible Pressure gauge for this character's opponent.
+
+Maximum: 100 points.
+
+Generate Pressure through:
+
+Light attacks: 2 points
+Medium attacks: 5 points
+Heavy attacks: 9 points
+Heavy chops: 15 points
+Command grabs: 18 points
+Counter-hit heavy attacks: 20 points
+
+Apply appropriate scaling during extended combos.
+
+Pressure begins decaying after three seconds without receiving an eligible hit.
+
+At maximum Pressure, the next designated heavy counter hit inflicts Crumple.
+
+Crumple duration: 45 frames.
+
+Rules:
+
+- Maximum one Pressure-based Crumple per round.
+- Reset Pressure after triggering.
+- Cannot trigger through blocked attacks.
+- Cannot trigger during a cinematic super.
+- Does not automatically reset combo scaling.
+- Cannot trigger during an existing Off-Balance sequence.
+
+This recreates the threat of a stun-oriented heavyweight while remaining compatible with the existing game.
+
+==================================================
+14. SUPER ATTACKS
+==================================================
+
+SUPER 1 — METEOR PLUNGE
+
+Input: 6321463214+A
+Cost: 50%
+Damage: 3,500
+
+A close-range cinematic command grab.
+
+He captures the opponent and performs a powerful sequence of exaggerated lifting wrestling throws, concluding with a high-impact slam.
+
+Properties:
+
+- Very short capture range.
+- High damage.
+- Untechable.
+- Vulnerable to preemptive jumps and invulnerable movement.
+- Substantial recovery on miss.
+
+If performed against an eligible Off-Balance opponent, use an alternate animation.
+
+Apply combo scaling where appropriate.
+
+--------------------------------------------------
+
+SUPER 2 — DEMOLITION RUSH
+
+Input: 236236+B
+Cost: 50%
+Damage: 3,100
+
+A rapid sequence of advancing chops, shoulder strikes, and elbows.
+
+The final hit launches the opponent before a dramatic wrestling finish.
+
+Properties:
+
+- Strike-based opening.
+- Reliable combo super.
+- Excellent corner carry.
+- Can be blocked.
+- Punishable if the opening attack misses.
+
+Hold B during activation to end the sequence early with an Off-Balance setup.
+
+Early-ending damage: 2,000
+
+--------------------------------------------------
+
+SUPER 3 — STREETLIGHT DIVE
+
+Input: 214214+C
+Cost: 50%
+Damage: 2,400
+
+A high leaping command grab.
+
+He jumps forward and captures a grounded opponent during descent.
+
+On success, the opponent receives a large amount of Pressure.
+
+Properties:
+
+- Can travel over ordinary ground-level projectiles.
+- Requires a grounded target.
+- Vulnerable to anti-air attacks.
+- Cannot create a guaranteed stun from a full-health neutral opening.
+
+--------------------------------------------------
+
+ULTIMATE — LAST TRAIN HOME
+
+Input: 236236+C
+Cost: 100%
+Damage: 4,500
+
+A cinematic strike-to-grab ultimate.
+
+He begins with a heavy advancing elbow.
+
+If the elbow connects, he unleashes a sequence of powerful chops, explosive wrestling throws, and a final airborne slam.
+
+The camera briefly follows both fighters upward before cutting to the arena floor at impact.
+
+The shockwave creates a large orange fracture pattern.
+
+If the opponent is Off-Balance when the opening strike connects, unlock an alternate ending that deals an additional 300 damage before scaling.
+
+The opening strike must remain blockable.
+
+==================================================
+15. COMBO ROUTES
+==================================================
+
+Basic confirm:
+5A > 5B > 236A
+
+Low confirm:
+2A > 2B > 236A
+
+Charge combo:
+[1]2A > 2B > [4]6A
+
+Maintain backward charge during the opening attacks.
+
+Medium punish:
+5B > 5C > 236B
+
+Heavy punish:
+5C > 236C > 63214B
+
+The final grab requires a successful Off-Balance state.
+
+Anti-air:
+6A > 623A
+
+Launcher combo:
+3C > jump cancel > j.B > j.C > j.E
+
+Aerial capture combo:
+2C > jump cancel > j.B > j.C > landing > 623B
+
+Enhanced combo:
+5B > 5C > 236A+C > 6C > 623C
+
+Wall-bounce combo:
+[4]6A+C > dash > 5B > 3C > j.B > j.C > j.E
+
+Stomp combo:
+[2]8A+C > 5B > 5C > 236A
+
+Super combo:
+5B > 5C > 236B > 236236B
+
+Advanced positioning combo:
+4C counter hit > 6C > 3C > j.B > j.C > 623B
+
+Roman Cancel combo:
+5B > 5C > 236B > Roman Cancel > dash > 5B > 236A+C > 63214C
+
+Strike-or-throw pressure:
+5A > 5B > delayed dash > 63214A
+
+Charge mix-up:
+2A > 2B > [2]8B
+
+Alternative charge mix-up:
+2A > 2B > delayed [2]8E
+
+The last three examples must contain legitimate defensive escape opportunities.
+
+==================================================
+16. CANCEL RULES
+==================================================
+
+Allow light and medium attacks to cancel into most standard specials.
+
+Allow eligible heavy attacks to cancel into:
+
+- Razor Chop.
+- Freight Elbow.
+- Skyline Knee.
+- Breakthrough.
+- Supers.
+
+Allow Reverse Beat into unused weaker normals.
+
+Apply additional damage scaling and reduced frame advantage when using Reverse Beat.
+
+Charge attacks must require genuine stored charge.
+
+Do not permit command grabs during standard hitstun unless the opponent is explicitly in Off-Balance or an eligible aerial capture state.
+
+Do not allow repeated Off-Balance loops.
+
+==================================================
+17. BALANCING REQUIREMENTS
+==================================================
+
+Strengths:
+
+- Explosive forward movement.
+- Powerful strike-based combos.
+- Strong command grabs.
+- Excellent stun generation.
+- Dangerous corner pressure.
+- Strong anti-air captures.
+- Exceptional positional manipulation.
+- Effective overhead and throw mix-ups.
+
+Weaknesses:
+
+- Charge management requirements.
+- Large hurtbox.
+- Committed special attacks.
+- Predictable leaps can be intercepted.
+- Lower raw grab damage than the pure grappler.
+- Fewer throwing branches than the technical grappler.
+- Limited defensive reversals without meter.
+
+Implement every command, animation state, hitbox, hurtbox, cancel window, resource interaction, and training-mode description.
+
+The character should feel like an explosive heavyweight athlete capable of transitioning between conventional fighting-game pressure and dangerous wrestling offense at any moment.

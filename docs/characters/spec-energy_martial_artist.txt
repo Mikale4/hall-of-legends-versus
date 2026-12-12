@@ -1,0 +1,2329 @@
+Create a fully playable energy-based martial artist for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character should represent the fundamental all-rounder of the roster.
+
+He possesses excellent martial arts fundamentals, balanced movement, energy projectiles, powerful beam attacks, teleportation techniques, aerial mobility, explosive combos, and straightforward offensive pressure.
+
+He should be extremely easy to understand while offering substantial room for advanced optimization.
+
+His combat identity revolves around combining traditional martial arts with supernatural energy manipulation.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create an adult male martial artist approximately 6 feet tall, with an extremely athletic and muscular physique.
+
+His body should communicate speed, power, endurance, and exceptional physical conditioning.
+
+He should possess a heroic silhouette that remains immediately readable during fast-paced combat.
+
+Physical characteristics:
+
+- Broad shoulders.
+- Highly developed chest.
+- Defined abdominal muscles.
+- Powerful forearms.
+- Athletic legs.
+- Lean muscular proportions.
+- Warm, lightly tanned skin.
+- Angular facial features.
+- Expressive eyebrows.
+- Bright amber eyes.
+- A confident and approachable expression.
+
+HAIR
+
+His hair should be medium-length, layered, and swept backward in several flowing sections.
+
+The color transitions from dark copper at the roots to brilliant white-gold at the tips.
+
+Individual sections of his hair should float slightly when his energy increases.
+
+During powerful attacks, his hair becomes brighter and more luminous.
+
+CLOTHING
+
+Give him an original martial arts uniform consisting of:
+
+- A sleeveless white and crimson martial arts jacket.
+- A fitted charcoal compression shirt underneath.
+- Loose dark-red martial arts trousers.
+- A wide black sash with gold embroidery.
+- Reinforced black martial arts boots.
+- Gold-trimmed forearm guards.
+- A circular solar emblem across his upper back.
+
+His uniform should allow exaggerated movement during punches, kicks, rotations, and aerial combat.
+
+During battle, the fabric reacts dynamically to acceleration, energy discharge, and impact.
+
+ENERGY EFFECTS
+
+His supernatural energy resembles concentrated sunlight.
+
+Primary colors:
+
+- Brilliant gold.
+- Warm white.
+- Amber.
+- Orange.
+- Occasional cyan highlights during concentrated beams.
+
+His aura should feature:
+
+- Rising energy particles.
+- Distorted air.
+- Floating debris.
+- Flowing flame-like energy.
+- Brief electrical discharges.
+- Circular shockwaves.
+- Luminous motion trails.
+
+His aura should intensify during:
+
+- Energy charging.
+- Enhanced specials.
+- Super attacks.
+- Successful heavy counter hits.
+- Low-health situations.
+- Character-specific power activation.
+
+Avoid excessive effects during ordinary movement so both fighters remain readable.
+
+==================================================
+2. PERSONALITY
+==================================================
+
+He is cheerful, optimistic, competitive, compassionate, and deeply passionate about martial arts.
+
+He genuinely loves fighting powerful opponents.
+
+He views combat as an opportunity to learn, improve, and understand others.
+
+Personality traits:
+
+- Friendly.
+- Humble.
+- Fearless.
+- Competitive.
+- Occasionally absent-minded.
+- Extremely determined.
+- Respectful toward skilled opponents.
+- Protective of innocent people.
+- Surprisingly serious when the situation demands it.
+
+He rarely displays genuine anger.
+
+Instead, his expression becomes increasingly focused as the battle intensifies.
+
+IDLE ANIMATIONS
+
+- Lightly bouncing on his feet.
+- Adjusting his fighting stance.
+- Relaxing his shoulders.
+- Opening and closing his hands.
+- Briefly hovering above the ground.
+- Smiling at the opponent.
+- Gathering a small amount of energy before dispersing it.
+
+INTRO ANIMATION
+
+He descends from above and lands gently.
+
+He stretches his arms, looks toward the opponent, smiles, and assumes his fighting stance.
+
+VICTORY ANIMATIONS
+
+- Raises two fingers in a casual salute.
+- Laughs and offers the opponent a hand.
+- Floats backward before landing.
+- Releases his accumulated energy in a harmless upward burst.
+- Celebrates a close match with visible excitement.
+
+==================================================
+3. GAMEPLAY STATISTICS
+==================================================
+
+Health: 10,000
+
+Damage: 8/10
+Defense: 7/10
+Mobility: 9/10
+Attack range: 8/10
+Pressure: 8/10
+Mix-ups: 7/10
+Projectile control: 9/10
+Air combat: 10/10
+Execution difficulty: 4/10
+Advanced optimization difficulty: 8/10
+
+Walk speed: Medium-fast
+Forward dash: Fast
+Backdash: Fast
+Jump height: Medium-high
+Jump speed: Fast
+Super jump: Available
+Double jump: Available
+Forward air dash: Available
+Backward air dash: Available
+
+Maximum additional aerial movement actions: Two per airborne state.
+
+Examples:
+
+- Double jump followed by air dash.
+- Air dash followed by double jump.
+
+Do not allow two consecutive ordinary air dashes unless Solar Ascension is active.
+
+He should have exceptional aerial freedom without completely invalidating dedicated aerial specialists.
+
+==================================================
+4. UNIVERSAL CONTROL SCHEME
+==================================================
+
+Use standard numpad notation while facing right.
+
+7 8 9
+4 5 6
+1 2 3
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+66 = Forward Dash
+44 = Backdash
+7/8/9 = Jump
+27/28/29 = Super Jump
+
+236 = Quarter-circle forward
+214 = Quarter-circle backward
+623 = Dragon-punch motion
+22 = Down, down
+
+j. = Airborne
+[Button] = Hold button
+]Button[ = Release button
+jc = Jump cancel
+djc = Double-jump cancel
+
+Enhanced specials use their corresponding motion + A+C unless otherwise specified.
+
+Enhanced specials cost 25% meter.
+
+Supers cost 50%.
+Ultimate attacks cost 100%.
+Roman Cancel costs 50%.
+
+Preserve the existing universal mechanics:
+
+- Shield.
+- Shield Counter.
+- Faultless Defense.
+- Burst.
+- Reverse Beat.
+- Jump Cancels.
+- Super Jumps.
+- Air Dashes.
+- Roman Cancels.
+- Wall Splat.
+- Wall Break.
+- Counter Hits.
+- Guard damage.
+- Damage scaling.
+- Air recovery.
+- Ground recovery.
+
+All proposed frame values assume 60 FPS.
+
+==================================================
+5. CORE COMBAT IDENTITY
+==================================================
+
+This character should be capable of fighting effectively at almost every distance.
+
+CLOSE RANGE
+
+- Fast punches.
+- Reliable light attacks.
+- Advancing martial arts combinations.
+- Overhead attacks.
+- Throw pressure.
+- Strong stagger pressure.
+- Teleport-based positioning.
+
+MEDIUM RANGE
+
+- Long-reaching kicks.
+- Advancing punches.
+- Energy blasts.
+- Rotating martial arts attacks.
+- Forward-moving special attacks.
+
+LONG RANGE
+
+- Individual energy projectiles.
+- Rapid energy volleys.
+- Horizontal energy beams.
+- Diagonal energy beams.
+- Teleportation.
+- Energy pursuit attacks.
+
+AIR COMBAT
+
+- Highly flexible aerial chains.
+- Double-jump extensions.
+- Downward energy blasts.
+- Diagonal aerial beams.
+- Aerial launches.
+- Aerial pursuit attacks.
+- Downward combo finishers.
+
+He should always possess a practical option, although specialized characters should outperform him within their respective areas of expertise.
+
+==================================================
+6. STANDING NORMAL ATTACKS
+==================================================
+
+5A — Lightning Jab
+
+Startup: 5 frames
+Damage: 300
+
+A quick straight punch.
+
+Properties:
+- Fastest standing normal.
+- Chains into itself.
+- Special cancellable.
+- Jump cancellable on hit.
+- Excellent pressure starter.
+
+--------------------------------------------------
+
+5A > 5A — Rising Straight
+
+Startup: 6 frames
+Damage: 350
+
+A second straight punch that moves him forward slightly.
+
+Properties:
+- Greater reach than the initial jab.
+- Can chain into medium and heavy attacks.
+- Special cancellable.
+
+--------------------------------------------------
+
+5A > 5A > 5A — Ascending Impact
+
+Startup: 10 frames
+Damage: 600
+
+An upward martial arts strike that lifts the opponent.
+
+Properties:
+- Beginner-friendly launcher.
+- Automatically faces the opponent during eligible close-range situations.
+- Jump cancellable on hit.
+- Allows aerial pursuit.
+- Punishable if the entire sequence is blocked.
+
+This is a dedicated target combination.
+
+--------------------------------------------------
+
+5B — Solar Roundhouse
+
+Startup: 8 frames
+Damage: 650
+
+A long-reaching horizontal roundhouse kick.
+
+Properties:
+- Excellent mid-range poke.
+- Moves forward slightly.
+- Special cancellable.
+- Jump cancellable on hit.
+- Reliable combo starter.
+- Strong horizontal hitbox.
+
+This should be one of his most important neutral attacks.
+
+--------------------------------------------------
+
+5B > 5B — Turning Backfist
+
+Startup: 9 frames
+Damage: 600
+
+A rotating backfist performed after the standing medium kick.
+
+Properties:
+- Advances toward the opponent.
+- Special cancellable.
+- Useful for hit-confirming.
+- Can transition into heavy attacks.
+
+--------------------------------------------------
+
+5C — Meteor Straight
+
+Startup: 14 frames
+Damage: 950
+
+A powerful straight punch with a brief burst of concentrated energy.
+
+Properties:
+- Excellent horizontal reach.
+- Causes strong horizontal knockback.
+- Causes wall bounce on counter hit.
+- Can transition directly into Energy Pursuit on hit.
+- Special cancellable.
+- Punishable when used carelessly.
+
+--------------------------------------------------
+
+5[C] — Solar Breaker
+
+Maximum charge: 40 frames
+Damage: 1,300
+
+He gathers energy around his fist before releasing a devastating punch.
+
+Properties:
+- Increased guard damage.
+- Increased horizontal travel.
+- Causes wall bounce on normal hit.
+- Causes extended wall splat on counter hit.
+- Can destroy ordinary single-hit projectiles during its active frames.
+- Vulnerable throughout most of its charge.
+
+--------------------------------------------------
+
+5E — Rising Crescent
+
+Startup: 22 frames
+Damage: 750
+
+A universal overhead Dust attack.
+
+He lifts one leg into a rising crescent kick.
+
+Must be blocked standing.
+
+--------------------------------------------------
+
+5[E] — Celestial Launch
+
+Charged Dust launcher.
+
+Initiates the universal aerial Dust sequence.
+
+The animation should feature a brief golden energy eruption beneath the opponent.
+
+==================================================
+7. CROUCHING NORMAL ATTACKS
+==================================================
+
+2A — Low Straight
+
+Startup: 5 frames
+Damage: 280
+
+A quick crouching punch.
+
+Properties:
+- Hits mid.
+- Chains into itself.
+- Excellent defensive interruption.
+- Special cancellable.
+
+--------------------------------------------------
+
+2B — Sliding Low Kick
+
+Startup: 9 frames
+Damage: 600
+
+A low-reaching kick that moves him forward.
+
+Properties:
+- Hits low.
+- Excellent range.
+- Special cancellable.
+- Chains into standing medium and heavy attacks.
+- Primary grounded low combo starter.
+
+--------------------------------------------------
+
+2C — Rising Meteor
+
+Startup: 12 frames
+Damage: 850
+
+A powerful upward kick.
+
+Properties:
+- Dedicated anti-air.
+- Launches grounded opponents.
+- Strong vertical hitbox.
+- Jump cancellable on hit.
+- Can transition into Energy Pursuit.
+- Causes extended launch on counter hit.
+
+This should be a central component of his aerial combo routes.
+
+--------------------------------------------------
+
+2E — Solar Sweep
+
+Startup: 13 frames
+Damage: 800
+
+A spinning low sweep.
+
+Properties:
+- Hits low.
+- Hard knockdown.
+- Special cancellable on hit into designated energy attacks.
+- Useful for establishing projectile pressure.
+- Punishable when blocked at close range.
+
+==================================================
+8. COMMAND NORMALS
+==================================================
+
+6A — Rising Guard
+
+Startup: 7 frames
+Damage: 500
+
+An upward forearm strike.
+
+Properties:
+- Universal anti-air.
+- Upper-body invulnerability.
+- Special cancellable.
+- Can combo into rising martial arts specials.
+
+--------------------------------------------------
+
+6B — Advancing Knee
+
+Startup: 12 frames
+Damage: 650
+
+A forward-moving knee strike.
+
+Properties:
+- Closes distance.
+- Avoids certain low attacks after takeoff.
+- Special cancellable on hit.
+- Useful for pressure resets.
+
+--------------------------------------------------
+
+6C — Hammer of Dawn
+
+Startup: 22 frames
+Damage: 900
+
+He raises both hands before delivering a downward martial arts strike.
+
+Properties:
+- Overhead.
+- Causes ground bounce on counter hit.
+- Moves forward during startup.
+- Cannot normally combo from light attacks.
+- Creates a visible high-low mix-up.
+
+--------------------------------------------------
+
+4B — Retreating Kick
+
+Startup: 10 frames
+Damage: 550
+
+A quick side kick performed while withdrawing.
+
+Properties:
+- Creates separation.
+- Excellent against advancing opponents.
+- Can cancel into energy projectiles.
+- Useful for whiff punishment.
+
+--------------------------------------------------
+
+4C — Turning Heel
+
+Startup: 16 frames
+Damage: 950
+
+A powerful spinning heel kick.
+
+Properties:
+- Hits slightly behind his body.
+- Useful against cross-ups.
+- Causes stagger on counter hit.
+- Special cancellable.
+
+--------------------------------------------------
+
+3B — Low Advancing Strike
+
+Startup: 11 frames
+Damage: 550
+
+An advancing low kick.
+
+Properties:
+- Hits low.
+- Greater forward travel than 2B.
+- Less combo advantage than 2B.
+- Excellent for catching backward movement.
+
+--------------------------------------------------
+
+3C — Ascending Dragon
+
+Startup: 15 frames
+Damage: 850
+
+A twisting upward martial arts strike.
+
+Properties:
+- Launches the opponent at a diagonal angle.
+- Can be jump cancelled.
+- Excellent corner combo tool.
+- Limited horizontal range.
+
+--------------------------------------------------
+
+6E — Energy Palm
+
+Startup: 16 frames
+Damage: 750
+
+An open-handed energy discharge at close range.
+
+Properties:
+- Creates substantial pushback.
+- Deals increased guard damage.
+- Destroys ordinary energy projectiles on contact.
+- Special cancellable on hit.
+- Does not travel independently across the screen.
+
+--------------------------------------------------
+
+4E — Solar Reflection
+
+Startup: 12 frames
+
+A brief defensive energy wave.
+
+Properties:
+- Reflects eligible ordinary projectiles.
+- Does not reflect supers or persistent beam attacks.
+- Cannot counter physical attacks.
+- Has punishable recovery on miss.
+
+This should remain separate from the universal Shield mechanic.
+
+==================================================
+9. AERIAL NORMAL ATTACKS
+==================================================
+
+j.A — Aerial Jab
+
+Startup: 5 frames
+Damage: 280
+
+A quick airborne punch.
+
+Properties:
+- Excellent air-to-air.
+- Chains into itself.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.B — Flying Crescent
+
+Startup: 7 frames
+Damage: 550
+
+A rotating airborne kick.
+
+Properties:
+- Wide horizontal hitbox.
+- Cross-up potential.
+- Excellent aerial combo tool.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.C — Falling Meteor
+
+Startup: 11 frames
+Damage: 850
+
+A powerful airborne double-handed strike.
+
+Properties:
+- Sends opponents downward.
+- Causes sliding knockdown when used as an aerial finisher.
+- Can cause ground bounce on counter hit.
+- Special cancellable on contact.
+
+--------------------------------------------------
+
+j.E — Sky Cannon
+
+Startup: 12 frames
+Damage: 800
+
+A powerful horizontal aerial kick.
+
+Properties:
+- Sends the opponent toward the wall.
+- Causes wall splat near the corner.
+- Can transition directly into Energy Pursuit.
+- Useful for aerial positioning.
+
+--------------------------------------------------
+
+j.2A — Descending Palm
+
+Startup: 6 frames
+Damage: 300
+
+A fast downward punch.
+
+Useful for interrupting opponents beneath him.
+
+--------------------------------------------------
+
+j.2B — Diving Knee
+
+Startup: 10 frames
+Damage: 600
+
+A downward diagonal knee attack.
+
+Properties:
+- Changes jump trajectory.
+- Accelerates descent.
+- Excellent for approaching grounded opponents.
+- Limited to once per jump.
+
+--------------------------------------------------
+
+j.2C — Rising Comet
+
+Startup: 11 frames
+Damage: 750
+
+A rising airborne kick.
+
+Properties:
+- Launches the opponent upward.
+- Can be double-jump cancelled.
+- Can transition into Energy Pursuit.
+- Primary aerial combo extension tool.
+- Limited to one full-strength launch per combo.
+
+--------------------------------------------------
+
+j.6C — Meteor Fist
+
+Startup: 12 frames
+Damage: 800
+
+An advancing aerial punch.
+
+Properties:
+- Carries both fighters horizontally.
+- Excellent wall carry.
+- Consumes remaining air-dash availability.
+- Special cancellable.
+
+==================================================
+10. TARGET COMBINATIONS
+==================================================
+
+Implement dedicated beginner-friendly attack strings.
+
+A LIGHT COMBINATION
+
+5A > 5A > 5A
+
+Jab > Straight > Rising Strike
+
+Launches the opponent.
+
+Can transition into a manually entered Energy Pursuit.
+
+--------------------------------------------------
+
+MEDIUM COMBINATION
+
+5B > 5B > 5C
+
+Roundhouse > Backfist > Heavy Straight
+
+Creates horizontal knockback and wall-carry opportunities.
+
+--------------------------------------------------
+
+HEAVY COMBINATION
+
+5C > 6C
+
+Heavy Straight > Overhead Hammer
+
+Available as a dedicated follow-up only when the initial heavy attack connects at close range.
+
+--------------------------------------------------
+
+AERIAL LIGHT COMBINATION
+
+j.A > j.A > j.B > j.C
+
+A straightforward airborne sequence ending in downward knockback.
+
+--------------------------------------------------
+
+AERIAL MEDIUM COMBINATION
+
+j.B > j.2C > double jump > j.B > j.C
+
+A beginner-friendly aerial extension.
+
+--------------------------------------------------
+
+These combinations should coexist with freeform Reverse Beat routes.
+
+Manual routes should generally provide better damage, positioning, and meter efficiency.
+
+Do not automatically spend meter during beginner combinations.
+
+==================================================
+11. NORMAL THROWS
+==================================================
+
+B+C — Spiraling Toss
+
+Damage: 1,300
+
+He captures the opponent and rotates before throwing them forward.
+
+Properties:
+- Creates medium-distance separation.
+- Allows projectile setup.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+4B+C — Reverse Launch
+
+Damage: 1,350
+
+A side-switching martial arts throw.
+
+Properties:
+- Throws the opponent behind him.
+- Useful for escaping the corner.
+- Can be throw-teched.
+
+--------------------------------------------------
+
+j.B+C — Falling Spiral
+
+Damage: 1,300
+
+An airborne capture followed by a rapid descent.
+
+Properties:
+- Ends in grounded knockdown.
+- Maintains close-range pressure.
+- Follows universal air-throw rules.
+
+==================================================
+12. SPECIAL MOVE — SOLAR BOLT
+==================================================
+
+Input: 236+A
+Airborne input: j.236+A
+
+A small, fast-moving energy projectile released from one hand.
+
+GROUND VERSION
+
+Startup: 13 frames
+Damage: 450
+
+Properties:
+- Travels horizontally.
+- Moderate projectile speed.
+- Limited recovery.
+- Can be cancelled into additional energy blasts.
+- Useful for controlling neutral space.
+
+Press A repeatedly during the move to fire up to five total bolts.
+
+Additional bolts deal progressively reduced damage.
+
+First bolt: 450
+Second bolt: 300
+Third bolt: 250
+Fourth bolt: 200
+Fifth bolt: 150
+
+Later bolts have increasing gaps.
+
+Opponents should be able to use universal defensive mechanics to escape predictable projectile sequences.
+
+AIR VERSION
+
+j.236+A
+
+Fires a diagonal downward projectile.
+
+Properties:
+- Briefly slows airborne descent.
+- Can fire up to three shots.
+- Can be cancelled into an aerial beam.
+- Can be used to alter landing timing.
+
+Allow only one aerial rapid-fire sequence per jump.
+
+==================================================
+13. SPECIAL MOVE — HELIOS CANNON
+==================================================
+
+Input: 236+B
+Airborne input: j.236+B
+
+A concentrated energy beam.
+
+He brings his hands together near his torso, compresses a sphere of energy, and releases a brilliant beam of solar energy.
+
+GROUND VERSION
+
+Startup: 18 frames
+Damage: 1,100
+Hits: 5
+
+Properties:
+- Full-screen horizontal reach.
+- Destroys ordinary energy projectiles.
+- Causes substantial pushback.
+- Strong combo ender.
+- Can cancel into designated supers.
+- Punishable if predicted at close range.
+
+--------------------------------------------------
+
+CHARGED VERSION
+
+Input: 236+[B]
+
+Maximum charge: 45 frames
+Damage: 1,500
+
+Properties:
+- Increased beam width.
+- Additional hits.
+- Increased guard damage.
+- Longer active duration.
+- Greater horizontal knockback.
+
+The charging animation should remain vulnerable.
+
+--------------------------------------------------
+
+UPWARD VERSION
+
+Input: 236+B, then hold 8 during startup.
+
+The beam travels diagonally upward.
+
+Properties:
+- Anti-air coverage.
+- Excellent against high aerial approaches.
+- Launches airborne opponents farther upward.
+- Can miss grounded opponents entirely.
+
+--------------------------------------------------
+
+AIR VERSION
+
+Input: j.236+B
+
+Fires diagonally downward by default.
+
+Hold 6 during startup to fire horizontally.
+
+Properties:
+- Temporarily suspends his movement.
+- Excellent air-to-ground projectile.
+- Causes ground knockdown.
+- Can extend aerial combos.
+- Has noticeable landing recovery.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 236+A+C
+Airborne input: j.236+A+C
+
+Cost: 25%
+Startup: 12 frames
+Damage: 1,650
+Hits: 8
+
+Properties:
+- Faster startup.
+- Wider beam.
+- Increased projectile priority.
+- Causes wall bounce on a clean grounded hit.
+- Longer hitstun.
+- Allows advanced combo extensions.
+
+The enhanced beam shares the same directional options as the ordinary beam.
+
+==================================================
+14. SPECIAL MOVE — DRAGON RUSH FIST
+==================================================
+
+Input: 236+C
+Airborne input: j.236+C
+
+An explosive forward-moving martial arts attack.
+
+He propels himself forward using concentrated energy and delivers a rising punch.
+
+Startup: 16 frames
+Damage: 1,000
+
+Properties:
+- Travels approximately one-third of the screen.
+- Useful for closing distance.
+- Carries the opponent forward.
+- Launches slightly on hit.
+- Can pass through ordinary energy projectiles during a limited portion of forward movement.
+- Punishable when poorly spaced.
+
+AIR VERSION
+
+Travels diagonally forward and slightly downward.
+
+Useful for:
+
+- Air-to-ground approaches.
+- Aerial combos.
+- Punishing projectile recovery.
+- Changing aerial momentum.
+
+--------------------------------------------------
+
+CHARGED VERSION
+
+Input: 236+[C]
+
+Hold for at least 25 frames.
+
+Damage: 1,300
+
+Properties:
+- Greater forward travel.
+- Increased knockback.
+- One hit of late strike armor.
+- Causes wall bounce on counter hit.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 236+B+E
+
+Cost: 25%
+
+Use this alternate enhanced command because 236+A+C is already assigned to the enhanced beam.
+
+Properties:
+- Faster forward movement.
+- Increased projectile invulnerability.
+- Two-hit punch sequence.
+- Causes a launcher on hit.
+- Allows jump-cancel follow-ups.
+
+Damage: 1,400
+
+==================================================
+15. SPECIAL MOVE — CYCLONE KICK
+==================================================
+
+Input: 214+A/B/C
+Airborne input: j.214+A/B/C
+
+A rotating sequence of martial arts kicks.
+
+The character rises slightly from the ground while delivering powerful spinning attacks.
+
+--------------------------------------------------
+
+A VERSION — SHORT CYCLONE
+
+Startup: 9 frames
+Damage: 750
+
+Properties:
+- Two quick kicks.
+- Short travel distance.
+- Reliable light-attack combo ender.
+- Limited recovery.
+
+--------------------------------------------------
+
+B VERSION — ADVANCING CYCLONE
+
+Startup: 14 frames
+Damage: 1,000
+
+Properties:
+- Three rotating kicks.
+- Medium forward travel.
+- Moves over certain low attacks.
+- Strong corner carry.
+- Useful for extending medium-attack combos.
+
+--------------------------------------------------
+
+C VERSION — DESCENDING CYCLONE
+
+Startup: 23 frames
+Damage: 1,200
+
+Properties:
+- Begins with a short airborne rotation.
+- Ends in a downward overhead kick.
+- Can cross over opponents at close range.
+- Causes ground bounce on counter hit.
+- Punishable if blocked early.
+
+--------------------------------------------------
+
+AIR VERSION
+
+The aerial versions maintain the same general strength variations.
+
+A Version:
+Fast horizontal aerial kicks.
+
+B Version:
+Travels farther forward.
+
+C Version:
+Ends with a downward overhead kick and causes sliding knockdown.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 214+A+C
+
+Cost: 25%
+Damage: 1,550
+
+Properties:
+- Five-hit spinning kick combination.
+- Faster startup.
+- Greater forward movement.
+- Allows a jump cancel after the final launching hit.
+- Causes wall bounce near the corner.
+
+Airborne input: j.214+A+C
+
+The aerial enhanced version causes ground bounce.
+
+==================================================
+16. SPECIAL MOVE — ASCENDING NOVA
+==================================================
+
+Input: 623+A/B/C
+
+A rising martial arts attack surrounded by concentrated golden energy.
+
+This is his dedicated anti-air special.
+
+--------------------------------------------------
+
+A VERSION
+
+Startup: 7 frames
+Damage: 850
+
+Properties:
+- Fast anti-air.
+- Upper-body invulnerability.
+- Short vertical travel.
+- Reliable combo ender.
+
+--------------------------------------------------
+
+B VERSION
+
+Startup: 10 frames
+Damage: 1,100
+
+Properties:
+- Greater vertical movement.
+- Two-hit rising attack.
+- Improved anti-air coverage.
+- Good aerial interception.
+
+--------------------------------------------------
+
+C VERSION
+
+Startup: 13 frames
+Damage: 1,300
+
+Properties:
+- Highest vertical travel.
+- Three-hit attack.
+- Launches opponents high into the air.
+- Can transition into Energy Pursuit on a successful hit.
+- Highly punishable on block.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 623+A+C
+
+Cost: 25%
+Startup: 7 frames
+Damage: 1,450
+
+Properties:
+- Full strike invulnerability during initial startup.
+- Dedicated reversal.
+- Four-hit rising attack.
+- Causes hard knockdown.
+- Substantial recovery on block or whiff.
+
+The enhanced version should be his primary meter-based defensive reversal.
+
+==================================================
+17. SPECIAL MOVE — FLASH TRANSIT
+==================================================
+
+Input: 22+A/B/C
+Airborne input: j.22+A/B/C
+
+A short-range teleportation technique.
+
+The character briefly disappears into a flash of golden energy and reappears at a selected position.
+
+Teleportation must remain readable and punishable.
+
+--------------------------------------------------
+
+A VERSION — RETREAT
+
+22+A
+
+Teleports backward a short distance.
+
+Properties:
+- Useful for escaping pressure gaps.
+- Maintains facing direction.
+- Can create space for energy attacks.
+- Cannot activate during hitstun or blockstun.
+
+--------------------------------------------------
+
+B VERSION — ADVANCE
+
+22+B
+
+Teleports forward a moderate distance.
+
+Properties:
+- Reappears in front of the opponent when within range.
+- Useful for approaching zoning characters.
+- Does not automatically attack.
+
+--------------------------------------------------
+
+C VERSION — CROSSING FLASH
+
+22+C
+
+Attempts to teleport behind the opponent.
+
+Properties:
+- Requires the opponent to be within a specified range.
+- Reappears with a recognizable visual effect.
+- Has sufficient recovery to permit defensive reactions.
+- Cannot automatically create an unreactable left-right mix-up.
+
+--------------------------------------------------
+
+AIR VERSION
+
+j.22+A:
+Teleports backward.
+
+j.22+B:
+Teleports forward.
+
+j.22+C:
+Teleports diagonally downward toward the opponent.
+
+Airborne teleportation consumes one remaining aerial movement action.
+
+--------------------------------------------------
+
+ENHANCED VERSION — FLASH IMPACT
+
+Input: 22+A+C
+
+Cost: 25%
+Damage: 1,000
+
+He teleports behind the opponent and performs a horizontal kick.
+
+Properties:
+- Can be used as a combo extension.
+- Causes wall bounce once per combo.
+- Can be blocked.
+- Can side-switch.
+- Has a visible disappearance and reappearance effect.
+
+When cancelled from an eligible successful attack, reduce startup enough to allow a true combo.
+
+When used in neutral, preserve a reactable startup.
+
+==================================================
+18. SPECIAL MOVE — ENERGY PURSUIT
+==================================================
+
+Input: 6+A+E
+Airborne input: j.6+A+E
+
+A character-specific homing energy dash.
+
+The character surrounds himself with energy and rapidly flies toward the opponent.
+
+This is his adaptation of a high-speed aerial pursuit mechanic.
+
+Startup: 20 frames in neutral
+Damage: 650
+
+Properties:
+
+- Automatically travels toward the opponent's current position.
+- Can approach airborne opponents.
+- Destroys ordinary single-hit energy projectiles during active travel.
+- Loses to dedicated anti-air attacks.
+- Loses to sufficiently powerful beams.
+- Can be Shielded.
+- Cannot change direction after the final tracking point.
+- Cannot be repeatedly cancelled into itself.
+
+ON HIT
+
+Allows follow-ups into:
+
+- j.A
+- j.B
+- j.C
+- j.2C
+- Aerial special attacks
+
+ON BLOCK
+
+Creates slight separation.
+
+The attacker should remain disadvantaged unless a resource is spent.
+
+COMBO VERSION
+
+Certain attacks allow a faster Energy Pursuit cancel.
+
+Eligible attacks:
+
+- 5A > 5A > 5A
+- 5C
+- 5[C]
+- 2C
+- 3C
+- j.E
+- j.2C
+- 623C
+
+The combo version activates faster and follows the launched opponent.
+
+Limit Energy Pursuit to once per normal combo.
+
+Solar Ascension temporarily changes this limitation.
+
+==================================================
+19. SPECIAL MOVE — SOLAR CHARGE
+==================================================
+
+Input: 22+E
+
+He plants his feet and begins gathering energy.
+
+Hold E to continue charging.
+
+Release E to stop.
+
+Properties:
+
+- Generates approximately 8% universal meter per second.
+- Generates approximately 12 Solar Energy points per second.
+- Has 20 frames of vulnerable startup.
+- Has 15 frames of recovery when released.
+- Cannot be performed during hitstun or blockstun.
+- Cannot be cancelled directly into an invulnerable reversal.
+- Can be interrupted by ordinary attacks.
+
+Visual effects:
+
+- Rising golden aura.
+- Floating debris.
+- Distorting air.
+- Increasing light intensity.
+- Electrical energy particles.
+
+The charging move encourages opponents to approach when they surrender excessive space.
+
+==================================================
+20. CHARACTER-SPECIFIC RESOURCE
+==================================================
+
+SOLAR ENERGY
+
+Give the character a unique secondary resource ranging from 0 to 100.
+
+Display it directly beneath his health bar.
+
+Gain Solar Energy through:
+
+- Landing normal attacks.
+- Connecting martial arts specials.
+- Successful anti-air attacks.
+- Successful Shield Counters.
+- Energy projectile hits.
+- Completing aerial combinations.
+- Solar Charge.
+
+Suggested resource generation:
+
+Light normal: 1 point
+Medium normal: 2 points
+Heavy normal: 4 points
+Special attack: 5 points
+Successful anti-air: 8 points
+Successful Shield Counter: 10 points
+Completed aerial combo: 8 points
+
+Rapid multi-hit attacks should receive capped resource generation.
+
+Solar Energy is separate from universal super meter.
+
+Do not allow the resource to refill during its active transformation.
+
+==================================================
+21. CHARACTER-SPECIFIC POWER STATE
+==================================================
+
+SOLAR ASCENSION
+
+Input: 4+A+E
+
+Requirement: 100 Solar Energy
+
+Duration: 12 seconds
+
+The character unleashes his accumulated energy.
+
+His aura becomes brighter, his hair becomes increasingly luminous, and small electrical arcs surround his body.
+
+Activation should produce a dramatic but brief energy eruption.
+
+Activation itself does not deal damage.
+
+BENEFITS
+
+- 10% increased damage.
+- 10% increased movement speed.
+- Increased projectile velocity.
+- Reduced Solar Bolt recovery.
+- Improved aerial movement.
+- Two Energy Pursuits per combo.
+- One additional Flash Transit opportunity per airborne state.
+- Access to an empowered beam technique.
+- Ability to perform two air dashes within the same jump.
+
+Solar Ascension does not grant:
+
+- Passive armor.
+- Permanent invulnerability.
+- Unlimited teleportation.
+- Unlimited aerial movement.
+- Unrestricted combo resets.
+
+Maintain normal damage scaling.
+
+The resource empties immediately upon activation.
+
+==================================================
+22. ASCENSION-EXCLUSIVE SPECIAL
+==================================================
+
+SOLAR ERUPTION
+
+Input: 214+E
+
+Available only during Solar Ascension.
+
+The character gathers energy at the center of his body before releasing a circular shockwave.
+
+Startup: 15 frames
+Damage: 1,200
+
+Properties:
+
+- Hits on both sides.
+- Creates substantial pushback.
+- Launches nearby opponents.
+- Destroys ordinary energy projectiles.
+- Can extend a combo once.
+- Does not provide full invulnerability.
+- Consumes three seconds of remaining transformation time.
+
+Airborne input: j.214+E
+
+The aerial version briefly suspends movement and produces a downward-directed energy burst.
+
+==================================================
+23. SUPER ATTACK 1 — DAWNBREAK CANNON
+==================================================
+
+Input: 236236+A
+Airborne input: j.236236+A
+
+Cost: 50%
+Damage: 3,000
+Hits: 15
+
+A concentrated full-screen energy beam.
+
+The character draws both hands toward his side and rapidly compresses a brilliant sphere of energy.
+
+After a brief cinematic pause, he unleashes a massive horizontal beam.
+
+Properties:
+
+- Full-screen reach.
+- High projectile priority.
+- Excellent combo ender.
+- Considerable horizontal knockback.
+- Can cause wall break.
+- Blockable.
+- Punishable if avoided at close range.
+
+DIRECTIONAL VARIATIONS
+
+Hold 8 during activation:
+Fire diagonally upward.
+
+Airborne activation:
+Fire diagonally downward.
+
+Hold 6 during airborne activation:
+Fire horizontally.
+
+SOLAR ASCENSION VARIATION
+
+Damage: 3,300
+
+The beam becomes wider and gains additional visual intensity.
+
+==================================================
+24. SUPER ATTACK 2 — CELESTIAL PURSUIT
+==================================================
+
+Input: 236236+B
+Airborne input: j.236236+B
+
+Cost: 50%
+Damage: 3,100
+
+The character rushes toward the opponent at incredible speed.
+
+On successful contact, he performs a cinematic martial arts combination.
+
+Sequence:
+
+1. A rapid forward punch.
+2. A rising knee.
+3. Several airborne martial arts strikes.
+4. A teleport above the opponent.
+5. A descending double-handed strike.
+6. A final concentrated energy discharge.
+
+Properties:
+
+- Strike-based opening.
+- Blockable.
+- Can connect against airborne opponents.
+- Excellent corner carry.
+- Reliable combo finisher.
+- Ends in hard knockdown.
+
+If the opening attack misses, the full cinematic does not begin.
+
+==================================================
+25. SUPER ATTACK 3 — VANISHING SUN
+==================================================
+
+Input: 214214+B
+
+Cost: 50%
+Damage: 2,900
+
+The character briefly gathers energy in his hands before disappearing.
+
+He reappears at a different position and releases a powerful energy beam.
+
+Directional options during the initial charging animation:
+
+Hold 4:
+Reappear farther away from the opponent.
+
+Hold 6:
+Reappear behind the opponent when within range.
+
+Hold 8:
+Reappear above the opponent.
+
+Neutral:
+Reappear directly in front of the opponent.
+
+Properties:
+
+- Can punish predictable projectile recovery.
+- Can extend certain combos.
+- Can change the direction of an energy attack.
+- Is fully blockable.
+- Provides a visible reappearance cue.
+- Cannot automatically bypass correct guarding.
+
+Allow the universal guard system to account for facing direction during the teleport sequence.
+
+==================================================
+26. ULTIMATE ATTACK — SUPERNOVA REQUIEM
+==================================================
+
+Input: 236236+C
+Airborne input: j.236236+C
+
+Cost: 100%
+Damage: 4,500
+
+The character's strongest cinematic energy attack.
+
+OPENING
+
+He performs an explosive forward martial arts strike.
+
+If the strike connects, the cinematic begins.
+
+CINEMATIC SEQUENCE
+
+1. He launches the opponent upward with a powerful rising kick.
+
+2. The camera follows both fighters high above the arena.
+
+3. He accelerates toward the opponent and performs a rapid series of martial arts attacks.
+
+4. He abruptly disappears.
+
+5. Several luminous energy trails surround the opponent.
+
+6. He reappears above them with both hands holding an enormous sphere of compressed solar energy.
+
+7. He releases a massive downward beam.
+
+8. The beam carries the opponent toward the arena floor.
+
+9. A brilliant sphere of light expands upon impact.
+
+10. The character slowly descends as the light dissipates.
+
+Properties:
+
+- Strike-based opening.
+- Blockable.
+- Can be used in grounded and aerial combos.
+- Causes hard knockdown.
+- Causes wall break when appropriate.
+- Has substantial recovery if the opening attack misses.
+
+==================================================
+27. EMPOWERED ULTIMATE
+==================================================
+
+LAST LIGHT OF HEAVEN
+
+Input: 236236+C during Solar Ascension
+
+Additional requirement: Health at or below 25%
+
+Cost: 100% universal meter and all remaining Solar Ascension duration.
+
+Damage: 5,000
+
+This replaces the standard ultimate cinematic under the specified conditions.
+
+The character visibly struggles to maintain his energy before gathering every remaining particle of light.
+
+The arena darkens.
+
+His aura becomes almost completely white.
+
+The final energy attack expands into a giant artificial sun before collapsing into a concentrated beam.
+
+After the attack:
+
+- Solar Ascension immediately ends.
+- Solar Energy resets to zero.
+- His aura temporarily disappears.
+- He returns to his ordinary fighting stance.
+
+Preserve the same underlying gameplay counterplay as the standard ultimate.
+
+==================================================
+28. SPECIAL CANCEL RULES
+==================================================
+
+GROUND NORMAL CANCELS
+
+5A:
+Can cancel into all ordinary ground specials.
+
+5B:
+Can cancel into all ordinary ground specials.
+
+5C:
+Can cancel into selected projectiles, advancing specials, and Energy Pursuit.
+
+2A:
+Can cancel into fast specials.
+
+2B:
+Can cancel into medium and heavy normals or specials.
+
+2C:
+Can jump cancel or Energy Pursuit cancel on successful hit.
+
+6A:
+Can cancel into Ascending Nova.
+
+6B:
+Can cancel into martial arts specials.
+
+6C:
+Can special cancel on counter hit.
+
+3C:
+Can jump cancel or Energy Pursuit cancel.
+
+--------------------------------------------------
+
+AERIAL CANCELS
+
+j.A:
+Can chain into j.B, j.C, j.E, and aerial specials.
+
+j.B:
+Can chain into j.C, j.2C, j.E, and aerial specials.
+
+j.2C:
+Can double-jump cancel or Energy Pursuit cancel.
+
+j.C:
+Can cancel into selected aerial specials.
+
+j.E:
+Can cancel into Energy Pursuit on hit.
+
+--------------------------------------------------
+
+PROJECTILE CANCELS
+
+Solar Bolt may cancel into:
+
+- Additional Solar Bolts.
+- Helios Cannon.
+- Selected supers.
+- Enhanced Flash Impact on hit.
+
+Helios Cannon may cancel into:
+
+- Roman Cancel.
+- Designated supers.
+- Enhanced Flash Impact on hit.
+
+Do not permit infinite projectile-cancel loops.
+
+--------------------------------------------------
+
+REVERSE BEAT
+
+Allow heavier normals to cancel into weaker unused normals.
+
+Apply the established Reverse Beat scaling rules.
+
+Do not allow the same normal to repeatedly reset an attack chain.
+
+==================================================
+29. COMBO ROUTES
+==================================================
+
+Implement and test the following intended routes.
+
+BEGINNER COMBO 1
+
+5A > 5A > 5A > Energy Pursuit > j.A > j.B > j.C
+
+Simple launch into an aerial knockdown.
+
+--------------------------------------------------
+
+BEGINNER COMBO 2
+
+2A > 2B > 5B > 5C > 236B
+
+Straightforward grounded beam combo.
+
+--------------------------------------------------
+
+BEGINNER COMBO 3
+
+5A > 5B > 214B
+
+Basic martial arts combination.
+
+--------------------------------------------------
+
+BASIC AERIAL COMBO
+
+2B > 5B > jc > j.B > j.A > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+STANDARD BREAD-AND-BUTTER COMBO
+
+2B > 5B > jc > j.B > j.A > j.2C >
+Energy Pursuit > j.B > j.A > djc >
+j.B > j.C > j.214C
+
+--------------------------------------------------
+
+HEAVY STARTER COMBO
+
+5C > Energy Pursuit > j.B > j.A >
+j.2C > djc > j.B > j.C > j.236B
+
+--------------------------------------------------
+
+ANTI-AIR COMBO
+
+6A > 623C > Energy Pursuit >
+j.B > j.A > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+CROUCHING HEAVY LAUNCHER
+
+2C > Energy Pursuit > j.A > j.B >
+j.2C > djc > j.B > j.C > j.214C
+
+--------------------------------------------------
+
+PROJECTILE CONFIRM
+
+236A > A > A > 236B > 22A+C >
+dash > 5B > 2C > Energy Pursuit >
+j.B > j.C
+
+The enhanced teleport requires 25% meter.
+
+--------------------------------------------------
+
+ENHANCED BEAM COMBO
+
+2B > 5B > 5C > 236A+C >
+dash > 5B > 2C > Energy Pursuit >
+j.B > j.2C > djc > j.B > j.C
+
+--------------------------------------------------
+
+ENHANCED CYCLONE COMBO
+
+5A > 5B > 214A+C > jc >
+j.B > j.A > j.2C > Energy Pursuit >
+j.B > j.C
+
+--------------------------------------------------
+
+CORNER COMBO
+
+2B > 5B > 5C > 236A+C >
+5B > 3C > jc > j.B > j.2C >
+djc > j.B > j.C > j.236B
+
+--------------------------------------------------
+
+ROMAN CANCEL COMBO
+
+2B > 5B > 5C > 236C >
+Roman Cancel > dash > 5B > 2C >
+Energy Pursuit > j.B > j.2C >
+djc > j.B > j.C
+
+--------------------------------------------------
+
+LEVEL ONE SUPER COMBO
+
+2B > 5B > 5C > 236B > 236236A
+
+--------------------------------------------------
+
+AERIAL SUPER COMBO
+
+2C > Energy Pursuit > j.B > j.2C >
+djc > j.B > j.C > j.236236B
+
+--------------------------------------------------
+
+ULTIMATE COMBO
+
+2B > 5B > jc > j.B > j.2C >
+Energy Pursuit > j.B > j.C >
+j.236236C
+
+--------------------------------------------------
+
+SOLAR ASCENSION COMBO
+
+5B > 5C > Energy Pursuit >
+j.B > j.2C > djc > j.B > j.E >
+Energy Pursuit > j.B > j.C >
+j.214E > j.236B
+
+--------------------------------------------------
+
+ADVANCED TRANSFORMATION COMBO
+
+2B > 5B > 5C > 236A+C >
+dash > 2C > Energy Pursuit >
+j.B > j.2C > djc > j.B > j.E >
+Energy Pursuit > j.B > j.C >
+j.236236A
+
+Requires Solar Ascension to be active.
+
+Validate every combo against the actual hitstun, gravity, wall-bounce, and cancel systems.
+
+Adjust intended routes when necessary while preserving their purpose.
+
+==================================================
+30. OFFENSIVE PRESSURE AND MIX-UPS
+==================================================
+
+BASIC BLOCKSTRING
+
+5A > 5A > 5B > 2B > 236A
+
+Creates distance and establishes projectile pressure.
+
+--------------------------------------------------
+
+LOW MIX-UP
+
+5A > 5B > delayed 2B
+
+--------------------------------------------------
+
+OVERHEAD MIX-UP
+
+5A > 5B > delayed 6C
+
+--------------------------------------------------
+
+THROW RESET
+
+5A > 5A > short dash > B+C
+
+--------------------------------------------------
+
+TELEPORT PRESSURE
+
+5A > 5B > 236A > 22C
+
+Creates a potential side switch.
+
+Must contain a defensive gap.
+
+--------------------------------------------------
+
+AIR APPROACH
+
+Forward air dash > j.B > 2A > 2B
+
+--------------------------------------------------
+
+CROSS-UP APPROACH
+
+Super jump > air dash > j.B
+
+--------------------------------------------------
+
+PROJECTILE APPROACH
+
+236A > A > forward dash > 5B
+
+--------------------------------------------------
+
+CYCLONE MIX-UP
+
+5A > 5B > 214C
+
+A delayed overhead option.
+
+--------------------------------------------------
+
+EMPTY JUMP MIX-UP
+
+Forward jump > land > 2B
+
+Alternative:
+
+Forward jump > land > B+C
+
+All mix-ups should provide appropriate opportunities for blocking, Shield, interruption, reversal, or movement.
+
+==================================================
+31. DEFENSIVE OPTIONS
+==================================================
+
+The character should possess a reliable but balanced defensive toolkit.
+
+Available defensive options:
+
+- Universal Shield.
+- Universal Shield Counter.
+- Faultless Defense.
+- Burst.
+- Fast 5A.
+- Fast 2A.
+- 6A anti-air.
+- 2C launcher.
+- Enhanced Ascending Nova.
+- Flash Transit retreat.
+- Solar Reflection.
+- Backdash.
+- Double-jump escape.
+- Air-dash escape.
+
+Flash Transit cannot be used directly during blockstun.
+
+Solar Reflection cannot reflect supers or universal mechanics.
+
+Enhanced Ascending Nova remains punishable when blocked.
+
+Do not give him a free meterless fully invulnerable reversal.
+
+==================================================
+32. PROJECTILE INTERACTIONS
+==================================================
+
+Establish clear energy projectile priorities.
+
+PRIORITY LEVEL 1
+
+Solar Bolt.
+Ordinary single-hit energy attacks.
+
+These can cancel each other.
+
+PRIORITY LEVEL 2
+
+Concentrated medium-strength projectiles.
+Charged ordinary projectiles.
+
+These defeat standard Solar Bolts.
+
+PRIORITY LEVEL 3
+
+Helios Cannon.
+Large persistent beam attacks.
+Enhanced energy projectiles.
+
+These destroy ordinary energy projectiles.
+
+PRIORITY LEVEL 4
+
+Super attacks.
+Ultimate attacks.
+
+Follow universal super-projectile clash rules.
+
+Energy Pursuit should defeat only ordinary projectiles during its designated active travel frames.
+
+It must lose to concentrated beams, dedicated anti-air attacks, and appropriately timed defensive mechanics.
+
+==================================================
+33. VISUAL AND AUDIO DESIGN
+==================================================
+
+LIGHT ATTACKS
+
+- Sharp impact sounds.
+- Small white flashes.
+- Minimal camera movement.
+- Short motion trails.
+
+MEDIUM ATTACKS
+
+- Stronger impact sounds.
+- Orange and gold sparks.
+- Moderate hitstop.
+- Visible movement trails.
+
+HEAVY ATTACKS
+
+- Deep impact sounds.
+- Circular shockwaves.
+- Brief screen shake.
+- Larger golden energy effects.
+- Substantial hitstop.
+
+ENERGY ATTACKS
+
+- Increasing pitch during charging.
+- Bright compressed light.
+- Distortion around concentrated energy.
+- Electric crackling.
+- Strong directional lighting during beam attacks.
+
+TELEPORTATION
+
+- Brief disappearance flash.
+- Thin golden afterimage.
+- Distinctive reappearance sound.
+- Clearly visible arrival effect.
+
+SUPER ATTACKS
+
+- Dynamic camera angles.
+- Facial close-ups.
+- Temporary background darkening.
+- Enhanced lighting.
+- Environmental reactions.
+- Strong cinematic impact.
+
+Keep all effects readable in competitive play.
+
+Provide reduced-flash and reduced-camera-shake accessibility settings.
+
+==================================================
+34. STRENGTHS AND WEAKNESSES
+==================================================
+
+STRENGTHS
+
+- Extremely versatile.
+- Beginner-friendly.
+- Excellent aerial combinations.
+- Strong projectile control.
+- Reliable anti-air attacks.
+- Good corner carry.
+- Flexible movement.
+- Strong meter conversion.
+- Excellent comeback potential.
+- Multiple practical neutral options.
+
+WEAKNESSES
+
+- Average health.
+- Average grounded throw damage.
+- No command grabs.
+- Limited independent high-low mix-ups.
+- Teleportation can be predicted.
+- Energy Pursuit loses to dedicated anti-air attacks.
+- Beam attacks have punishable recovery.
+- Relies on meter for his strongest defensive reversal.
+- Specialized characters can outperform him in individual areas.
+
+==================================================
+35. DAMAGE AND BALANCING TARGETS
+==================================================
+
+Assuming a standard opponent with 10,000 health:
+
+Light starter combo:
+1,800–2,300 damage
+
+Medium starter combo:
+2,400–3,000 damage
+
+Heavy starter combo:
+2,800–3,400 damage
+
+Optimized meterless combo:
+3,000–3,600 damage
+
+25% meter combo:
+3,300–4,000 damage
+
+50% meter combo:
+3,800–4,500 damage
+
+100% meter combo:
+4,800–5,800 damage
+
+Optimized Solar Ascension combo:
+4,500–5,500 damage
+
+Maximum resource, low-health cinematic combo:
+Approximately 6,500 damage
+
+These values are initial balancing targets.
+
+Apply universal damage scaling, hitstun deterioration, gravity scaling, minimum damage, and combo limitations.
+
+Prevent infinite loops involving:
+
+- Energy Pursuit.
+- Aerial teleportation.
+- Beam wall bounces.
+- Enhanced teleportation.
+- Repeated aerial launchers.
+- Solar Ascension extensions.
+
+==================================================
+36. COMPLETE IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Implement this character within our existing fighting-game architecture.
+
+Include:
+
+- Complete character data.
+- Grounded movement.
+- Aerial movement.
+- All standing normals.
+- All crouching normals.
+- All aerial normals.
+- All command normals.
+- Target combinations.
+- Normal throws.
+- Energy projectiles.
+- Directional beams.
+- Martial arts special moves.
+- Teleportation.
+- Energy Pursuit.
+- Solar Charge.
+- Solar Energy resource.
+- Solar Ascension.
+- Enhanced specials.
+- Super attacks.
+- Ultimate attacks.
+- Low-health ultimate variation.
+- Hitboxes.
+- Hurtboxes.
+- Collision detection.
+- Frame data.
+- Hitstop.
+- Blockstun.
+- Hitstun.
+- Knockdown.
+- Wall bounce.
+- Wall splat.
+- Wall break.
+- Projectile clashes.
+- Combo scaling.
+- Input buffering.
+- Cancel windows.
+- Controller compatibility.
+- Keyboard compatibility.
+- Training-mode command list.
+- Training-mode combo trials.
+- AI behavior.
+- Visual effects.
+- Audio hooks.
+- Animation state transitions.
+- Resource UI.
+- Rollback-compatible gameplay state.
+
+Preserve the existing game's core architecture and all previously implemented universal systems.
+
+Before completing implementation, verify that:
+
+1. Every special move has a practical and unique input.
+
+2. Character-specific inputs do not accidentally override universal mechanics.
+
+3. Every ground and aerial normal functions correctly.
+
+4. Every listed combo is tested against the actual combat engine.
+
+5. Teleportation respects facing direction and collision rules.
+
+6. Energy Pursuit cannot create infinite aerial loops.
+
+7. Solar Ascension correctly activates, expires, and resets.
+
+8. Enhanced specials consume the correct meter amount.
+
+9. All attacks have appropriate defensive counterplay.
+
+10. The character functions consistently on both sides of the screen.
+
+11. All projectiles interact correctly with the existing roster.
+
+12. The character can be selected, controlled, trained against, and played through complete matches.
+
+The finished character should serve as the game's fundamental martial artist and one of its most accessible starting characters.
+
+He should feel powerful, responsive, energetic, heroic, and endlessly expressive.
+
+A beginner should be able to perform satisfying combinations within minutes.
+
+An advanced player should continue discovering new routes, positioning opportunities, movement techniques, and resource optimizations after hundreds of matches.

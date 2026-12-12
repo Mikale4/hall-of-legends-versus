@@ -390,7 +390,7 @@ the route's "(+ TA)" says, motions are typed during the hitstop of the hit befor
 | Launcher: c.C > 2C > jc > j.A > j.B > j.C > air throw | Connects, 6 hits, 250 |
 | Aerial targeting: 5B (+ TA) > c.C > 2C > jc > j.B (+ TA) > j.C > air throw | Connects, 8 hits, 292 |
 | Ground: c.C > 5B (+ TA) > 6B (+ TA) > 6C > PA | Connects, 7 hits, 244 (214C cancelled from 6C, then E) |
-| Corner: c.C > 2C (+ TA) > 6C (+ TA) > 214C > PA > wall splat | Connects to the PA, 6 hits, 256. There is no wall-splat state in the engine: the Showstopper does strong wall damage instead |
+| Corner: c.C > 2C (+ TA) > 6C (+ TA) > 214C > PA > wall splat | Connects to the PA, 6 hits, 256, with no wall splat. The engine has one (a hit with `onHit.ws`), but the spec's Showstopper lists strong wall damage, not a splat, so none was given to it: an open question for the owner |
 | Metered: 5B (+ TA) > dash > c.C > 2C > TA > 236236C | Connects, 9 hits, 264 before the applause scene |
 | Full-screen: Typecast > Limelight > PA > PA > Thunderous Applause | Connects across the stage, 181 before the scene |
 | Roman Cancel: 6C (+ TA) > Red RC > dash > c.C > 2C > aerial | Connects, 7 hits, 276, "Red Roman Cancel" |
@@ -473,8 +473,9 @@ shares (Thunderous Applause 315 of 28-35 %, The Perfect Punchline 465 of 43-50 %
 
 - **Typecast and a cue together**: the spec lets a cue strike while the curse orb is still flying. The owner's
   projectile rule, which is newer, makes the cue wait until the orb has resolved.
-- **Wall splat** (corner route): the engine has no wall-splat state. The Showstopper does strong wall damage, and
-  the universal wall break takes over from there.
+- **Wall splat** (corner route): the route connects to the Showstopper but ends without a splat. The engine has a wall
+  splat (a hit with `onHit.ws`); the spec's Showstopper lists strong wall damage but no splat, so it wasn't given one.
+  Adding it would change a shipped move, so it waits for the owner.
 - **The low confirm into targeting**: the cue after 3C misses a rival already down. The route connects as far as the
   sweep, and the 22A follows it.
 - **The ultimate conversion** needs 125 Tension in a match (it was tested with training's refill).

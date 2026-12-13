@@ -2611,10 +2611,11 @@ function rushStart(D, F, k, m) {
   if (k.stock) trapStock(F, k.stock);
   if (fxLevel() > 0) { for (const c of [0xff4ad8, 0x4af0ff, 0xffb040]) fx.ring(worldOf(F.u), c, 2.0 + rnd(), 0.5); }
 }
-// Sugar High over a running Sugar Rush: a part of it back, never past the absolute maximum; the speed doesn't stack
+// Sugar High over a running Sugar Rush: some of the time it has used back (refresh frames at most), so its whole length
+// (used + left) never passes the absolute maximum and gains can still stretch it; the speed doesn't stack
 function rushRefresh(D, F, k) {
-  const X = F.xcC || XC_DEF, add = Math.max(0, Math.min(fr(k.refresh), fr(X.absMax) - ((F.rushAge || 0) + F.inst)));
-  F.inst += add; if (k.stock) trapStock(F, k.stock);
+  const X = F.xcC || XC_DEF, add = Math.max(0, Math.min(fr(k.refresh), F.rushAge || 0, fr(X.absMax) - F.inst));
+  F.inst += add; F.rushAge = Math.max(0, (F.rushAge || 0) - add); if (k.stock) trapStock(F, k.stock);
   floater(F.u, (k.name || 'Install') + ' +' + Math.round(add * 60) + 'f', 'state big burstf', 0.4); sfx.art();
   if (fxLevel() > 0) fx.burst(chest(F.u), [0xff4ad8, 0x4af0ff, 0xffffff], 30, 3.6, 0.08, 0.6, 0);
   if (D.train) D.train.inst = { t: D.simT, kind: k.kind, refresh: add };
@@ -4783,8 +4784,9 @@ function landHitV2(D, F, O, m, from, ch) {
   const last = !(m.hits > 1) || m.tick >= m.hits - 1;
   // (onAir: on a rival in the air; onWall: a combo hit, not the first, that sends them toward a wall within onWall.within m)
   const nearW = m.onWall && c.n >= 2 && Math.sign(O.x) === away && Math.abs(O.x) > STAGE_X - (m.onWall.within ?? 2);
-  // (a hit before the last of a multi-hit takes only onAir's float: how far each hit lifts a rival in the air)
-  const R = last ? { ...(m.onHit || {}), ...((m.onAir && airborne(O) && m.onAir) || {}), ...(nearW ? m.onWall : {}), ...((ch && m.onCH) || {}) }
+  // (a hit before the last of a multi-hit takes only onAir's float: how far each hit lifts a rival in the air; the last
+  // takes lastHit in place of onHit where a multi-hit has one: Overdrive Piñata's ground bounce, Pink Lightning's wall)
+  const R = last ? { ...((m.hits > 1 && m.lastHit) || m.onHit || {}), ...((m.onAir && airborne(O) && m.onAir) || {}), ...(nearW ? m.onWall : {}), ...((ch && m.onCH) || {}) }
     : m.onAir && m.onAir.float != null && airborne(O) ? { float: m.onAir.float } : {};
   if (last) c.wstNext = R.wst && !c.wst ? fr(R.wst) : 0;                     // a wall stagger waits for the wall this sends them to
   if (F.mv && F.mv.id === m.id && airborne(F) && m.air && !F.mv.diving && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling (and a dive keeps diving)
@@ -5354,7 +5356,7 @@ function dropStep(D, dt) {
       fx.ring(base, m.art ? 0xffe08a : 0x9ad8ff, 1.4, 0.4); sfx.magic(); shake(0.12);
     }
     if (O.u.alive && Math.abs(O.x - d.x) < (m.w || 1.1) / 2 + 0.38 && O.y < 3) {
-      const r = resolve(D, d.F, O, { ...m, ox: d.x - d.F.dir });
+      const r = resolve(D, d.F, O, { ...m, ...((d.party && d.party.hit) || {}), ox: d.x - d.F.dir });   // (a party piece's own hit: the last one launches)
       if (r === 'hit' && d.F.mv && d.F.mv.uid === m.uid) { d.F.mv.hit = true; d.F.mv.hitT = d.F.mv.t; }
     }
   }
@@ -9566,7 +9568,7 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
     reset(F) { if (F.met) meteorClear(F); F.u.shield = 0; F.ohT = 0; F.emp = false; F.gauge = 0; F.cd = {}; F.cdMax = {}; F.empShown = null; } },
   // Exodus's systems: the two forms, the Colossus gauge, the wall and the fields, Requiem (tests/browser/exo)
   // Ruckus (tests): a clean slate (no toads, Rapid mode, no Excitement, no Sugar Rush, nobody slowed), and her state set
-  ruck: { rush: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], { ...F.C.moves.rush, xcNeed: 0 }), emodeSet: (F, to) => emodeSet(battle.duel, F, to, 'test'), xcAdd: (F, n) => xcAdd(battle.duel, F, n, 'test', null), rushOn, slowK, XC_DEF,
+  ruck: { rush: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], { ...F.C.moves.rush, xcNeed: 0 }), emodeSet: (F, to) => emodeSet(battle.duel, F, to, 'test'), xcAdd: (F, n) => xcAdd(battle.duel, F, n, 'test', null), xcAddC: (F, n, c) => xcAdd(battle.duel, F, n, 'test', c), strike: (e, n) => beastStruck(battle.duel, e, n, 't' + battle.duel.simT), rushOn, slowK, XC_DEF,
     traps: F => battle.duel.ents.filter(e => e.F === F && e.path === 'trap' && beastLive(e)),
     reset(F, o = {}) {
       const D = battle.duel; if (F.form) formEnd(D, F, false, true);

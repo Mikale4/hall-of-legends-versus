@@ -296,10 +296,11 @@ export const RUCKUS = {
       noRC: 'hit', scene: 'rkPinata', sceneDmg: 280, sceneRc: 26, sceneEndPose: 'ruckus', scaleOnce: true, wallDmg: 40, sceneAfter: { xc: 10 },
       sceneOnHit: { kd: 'hard', launch: [4, 5], state: 'reel' }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'rkShowWind', pose: 'rkShow', ai: ['ender', 'punish'],
       desc: 'She points; a giant grinning piñata crosses the stage. If it hits: she laughs in front of the camera while it bursts on them in an enormous eruption. Excitement after' },
-    // (180 frames: six drops at the rival's place, one at a time, every one mid: never two guards at once)
+    // (180 frames: six drops at the rival's place, one at a time, every one mid: never two guards at once. Each holds them
+    // standing, so a hit carries on to the next; the last launches [P])
     party: { name: 'Everybody Get Down!', cmd: '214214A', kind: 'super', type: 'party', st: 10, ac: 2, rc: 20, dmg: 34, lv: 3, w: 1.4, fx: 'party', hitstun: 30, scaleOnce: true,
       party: [{ at: 14, off: 0, kind: 'toadTiny' }, { at: 40, off: 1.2, kind: 'pinata' }, { at: 64, off: -1.2, kind: 'bouncer' }, { at: 90, off: 0.6, kind: 'toadTiny' }, { at: 116, off: -0.6, kind: 'pinata' },
-        { at: 148, off: 0, kind: 'pinataBig', tele: 20 }], onHit: { launch: [0.5, 4], state: 'lift' },
+        { at: 148, off: 0, kind: 'pinataBig', tele: 20, hit: { onHit: { launch: [1.5, 8], state: 'launch' } } }],
       cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'raise', pose: 'rkShow', ai: ['setup', 'zoning'],
       desc: 'Arms up: toads and constructs rain in one after another for 3 s, each where they stand when its turn comes. All mid; one at a time' },
     // (Get Even More Excited! renamed)
@@ -308,15 +309,16 @@ export const RUCKUS = {
         col: PINK, parts: ['rushEyes'], endWord: 'Calm again' },
       wind: 'rkLaugh', pose: 'rkLaugh', fx: 'rkRush', ai: ['setup'],
       desc: 'Sugar Rush at once, with no Excitement needed, and a toad stock back. Over a running one: 3 s more (never past 10 s; the speed doesn’t stack)' },
-    // (25-31%: 8 hits of 33 [P], scaled once)
-    pink: { name: 'Pink Lightning', cmd: '236236A', kind: 'super', type: 'shot', st: 8, ac: 24, rc: 32, dmg: 33, lv: 4, hitstun: 30, multi: { hits: 8, gap: 3 }, scaleOnce: true, wallDmg: 6,
-      beam: { ang: 0, len: 16, w: 0.7, t: 26, tele: 0, col: PINK }, onHit: { launch: [0.6, 1], state: 'reel' }, lastHit: { launch: [6, 7], wb: true, state: 'launch' },
+    // (25-31%: 8 hits of 33 [P], scaled once; a short hitstop on each, the beam long enough for all eight)
+    pink: { name: 'Pink Lightning', cmd: '236236A', kind: 'super', type: 'shot', st: 8, ac: 32, rc: 24, dmg: 33, lv: 4, hitstun: 30, hitstop: 4, multi: { hits: 8, gap: 3 }, scaleOnce: true, wallDmg: 6,
+      beam: { ang: 0, len: 16, w: 0.7, t: 34, tele: 0, col: PINK }, onHit: { launch: [0.6, 1], state: 'reel' }, lastHit: { launch: [6, 7], wb: true, state: 'launch' },
       cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'rkShowWind', pose: 'rkAim', fx: 'rkPink', ai: ['punish', 'ender'],
       desc: 'Fast: a wave of pink electricity across the whole stage, eight hits; the last launches them off a wall. Blockable; a long recovery if it misses' },
 
     /* ------------------------------------------------- ultimate (27) -- */
-    // (43-50%: 20 + 440 [P]. Her traps go as the scene starts; after it her stocks are full and Sugar Rush starts)
-    ult: { name: 'The Biggest Party Ever', cmd: '214214C', kind: 'super', ultimate: true, type: 'shot', proj: 'toadTiny', size: 1.4, speed: 6, vy0: 4.5, grav: 12, life: 2.5, oyAt: 1.2,
+    // (43-50%: 20 + 440 [P]. Her traps go as the scene starts; after it her stocks are full and Sugar Rush starts. The toss
+    // is a low arc that meets a standing rival anywhere out to about 6.5 m [P])
+    ult: { name: 'The Biggest Party Ever', cmd: '214214C', kind: 'super', ultimate: true, type: 'shot', proj: 'toadTiny', size: 1.4, speed: 7.5, vy0: 2.5, grav: 9, life: 2.5, oyAt: 1.2,
       st: 16, ac: 2, rc: 40, dmg: 20, lv: 4, noRC: true, scene: 'rkParty', sceneDmg: 440, sceneRc: 30, sceneEndPose: 'rkSit', scaleOnce: true, wallDmg: 50, finWin: true,
       sceneClear: 'traps', sceneAfter: { stocks: true, rush: 'rush' }, sceneOnHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, ...NOFD,
       wind: 'rkPeek', pose: 'toss', ai: ['ender'],

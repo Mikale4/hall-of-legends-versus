@@ -10,6 +10,12 @@
     window.free = (n = 120) => { let k = 0; while ((T.A().mv || T.g.hitstop > 0) && k < n) { T.step(1); k++; } return k; };
     window.until = (f, n = 120) => { let k = 0; while (!f() && k < n) { T.step(1); k++; } return k; };
     window.X = T.g.ruck;
+    window.vis = n => { const p = T.A().u.rig.parts[n]; return p ? p.visible : 'none'; };
+    window.xc = () => +T.A().xc.toFixed(2);
+    window.toadsAt = () => X.traps(T.A());
+    // a move of hers that landed (by id), and how many times
+    window.hitBy = id => __hl.some(s => s.split(/[#:]/)[0] === id);
+    window.hitsBy = id => __hl.filter(s => s.split(/[#:]/)[0] === id).length;
     window.fl = s => __fl.some(t => t.includes(s));
     window.combo = () => T.D().combo.A;
     window.through = (n = 20) => { const d = T.A().dir; return until(() => T.A().dir !== d, n); };

@@ -220,6 +220,9 @@ const fx = (() => {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     m.position.copy(pos); m.rotation.x = -Math.PI / 2; scene.add(m); arcs.push({ m, t: 0, life, s0: 0.2, s1: size, ring: true });
   }
+  // a mesh of the caller's own (new geometry and material: both are disposed after), shown `life` seconds and animated
+  // by upd(mesh, u) with u running 0..1 (Elegy's crescents)
+  function addMesh(m, life, upd) { scene.add(m); arcs.push({ m, t: 0, life, upd }); }
   function update(dt) {
     for (let k = P.length - 1; k >= 0; k--) {
       const p = P[k]; p.t += dt;
@@ -233,11 +236,12 @@ const fx = (() => {
     for (let k = arcs.length - 1; k >= 0; k--) {
       const a = arcs[k]; a.t += dt; const u = a.t / a.life;
       if (u >= 1) { scene.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); arcs.splice(k, 1); continue; }
-      if (a.ring) { const s = lerp(a.s0, a.s1, easeOut(u)); a.m.scale.set(s, s, s); a.m.material.opacity = 0.8 * (1 - u); }
+      if (a.upd) a.upd(a.m, u);
+      else if (a.ring) { const s = lerp(a.s0, a.s1, easeOut(u)); a.m.scale.set(s, s, s); a.m.material.opacity = 0.8 * (1 - u); }
       else { const s = lerp(a.s0, 1.15, easeOut(u)); a.m.scale.set(s, s, s); a.m.material.opacity = 0.95 * (1 - u * u); }
     }
   }
-  return { spawn, burst, dust, rise, arc, ring, update };
+  return { spawn, burst, dust, rise, arc, ring, mesh: addMesh, update };
 })();
 // grey vapour off a fighter's hands (or its back): the grappler's vents
 function steamAt(u, n = 8, part) {
@@ -451,6 +455,8 @@ const GAIT = {
   march: { step: 1.0, lift: 0.16, late: 0.55, bob: 1.1, dip: 0.025, sway: 0.06, twist: 0.04, arms: 0.12, lean: -0.03 },
   // springy and quick: short steps up on the toes, a big bob, the knees kicking up, arms loose (Ruckus)
   bounce: { step: 0.62, lift: 0.22, late: 0.4, bob: 1.9, dip: 0, sway: 0.03, twist: 0.08, arms: 0.5, lean: 0.06 },
+  // composed and unhurried: long gliding steps, the feet barely lifting, almost no bob, upright, the arms still (Elegy)
+  glide: { step: 0.9, lift: 0.07, late: 0.5, bob: 0.35, dip: 0, sway: 0.03, twist: 0.05, arms: 0.08, lean: -0.02 },
   run:   { step: 1.4, lift: 0.32, late: 0.45, bob: 0.5, dip: 0, sway: 0.025, twist: 0.12, arms: 0.85, lean: 0.12 },
 };
 function gait(u, dt, add) {
@@ -1122,6 +1128,7 @@ const MOVES = {
   },
   async kickUp(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.kick, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   async exChase(a, T, sk, c, t) { await approach(a, t, 1.1, 0.2); await swing(a, POSE.straightWind, POSE.straight, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
+  async elChase(a, T, sk, c, t) { await approach(a, t, 1.35, 0.2); await swing(a, POSE.elSweepWind, POSE.elSweep, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async rkChase(a, T, sk, c, t) { await approach(a, t, 0.85, 0.2); await swing(a, POSE.rkTossWind, POSE.rkUpSwing, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async driveChase(a, T, sk, c, t) { await approach(a, t, 0.9, 0.2); await swing(a, POSE.forgeDraw, POSE.forgeDrive, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async summitChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.summit, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
@@ -1322,6 +1329,8 @@ function makeF(u, ctrl, tac, x) {
     emode: d.modes ? d.modes.start || 'rapid' : null, xc: d.excite ? d.excite.start || 0 : 0, xcC: xcCfg(d), xcAt: 0, trapRet: [], mslT: 0, mslR: 0, mslK: 0,
     hh: sz.h || 1, hw: HW * (sz.w || 1),
     // the dual-form stance fighter (altForm): which body, the Colossus gauge and its lockout, the armor's eligibility
+    // the night gardener (CRIMSON_REVENANT): the Blight on this fighter (anyone can carry it), its owner's settings
+    blight: null, blC: blCfg(d), blDash: -9, teleHide: false, anchN: 0,
     alt: false, cg: d.altForm ? d.altForm.gauge.start ?? 50 : 0, cgLock: 0, cgOut: false, armorOk: true, cantorT: 0, cgNew: 0, armBank: 0, domT: 0, fld: null,
     ai: { t: 0.3 + rnd() * 0.3, walk: 0, blockT: 0, downT: 0, fdT: 0, hold: 0 },
   };
@@ -1447,6 +1456,8 @@ function fighterStep(D, F, O, dt) {
   if (F.ctr > 0) F.ctr -= dts;
   if (F.armorT > 0 && (F.armorT -= dts) <= 0) F.armor = 0;
   if (F.curse > 0) F.curse = Math.max(0, F.curse - dts);                  // Typecast wears off (any fighter)
+  if (F.blight) blightTick(D, F, dts);                                    // ... and Blight (Elegy's)
+  if (F.blC) elegyTick(D, F, O, dts);
   if (F.powT > 0 && (F.powT -= dts) <= 0 && u.buf) u.buf.pow = 1;
   resTick(F, dts, HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0));
   if (F.u.d.oh) ohTick(F, dts);
@@ -2865,6 +2876,289 @@ function sceneAfterDo(D, F, O, m) {
   if (D.train) D.train.after = { t: D.simT, id: m.id };
 }
 
+/* ------------------------------------------- the night gardener (CRIMSON_REVENANT) -- */
+// Elegy (spec CRIMSON_REVENANT; docs/characters/elegy.md). Her systems, each a data key any fighter can use:
+//   blight: { dur, burst, delay: { light, medium, heavy, special } }  the Blight status (spec "Stain State"): a move with
+//     blightApply (true, or { dur }) that hits or is conventionally blocked puts it on the rival (O.blight: id, owner, time
+//     left) or refreshes it; Shield, invulnerability and armour stop it (they never reach the hook). blightLast: only a
+//     multi-hit move's last hit applies it. The owner's next eligible hit or block (dmg > 0; not a throw, an applying move,
+//     the burst itself, an assist's, or a move with blight: false) consumes it: D.blEv schedules the Blight Burst (the move
+//     named by burst, a mid) delay frames later (by the trigger's class), resolved like any hit at the rival's place: combo
+//     scaling, hitstun decay, guard. One burst a use of a move (a multi-hit move triggers once). On hit, the move she is in
+//     (or the next) may dash- or jump-cancel (F.blDash). Each event (applied, refreshed, triggered, consumed, expired,
+//     resolved) goes to D.train.blLog. Not a projectile: the rule doesn't count it
+//   anchors: { beast, max, life, exLife, yMin, yMax, airY, body }  the lantern moths (spec "familiar anchors"): a shot with
+//     `anchor` (true or { ex }) leaves one where it ends (its travel run out, the floor, a wall, a hit or a block; not a
+//     clash, a creature, a decoy or a reflect). max at once (form.anchors in an install), a new one replaces the oldest.
+//     A moth (path 'anchor') hovers, never hits, is never hit, never shaken, and isn't a projectile; it lasts life frames
+//     (exLife from an Overdrive shot; form.anchorK longer in the install) and flickers near the end
+//   beasts path 'owl' (Silent Wing): at commitment it takes its destination: the newest free moth (reserved, consumed when
+//     its flight is over; a destroyed owl lets it go), or straight ahead (move owlStraight: 214[A], or no moth); its own
+//     hit applies Blight. pair: { gap }: a second owl after the first (the Overdrive: straight, then to the moth)
+//   tapHold: { at, set }: at that start-up frame, the button that started it still held: set is laid over it (lvSet)
+//   type 'tele' (Moth Passage): to the newest moth (consumed), or a feint in place (feint: true, held, or no moth). She is
+//     gone (hidden, untouchable) for the active frames and appears at the end of them; a moth higher than airY puts her in
+//     the air (body m under it; from the ground, no jumps or air dashes; one teleport a jump). In an install with two
+//     moths: a fresh forward after the button picks the farther, neutral then back the nearer
+//   impacts at: 'anchor' (the newest free moth's place; anchorUse: 'consume' or { age }: frames of its life spent) and at:
+//     'sigil' (sigil: { min, max, y }: where the rival stood at activation, kept within min..max m of her); impFx: a look
+//   field: a creature that is a projectile only while it grows (a garden: pending in 'wait'); grp: one of a group at a time
+//   twi: {...} a move's version in the install kind 'twilight' (Eternal Twilight; form.anchors, anchorK, blightK)
+//   blightScene: the scene's damage when it starts on a Blighted rival (the Blight is consumed; no burst)
+//   sceneClear: 'ents' (all her creatures go as the scene starts)
+const BL_DEF = { dur: 360, burst: 'blBurst', delay: { light: 8, medium: 10, heavy: 12, special: 10 } };
+const BL_COL = [0xc0204a, 0x8a3ad0, 0x1a0a14, 0xff6a8a];
+const blCfg = d => (d.blight ? { ...BL_DEF, ...d.blight, delay: { ...BL_DEF.delay, ...(d.blight.delay || {}) } } : null);
+const twiOn = F => !!(F.form && F.inst > 0 && F.form.kind === 'twilight');
+let blN = 0;
+function blLog(D, ev, o) {
+  if (!D.train) return;
+  const L = D.train.blLog || (D.train.blLog = []); L.push({ t: D.simT, ev, ...o }); if (L.length > 40) L.shift();
+  D.train.bl = L[L.length - 1];
+}
+// the hook in resolve(): what a hit or a conventional block of hers does to the status
+function blightHook(D, F, O, m, r) {
+  if (!F.blC || m.asst || m.kind === 'assist') return;
+  if (m.blightApply) { if (!m.blightLast || (m.tick || 0) >= (m.hits || 1) - 1) blightApply(D, F, O, m, r); return; }
+  blightTrigger(D, F, O, m, r);
+}
+function blightApply(D, F, O, m, r) {
+  const C = F.blC, A = m.blightApply, base = (typeof A === 'object' && A.dur) || C.dur, t = fr(base * (twiOn(F) ? F.form.blightK || 1 : 1));
+  const B = O.blight;
+  if (B && B.F === F) {
+    B.t = Math.max(B.t, t); B.max = Math.max(B.max, B.t); B.by = m.id;
+    floater(O.u, 'Blight', 'state st-down', 0.25);
+    blLog(D, 'refreshed', { id: B.id, by: m.id, how: r, len: B.t });
+  } else {
+    O.blight = { id: ++blN, F, t, max: t, by: m.id };
+    floater(O.u, 'Blighted', 'state st-down', 0.3);
+    blLog(D, 'applied', { id: blN, by: m.id, how: r, len: t });
+  }
+  sfx.magic();
+  if (fxLevel() > 0) { const c = chest(O.u); fx.burst(c, BL_COL, 22, 2.2, 0.07, 0.6, -0.4); fx.ring(c, BL_COL[0], 1.6, 0.4); }
+}
+// which class of trigger it is: its delay
+function blCat(m) {
+  if (NORMALS.includes(m.kind) && m.kind !== 'dust') return m.btn === 'A' ? 'light' : m.btn === 'B' ? 'medium' : 'heavy';
+  return m.kind === 'dust' ? 'heavy' : 'special';
+}
+const blightOk = m => m.blight !== false && !m.blightApply && !m.blBurst && m.kind !== 'throw' && m.type !== 'grab' && !m.status && (m.dmg || 0) > 0;
+function blightTrigger(D, F, O, m, r) {
+  const B = O.blight; if (!B || B.F !== F || !blightOk(m)) return;
+  const U = D.blUsed || (D.blUsed = new Set()); if (U.has(m.uid)) return;
+  U.add(m.uid); O.blight = null;
+  const C = F.blC, d = C.delay[blCat(m)] ?? 10;
+  D.blEv.push({ id: B.id, F, O, at: D.simT + fr(d), src: m.id, uid: ++useN, how: r, fxT: 0 });
+  blLog(D, 'triggered', { id: B.id, by: m.id, how: r, delay: d });
+  blLog(D, 'consumed', { id: B.id });
+}
+// the scheduled bursts: each resolves once, at the rival's place, when its frame comes
+function blightStep(D, dt) {
+  for (let i = D.blEv.length - 1; i >= 0; i--) {
+    const e = D.blEv[i], { F, O } = e;
+    if (D.simT < e.at - EPS) {
+      // the petals gather on them
+      if (fxLevel() > 0 && (e.fxT -= dt) <= 0) {
+        e.fxT = 0.03; const c = chest(O.u), a = rnd() * TAU, from = c.clone().add(V3().set(Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.2));
+        fx.spawn(from, { v: c.clone().sub(from).multiplyScalar(5), col: BL_COL[(rnd() * 2) | 0], size: 0.07, life: 0.18, g: 0, drag: 0 });
+      }
+      continue;
+    }
+    D.blEv.splice(i, 1);
+    const bm = F.C.moves[F.blC.burst];
+    if (!bm || !O.u.alive || D.ending) { blLog(D, 'resolved', { id: e.id, r: 'none' }); continue; }
+    const c = chest(O.u);
+    if (fxLevel() > 0) { fx.burst(c, BL_COL.concat(0xffffff), 34, 4, 0.09, 0.5, 0); fx.ring(c, BL_COL[0], 2.0, 0.3); fx.ring(c, BL_COL[1], 1.2, 0.25); }
+    sfx.boom(); shake(0.12);
+    const r = resolve(D, F, O, { ...bm, uid: e.uid, ox: F.x, blBurst: true, from: F.u, tick: 0, hits: 1 });
+    if (r === 'hit') { F.blDash = D.simT; if (F.mode === 'atk' && F.mv) F.mv.blDash = true; }
+    blLog(D, 'resolved', { id: e.id, r });
+  }
+}
+function blightTick(D, F, dts) {
+  const B = F.blight; if (!B || D.cine) return;
+  if ((B.t -= dts) <= 0) { F.blight = null; floater(F.u, 'Blight faded', 'miss', 0.2); blLog(D, 'expired', { id: B.id }); }
+}
+// the status on them: a crimson and violet ring at their feet, dark motes circling, a petal over the head
+const BL_GEO = new THREE.RingGeometry(0.4, 0.5, 30);
+function blightDraw(F, dt) {
+  const u = F.u, B = F.blight, on = !!B && u.alive && u.g.visible;
+  if (!on) { if (u.blVis) u.blVis.visible = false; return; }
+  if (!u.blVis) {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: BL_COL[0], transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const ring = new THREE.Mesh(BL_GEO, mat); ring.rotation.x = -Math.PI / 2; g.add(ring);
+    const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ color: 0xff3a6a, toneMapped: false })); mark.scale.set(1, 1.5, 0.5); g.add(mark);
+    g.userData = { ring, mark }; scene.add(g); u.blVis = g;
+  }
+  const g = u.blVis, k = clamp(B.t / Math.max(B.max, 1e-3), 0, 1), low = B.t < fr(60);
+  g.visible = !low || Math.sin(clock * 30) > -0.3;
+  g.position.set(F.x, 0.04, DUEL_Z); g.userData.ring.rotation.z -= dt * 2.5; g.userData.ring.scale.setScalar(0.85 + 0.45 * k);
+  g.userData.ring.material.color.setHex(Math.sin(clock * 4) > 0 ? BL_COL[0] : BL_COL[1]);
+  g.userData.mark.position.y = F.y + 1.95 * (F.hh || 1) + 0.32; g.userData.mark.rotation.y += dt * 3;
+  if (fxLevel() > 0 && rnd() < dt * 16) {
+    const a = clock * 3 + rnd() * TAU, r = 0.45 + rnd() * 0.2;
+    fx.spawn(V3().set(F.x + Math.cos(a) * r, F.y + 0.3 + rnd() * 1.6 * (F.hh || 1), DUEL_Z + Math.sin(a) * r), { v: V3().set(-Math.sin(a), 0.3, Math.cos(a)), col: rnd() < 0.5 ? BL_COL[2] : BL_COL[(rnd() * 2) | 0], size: 0.045, life: 0.5, g: -0.2, drag: 2 });
+  }
+}
+// the lantern moths: hers, live, free (not reserved by an owl)
+const anchorsOf = (D, F) => D.ents.filter(e => e.F === F && e.path === 'anchor' && beastLive(e));
+function anchorPick(D, F, sel) {
+  const L = anchorsOf(D, F).filter(e => !e.busy); if (!L.length) return null;
+  if (sel === 'far' || sel === 'near') {
+    const d = e => Math.hypot(e.x - F.x, e.y - (F.y + 1));
+    return L.reduce((a, b) => ((sel === 'far' ? d(b) > d(a) : d(b) < d(a)) ? b : a));
+  }
+  return L.reduce((a, b) => (b.id > a.id ? b : a));                      // the newest
+}
+function anchorAdd(D, F, x, y, opt = {}) {
+  const A = F.u.d.anchors; if (!A || !(F.C.beasts && F.C.beasts[A.beast])) return null;
+  const O = D.f[foe(F.side)], max = twiOn(F) ? F.form.anchors || 2 : A.max || 1;
+  const L = anchorsOf(D, F).sort((a, b) => a.id - b.id);
+  while (L.length >= max) beastGo(L.shift(), 'replaced');
+  F.anchN = (F.anchN || 0) + 1;
+  const e = spawnEnt(D, F, O, { beast: A.beast, id: opt.by || 'anchor', anchorXY: [x, y], model: F.anchN % 2 ? null : A.model2 });
+  e.lifeT = fr((opt.ex ? A.exLife || A.life : A.life || 420) * (twiOn(F) ? F.form.anchorK || 1 : 1)); e.ex = !!opt.ex;
+  if (fxLevel() > 0) { const at = V3().set(e.x, e.y, DUEL_Z + BZ); fx.burst(at, [BL_COL[0], BL_COL[1], 0xffd0a0], 14, 1.8, 0.05, 0.4, 0); fx.ring(at, BL_COL[0], 0.8, 0.3); }
+  sfx.ui();
+  if (D.train) D.train.anchor = { t: D.simT, id: e.id, x: e.x, y: e.y, n: L.length + 1, ex: e.ex, by: opt.by };
+  return e;
+}
+// where a shot of hers ended: a moth there
+function anchorFromShot(D, p, why) {
+  const A = p.F.u.d.anchors; if (!A) return;
+  const x = clamp(p.x, -STAGE_X + 0.2, STAGE_X - 0.2), y = clamp(p.y, A.yMin ?? 0.6, A.yMax ?? 3.6);
+  anchorAdd(D, p.F, x, y, { ex: !!(p.m.anchor && p.m.anchor.ex), by: p.m.id, why });
+}
+function anchorMove(D, e, dt, O) {
+  e.dir = Math.sign(O.x - e.x) || e.dir;
+  e.bobY = Math.sin(e.age * 4 + e.id) * 0.06;
+  if (fxLevel() > 0 && rnd() < dt * 6) fx.spawn(V3().set(e.x + (rnd() - 0.5) * 0.2, e.y + e.bobY - 0.1, DUEL_Z + BZ), { v: V3().set(0, -0.4, 0), col: rnd() < 0.6 ? BL_COL[0] : 0xffd0a0, size: 0.035, life: 0.5, g: 0.3, drag: 1 });
+}
+// a moth used up (by an owl, a passage, a bloom) or spent: it flares
+function anchorTouch(D, e, how, n) {
+  if (how === 'consume') { if (fxLevel() > 0) fx.burst(V3().set(e.x, e.y, DUEL_Z + BZ), [BL_COL[0], 0xffd0a0, 0xffffff], 16, 2.4, 0.05, 0.35, 0); beastGo(e, 'used'); return; }
+  if (how === 'age') e.age += fr(n || 60);
+  e.open = 1; if (fxLevel() > 0) fx.ring(V3().set(e.x, e.y, DUEL_Z + BZ), 0xffd0a0, 0.7, 0.2);
+}
+// Silent Wing: the owl takes its destination as it commits (a moth, reserved now, or straight ahead)
+function owlOut(D, F, O, m) {
+  const e = spawnEnt(D, F, O, m);
+  e.straight = !!m.owlStraight || !!m.pair; e.waitT = 0; e.grpBl = m.uid;
+  if (m.pair) { const e2 = spawnEnt(D, F, O, m); e2.straight = false; e2.waitT = fr(m.pair.gap || 12); e2.grpBl = m.uid; }
+  return e;
+}
+function owlMove(D, e, dt, O) {
+  const d = e.def, F = e.F;
+  if (e.st === 'emerge') {
+    if (e.t < fr(d.emerge || 6) + (e.waitT || 0) - EPS) return;
+    beastCommit(e); e.st = 'move'; e.t = 0; e.act = true;
+    const a = !e.straight && anchorPick(D, F);
+    if (a) { e.anchor = a; a.busy = e.id; e.tx = a.x; e.ty = a.y; a.open = 1; if (fxLevel() > 0) fx.ring(V3().set(a.x, a.y, DUEL_Z + BZ), 0xffd0a0, 0.9, 0.25); }
+    else { e.tx = clamp(e.x + e.dir * (d.range || 7), -WALL_X - 0.5, WALL_X + 0.5); e.ty = e.y; }
+    const dx = e.tx - e.x, dy = e.ty - e.y, L = Math.hypot(dx, dy) || 1, s = d.speed || 9;
+    e.vx = dx / L * s; e.vy = dy / L * s; e.mdir = Math.sign(e.vx) || e.dir;
+    if (D.train) D.train.owl = { t: D.simT, id: e.id, to: a ? 'moth' : 'straight', tx: e.tx, ty: e.ty };
+    sfx.whoosh();
+    return;
+  }
+  if (e.st === 'move') {
+    const step = Math.hypot(e.vx, e.vy) * dt, rem = Math.hypot(e.tx - e.x, e.ty - e.y);
+    if (rem <= step + 1e-6) {
+      e.x = e.tx; e.y = e.ty; e.act = false; e.st = 'recover'; e.t = 0;
+      if (e.anchor) { const a = e.anchor; e.anchor = null; if (beastLive(a)) anchorTouch(D, a, 'consume'); }
+      if (D.train) D.train.owlEnd = { t: D.simT, id: e.id, why: 'arrived' };
+      return;
+    }
+    e.x += e.vx * dt; e.y += e.vy * dt;
+    if (fxLevel() > 0 && rnd() < 0.5) fx.spawn(V3().set(e.x - e.mdir * 0.3, e.y, DUEL_Z + BZ), { col: rnd() < 0.5 ? 0x14101a : BL_COL[1], size: 0.06, life: 0.4, g: 1, drag: 2 });
+  }
+}
+// Moth Passage: gone at activation (to the chosen moth, or a feint), back at the end of the active frames
+function teleSel(F, m) {
+  const rel = Math.sign((F.hold.x || 0) * F.dir);
+  if (m.selPrev === undefined) { m.selPrev = rel; return; }
+  if (rel === m.selPrev) return;
+  if (rel > 0) m.sel = 'far'; else if (rel < 0 && m.selPrev === 0) m.sel = 'near';
+  m.selPrev = rel;
+}
+function teleGo(D, F, O, m) {
+  const A = F.u.d.anchors || {}, a = !m.feint && anchorPick(D, F, twiOn(F) ? m.sel : null);
+  m.teleFrom = { x: F.x, y: F.y };
+  if (fxLevel() > 0) { const c = chest(F.u); fx.burst(c, [0x14101a, 0x2a1a2a, BL_COL[0], BL_COL[1]], 26, 2.6, 0.08, 0.5, -0.5); fx.ring(c, BL_COL[0], 1.2, 0.3); }
+  sfx.whoosh(); sfx.magic();
+  F.u.g.visible = false; F.teleHide = true; F.inv = Math.max(F.inv, m.ac + fr(1)); F.vx = 0;
+  if (a) {
+    const air = a.y > (A.airY ?? 1.4) + 1e-6, wasAir = airborne(F);
+    F.x = clamp(a.x, -STAGE_X, STAGE_X); F.y = air ? Math.max(0.001, a.y - (A.body ?? 1.0)) : 0; F.vy = 0;
+    if (air) { if (!wasAir) { F.jumps = 0; F.adash = 0; } F.aonce.add('tele'); }
+    m.teleY = F.y; m.teleTo = { x: F.x, y: F.y, air };
+    anchorTouch(D, a, 'consume');
+  } else { m.teleY = F.y; m.feint = true; }
+  if (D.train) D.train.tele = { t: D.simT, to: a ? 'moth' : 'feint', sel: m.sel || null, x: F.x, y: F.y };
+}
+function teleHold(F, m) { F.vx = 0; F.vy = 0; if (m.teleY > 0) F.y = m.teleY; }
+function teleArrive(D, F, O, m) {
+  F.u.g.visible = true; F.teleHide = false;
+  if (Math.abs(O.x - F.x) > 0.05) F.dir = Math.sign(O.x - F.x);
+  F.u.g.position.set(F.x, F.y, DUEL_Z);
+  if (fxLevel() > 0) { const c = V3().set(F.x, F.y + 1.1, DUEL_Z); fx.burst(c, [0x14101a, BL_COL[0], BL_COL[1], 0xffd0a0], 24, 2.4, 0.08, 0.45, 0.5); fx.ring(c, BL_COL[1], 1.3, 0.3); }
+  sfx.magic();
+}
+function blDashUse(D, F, how) { floater(F.u, 'Blight ' + how, 'state st-launch', 0.1); if (D.train) D.train.blDash = { t: D.simT, how }; }
+function teleShow(F) { if (F.teleHide && !(F.mode === 'atk' && F.mv && F.mv.type === 'tele' && F.mv.phase === 'ac')) { F.teleHide = false; F.u.g.visible = true; } }
+// her own every frame
+function elegyTick(D, F, O, dts) { teleShow(F); }
+// the scene that starts on a Blighted rival: the status is consumed for more damage (no burst)
+function blightScene(D, F, O, m) {
+  const B = O.blight;
+  if (!m.blightScene || !B || B.F !== F) return;
+  O.blight = null; m.sceneDmg = m.blightScene; m.blScene = true;
+  floater(O.u, 'Blight consumed', 'state st-launch', 0.4);
+  blLog(D, 'consumed', { id: B.id, by: m.id, scene: true });
+}
+// her impact looks (data impFx): a root bursting up through a sigil, a crown of claws coming down, a moth's pulse, a bloom
+const IMPFX = {
+  rootUp(D, ip) {
+    if (fxLevel() === 0) return;
+    for (let i = 0; i < 7; i++) { const x = ip.x + (i - 3) * ip.r * 0.3; fx.rise(V3().set(x, 0, DUEL_Z), [0x2a0a14, BL_COL[0], 0x5a1a2a], 4, 3 + rnd() * 2, 0.25); }
+    fx.ring(V3().set(ip.x, 0.05, DUEL_Z), BL_COL[0], ip.r * 2.6, 0.3); fx.dust(V3().set(ip.x, 0, DUEL_Z), 10, 0x3a1a2a); sfx.boom(); shake(0.1);
+  },
+  crownDown(D, ip) {
+    if (fxLevel() === 0) return;
+    for (let i = 0; i < 6; i++) { const x = ip.x + (i - 2.5) * ip.r * 0.32; fx.spawn(V3().set(x, ip.y + ip.r + 0.4, DUEL_Z), { v: V3().set(0, -9, 0), col: i & 1 ? BL_COL[0] : 0x2a0a14, size: 0.14, life: 0.18, g: 0 }); }
+    fx.ring(V3().set(ip.x, ip.y + ip.r, DUEL_Z), BL_COL[1], ip.r * 2.2, 0.3); sfx.boom(); shake(0.1);
+  },
+  mothPulse(D, ip) { if (fxLevel() > 0) { const at = V3().set(ip.x, ip.y, DUEL_Z + 0.3); fx.ring(at, 0xffd0a0, ip.r * 2.4, 0.25); fx.burst(at, [BL_COL[0], 0xffd0a0, 0xffffff], 14, 2.4, 0.05, 0.3, 0); } sfx.magic(); },
+  bloom(D, ip) {
+    if (fxLevel() > 0) { const at = V3().set(ip.x, ip.y, DUEL_Z + 0.3); for (let a = 0; a < 10; a++) { const t = a / 10 * TAU; fx.spawn(at, { v: V3().set(Math.cos(t) * 4, Math.sin(t) * 4, 0), col: a & 1 ? BL_COL[0] : 0xff6a8a, size: 0.12, life: 0.35, g: 0, drag: 3 }); } fx.ring(at, BL_COL[0], ip.r * 2.4, 0.35); }
+    sfx.boom(); shake(0.1);
+  },
+};
+// where an impact of hers goes (impMove): a moth's place, or the sigil's (the rival's, recorded now, kept in range)
+function impWhere(D, F, O, m) {
+  if (m.at === 'anchor') {
+    const a = anchorPick(D, F); if (!a) return null;
+    const p = [a.x, a.y];
+    anchorTouch(D, a, m.anchorUse === 'consume' ? 'consume' : 'age', m.anchorUse && m.anchorUse.age);
+    return p;
+  }
+  if (m.at === 'sigil') {
+    const S = m.sigil || {}, dx = clamp((O.x - F.x) * F.dir, S.min ?? 1, S.max ?? 6);
+    const x = clamp(F.x + F.dir * dx, -STAGE_X, STAGE_X);
+    if (D.train) D.train.sigil = { t: D.simT, id: m.id, x, ox: O.x };
+    return [x, S.y ?? 0.5];
+  }
+  return undefined;
+}
+// a teleport or a sigil's mark on the floor before it bursts (and the bloom's flower): drawn while it gathers
+function impMark(ip) {
+  const m = ip.m; if (!m.sigil && m.at !== 'anchor') return;
+  const g = new THREE.Mesh(IMP_RING_GEO, new THREE.MeshBasicMaterial({ color: (m.impCol || [BL_COL[0]])[0], transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  if (m.sigil) { g.rotation.x = -Math.PI / 2; g.position.set(ip.x, m.sigil.top ? ip.y + ip.r + 0.6 : 0.04, DUEL_Z); }
+  else g.position.set(ip.x, ip.y, DUEL_Z + 0.3);
+  g.scale.setScalar(ip.r * 1.2); scene.add(g); ip.mark = g;
+}
+
 /* ------------------------------------------------------------- commands -- */
 // can this move be done right now? ctx: 'neutral', 'cancel' (out of the move under way), 'pre' (before a
 // jump leaves the ground) or 'guard' (in blockstun)
@@ -2906,7 +3200,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (!ok) return false;
   // what would come out but has a projectile still out, no stock or nothing to act on: F.gate says why, and the press
   // is used up with that word (a refused super never comes out as the special its motion also spells)
-  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' || m.cool || m.streak || m.refill || m.xcNeed ? gateWhy(D, F, m) : null;
+  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' || m.cool || m.streak || m.refill || m.xcNeed || m.at === 'anchor' ? gateWhy(D, F, m) : null;
   if (why) { F.gate = why; return false; }
   return true;
 }
@@ -3078,6 +3372,7 @@ function doMove(D, F, O, m, p, ctx) {
   const x = { ...m, uid: ++useN, ev: p && p.e ? p.e : null, rb, invW: m.invW, armorW: m.armorW ? { ...m.armorW } : null, onHit: m.onHit };
   if (x.modeSet && x.modeSet[F.emode]) Object.assign(x, x.modeSet[F.emode]);   // the energy mode's version of it (Ruckus)
   if (x.rush && rushOn(F)) Object.assign(x, x.rush);                          // ... and Sugar Rush's
+  if (x.twi && twiOn(F)) Object.assign(x, x.twi);                             // ... and Eternal Twilight's (Elegy)
   if (m.type === 'emode' && ctx === 'cancel' && prev && !remixFree(prev, m)) rushMvUse(D, F, O, 'Remix');   // (the rush's extra cancel)
   if (m.type === 'emode' && ctx === 'cancel' && prev) x.conIn = !!(prev.hit || prev.blk || prev.conIn);   // (a Remix keeps the contact it came out of: 236A > Remix > dash)
   if (F.mvk.ffDelay && airborne(F) && m.cmds.some(c => c.motion && c.motion.name === '22')) F.pend = F.pend.filter(q => q.kind !== 'ffall');   // an air trap, not a fast fall
@@ -3140,6 +3435,11 @@ function tryCancel(D, F, O) {
   }
   // (a dash it can't make, no air dash left, leaves the move as it was)
   if (cn.dc && con && hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (!dashStart(F, p.dx)) F.mv = m0; else return; }
+  // a Blight Burst that hit: the move she is in (in its recovery) can dash or jump out (Elegy, spec Mechanic 01)
+  if (m.blDash && m.phase === 'rc') {
+    if (hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (dashStart(F, p.dx)) { blDashUse(D, F, 'dash'); return; } F.mv = m0; }
+    if (hasP(F, 'jump') && (!airborne(F) || F.jumps > 0)) { takeP(F, 'jump'); jumpCancel(F, O); blDashUse(D, F, 'jump'); return; }
+  }
   // Sugar Rush: one more movement cancel a combo, a dash, an air dash or a jump out of a move that made contact
   if (rushMvOk(D, F, O, m)) {
     if (hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (dashStart(F, p.dx)) { rushMvUse(D, F, O, 'Dash'); return; } F.mv = m0; }
@@ -3210,11 +3510,18 @@ function moveStep(D, F, O, dts) {
       m.charged = true;
     }
     if (m.beam && m.beam.tele && !m.teled && m.t >= m.st - fr(m.beam.tele) - EPS) { m.teled = true; beamTele(F, m); }   // a beam's thin line first
+    // a tap or a hold (data tapHold): the button still down at that frame gives the held version (214[A], 214[B])
+    if (m.tapHold && !m.tapDone && m.t >= fr(m.tapHold.at) - EPS) {
+      m.tapDone = true;
+      if (m.ev && m.ev.b && F.hold.btn[m.ev.b] === m.ev.t) { lvSet(m, m.tapHold.set); m.tapHeld = true; if (m.tapHold.name) floater(u, m.tapHold.name, 'state', 0.15); if (D.train) D.train.tapHold = { t: D.simT, id: m.id }; }
+    }
+    if (m.type === 'tele' && twiOn(F)) teleSel(F, m);                         // the install's choice of moth (Elegy)
     if (m.t >= m.st - EPS) activate(D, F, O, m);
   }
   if (m.phase === 'ac') {
     if (lunge) F.vx = F.dir * m.lunge / (m.st + m.ac);
     if (m.grabbed) { throwStep(D, F, O, m, dts); return; }
+    if (m.type === 'tele') teleHold(F, m);                                   // gone: she waits where she'll appear
     if (m.type === 'vigil' && vigilStep(D, F, O, m)) return;
     if (m.throwing && !m.grabbed && !m.missed) { if (throwTry(D, F, O, m)) return; }
     if (m.type === 'recharge') rechargeStep(D, F, O, m, dts);                  // Wind the Watch: cues while held
@@ -3237,6 +3544,7 @@ function moveStep(D, F, O, dts) {
     if (F.mode === 'atk' && F.mv === m && m.t >= m.st + m.ac - EPS && !(m.diving && airborne(F))) {
       if (m.hopOut) { hopOut(D, F, O, m); return; }                              // a movement special: off she goes
       m.phase = 'rc'; if (!airborne(F)) F.vx = 0;
+      if (m.type === 'tele') teleArrive(D, F, O, m);                           // ... and there she is
       if (m.turnRc && Math.abs(O.x - F.x) > 0.08) F.dir = Math.sign(O.x - F.x);   // a Streak that went through them turns round
       if (m.type === 'vigil') vigilDone(D, F, O, m);
       if (m.throwing && !m.grabbed) { m.missed = true; floater(u, 'Whiff', 'miss', 0.2); }
@@ -3561,6 +3869,7 @@ function activate(D, F, O, m) {
   else if (t === 'dom') domDo(D, F, O, m);
   else if (t === 'bar') barPlace(D, F, m);
   else if (t === 'field') fieldOut(D, F, O, m);
+  else if (t === 'tele') teleGo(D, F, O, m);                              // Moth Passage (Elegy)
   else { m.melee = true; sfx.slash(); }
 }
 function blinkStrike(F, O, m) {
@@ -3972,6 +4281,8 @@ function sceneStart(D, F, O, m) {
   // where they were caught and the keys' ox/oy are offsets from there; a key's cam.on 'O' puts the camera on them
   m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K, low, remote: !!K.remote, ox0: O.x, oy0: O.y };
   if (m.sceneClear === 'traps') for (const e of D.ents) if (e.F === F && e.def.trap && beastLive(e)) beastGo(e, 'cleared');   // the ultimate clears her traps
+  if (m.sceneClear === 'ents') { for (const e of D.ents) if (e.F === F && beastLive(e)) beastGo(e, 'cleared'); D.drops = D.drops.filter(d => d.F !== F); }   // ... or all her creatures (Elegy)
+  if (m.blightScene) blightScene(D, F, O, m);                              // a Blighted rival: the status spent on the scene
   if (low && D.train) D.train.sceneLow = { t: D.simT, id: m.id };
   D.cine = true; F.inv = 99; O.vx = O.vy = 0;
   cam.cine = K[0].cam && K[0].cam.on === 'O' ? O.u : F.u; cam.cineO = K[0].cam || null; cam.k = 6;
@@ -4585,6 +4896,7 @@ function tryHit(D, F, O, m) {
 // every hit attempt goes through here; test scripts can watch the outcomes (window.__onResolve)
 function resolve(D, F, O, m, from = m.from || F.u) {
   const mode = O.mode, r = resolveHit(D, F, O, m, from);
+  if ((r === 'hit' || r === 'blocked') && F && F.blC) blightHook(D, F, O, m, r);   // the Blight status (Elegy)
   if (window.__onResolve && r !== 'miss') window.__onResolve(F.side, m, r, mode);
   return r;
 }
@@ -5175,7 +5487,7 @@ function fireOne(D, F, m, i = 0) {
   if (m.size) obj.scale.multiplyScalar(m.size);
   if (kind === 'cinder' || kind === 'cinderBig') { sfx.magic(); sfx.hit(true); fx.burst(V3().set(ox + dir * 0.6, oy + 1.15, DUEL_Z), [0x7a2ad0, 0xff3040, 0x1a0c22], 14, 2.6); }
   D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + (m.oyAt ?? 1.15), vx: dir * sp * ca, vy: ang ? -sp * sa : m.vy0 ?? (arc ? 3 : 0), g: m.grav ?? (arc ? 6 : 0), life: m.life || 1.6,
-    spin: kind === 'axe' || kind === 'toadTiny', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : kind === 'curse' ? 0x9a4ad0 : kind === 'feather' || kind === 'lance' || kind === 'jadeWave' ? 0x3cffa0 : kind === 'pop' ? 0xfff0a0 : kind === 'pinata' || kind === 'pinataBig' || kind === 'bouncer' ? 0xff4ad8 : null,
+    spin: kind === 'axe' || kind === 'toadTiny', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : kind === 'curse' ? 0x9a4ad0 : kind === 'feather' || kind === 'lance' || kind === 'jadeWave' ? 0x3cffa0 : kind === 'pop' ? 0xfff0a0 : kind === 'pinata' || kind === 'pinataBig' || kind === 'bouncer' ? 0xff4ad8 : kind === 'lantern' ? 0xff4a6a : kind === 'crescent' ? 0xc0204a : null,
     multi: m.multi || null, n: 0, cd: 0, dur: (m.dur || 1) * ((F.form && F.inst > 0 && F.form.projDur) || 1), boom: !!m.boom, x0: ox, bn: 0 });   // (projDur: an install's sturdier shots)
 }
 // a shot that meets the floor (data boom): it bursts there
@@ -5203,6 +5515,7 @@ function projStep(D, dt) {
     if (p.spin) p.obj.rotation.z += dt * 18; else if (p.m.bounce) p.obj.rotation.z -= dt * 8 * Math.sign(p.vx || 1); else if (!p.still) p.obj.lookAt(p.x + p.vx, p.y + p.vy, DUEL_Z);
     if (p.trail && rnd() < 0.6) fx.spawn(p.obj.position, { col: p.trail, size: 0.05, life: 0.25, g: 0, drag: 2 });
     if ((p.kind === 'wave' || p.kind === 'jadeWave') && rnd() < 0.8) fx.dust(V3().set(p.x, 0, DUEL_Z), 2);
+    if (p.kind === 'crescent' || p.kind === 'lantern') elShotStep(p, dt);
     if (p.kind === 'quake') {
       if ((p.pulse -= dt) <= 0) { p.pulse = 0.07; fx.ring(V3().set(p.x, 0.04, DUEL_Z), 0xd8b48a, 0.9, 0.25); shake(0.04); }
       fx.dust(V3().set(p.x, 0, DUEL_Z), 2, 0x9a8a72);
@@ -5323,6 +5636,8 @@ function projStep(D, dt) {
         if (shotScene(D, p, O, r)) gone = true;                                  // a super's shot that starts its scene
       }
     }
+    if (!gone && p.m.travel && Math.abs(p.x - p.x0) >= p.m.travel - 1e-6) gone = true;   // (a shot that goes so far and no farther)
+    if (gone && p.m.anchor && !p.m.refl && D.projs.includes(p)) anchorFromShot(D, p);   // a moth where Elegy's lantern ended
     if (gone) { scene.remove(p.obj); const j = D.projs.indexOf(p); if (j >= 0) D.projs.splice(j, 1); }   // (the list may have been cleared by its hit)
   }
 }
@@ -5379,6 +5694,7 @@ function dropStep(D, dt) {
       for (let k = 0; k < 5; k++) { const to = V3().set(d.x + (rnd() - 0.5) * (m.w || 1.2), 0.1, DUEL_Z); fly(ARROW(), to.clone().add(V3().set(-0.6, 5, 0)), to, 0.12 + k * 0.02); }
       sfx.bow();
     } else if (m.fx === 'party') partyFx(d, base);
+    else if (m.fx === 'elRest') elRestFx(d, base);
     else {
       for (let y = 0; y < 6; y += 0.4) fx.spawn(V3().set(d.x + (rnd() - 0.5) * 0.25, y, DUEL_Z), { col: m.art ? 0xffe08a : 0xd8f4ff, size: 0.09, life: 0.25, g: 0 });
       fx.ring(base, m.art ? 0xffe08a : 0x9ad8ff, 1.4, 0.4); sfx.magic(); shake(0.12);
@@ -5392,6 +5708,7 @@ function dropStep(D, dt) {
 // a party drop's mark (the rival's place when its turn comes), and its landing
 function partyMark(d) {
   const s = d.party, col = s.col ?? [0xff4ad8, 0x4af0ff, 0xffe04a][(d.m.party.indexOf(s)) % 3];
+  if (s.kind === 'none') { elBloomMark(d, col); return; }                       // (Elegy's Garden of Eternal Rest: a flower opens there; nothing falls)
   if (fxLevel() > 0) fx.ring(V3().set(d.x, 0.05, DUEL_Z), col, (d.m.w || 1.2) * 0.6, d.t);
   const mk = PROJ[s.kind || 'pinata'] || PROJ.orb, obj = mk();
   fly(obj, V3().set(d.x - d.F.dir * 1.2, 6.5, DUEL_Z), V3().set(d.x, 0.35, DUEL_Z), d.t, 0.8, col);
@@ -5450,6 +5767,7 @@ function aimHide(u) {
   if (!u) return;
   for (const k of ['aimVis', 'decoyRig', 'echoRig']) if (u[k]) u[k].g.visible = false;
   if (u.curseVis) u.curseVis.visible = false;
+  if (u.blVis) u.blVis.visible = false;
   if (u.spotVis) for (const o of u.spotVis) o.visible = false;
 }
 /* ------------------------------------------------------------ creatures -- */
@@ -5493,6 +5811,7 @@ const beastHittable = e => beastLive(e) && !e.under && (e.def.hp ?? 1) > 0;
 // been recalled or run out of time). A creature on its way out after its last hit has resolved; a `free` one
 // (a decoy, an anchor: nothing that hits on its own) is never a projectile.
 const beastPending = e => beastLive(e) && !e.def.free && (e.path === 'trap' ? ['emerge', 'move', 'arm'].includes(e.st)   // (a trap: till it waits)
+  : e.def.field ? e.st === 'wait'                                                                                      // (a garden: while it grows)
   : e.st !== 'recover' && e.hitN < ((e.def.m && e.def.m.hits) || 1));
 const beastsPending = (D, F) => D.ents.reduce((n, e) => n + (e.F === F && beastPending(e) ? 1 : 0), 0);
 // THE PROJECTILE RULE (owner, every fighter): a projectile move (a shot, a creature, a ground shockwave, a drop; an
@@ -5505,7 +5824,7 @@ const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst && !p.done) 
 function beastBox(e) { const b = e.def.box || { w: 0.3, y0: -0.3, y1: 0.3 }; return [e.x - b.w, e.x + b.w, e.y + b.y0, e.y + b.y1]; }
 // the creatures a command can act on: 6E sends those waiting that answer it; 4E takes back those that haven't struck
 function beastsFor(D, F, need) {
-  return D.ents.filter(e => e.F === F && beastLive(e) && (need === 'recall' ? !e.hitN : !!e.def.cmd && !e.committed && !e.go && (e.path !== 'trap' || e.st === 'wait')));
+  return D.ents.filter(e => e.F === F && beastLive(e) && (need === 'recall' ? !e.hitN && e.def.recall !== false && !e.busy : !!e.def.cmd && !e.committed && !e.go && (e.path !== 'trap' || e.st === 'wait')));
 }
 // a move that can't be done: a projectile of theirs still out, no stock, or no creature to act on
 function gateWhy(D, F, m) {
@@ -5526,9 +5845,10 @@ function gateWhy(D, F, m) {
   if (m.refill && !refillHas(F, m)) return 'Already full';
   if (F.form && F.inst > 0 && F.form.noProj && projMove(m) && !m.form) return F.form.noProjWhy || 'Not now';
   if (m.xcNeed && (F.xc || 0) < m.xcNeed - 1e-6) return 'Not excited yet';            // Sugar Rush needs a full gauge
+  if (m.at === 'anchor' && !anchorPick(D, F)) return m.noAnchorWhy || 'No moth';        // Elegy: a move at a moth needs one
   return null;
 }
-const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge' || !!m.cool || !!m.streak || !!m.refill || !!m.xcNeed);   // never read as another move
+const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge' || !!m.cool || !!m.streak || !!m.refill || !!m.xcNeed || m.at === 'anchor');   // never read as another move
 function gateNote(D, F, why) {
   if (D.simT - (F.gateT ?? -9) > 0.35 || F.gateW !== why) { floater(F.u, why, 'miss', 0.2); F.gateT = D.simT; F.gateW = why; }
   if (D.train) D.train.gate = { t: D.simT, why };
@@ -5555,7 +5875,8 @@ function summonOut(D, F, O, m) {
   if (m.places) return trapsOut(D, F, O, m);                              // a formation of traps (Ruckus)
   spendRes(F, (m.res && m.res.cost) || 0);
   if (m.absorb) beastsAbsorb(D, F);
-  const e = spawnEnt(D, F, O, m);
+  if (m.grp) for (const q of D.ents) if (q.F === F && q.grp === m.grp && beastLive(q)) beastGo(q, 'replaced');   // one of a group at a time (a garden)
+  const e = F.C.beasts[m.beast].path === 'owl' ? owlOut(D, F, O, m) : spawnEnt(D, F, O, m);
   const at = chest(F.u); at.x += F.dir * 0.25;
   if (fxLevel() > 0) { fx.burst(at, [0x141219, 0x2c2838, 0x6e0c16, 0x1e1a26], 14, 2.4, 0.07, 0.45, 0); fx.spawn(at, { col: 0xffb020, size: 0.05, life: 0.3, g: 0 }); }
   sfx.whoosh();
@@ -5571,12 +5892,15 @@ function spawnEnt(D, F, O, m) {
   if (d.hold && m.ev && F.hold.btn[d.hold.btn] === m.ev.t) { e.held = true; e.pressT = m.ev.t; }
   if (p === 'crawl' || p === 'charge' || p === 'hound' || p === 'burrow') e.y = Math.max(0, F.y + (at[1] || 0));
   if (p === 'burrow') e.tx = clamp(F.x + dir * (d.place || 1.4), -STAGE_X, STAGE_X);
-  if (p === 'pit') { e.x = clamp(d.place != null ? F.x + dir * d.place : O.x, -STAGE_X, STAGE_X); e.y = 0; e.st = 'wait'; e.under = true; e.rise = 0; }
+  const pl = m.place ?? d.place;
+  if (p === 'pit') { e.x = clamp(pl != null ? F.x + dir * pl : O.x, -STAGE_X, STAGE_X); e.y = 0; e.st = 'wait'; e.under = true; e.rise = 0; }
+  if (p === 'anchor') { e.x = clamp(m.anchorXY[0], -STAGE_X, STAGE_X); e.y = m.anchorXY[1]; e.st = 'wait'; e.dir = Math.sign(O.x - e.x) || dir; }   // a moth (Elegy)
+  if (m.grp) e.grp = m.grp;
   // a trap: thrown from her hand (or dropped from the air) to its spot, armed there (faster in Sugar Rush: form.armK)
   if (p === 'trap') { e.y = Math.max(0, F.y + (at[1] ?? 0.9)); e.tx = clamp(F.x + dir * (m.place ?? d.place ?? 1.2), -STAGE_X + 0.25, STAGE_X - 0.25);
     e.armT = fr(m.arm ?? d.arm ?? 25) * (rushOn(F) ? F.form.armK || 1 : 1); e.grp = m.grp || null; }
-  e.vis = beastModel(d);
-  if (p === 'pit') e.vis.obj.visible = false;
+  e.vis = beastModel(m.model ? { ...d, model: m.model } : d);
+  if (p === 'pit' && !d.show) e.vis.obj.visible = false;                   // (a garden's flower shows while it grows)
   D.ents.push(e);
   if (D.train) D.train.summons = (D.train.summons || 0) + 1;
   beastAnim(e, 0);
@@ -5586,6 +5910,7 @@ function beastGo(e, why) {
   if (e.st === 'gone') return;
   e.st = 'gone'; e.act = false; e.why = why;
   if (e.def.stock && e.cost && e.F && e.F.trapRet) e.F.trapRet.push(fr(e.def.ret ?? 60));   // a trap's stock comes back a moment after it is gone
+  if (e.anchor) { const a = e.anchor; e.anchor = null; if (beastLive(a)) { if (['destroyed', 'shaken', 'cleared'].includes(why)) a.busy = null; else anchorTouch(null, a, 'consume'); } }   // an owl's moth: used, or let go
   if (e.vis && !e.under && fxLevel() > 0) {
     const b = e.def.box || {}, at = V3().set(e.x, e.y + ((b.y0 || 0) + (b.y1 || 0)) / 2, DUEL_Z + BZ);
     fx.burst(at, [0x141219, 0x2c2838, 0x6e0c16], why === 'destroyed' ? 20 : 10, why === 'destroyed' ? 3.2 : 1.8, 0.07, 0.45, why === 'destroyed' ? 4 : 0);
@@ -5695,10 +6020,12 @@ function beastMove(D, e, dt) {
   e.t += dt; e.age += dt; e.cd -= dt; e.open = Math.max(0, e.open - dt * 4);
   // a held summon: letting go of its button sends it (so does holding it past its limit, below)
   if (e.held && F.hold.btn[d.hold.btn] !== e.pressT) { e.held = false; e.go = true; }
-  if (e.age >= fr(d.life || 600) - EPS && !e.act) return beastGo(e, 'expired');
+  if (e.age >= (e.lifeT ?? fr(d.life || 600)) - EPS && !e.act) return beastGo(e, 'expired');
   const run = (vx, vy = 0) => { e.vx = vx; e.vy = vy; if (vx) e.mdir = Math.sign(vx); };
   switch (e.path) {
     case 'trap': trapMove(D, e, dt, O); break;
+    case 'anchor': anchorMove(D, e, dt, O); break;                         // a lantern moth (Elegy)
+    case 'owl': owlMove(D, e, dt, O); break;
     case 'line': case 'crawl':
       if (e.st === 'emerge') { if (T(d.emerge || 6)) { beastCommit(e); e.st = 'move'; e.t = 0; run(e.dir * (d.speed || 7), d.vy || 0); e.act = true; } }
       else if (e.st === 'move') {
@@ -5769,7 +6096,7 @@ function beastMove(D, e, dt) {
   if (e.under && beastLive(e) && fxLevel() > 0 && (e.ripT -= dt) <= 0) {
     const pit = e.path === 'pit', w = (d.box && d.box.w) || 0.4;
     e.ripT = pit ? 0.12 : e.st === 'move' ? 0.06 : 0.2;
-    fx.ring(V3().set(e.x, 0.04, DUEL_Z + (pit ? 0 : BZ)), pit ? 0x6e0c16 : 0x3a1a2a, pit ? w * 1.4 : 0.5, pit ? 0.3 : 0.35);
+    fx.ring(V3().set(e.x, 0.04, DUEL_Z + (pit ? 0 : BZ)), pit ? d.col ?? 0x6e0c16 : 0x3a1a2a, pit ? w * 1.4 : 0.5, pit ? 0.3 : 0.35);
     if (pit && rnd() < 0.7) fx.spawn(V3().set(e.x + (rnd() - 0.5) * w * 2, 0.06, DUEL_Z + (rnd() - 0.5) * 0.6), { col: 0xffb020, size: 0.05, life: 0.25, g: 0 });
     else if (rnd() < 0.5) fx.dust(V3().set(e.x, 0, DUEL_Z + BZ), 1, 0x2c2838);
   }
@@ -5793,10 +6120,11 @@ function beastAnim(e, dt) {
   const d = e.def;
   const L = e.lean;
   if (L && dt > 0) { L.x *= CONTACT.decay; L.y *= CONTACT.decay; if (Math.abs(L.x) + Math.abs(L.y) < 0.004) e.lean = null; }
-  v.obj.position.set(e.x + (e.lean ? L.x : 0), e.y + (e.lean ? L.y : 0), DUEL_Z + BZ);
+  v.obj.position.set(e.x + (e.lean ? L.x : 0), e.y + (e.bobY || 0) + (e.lean ? L.y : 0), DUEL_Z + BZ);
+  if (e.lifeT) v.obj.visible = e.lifeT - e.age > fr(60) || Math.sin(e.age * 40) > -0.4;   // (a moth near its end flickers)
   const face = e.st === 'move' || e.st === 'attack' || e.st === 'recover' ? e.mdir : e.dir;
   v.yaw.rotation.y = face > 0 ? Math.PI / 2 : -Math.PI / 2;
-  const fly = e.path === 'line' || e.path === 'dive';
+  const fly = e.path === 'line' || e.path === 'dive' || e.path === 'owl';
   v.pitch.rotation.x = fly && (e.vx || e.vy) ? clamp(Math.atan2(-e.vy, Math.abs(e.vx) + 1e-3), -1.3, 1.3) : e.st === 'aim' ? 0.5 : 0;
   const em = e.st === 'emerge' && e.path !== 'burrow' ? easeOut(Math.min(1, e.t / Math.max(fr(d.emerge || 6), 1e-3))) : 1;
   v.obj.scale.setScalar(0.3 + 0.7 * em);
@@ -6028,13 +6356,14 @@ function impAdd(D, F, m, x, y) {
   const at = V3().set(ip.x, ip.y, DUEL_Z + 0.35), col = (m.impCol || IMP_COL[m.prec ? 'prec' : 'cue']);
   if (fxLevel() > 0) { fx.burst(at, col, 6, 1.0, 0.04, Math.max(0.12, m.st), 0); }
   ip.ring = impRing(col[0]); ip.ring.position.copy(at); scene.add(ip.ring);
+  impMark(ip);                                                             // (a sigil's mark on the floor: Elegy)
   sfx.ui();
   return ip;
 }
 const IMP_RING_GEO = new THREE.RingGeometry(0.86, 1, 36), IMP_BALL_GEO = new THREE.SphereGeometry(1, 16, 12);
 function impRing(col) { return new THREE.Mesh(IMP_RING_GEO, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); }
 function impFree(ip) {
-  for (const k of ['ring', 'ball']) if (ip[k]) { scene.remove(ip[k]); ip[k].material.dispose(); ip[k] = null; }
+  for (const k of ['ring', 'ball', 'mark']) if (ip[k]) { scene.remove(ip[k]); ip[k].material.dispose(); ip[k] = null; }
 }
 // a circle against a box: does the burst reach the body (or a creature, a decoy)?
 function circBox(x, y, r, a, b, y0, y1) { const nx = clamp(x, a, b), ny = clamp(y, y0, y1); return (x - nx) ** 2 + (y - ny) ** 2 <= r * r; }
@@ -6047,6 +6376,7 @@ function impStep(D, dt) {
     if (ip.t < ip.st - 1e-9) {
       const k = clamp(ip.t / Math.max(ip.st, 1e-3), 0, 1), s = ip.r * (2.6 - 1.6 * k);
       if (ip.ring) { ip.ring.scale.setScalar(s); ip.ring.material.opacity = 0.35 + 0.6 * k; ip.ring.rotation.z += dt * 6; }
+      if (ip.mark) { ip.mark.rotation.z += dt * 3; ip.mark.material.opacity = 0.5 + 0.4 * Math.sin(ip.t * 30); }
       continue;
     }
     if (!ip.live) {
@@ -6057,6 +6387,7 @@ function impStep(D, dt) {
       ip.ball.position.copy(at); ip.ball.scale.setScalar(ip.r); scene.add(ip.ball);
       if (fxLevel() > 0) { fx.burst(at, col, m.prec ? 22 : 14, m.prec ? 3.6 : 2.6, 0.06, 0.35, 0); fx.ring(at, col[0], ip.r * 2.6, 0.25); }
       if (m.prec) { sfx.boom(); shake(0.08); } else sfx.magic();
+      if (m.impFx && IMPFX[m.impFx]) IMPFX[m.impFx](D, ip);
     }
     const end = ip.st + ip.ac;
     if (ip.ball) { const k = clamp((ip.t - ip.st) / Math.max(ip.ac, 1e-3), 0, 1); ip.ball.scale.setScalar(ip.r * (1 + 0.15 * Math.sin(ip.t * 60))); ip.ball.material.opacity = 0.8 * (1 - 0.6 * k); }
@@ -6089,10 +6420,11 @@ function impStep(D, dt) {
 // a move whose active frame puts an impact on them (data type 'impact'; at: 'foe', the default, their chest where
 // they are; 'aim': the dot, snapped onto them first: Perfect Timing)
 function impMove(D, F, O, m) {
-  const A = F.aim;
-  let [x, y] = aimTarget(O);
+  const A = F.aim, w = impWhere(D, F, O, m);
+  if (w === null) return;                                                  // (the moth it needed is gone)
+  let [x, y] = w || aimTarget(O);
   if (m.at === 'aim' && A) { A.cx = x; A.cy = y; A.i = 0; if (A.st !== 'off') aimLog(F, 'snap'); }
-  impAdd(D, F, { ...m, phase: 'ac', st: fr(m.impSt ?? 6), ac: fr(m.impAc ?? 4), r: m.r || 0.5, gap: m.gap, prec: true, stab: true }, x, y);
+  impAdd(D, F, { ...m, phase: 'ac', st: fr(m.impSt ?? 6), ac: fr(m.impAc ?? 4), r: m.r || 0.5, gap: m.gap, prec: !w, stab: true }, x, y);
 }
 
 /* ----------------------------------------------------- scenes at a distance -- */
@@ -6357,7 +6689,7 @@ function aimDraw(D, F, dt) {
 // what targeting, Typecast and the stage draw, every frame the game runs (hitstop keeps them where they are)
 function aimFrame(dt) {
   const D = battle && battle.duel; if (!D || !D.f || !D.f.A) return;
-  for (const s of ['A', 'B']) { const F = D.f[s]; if (F.aim) aimDraw(D, F, dt); curseDraw(F, dt); if (F.u.echoRig) echoTick(F.u, dt); }
+  for (const s of ['A', 'B']) { const F = D.f[s]; if (F.aim) aimDraw(D, F, dt); curseDraw(F, dt); blightDraw(F, dt); if (F.u.echoRig) echoTick(F.u, dt); }
 }
 // the arm that holds the baton points at the impact for a moment (an additive layer over whatever the body is doing)
 function aimArmAdd(u, F, add) {
@@ -7468,6 +7800,297 @@ Object.assign(PFX, {
   },
   rkConfettiRain(D, F, O) { rkRain(V3().set(F.x, 3.5, 0), 70, 3.5); fx.burst(worldOf(F.u, 'head'), RK_PARTY, 14, 1.2, 0.05, 0.6, -0.5); sfx.ui(); },
 });
+/* --------------------------------------------- Elegy's visuals (CRIMSON_REVENANT) -- */
+// Elegy (docs/characters/elegy.md). Her crescents: a filled wake of crimson light fitted to the move's hitbox (an ellipse
+// sector from the parasol out over the reach, yLo..yHi), with a bright band at its edge (the blade) that sweeps into
+// place, then fades, petals and violet motes over it. Drawn at every effects level: it is how her hitbox is seen (the
+// contact rule: area moves show their field). Thorns: crimson spikes up from the floor across the reach, as tall as the
+// box. Lanterns: a crimson flame in a little black cage. Crimson Funeral's wave: a tall crescent of light rolling out.
+const EL_COLS = [0xc0204a, 0x8a3ad0, 0xff6a8a, 0x1a0a14], EL_PETAL = [0xc0204a, 0xff6a8a, 0x8a1430, 0xffd0a0];
+function elSector(at, rx, ry, a0, a1, o = {}) {
+  const dir = o.dir ?? 1, life = o.life ?? 0.3, sw = o.sweep ?? 0, op = o.op ?? 0.9;
+  const m = new THREE.Mesh(new THREE.RingGeometry(o.r0 ?? 0, 1, 36, 1, a0, a1 - a0), new THREE.MeshBasicMaterial({ color: o.col ?? 0xc0204a, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  m.position.copy(at); m.scale.set(rx * dir, ry, 1);
+  fx.mesh(m, life, (mm, u) => { mm.rotation.z = dir * sw * (1 - easeOut(Math.min(1, u * 3))); mm.material.opacity = op * (1 - u * u); });
+  return m;
+}
+const deg = a => a * Math.PI / 180;
+// kind: rise (up out of the floor in front), down (over and down), low (along the floor), line (straight out), spiral (all
+// round her), diag (up and out). k: a size for the band and particles; col: the blade's colour
+function elCrescent(F, m, kind, o = {}) {
+  const r = m.reach || 1.1, y0 = F.y + (m.yLo ?? 0.2), y1 = F.y + (m.yHi ?? 2.2), dir = F.dir, life = Math.max(0.22, (m.ac || 0.07) + 0.14), z = DUEL_Z + 0.2;
+  const col = o.col ?? 0xc0204a, k = o.k ?? 1, op = o.op ?? 0.32;
+  let at, rx, ry, a0, a1, sw;
+  if (kind === 'line') { at = V3().set(F.x - dir * 0.1, (y0 + y1) / 2, z); rx = (r + 0.1) * 1.08; ry = (y1 - y0) / 2 * 1.45; a0 = deg(-84); a1 = deg(84); sw = 0.5; }
+  else if (kind === 'low') { at = V3().set(F.x - dir * 0.15, Math.max(0.02, y0), z); rx = (r + 0.15) * 1.15; ry = Math.max(0.5, y1 - Math.max(0, y0)) * 1.75; a0 = deg(-2); a1 = deg(88); sw = -0.25; }
+  else if (kind === 'down') { at = V3().set(F.x - dir * 0.05, Math.max(0.02, y0), z); rx = (r + 0.05) * 1.16; ry = (y1 - y0) * 1.1; a0 = deg(-8); a1 = deg(98); sw = 0.9; }
+  else if (kind === 'under') { at = V3().set(F.x - dir * 0.05, y1, z); rx = (r + 0.05) * 1.16; ry = (y1 - y0) * 1.1; a0 = deg(-98); a1 = deg(8); sw = 0.9; }
+  else if (kind === 'spiral') { at = V3().set(F.x, (y0 + y1) / 2, z); rx = r * 1.05; ry = (y1 - y0) / 2 * 1.1; a0 = 0; a1 = Math.PI * 2; sw = 2.5; }
+  else if (kind === 'diag') { at = V3().set(F.x - dir * 0.05, Math.max(0.02, y0), z); rx = (r + 0.05) * 1.16; ry = (y1 - y0) * 1.1; a0 = deg(-12); a1 = deg(92); sw = 0.7; }
+  else { at = V3().set(F.x - dir * 0.05, Math.max(0.02, y0), z); rx = (r + 0.05) * 1.16; ry = (y1 - y0) * 1.1; a0 = deg(-12); a1 = deg(100); sw = -1.0; }   // rise
+  elSector(at, rx, ry, a0, a1, { dir, life, sweep: sw, op, col: o.fill ?? 0x8a1430 });                                 // the wake: covers the hitbox
+  elSector(at, rx, ry, a0, a1, { dir, life: life * 0.9, sweep: sw, op: 0.95, r0: 0.84, col });                       // the blade
+  elSector(at, rx, ry, a0, a1, { dir, life: life * 0.7, sweep: sw, op: 0.9, r0: 0.94, col: 0xffd0d8 });              // its bright edge
+  if (fxLevel() === 0) return;
+  const n = Math.round(14 * k);
+  for (let i = 0; i < n; i++) {
+    const t = lerp(a0, a1, rnd()), q = 0.85 + rnd() * 0.15;
+    fx.spawn(V3().set(at.x + dir * Math.cos(t) * rx * q, Math.max(0.04, at.y + Math.sin(t) * ry * q), z), { v: V3().set(dir * (0.4 + rnd()), 0.3 + rnd() * 0.8, (rnd() - 0.5) * 0.6), col: EL_PETAL[i & 3], size: 0.05 + rnd() * 0.04, life: 0.5 + rnd() * 0.4, g: 1.2, drag: 2 });
+  }
+  if (o.motes) for (let i = 0; i < 8; i++) fx.spawn(V3().set(F.x + dir * rnd() * r, lerp(y0, y1, rnd()), z), { v: V3().set(0, 0.6, 0), col: 0x8a3ad0, size: 0.04, life: 0.6, g: -0.4, drag: 1 });
+}
+// thorns: crimson spikes up out of the floor across [x0, x1] (in front of her: from, to along her facing), as tall as h
+function elThornsFx(F, x0, x1, h, o = {}) {
+  const n = Math.max(3, Math.round(Math.abs(x1 - x0) / 0.22) + 1), life = o.life ?? 0.4, dir = F.dir;
+  for (let i = 0; i < n; i++) {
+    const x = F.x + dir * lerp(x0, x1, i / (n - 1)), hh = h * (0.72 + 0.28 * Math.abs(Math.sin(i * 2.3 + 1))), w = 0.1 + 0.05 * (i & 1);
+    const g = new THREE.ConeGeometry(w, 1, 5); g.translate(0, 0.5, 0);
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: i % 3 ? 0x8a1430 : 0xc0204a, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }));
+    mesh.position.set(x, 0, DUEL_Z + 0.1 + (i & 1) * 0.15); mesh.rotation.z = (rnd() - 0.5) * 0.25 * dir;
+    fx.mesh(mesh, life, (mm, u) => { const k = Math.min(1, u * 5); mm.scale.set(1, Math.max(0.01, hh * easeOut(k) * (u > 0.75 ? (1 - u) * 4 : 1)), 1); mm.material.opacity = 0.95 * (1 - u * u * u); });
+  }
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < 16; i++) fx.spawn(V3().set(F.x + dir * lerp(x0, x1, rnd()), rnd() * h, DUEL_Z + 0.2), { v: V3().set((rnd() - 0.5), 1.5 + rnd() * 2, 0), col: EL_PETAL[i & 3], size: 0.06, life: 0.5, g: 2, drag: 1.5 });
+  fx.dust(V3().set(F.x + dir * (x0 + x1) / 2, 0.05, DUEL_Z), 8, 0x3a1a22);
+}
+function elPetals(at, n = 14, sp = 2.2) {
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < n; i++) fx.spawn(at, { v: V3().set((rnd() - 0.5) * sp * 2, rnd() * sp, (rnd() - 0.5) * sp), col: EL_PETAL[i & 3], size: 0.05 + rnd() * 0.04, life: 0.7 + rnd() * 0.5, g: 1.4, drag: 1.6 });
+}
+function elFeathers(at, n = 16, sp = 2) {
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < n; i++) fx.spawn(at.clone().add(V3().set((rnd() - 0.5) * 0.6, (rnd() - 0.3) * 1.2, (rnd() - 0.5) * 0.4)), { v: V3().set((rnd() - 0.5) * sp, rnd() * sp * 0.8, (rnd() - 0.5) * sp), col: i % 4 ? 0x1a141c : 0x8a1430, size: 0.06 + rnd() * 0.04, life: 0.8 + rnd() * 0.4, g: 0.8, drag: 2 });
+}
+Object.assign(MFX, {
+  elTouch(D, F, O, m) { if (fxLevel() > 0) fx.burst(strikeHand(F, m), [0xc0204a, 0xffd0a0], 5, 0.8, 0.04, 0.2, 0); },
+  elArcUp(D, F, O, m) { elCrescent(F, m, 'rise'); sfx.whoosh(); },
+  elArcBig(D, F, O, m) { elCrescent(F, m, 'rise', { k: 1.6, motes: true }); sfx.whoosh(); sfx.magic(); },
+  elArcFwd(D, F, O, m) { elCrescent(F, m, 'diag', { k: 1.3 }); sfx.whoosh(); },
+  elLine(D, F, O, m) { elCrescent(F, m, 'line'); sfx.whoosh(); },
+  elLineBig(D, F, O, m) { elCrescent(F, m, 'line', { k: 1.8, motes: true }); sfx.whoosh(); sfx.magic(); shake(0.06); },
+  elLow(D, F, O, m) { elCrescent(F, m, 'low'); sfx.whoosh(); },
+  elLowBig(D, F, O, m) { elCrescent(F, m, 'low', { k: 1.5 }); sfx.whoosh(); sfx.magic(); },
+  elDown(D, F, O, m) { elCrescent(F, m, 'down'); sfx.whoosh(); },
+  elDownBig(D, F, O, m) { elCrescent(F, m, 'under', { k: 1.5 }); sfx.whoosh(); sfx.magic(); },
+  elDiag(D, F, O, m) { elCrescent(F, m, 'diag', { k: 1.6, motes: true }); sfx.whoosh(); sfx.magic(); },
+  elWing(D, F, O, m) { elCrescent(F, m, 'rise', { col: 0x8a3ad0, fill: 0x2a1036, op: 0.45 }); elFeathers(V3().set(F.x + F.dir * 0.5, F.y + 2, DUEL_Z), 10, 1.6); sfx.whoosh(); },
+  elSpiral(D, F, O, m) { elCrescent(F, m, 'spiral', { k: 1.4, motes: true }); sfx.whoosh(); sfx.magic(); },
+  // Blood Moon: a crimson moon over them before the crescent comes down
+  elMoon(D, F, O, m) { elCrescent(F, m, 'down', { k: 1.4, col: 0xe0305a }); if (fxLevel() > 0) fx.ring(V3().set(F.x + F.dir * (m.reach || 1.3) * 0.6, F.y + (m.yHi || 2.4) + 0.3, DUEL_Z), 0xc0204a, 1.0, 0.3); sfx.magic(); },
+  elThorns(D, F, O, m) { elThornsFx(F, 0.25, m.reach || 1, m.yHi || 2.4, { life: Math.max(0.3, (m.ac || 0.07) + 0.2) }); sfx.boom(); },
+  elThornsBig(D, F, O, m) { elThornsFx(F, 0.2, m.reach || 1.2, m.yHi || 3, { life: Math.max(0.35, (m.ac || 0.08) + 0.22) }); sfx.boom(); shake(0.1); },
+  elThornsHuge(D, F, O, m) { elThornsFx(F, 0.15, m.reach || 1.4, m.yHi || 3.6, { life: Math.max(0.4, (m.ac || 0.2) + 0.25) }); elPetals(V3().set(F.x + F.dir * 0.8, 1.5, DUEL_Z), 30, 3); sfx.boom(); sfx.magic(); shake(0.2); },
+  elFeathers(D, F, O, m) { elFeathers(chest(F.u), 22, 2.4); sfx.whoosh(); },
+  elRibbons(D, F, O, m) { if (fxLevel() > 0) for (let i = 0; i < 3; i++) later(i * 0.05, () => { if (F.u.alive) elPetals(chest(F.u), 8, 1.4); }); sfx.whoosh(); },
+  elEcho(D, F, O, m) { echoShow(F, m, { x: F.x, pose: 'elVanish', t: 0.45 }); elFeathers(chest(F.u), 20, 2.2); sfx.whoosh(); },
+  // Briar Cathedral: briars and wings round her, both sides, as tall as the box
+  elCathedral(D, F, O, m) {
+    const r = m.reach || 2, h = m.yHi || 4.2, life = Math.max(0.5, (m.ac || 0.4) + 0.2);
+    elThornsFx(F, -r, r, h, { life });
+    elSector(V3().set(F.x, F.y + h * 0.45, DUEL_Z + 0.15), r * 1.1, h * 0.6, 0, Math.PI * 2, { life, op: 0.28, col: 0x8a1430 });
+    elSector(V3().set(F.x, F.y + h * 0.45, DUEL_Z + 0.15), r * 1.1, h * 0.6, 0, Math.PI * 2, { life: life * 0.9, op: 0.9, r0: 0.88, col: 0xc0204a, sweep: 3 });
+    flashBody('housedim', 0.5); elFeathers(chest(F.u), 30, 3); sfx.boom(); sfx.art(); shake(0.3);
+  },
+  elTwilight(D, F, O, m) { const c = chest(F.u); elFeathers(c, 26, 2.6); elPetals(c, 20, 2.4); if (fxLevel() > 0) { fx.ring(c, 0xc0204a, 2.4, 0.5); fx.ring(c, 0x8a3ad0, 1.6, 0.4); } sfx.art(); sfx.magic(); },
+});
+// her shots: the lantern (a crimson flame in a black cage) and the Funeral's wave (a crescent of light, bulging the way
+// it goes; obj.lookAt turns its +z along its flight); the moon, a bench, a teacup, a bouquet, a book for her scenes
+const EL_LANTERN = () => voxObj('elLantern', g => {
+  g.ell(0, 0, 0, 3, 3.6, 3, VX.glow(0xff3a5a)); g.ell(0, 0.4, 0, 1.6, 2, 1.6, VX.glow(0xffd0a0));
+  for (const [x, z] of [[4, 4], [-4, 4], [4, -4], [-4, -4]]) for (let y = -4; y <= 4; y++) g.set(x, y, z, 0x1a141c);
+  for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) { g.set(x, 5, z, Math.abs(x) + Math.abs(z) > 6 ? -1 : 0x1a141c); g.set(x, -5, z, 0x1a141c); }
+  for (let a = 0; a < 10; a++) { const t = a / 10 * Math.PI; g.set(Math.round(Math.cos(t) * 2.5), 6 + Math.round(Math.sin(t) * 2.5), 0, 0xc8c0d0); }
+}, 0.03);
+function elCrescentObj(col, h) {
+  const g = new THREE.Group(), mk = (r0, c, op) => {
+    const geo = new THREE.RingGeometry(r0, 1, 32, 1, deg(-78), deg(156)); geo.rotateY(-Math.PI / 2);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    m.scale.set(1, h, 0.45); return m;
+  };
+  g.add(mk(0.55, col, 0.75)); g.add(mk(0.82, 0xffd0d8, 0.9));
+  return g;
+}
+Object.assign(PROJ, {
+  lantern: () => EL_LANTERN(),
+  crescent: () => elCrescentObj(0xc0204a, 1.0),
+  elMoon: () => {
+    const g = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0xd02048, toneMapped: false }));
+    const bite = new THREE.Mesh(new THREE.CircleGeometry(0.92, 48), new THREE.MeshBasicMaterial({ color: 0x0c0610, toneMapped: false })); bite.position.set(0.42, 0.18, 0.01);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(1.35, 48), new THREE.MeshBasicMaterial({ color: 0x8a1430, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); halo.position.z = -0.02;
+    g.add(halo); g.add(disc); g.add(bite); return g;
+  },
+  elBench: () => voxObj('elBench', g => {
+    const I = 0x1a161e, I2 = 0x2e2836;
+    for (let x = -20; x <= 20; x++) for (let z = -5; z <= 5; z++) g.set(x, 0, z, (z & 1) ? I : I2);                  // the seat's slats
+    for (let x = -20; x <= 20; x++) for (let y = 2; y <= 16; y++) if ((x % 4 === 0) || y === 16 || y === 9) g.set(x, y, -6, I);   // the back's iron
+    for (let x = -12; x <= 12; x += 6) { g.ell(x, 12, -6, 1.6, 1.6, 0.6, 0xc0204a); }                                 // iron roses on it
+    for (const x of [-19, 19]) for (const z of [-5, 4]) for (let y = -16; y <= -1; y++) g.set(x, y, z, I);           // legs
+    for (const x of [-21, 21]) for (let z = -6; z <= 5; z++) g.set(x, 4 + Math.round(Math.sin((z + 6) / 11 * Math.PI) * 2), z, I2);   // arms
+  }, 0.03),
+  elCup: () => voxObj('elCup', g => { g.ell(0, 0, 0, 2.2, 1.6, 2.2, (x, y, z) => (y > 1 ? 0x2a1014 : 0xf4eef2)); g.set(0, 1, 0, 0x6a2a1a); for (let y = -1; y <= 1; y++) g.set(3, y, 0, 0xf4eef2); g.ell(0, -2, 0, 3, 0.5, 3, 0xc0204a); }, 0.022),
+  elBouquet: () => voxObj('elBouquet', g => {
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, x = Math.round(Math.cos(a) * 2.5), z = Math.round(Math.sin(a) * 2.5); g.ell(x, 6 + (i & 1), z, 1.6, 1.4, 1.6, i & 1 ? 0xc0204a : 0x8a1430); }
+    g.ell(0, 7, 0, 1.8, 1.6, 1.8, 0xe0306a); for (let y = -6; y <= 4; y++) g.set(0, y, 0, 0x1a2a1e); g.ell(0, -1, 0, 1.6, 2, 1.6, 0x2a2030);
+  }, 0.03),
+  elBook: () => voxObj('elBook', g => { for (let x = -5; x <= 5; x++) for (let y = -4; y <= 4; y++) { g.set(x, y, 0, x === 0 ? 0x1a141c : 0xf0e6d8); g.set(x, y, -1, 0x2a1020); } g.set(-3, 2, 1, 0x3a3038); g.set(3, 2, 1, 0x3a3038); }, 0.024),
+});
+// a lantern's flicker and motes; the wave's petals
+function elShotStep(p, dt) {
+  if (fxLevel() === 0) return;
+  if (p.kind === 'lantern') { if (rnd() < 0.35) fx.spawn(p.obj.position, { v: V3().set(0, 0.6, 0), col: rnd() < 0.5 ? 0xffd0a0 : 0x8a3ad0, size: 0.035, life: 0.35, g: -0.5, drag: 1 }); return; }
+  const h = (p.m.hitY || 0.7) + 0.3;
+  if (rnd() < 0.8) fx.spawn(V3().set(p.x, p.y + (rnd() - 0.5) * h * 2, DUEL_Z), { v: V3().set(-Math.sign(p.vx) * 1.5, 0.5, (rnd() - 0.5)), col: EL_PETAL[(rnd() * 4) | 0], size: 0.06, life: 0.5, g: 1, drag: 1.5 });
+}
+// Garden of Eternal Rest: where each piece will burst, a crimson flower opens on the floor; then thorns
+function elBloomMark(d, col) {
+  const at = V3().set(d.x, 0.05, DUEL_Z);
+  fx.ring(at, col, (d.m.w || 1.4) * 0.6, d.t);
+  if (fxLevel() > 0) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; fx.spawn(at.clone().add(V3().set(Math.cos(a) * 0.3, 0.05, Math.sin(a) * 0.3)), { v: V3().set(Math.cos(a) * 0.3, 0.6, Math.sin(a) * 0.2), col: i & 1 ? col : 0xff6a8a, size: 0.08, life: d.t + 0.1, g: 0, drag: 2, shrink: false }); }
+  sfx.ui();
+}
+function elRestFx(d, base) {
+  const F = d.F, w = d.m.w || 1.4, x0 = (d.x - F.x) * F.dir;
+  elThornsFx(F, x0 - w / 2 - 0.2, x0 + w / 2 + 0.2, 3.0, { life: 0.45 });
+  elPetals(V3().set(d.x, 1.2, DUEL_Z), 22, 3); sfx.boom(); shake(0.12);
+}
+// Requiem of the Crimson Moon (spec 28; the scene is ours). The crescent catches them; the world goes dark; a crimson
+// moon rises behind them; a garden of crimson roses opens round them; thorns go through them again and again while her
+// moths gather; she lowers her hat's brim; under the moon one great flower opens beneath them and bursts
+SCENE.elRequiem = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'elSweep', free: true, fx: 'elReqDark', cam: { on: 'O', w: 7, y0: 1.4, yk: 1 } },
+  { t: 0.45, ox: 0, oy: 0.1, rot: 0, pose: 'elRaise', free: true, fx: 'elReqMoon', cam: { on: 'O', w: 11.5, y0: 2.4, yk: 1, pitch: 0.12 } },
+  { t: 0.95, ox: 0, oy: 0.15, rot: 0, pose: 'elGesture', free: true, fx: 'elReqGarden' },
+  ...[1.25, 1.45, 1.65, 1.85, 2.05].map((t, i) => ({ t, ox: i % 2 ? 0.1 : -0.1, oy: 0.2 + i * 0.08, rot: i % 2 ? -0.25 : 0.2, pose: i % 2 ? 'elGesture' : 'elRaise', free: true, hit: 30 / 430, fx: 'elReqThorn' })),
+  { t: 2.35, ox: 0.1, oy: 0.6, rot: -0.2, pose: 'elHat', free: true, fx: 'elReqMoths', cam: { w: 4.6, y0: 1.5, yk: 1, dx: 0.2, pitch: 0.06 } },
+  { t: 2.95, ox: 0.2, oy: 0.7, rot: -0.3, pose: 'elCathedral', free: true, fx: 'elReqRise', cam: { on: 'O', w: 12, y0: 2.6, yk: 1, pitch: 0.14 } },
+  { t: 3.25, ox: 1.2, oy: 1.4, rot: -1.4, pose: 'elCathedral', free: true, hit: 280 / 430, fx: 'elReqBloom' },
+  { t: 3.8, pose: 'elegy', free: true, fx: 'elReqEnd', cam: { w: 7, y0: 1.5, yk: 1 } },
+  { t: 4.1, end: true },
+], { remote: true });
+function elRoseProp(D, x, z, s, t0, tag = 'elReq') {
+  return propAdd(D, 'briar', { x, y: 0, z, scale: s, life: 9, tag, rise: 0, upd: (p) => { p.rise = clamp((p.t - t0) / 0.5, 0, 1) * 0.55; } });
+}
+Object.assign(PFX, {
+  elReqDark(D, F, O) { document.body.classList.add('housedim'); const c = chest(O.u); fx.ring(c, 0xc0204a, 2.2, 0.5); elPetals(c, 20, 2.4); sfx.art(); },
+  elReqMoon(D, F, O) {
+    propAdd(D, 'proj:elMoon', { x: O.x + F.dir * 0.8, y: 2.5, z: -3.2, yawA: 0, life: 9, tag: 'elReq', scale: 0.4, upd: (p, dt) => { p.y = toward(p.y, 5.2, dt * 3); p.scale = toward(p.scale, 2.2, dt * 2.4); } });
+    if (fxLevel() > 0) fx.ring(V3().set(O.x, 4.5, DUEL_Z - 2), 0xc0204a, 4, 0.8); sfx.magic(); sfx.boom();
+  },
+  elReqGarden(D, F, O) {
+    for (const [dx, dz, sc, t0] of [[-1.6, -0.5, 1.0, 0], [-0.9, 0.6, 0.8, 0.08], [-0.4, -0.9, 0.9, 0.15], [0.5, 0.7, 0.85, 0.05], [1.1, -0.6, 1.0, 0.12], [1.8, 0.3, 0.8, 0.2]]) elRoseProp(D, O.x + dx, dz, sc, t0);
+    elPetals(V3().set(O.x, 0.6, DUEL_Z), 30, 3); sfx.ui(); sfx.magic();
+  },
+  elReqThorn(D, F, O) {
+    const c = chest(O.u), x = (O.x - F.x) * F.dir;
+    elThornsFx(F, x - 0.4, x + 0.4, 2.6, { life: 0.3 }); fx.burst(c, [0xc0204a, 0xff6a8a, 0xffffff], 14, 2.6, 0.06, 0.3, 0); sfx.hit(true); shake(0.12);
+  },
+  elReqMoths(D, F, O) {
+    for (let i = 0; i < 8; i++) {
+      const a0 = i / 8 * TAU, r0 = 1.3 + (i & 1) * 0.4;
+      propAdd(D, i & 1 ? 'mothV' : 'moth', { x: O.x, y: 1.4, z: 0, life: 1.6, tag: 'elReq', scale: 0.9, dir: i & 1 ? 1 : -1,
+        upd: (p, dt) => { const a = a0 + p.t * 2.6; p.x = O.x + Math.cos(a) * r0; p.z = Math.sin(a) * r0 * 0.6; p.y = 1.2 + Math.sin(p.t * 3 + i) * 0.4; p.dir = Math.sin(a) > 0 ? 1 : -1; } });
+    }
+    fx.burst(worldOf(F.u, 'head'), [0xc0204a, 0xffd0a0], 10, 0.9, 0.04, 0.4, -0.5); sfx.ui();
+  },
+  elReqRise(D, F, O) { for (const p of propsTagged(D, 'elReq')) if (p.v && p.v.proj) p.scale = 2.6; flashBody('wbflash', 0.06); const at = V3().set(O.x, 0.05, DUEL_Z); fx.ring(at, 0xc0204a, 3.2, 0.4); fx.ring(at, 0xffd0a0, 1.6, 0.3); sfx.magic(); },
+  elReqBloom(D, F, O) {
+    document.body.classList.remove('housedim'); flashBody('wbflash', 0.12);
+    const at = chest(O.u), x = (O.x - F.x) * F.dir;
+    elThornsFx(F, x - 1.2, x + 1.2, 4.2, { life: 0.6 });
+    if (fxLevel() > 0) { fx.burst(at, [0xc0204a, 0xff6a8a, 0x8a3ad0, 0xffffff], 100, 9, 0.14, 1.1, 0); for (const [c, r] of [[0xffffff, 5.5], [0xc0204a, 3.8], [0x8a3ad0, 2.4]]) fx.ring(at, c, r, 0.55); }
+    elPetals(V3().set(O.x, 3, DUEL_Z), 60, 4);
+    sfx.boom(); sfx.thud(); sfx.art(); shake(0.9);
+  },
+  elReqEnd(D, F, O) { for (const p of propsTagged(D, 'elReq')) p.life = Math.min(p.life, p.t + 0.6); elFeathers(chest(F.u), 12, 1.4); },
+});
+// Elegy's intro and victories (spec 40, adapted: her owl for the raven, her moths for the familiars). The intro: lantern
+// moths drift over an empty stage; a crimson rose grows out of the floor in a circle of light; she comes together out of
+// black feathers, takes her hat out of the air and puts it on; her owl lands on her shoulder; a polite smile; a crescent
+// from the parasol; stance. Victories: tea (a moth beside her, offered a little something); the owl on her hand, stroked,
+// gone in motes, the hat settled, she turns away; her two moths bring her a bouquet of crimson roses; she sits on an iron
+// garden bench with a book while her moths settle beside her. By the ultimate: the moon stays up over the roses, the
+// owl lands on her shoulder and she walks slowly away through the garden as feathers drift down
+function elMothProp(D, F, model, x, y, o = {}) {
+  return showProp(D, F, model, { x, y, dir: o.dir ?? -F.dir, scale: o.scale ?? 1 }, o.path || (p => { p.y = y + Math.sin(p.t * 2.4) * 0.12; }));
+}
+function elOwlTo(D, F, from, to, t1, o = {}) {
+  return showProp(D, F, 'owl', { x: from[0], y: from[1], dir: Math.sign(to[0] - from[0]) || F.dir, scale: o.scale ?? 0.7 }, p => {
+    const k = clamp(p.t / t1, 0, 1), e = easeOut(k); p.x = lerp(from[0], to[0], e); p.y = lerp(from[1], to[1], e) + Math.sin(k * Math.PI) * 0.6; p.flap = k < 1 ? 1 : 0;
+    if (o.follow) { const at = o.follow(); if (k >= 1) { p.x = at[0]; p.y = at[1]; } }
+  });
+}
+const elShoulder = (F) => { const v = worldOf(F.u, 'uArmR'); return [v.x - F.dir * 0.05, v.y + 0.22]; };
+Object.assign(SHOW, {
+  elegyIntro(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    u.body.visible = false;
+    return showRun(D, F, 4.6, [
+      [0.0, () => { for (let i = 0; i < 3; i++) elMothProp(D, F, i & 1 ? 'mothV' : 'moth', x0 + s * (0.8 + i * 0.9), 1.6 + i * 0.4, { scale: 0.8, path: p => { p.x += Math.sin(p.t * 1.3 + i) * 0.005; p.y = 1.6 + i * 0.4 + Math.sin(p.t * 2 + i) * 0.2; } }); }],
+      [0.4, () => { showProp(D, F, 'briar', { x: x0, y: 0, scale: 0.6, rise: 0 }, p => { p.rise = clamp((p.t - 0.2) / 0.8, 0, 1) * 0.3; }); fx.ring(V3().set(x0, 0.05, DUEL_Z), 0xc0204a, 1.8, 1.2); sfx.magic(); }],
+      [1.2, () => { elFeathers(V3().set(x0, 1.2, DUEL_Z), 40, 2.6); sfx.whoosh(); }],
+      [1.45, () => { u.body.visible = true; u.poser.set(POSE.elVanish, 0.01); u.poser.set(POSE.elRaise, 0.35); sfx.art(); }],
+      [2.0, () => { u.poser.set(POSE.elHat, 0.25); floater(u, 'Ah. There it is.', 'state st-launch', 0.2); }],
+      [2.6, () => { const at = elShoulder(F); elOwlTo(D, F, [x0 - s * 3, 3.2], at, 0.7, { follow: () => elShoulder(F) }); }],
+      [3.4, () => { u.poser.set(POSE.elBow, 0.3); floater(u, 'Good evening.', 'state st-launch', 0.2); }],
+      [4.0, () => { u.poser.set(POSE.elSweep, 0.15); elCrescent(F, { reach: 1.4, yLo: 0.6, yHi: 1.8, ac: 0.2 }, 'line'); sfx.whoosh(); }],
+      [4.35, () => rest(u, 0.3)],
+    ]);
+  },
+  elegyTea(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    return showRun(D, F, 4.2, [
+      [0.1, () => { u.poser.set(POSE.elRose, 0.3); elPetals(chest(u), 10, 1); showProp(D, F, 'proj:elCup', { x: x0, y: 1.5, scale: 1, yawA: 0 }, p => { const h = palmOf(u, 'L') || chest(u); p.x = h.x; p.y = h.y + 0.06; }); }],
+      [0.9, () => { floater(u, '...', 'state st-launch', 0.2); sfx.ui(); }],
+      [1.5, () => { elMothProp(D, F, 'moth', x0 + s * 0.9, 1.4, { scale: 0.9 }); elPetals(V3().set(x0 + s * 0.9, 1.4, DUEL_Z), 10, 1); sfx.magic(); }],
+      [2.3, () => { u.poser.set(POSE.elGesture, 0.3); floater(u, 'For you. Don’t tell the owl.', 'state st-launch', 0.2); }],
+      [3.6, () => rest(u, 0.3)],
+    ]);
+  },
+  elegyOwl(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x, hand = () => { const h = palmOf(u, 'L') || chest(u); return [h.x, h.y + 0.15]; };
+    let owl = null;
+    return showRun(D, F, 4.4, [
+      [0.1, () => { u.poser.set(POSE.elGesture, 0.3); }],
+      [0.3, () => { owl = elOwlTo(D, F, [x0 + s * 3.5, 3.4], hand(), 0.9, { follow: hand }); }],
+      [1.5, () => { u.poser.set(POSE.elBeckon, 0.4); floater(u, 'There, there.', 'state st-launch', 0.2); }],
+      [2.6, () => { if (owl) owl.life = 0; const h = hand(); elFeathers(V3().set(h[0], h[1], DUEL_Z), 24, 1.6); sfx.magic(); }],
+      [3.0, () => { u.poser.set(POSE.elHat, 0.3); }],
+      [3.6, () => { tween(0.4, k => { u.g.rotation.y = lerp(s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? -Math.PI / 2 : Math.PI / 2, k); }); }],
+    ]);
+  },
+  elegyRoses(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    return showRun(D, F, 4.4, [
+      [0.1, () => { elMothProp(D, F, 'moth', x0 + s * 1.2, 1.5, { scale: 0.9 }); elMothProp(D, F, 'mothV', x0 - s * 0.9, 1.7, { scale: 0.9 }); sfx.magic(); }],
+      [0.9, () => { showProp(D, F, 'proj:elBouquet', { x: x0 + s * 1.1, y: 1.2, scale: 1, yawA: 0 }, p => { const k = clamp((p.t - 0.1) / 0.8, 0, 1), h = palmOf(u, 'L') || chest(u); p.x = lerp(x0 + s * 1.1, h.x, k); p.y = lerp(1.2, h.y, k); }); }],
+      [1.2, () => { u.poser.set(POSE.elRose, 0.4); }],
+      [2.2, () => { floater(u, 'Thank you for a most interesting evening.', 'state st-launch', 0.2); elPetals(chest(u), 12, 1); }],
+      [3.6, () => { u.poser.set(POSE.elBow, 0.3); }],
+    ]);
+  },
+  elegyBench(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    return showRun(D, F, 4.4, [
+      [0.1, () => { showProp(D, F, 'proj:elBench', { x: x0, y: 0.42, z: -0.25, scale: 1, yawA: s > 0 ? Math.PI / 2 : -Math.PI / 2 }, p => {}); elPetals(V3().set(x0, 0.6, DUEL_Z), 20, 2); sfx.magic(); }],
+      [0.4, () => { u.poser.set(POSE.rkSit, 0.4); u.g.position.y = 0.05; }],
+      [1.0, () => { showProp(D, F, 'proj:elBook', { x: x0, y: 1.1, scale: 1, yawA: 0 }, p => { const h = palmOf(u, 'L') || chest(u); p.x = h.x + s * 0.1; p.y = h.y + 0.1; }); sfx.ui(); }],
+      [1.6, () => { elMothProp(D, F, 'moth', x0 + s * 0.6, 0.65, { scale: 0.7 }); elMothProp(D, F, 'mothV', x0 - s * 0.6, 0.7, { scale: 0.7 }); }],
+      [2.6, () => floater(u, '...', 'state st-launch', 0.2)],
+    ]);
+  },
+  elegyRequiem(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    return showRun(D, F, 5.0, [
+      [0.0, () => { document.body.classList.add('housedim'); showProp(D, F, 'proj:elMoon', { x: x0 + s * 1.5, y: 5.2, z: -3.2, scale: 2.2, yawA: 0 }, p => {});
+        for (let i = 0; i < 7; i++) showProp(D, F, 'briar', { x: x0 + s * (i - 2) * 0.7, y: 0, z: (i & 1 ? 0.5 : -0.6), scale: 0.9, rise: 0.5 }, p => { p.rise = 0.5; }); }],
+      [0.5, () => { const at = elShoulder(F); elOwlTo(D, F, [x0 - s * 3, 3.5], at, 0.8, { follow: () => elShoulder(F) }); }],
+      [1.5, () => { const xs = F.x; tween(2.6, k => { u.g.position.x = lerp(xs, xs - s * 1.6, k); u.poser.set(Math.floor(k * 8) & 1 ? POSE.treadR : POSE.treadL, 0.3); }); u.g.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2; }],
+      ...[1.6, 2.2, 2.8, 3.4, 4.0].map(t => [t, () => elFeathers(V3().set(x0 + (rnd() - 0.5) * 3, 3, DUEL_Z), 8, 0.6)]),
+      [2.0, () => { cam.cineO = { w: 12, y0: 2.6, yk: 1, pitch: 0.14 }; cam.cine = u; }],
+      [4.6, () => { cam.cine = null; cam.cineO = null; document.body.classList.remove('housedim'); }],
+    ]);
+  },
+});
 const STAGE_GOLD = [0xffd870, 0xfff6d8, 0xe8be4a];
 // the tip of his baton (the hand when he holds none)
 function batonTip(u) {
@@ -8515,6 +9138,7 @@ function duelStep(dt) {
     separate(D); projStep(D, h); beastStep(D, h); dropStep(D, h); trapStep(D, h); assistStep(D, h);
     if (D.imps.length) impStep(D, h); if (D.decoys.length) decoyStep(D, h);
     if (D.bars.length) barStep(D, h); if (D.fields.length) fieldStep(D, h);   // Exodus's Sanctum Wall and gravity fields
+    if (D.blEv.length) blightStep(D, h);                                      // Elegy's Blight Bursts
     if (D.paused) break;
     syncF(A); syncF(B);
     if (D.ending) { if ((D.endT -= h) <= 0) return finishRound(D); continue; }
@@ -8564,7 +9188,7 @@ function newRound(final) {
   if (prev && prev.f) aimClear(prev);
   if (prev && prev.f) for (const F of Object.values(prev.f)) if (F && F.met) meteorClear(F);   // a ring left on the floor
   const D = { time: battle.training || !settings.timer ? Infinity : settings.timer, live: false, paused: true, ending: null, endT: 0, final, f: {}, projs: [], drops: [], traps: [], acts: [], ents: [], imps: [], decoys: [],
-    bars: [], fields: [],
+    bars: [], fields: [], blEv: [],
     combo: { A: null, B: null }, used: { A: {}, B: {} }, count: { A: {}, B: {} }, end: null, quiet: 0, slots: {}, simT: 0, wallG: { '-1': 0, 1: 0 },
     train: battle.training ? { log: [], lastT: clock, adv: null, last: null } : null };
   battle.duel = D;

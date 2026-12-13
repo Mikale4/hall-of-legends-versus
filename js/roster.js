@@ -44,6 +44,7 @@ import { HALCYON } from './halcyon.js';
 import { CRUCIBLE } from './crucible.js';
 import { EXODUS } from './exodus.js';
 import { RUCKUS } from './ruckus.js';
+import { ELEGY } from './elegy.js';
 
 export const STATES = {
   launch: { name: 'Launch', short: 'Launch', col: '#ffcf4a', icon: '⇈' },
@@ -61,6 +62,7 @@ export const ROSTER = {
   crucible: CRUCIBLE,
   exodus: EXODUS,
   ruckus: RUCKUS,
+  elegy: ELEGY,
 };
 
 export const KEYS = Object.keys(ROSTER);

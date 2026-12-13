@@ -49,6 +49,10 @@ export const STANCE = {
   // forward, the left hand up loose by her chin (she bounces on it: the unit's idle bob)
   ruckus: P({ drop: 0.06, torso: d(10, -18, -4), head: d(-8, 14, 6), uArmR: d(-36, 0, -16), fArmR: d(-70), uArmL: d(-24, 0, 26), fArmL: d(-118, -20), handL: d(0, 0, 20),
     thighL: d(-26, 0, 8), shinL: d(30), thighR: d(16, 0, -8), shinR: d(22), hips: d(0, 10, 4) }),
+  // Elegy (docs/characters/elegy.md): upright and composed, turned a little side-on, the closed parasol resting on her
+  // right shoulder (its angle is uArm + fArm + hand: 0 points it straight ahead, -90 up), the left hand at her waist
+  elegy: P({ drop: 0.02, torso: d(2, -12), head: d(-2, 10), uArmR: d(-18, 0, -8), fArmR: d(-112), handR: d(-22), uArmL: d(-12, 0, 14), fArmL: d(-74, 0, 10), handL: d(0, 0, 10),
+    thighL: d(-8, 0, 4), shinL: d(8), thighR: d(6, 0, -4), shinR: d(4) }),
 };
 
 // actions (used across stances)
@@ -306,6 +310,40 @@ export const POSE = {
   rkLaugh: P({ drop: 0.02, torso: d(-20), head: d(-30), uArmR: d(12, 0, -40), fArmR: d(-104), uArmL: d(12, 0, 40), fArmL: d(-104), thighL: d(-6, 0, 12), shinL: d(4), thighR: d(-6, 0, -12), shinR: d(4) }),
   rkPeek: P({ drop: 0.04, torso: d(12), head: d(14), uArmR: d(-40, 0, 12), fArmR: d(-112, -30), uArmL: d(-40, 0, -12), fArmL: d(-112, 30), thighL: d(-10, 0, -4), shinL: d(10), thighR: d(-10, 0, 4), shinR: d(10) }),
   rkSit: P({ drop: 0.42, torso: d(-14), head: d(-16, 10), uArmL: d(20, 0, 30), fArmL: d(-20), uArmR: d(20, 0, -30), fArmR: d(-20), thighL: d(-80, 0, 30), shinL: d(120), thighR: d(-80, 0, -30), shinR: d(120) }),
+  // Elegy: the parasol pointed (a cast, a sigil, a plant), swept (level, low, rising, diagonal, down), raised; a wing over
+  // the raised left arm; gliding forward and back; coming apart into feathers; kneeling; spreading her arms for the
+  // cathedral; a hand at her hat's brim; a bow; a rose. Her crescents bloom from the parasol's tip (the drawn crescent is
+  // the hitbox: area)
+  elGuard: P({ drop: 0.06, torso: d(8, 16), head: d(-6, -12), uArmR: d(-58, 0, 10), fArmR: d(-74), handR: d(-50), uArmL: d(-44, 0, 4), fArmL: d(-104), thighL: d(-20, 0, 8), shinL: d(22), thighR: d(12, 0, -8), shinR: d(14) }),
+  elCastWind: P({ drop: 0.04, torso: d(2, -26), head: d(-4, 22), uArmR: d(-130, 0, -12), fArmR: d(-40), handR: d(10), uArmL: d(-40, 0, 20), fArmL: d(-60), thighL: d(-14), shinL: d(14), thighR: d(10), shinR: d(8) }),
+  elCast: P({ drop: 0.04, fwd: 0.04, torso: d(6, 26), head: d(-4, -22), uArmR: d(-86, 0, -4), fArmR: d(-4), handR: d(90), uArmL: d(0, 0, 34), fArmL: d(-40), thighL: d(-24), shinL: d(18), thighR: d(16), shinR: d(10), hips: d(0, 12) }),
+  elAirCast: P({ torso: d(10, 24), head: d(-6, -20), uArmR: d(-86, 0, -4), fArmR: d(-4), handR: d(90), uArmL: d(-10, 0, 40), fArmL: d(-50), thighL: d(-70), shinL: d(80), thighR: d(-30), shinR: d(70) }),
+  elRaise: P({ drop: 0.02, torso: d(-8, 10), head: d(-18, -8), uArmR: d(-162, 0, -10), fArmR: d(-6), handR: d(0), uArmL: d(-30, 0, 40), fArmL: d(-30), handL: d(0, 0, -20), thighL: d(-10, 0, 6), shinL: d(8), thighR: d(6, 0, -6), shinR: d(6) }),
+  elGesture: P({ drop: 0.02, torso: d(2, 18), head: d(-4, -14), uArmL: d(-84, 0, 10), fArmL: d(-8), handL: d(-30, 0, -10), uArmR: d(-12, 0, -10), fArmR: d(-24), handR: d(110), thighL: d(-12, 0, 6), shinL: d(10), thighR: d(8, 0, -6), shinR: d(6) }),
+  elBeckon: P({ drop: 0.02, torso: d(-2, 10), head: d(-6, -10), uArmL: d(-60, 0, 12), fArmL: d(-96), handL: d(-40), uArmR: d(-12, 0, -10), fArmR: d(-24), handR: d(110), thighL: d(-8), shinL: d(8), thighR: d(6), shinR: d(4) }),
+  elPoint: P({ drop: 0.03, torso: d(4, 24), head: d(-2, -20), uArmR: d(-74, 0, -4), fArmR: d(-2), handR: d(86), uArmL: d(-20, 0, 30), fArmL: d(-70), thighL: d(-18), shinL: d(14), thighR: d(12), shinR: d(8) }),
+  elPlant: P({ drop: 0.1, torso: d(18, 16), head: d(-10, -12), uArmR: d(-46, 0, -4), fArmR: d(-8), handR: d(118), uArmL: d(-20, 0, 30), fArmL: d(-80), thighL: d(-30), shinL: d(30), thighR: d(18), shinR: d(22) }),
+  elVanish: P({ drop: 0.12, torso: d(16, -10), head: d(10, 10), uArmR: d(-56, 0, 24), fArmR: d(-112), handR: d(-20), uArmL: d(-56, 0, -24), fArmL: d(-112), thighL: d(-22, 0, -4), shinL: d(26), thighR: d(-14, 0, 4), shinR: d(22) }),
+  elLowWind: P({ drop: 0.2, torso: d(24, -24), head: d(-14, 20), uArmR: d(24, 0, -16), fArmR: d(-24), handR: d(90), uArmL: d(-40, 0, 20), fArmL: d(-70), thighL: d(-44), shinL: d(50), thighR: d(26), shinR: d(40) }),
+  elRise: P({ drop: 0.02, fwd: 0.06, torso: d(-12, 22), head: d(-22, -16), uArmR: d(-158, 0, -6), fArmR: d(-6), handR: d(30), uArmL: d(-4, 0, 34), fArmL: d(-50), thighL: d(-30), shinL: d(16), thighR: d(10), shinR: d(14) }),
+  elSweepWind: P({ drop: 0.06, torso: d(4, -38), head: d(-4, 32), uArmR: d(-74, 0, 36), fArmR: d(-50), handR: d(40), uArmL: d(-30, 0, 30), fArmL: d(-60), thighL: d(-22, 0, 6), shinL: d(20), thighR: d(14, 0, -6), shinR: d(14) }),
+  elSweep: P({ drop: 0.06, fwd: 0.08, torso: d(8, 34), head: d(-6, -28), uArmR: d(-90, 0, -4), fArmR: d(0), handR: d(90), uArmL: d(20, 0, 40), fArmL: d(-30), thighL: d(-32), shinL: d(22), thighR: d(22), shinR: d(14), hips: d(0, 14) }),
+  elHarvestWind: P({ drop: 0.1, torso: d(6, -52), head: d(-6, 44), uArmR: d(-70, 0, 50), fArmR: d(-30), handR: d(30), uArmL: d(-50, 0, 10), fArmL: d(-80), thighL: d(-28, 0, 8), shinL: d(28), thighR: d(18, 0, -8), shinR: d(20), hips: d(0, -14) }),
+  elDiag: P({ drop: 0.04, fwd: 0.12, torso: d(10, 30), head: d(-10, -24), uArmR: d(-118, 0, -4), fArmR: d(0), handR: d(70), uArmL: d(10, 0, 40), fArmL: d(-30), thighL: d(-40), shinL: d(26), thighR: d(26), shinR: d(14), hips: d(0, 14) }),
+  elDown: P({ drop: 0.08, fwd: 0.06, torso: d(22, 24), head: d(-2, -18), uArmR: d(-62, 0, -4), fArmR: d(0), handR: d(74), uArmL: d(20, 0, 36), fArmL: d(-40), thighL: d(-36), shinL: d(30), thighR: d(22), shinR: d(16), hips: d(0, 12) }),
+  elLow: P({ drop: 0.36, fwd: 0.08, torso: d(36, 34), head: d(-24, -26), uArmR: d(-70, 0, -4), fArmR: d(-2), handR: d(108), uArmL: d(-10, 0, 36), fArmL: d(-70), thighL: d(-80, 0, 8), shinL: d(86), thighR: d(24), shinR: d(98), hips: d(0, -16) }),
+  elWing: P({ drop: 0.04, torso: d(-14, -16), head: d(-26, 12), uArmL: d(-158, 0, 14), fArmL: d(-8), handL: d(0, 0, -20), uArmR: d(-10, 0, -20), fArmR: d(-40), handR: d(110), thighL: d(-24), shinL: d(14), thighR: d(10), shinR: d(14) }),
+  elAirSweep: P({ torso: d(10, 30), head: d(-8, -24), uArmR: d(-90, 0, -4), fArmR: d(0), handR: d(90), uArmL: d(10, 0, 40), fArmL: d(-40), thighL: d(-60), shinL: d(70), thighR: d(-20), shinR: d(60) }),
+  elAirDown: P({ torso: d(26, 20), head: d(6, -16), uArmR: d(-44, 0, -4), fArmR: d(0), handR: d(110), uArmL: d(-10, 0, 40), fArmL: d(-60), thighL: d(-80), shinL: d(90), thighR: d(-40), shinR: d(80) }),
+  elSpin: P({ torso: d(6, 40), head: d(-6, -30), uArmR: d(-90, 0, -70), fArmR: d(0), handR: d(90), uArmL: d(-90, 0, 70), fArmL: d(0), thighL: d(-50), shinL: d(70), thighR: d(-40), shinR: d(70) }),
+  elGlideWind: P({ drop: 0.1, torso: d(14, -10), head: d(-6, 8), uArmR: d(20, 0, -24), fArmR: d(-20), handR: d(60), uArmL: d(20, 0, 24), fArmL: d(-20), thighL: d(-30), shinL: d(34), thighR: d(18), shinR: d(26) }),
+  elGlide: P({ drop: 0.04, torso: d(26, 8), head: d(-16, -6), uArmR: d(46, 0, -30), fArmR: d(-10), handR: d(60), uArmL: d(46, 0, 30), fArmL: d(-10), thighL: d(-22), shinL: d(34), thighR: d(26), shinR: d(50) }),
+  elGlideBack: P({ drop: 0.02, torso: d(-16, -6), head: d(10, 6), uArmR: d(-40, 0, -52), fArmR: d(-10), handR: d(100), uArmL: d(-40, 0, 52), fArmL: d(-10), thighL: d(-34), shinL: d(30), thighR: d(-8), shinR: d(40) }),
+  elKneel: P({ drop: 0.5, torso: d(30, -10), head: d(20, 8), uArmR: d(-40, 0, -10), fArmR: d(-10), handR: d(120), uArmL: d(-60, 0, 20), fArmL: d(-90), thighL: d(-86), shinL: d(86), thighR: d(10), shinR: d(118) }),
+  elCathedral: P({ drop: 0.02, torso: d(-14), head: d(-30), uArmR: d(-150, 0, -36), fArmR: d(-6), handR: d(-10), uArmL: d(-150, 0, 36), fArmL: d(-6), handL: d(0, 0, -20), thighL: d(-10, 0, 10), shinL: d(6), thighR: d(-10, 0, -10), shinR: d(6) }),
+  elHat: P({ drop: 0.02, torso: d(4, -6), head: d(12, 8), uArmL: d(-120, 0, 30), fArmL: d(-108), handL: d(-20), uArmR: d(-12, 0, -10), fArmR: d(-24), handR: d(110), thighL: d(-8, 0, 4), shinL: d(8), thighR: d(6, 0, -4), shinR: d(4) }),
+  elBow: P({ drop: 0.12, torso: d(34), head: d(16), uArmR: d(-12, 0, -24), fArmR: d(-20), handR: d(110), uArmL: d(-40, 0, 14), fArmL: d(-90), handL: d(-20), thighL: d(-16, 0, -6), shinL: d(30), thighR: d(18, 0, 6), shinR: d(36) }),
+  elRose: P({ drop: 0.02, torso: d(-4, -8), head: d(14, 14), uArmL: d(-70, 0, -10), fArmL: d(-120), handL: d(-30), uArmR: d(-12, 0, -10), fArmR: d(-24), handR: d(110), thighL: d(-8, 0, 4), shinL: d(8), thighR: d(6, 0, -4), shinR: d(4) }),
 };
 
 // beasts: a few poses each, on their own joints

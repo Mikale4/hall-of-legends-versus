@@ -1097,6 +1097,106 @@ function ruckusGear(M, r) {
 }
 
 // each fighter's look: the PEOPLE description, then what goes on top
+// Elegy (CRIMSON_REVENANT; docs/characters/elegy.md): tall, pale, crimson-eyed. Long black hair with a violet sheen and
+// one braid over the right shoulder tied with a crimson ribbon. A wide-brimmed black garden hat (not a top hat) with a
+// crimson band, a crimson rose and a bud, a short black lace veil over the eyes. A high-collared black coat-dress lined
+// in crimson, crimson clasps down the front, a rose brooch at the throat, the skirt cut long behind and longer on the
+// left (its tails are their own part: they swing), long black gloves with crimson cuffs, black stockings, heeled boots.
+// A closed black lace parasol (wpnR): a silver crook, crimson ribs, a crimson ribbon, a silver tip with a crimson stone
+// where her crescents bloom. In Eternal Twilight, two great moth wings of crimson light on her back (twiWings)
+const EL_BLK = 0x18121a, EL_BLK_D = 0x0e0a10, EL_BLK_L = 0x2a2030, EL_CR = 0xc0204a, EL_CR_D = 0x8a1430, EL_CR_L = 0xe0406a, EL_VIO = 0x4a2a6a,
+  EL_SKIN = 0xf0e4e8, EL_SILV = 0xc8c0d0, EL_HAIR = 0x1c1622;
+function elegyGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, { B, W, HR, FZ, Z0, hcz } = r, hd = P.head.grid;
+  // the hair under the hat goes; a violet sheen over what shows
+  { const gone = []; hd.each((x, y, z) => { if (y - B >= HR - 1 && !r.inSkull(x, y, z)) gone.push([x, y, z]); }); for (const q of gone) hd.del(...q); }
+  hd.paint((x, y, z) => !r.inSkull(x, y, z) && y > B + 2 && z < FZ - 1 && H(x, y, z) < 0.12, (x, y, z) => EL_VIO);
+  // the hat: its own part on the head (a pose can tip it)
+  const T0 = B + HR, y0 = T0 - 1, hat = M.part('hat', 'head', [0, y0, hcz]);
+  for (let x = -13; x <= 13; x++) for (let z = -14; z <= 13; z++) {
+    const d = Math.hypot(x, z - hcz); if (d > 12.4) continue;
+    const droop = d > 10.6 ? 1 : 0;
+    hat.set(x, y0 - droop, z, d > 11.6 ? EL_BLK_D : noise(EL_BLK, x, y0, z, 0.15));
+    if (d > 6.5 && d <= 11.6) hat.set(x, y0 - droop - 1, z, EL_CR_D);                                   // crimson under the brim
+  }
+  const CRW = [7.3, 7.3, 7.1, 6.7, 5.8, 4.2];
+  for (let i = 0; i < CRW.length; i++) hat.disc(0, hcz, CRW[i], y0 + 1 + i, y0 + 1 + i, (x, y, z) => i < 2 ? (i === 0 ? EL_CR_D : EL_CR) : noise(EL_BLK, x, y, z, 0.14));
+  const rose = (g, x0, y, z0, k) => {
+    g.ell(x0, y, z0, 2.0 * k, 1.7 * k, 2.0 * k, (x, yy, z) => ((Math.round(Math.hypot(x - x0, z - z0) * 2 + Math.atan2(z - z0, x - x0) * 1.4) & 3) === 0 ? EL_CR_D : yy > y ? EL_CR_L : EL_CR));
+    g.set(x0, y + Math.round(1.7 * k), z0, EL_CR_D);
+  };
+  rose(hat, 7, y0 + 2, hcz + 3, 1.25); rose(hat, 6, y0 + 2, hcz - 2, 0.8);
+  for (const [x, z] of [[8, hcz + 6], [8, hcz], [7, hcz - 4]]) hat.set(x, y0 + 1, z, 0x1a2a1e);           // leaves
+  // the veil: black lace from the brim's front edge down over the eyes
+  for (let x = -7; x <= 7; x++) for (let k = 1; k <= 4; k++) {
+    const z = Math.round(hcz + Math.sqrt(Math.max(0, 11.2 * 11.2 - x * x))) - Math.round(k * 0.6), y = y0 - 1 - k;
+    if ((x + k) & 1 || (k === 4 && x % 3)) continue;
+    hat.set(x, y, z, k === 1 ? EL_BLK : EL_BLK_L);
+  }
+  // the braid: from behind the right ear over the shoulder to the chest, a crimson ribbon at its end
+  const br = M.part('braid', 'head', [-(W + 1), B + 4, 1]);
+  for (let i = 0; i < 20; i++) {
+    const y = B + 4 - i, x = -(W + 1) + Math.round(Math.min(i, 8) * 0.15), z = 1 + Math.round(Math.sin(Math.min(1, i / 14) * Math.PI / 2) * 3);
+    const tw = (i % 3) - 1;
+    br.ell(x, y, z, 1.4, 0.9, 1.4, (xx, yy, zz) => (i >= 16 ? (i === 16 ? EL_CR_D : EL_HAIR) : (xx - x) === tw ? EL_VIO : EL_HAIR));
+    if (i === 15 || i === 16) { br.set(x - 1, y, z + 2, EL_CR); br.set(x + 1, y, z + 2, EL_CR); br.set(x - 2, y - 1, z + 2, EL_CR); br.set(x + 2, y - 2, z + 2, EL_CR); }
+  }
+  // the coat-dress's bodice: black; crimson clasps down the front; a high collar lined crimson; a rose brooch
+  tor.paint((x, y, z) => outer(tor, x, y, z) && y >= Wt, (x, y, z) => (z >= 1 && x === 0 && (y - Wt) % 3 === 1 && y < top - 2 ? EL_CR : noise(EL_BLK, x, y, z, 0.12)));
+  for (let y = top; y <= top + 3; y++) {
+    const k = y - top, rx = r.chestX * 0.6 + 0.4 - k * 0.15, rz = b.dC + 0.4;
+    for (let a = 0; a < 56; a++) {
+      const t = a / 56 * TAU, x = Math.round(Math.sin(t) * rx), z = Math.round(Math.cos(t) * rz - 0.6);
+      if (z > -1 && Math.abs(x) <= 1 + k * 0.6) continue;
+      tor.set(x, y, z, k === 3 ? EL_CR : z > 0 && k >= 2 ? EL_CR_D : noise(EL_BLK, x, y, z, 0.15));
+    }
+  }
+  { const z = (r.frontOf(tor, 0, top - 1) ?? b.dC) + 1; rose(tor, 0, top - 1, z, 0.75); }
+  // the tails: long behind, longer on her left; crimson inside; their own part, so they swing
+  const zb = (r.backOf(hips, 0, Wt - 1) ?? -(b.dW + 1)) - 0.5, tl = M.part('cape', 'hips', [0, Wt, zb]);
+  for (let x = -(b.hipW + 4); x <= b.hipW + 4; x++) {
+    const bot = Math.round(lerpG(r.K - 1, 3, (x + b.hipW + 4) / (2 * (b.hipW + 4))));
+    for (let y = bot; y <= Wt; y++) {
+      const t = (Wt - y) / Math.max(1, Wt - bot), hw = b.hipW + 1 + t * 3;
+      if (Math.abs(x) > hw) continue;
+      const z = Math.round(zb - 0.3 - t * 2.2 - Math.cos(x * 0.8) * 0.4 * t);
+      tl.set(x, y, z, y === bot ? EL_CR : Math.abs(x) >= Math.floor(hw) ? EL_BLK_D : noise(EL_BLK, x, y, z, 0.12));
+      tl.set(x, y, z + 1, EL_CR_D);
+    }
+  }
+  // long gloves: black from the hand to above the elbow, a crimson cuff at the top
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX;
+    P['fArm' + n].grid.paint(() => true, (x, y, z) => noise(EL_BLK, x, y, z, 0.12));
+    P['uArm' + n].grid.paint((x, y, z) => y <= r.E + 3, (x, y, z) => (y >= r.E + 2 ? EL_CR : noise(EL_BLK, x, y, z, 0.12)));
+    if (P['hand' + n]) P['hand' + n].grid.paint(() => true, (x, y, z) => EL_BLK_L);
+  }
+  // the parasol
+  { const { ax, gy } = grip(M, r, 'R'), g = M.part('wpnR', 'handR', [ax, gy, 0.5]);
+    for (let z = -3; z <= 42; z++) g.set(ax, gy, z, z < 0 ? EL_SILV : z > 36 ? EL_SILV : 0x1a1418);
+    for (let k = 0; k <= 5; k++) { const a = k / 5 * Math.PI; g.set(ax, gy - Math.round(Math.sin(a) * 2.5) + 0, -3 - Math.round((1 - Math.cos(a)) * 1.6), EL_SILV); }   // the crook
+    for (let z = 6; z <= 34; z++) {
+      const t = (z - 6) / 28, rr = 1.7 * Math.pow(Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62 + 0.25), 0.8) * (1 - t * 0.55);
+      for (let a = 0; a < 16; a++) {
+        const th = a / 16 * TAU, x = ax + Math.round(Math.cos(th) * rr), y = gy + Math.round(Math.sin(th) * rr);
+        g.set(x, y, z, a % 4 === 0 ? EL_CR : ((a + z) & 1) ? EL_BLK : EL_BLK_L);
+      }
+    }
+    for (let a = 0; a < 12; a++) { const th = a / 12 * TAU; g.set(ax + Math.round(Math.cos(th) * 1.8), gy + Math.round(Math.sin(th) * 1.8), 21, EL_CR); }   // the ribbon tie
+    g.set(ax + 2, gy - 2, 22, EL_CR); g.set(ax + 2, gy - 3, 23, EL_CR_D);
+    g.ell(ax, gy, 43, 1.1, 1.1, 1.3, glow(EL_CR)); }
+  // Eternal Twilight: two great moth wings of crimson light, swept up and back from her shoulder blades
+  { const chestY = Math.round(Wt + (top - Wt) * 0.6), zb2 = (r.backOf(tor, 0, chestY) ?? -(b.dC + 1)) - 1, g = M.part('twiWings', 'torso', [0, chestY, zb2]);
+    for (const sd of [1, -1]) for (let i = 0; i <= 18; i++) for (let j = 0; j <= 14; j++) {
+      const u = i / 18, v = j / 14; if (v > Math.sin(u * Math.PI) * 1.05 + 0.15) continue;
+      const x = sd * Math.round(2 + u * 9), y = chestY + Math.round(u * 15 - v * 5 * (1 - u)), z = zb2 - Math.round(u * 9 + v * 6);
+      const rim = v > Math.sin(u * Math.PI) * 1.05 + 0.15 - 0.12 || u > 0.94, spot = Math.hypot(u - 0.62, v - 0.35) < 0.12;
+      g.set(x, y, z, glow(spot ? 0xffd0a0 : rim ? EL_CR_L : (i + j) % 3 ? EL_CR : 0x8a3ad0));
+    }
+  }
+}
+const lerpG = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
+
 export const LOOKS = {
   samurai: { L: { h: 1, skin: 1, hair: 'black', style: 'topknot', eye: 0x3a2a20, shirt: 0x2c3460, legs: 0x262a40, boots: 0x2a2226, sleeve: 0x2c3460 },
     gear: (M, r) => { samuraiArmour(M, r, 0x9a2028, 0xd8c070); headband(M, r, 0xe8e2d4, true); scabbard(M, r, 0x1e1a22); weapon(M, r, 'R', 'katana'); } },
@@ -1137,6 +1237,10 @@ export const LOOKS = {
   // (girth 0.8: small and wiry; long-legged for her size)
   ruckus: { scale: 0.95, L: { fem: true, girth: 0.8, skin: 0xf4d8c8, hair: RK_PINK, style: 'pigtails', ribbon: RK_MINT_D, eye: 0x3affc0, shirt: RK_TEE, sleeve: RK_TEE, legs: RK_SUIT, boots: RK_BOOT, tunic: false, lips: true },
     gear: (M, r) => ruckusGear(M, r) },
+  // (tall and slender; the coat-dress's skirt in two halves, so it swings with her kicks)
+  elegy: { scale: 1.04, L: { fem: true, h: 3, girth: 0.82, skin: EL_SKIN, hair: EL_HAIR, style: 'long', eye: 0xd81a3a, dress: EL_BLK, bodice: EL_BLK, trim: EL_CR_D, shirt: EL_BLK,
+    sleeve: EL_BLK, legs: 0x1c1620, boots: 0x120e14, gloves: EL_BLK, lips: true },
+    gear: (M, r) => elegyGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };

@@ -44,6 +44,14 @@
      keeps), move.vxMax (a cap on carried speed), move.upCarry (share of a rise an air leap keeps), move.airDrift
      (air control: how fast a held direction steers the drift, per second; 3 by default, "moderate").
      oh: { max, delay, decay, combo } Overhealth; gauge: { name, max, restore, word } the Gauntlet gauge (game.js).
+     blight: { dur, burst, delay: { light, medium, heavy, special } } the Blight status and its burst (a sub-move);
+     anchors: { beast, model2, max, life, exLife, yMin, yMax, airY, body } the lantern moths (game.js "the night gardener").
+     Moves: blightApply (true or { dur }), blightLast, blight: false, blightScene, anchor (true or { ex }; a shot),
+     travel (metres a shot goes before it ends), tapHold: { at, set, name }, type 'tele' (feint, endAir), at: 'anchor'
+     (anchorUse: 'consume' | { age }) or 'sigil' (sigil: { min, max, y, top }), impFx, twi: {...} (the install's
+     version), owlStraight, pair: { gap }, grp, place (a pit's metres ahead), sceneClear: 'ents'. Beasts: path 'anchor'
+     (free, hp 0) or 'owl' (range), field (a projectile only while it grows), show (seen while it grows), recall: false,
+     col (a pit's ripple).
 
    A move (all times in frames):
      name, cmd: '236A' or a list of commands (see input.js), kind: 'normal' |
@@ -238,6 +246,7 @@ function compileMove(id, s, d) {
   if (s.onCharged) m.onCharged = subMove(s.onCharged, m);
   if (s.modeSet) m.modeSet = Object.fromEntries(Object.entries(s.modeSet).map(([k, v]) => [k, subMove(v, m)]));
   if (s.rush) m.rush = subMove(s.rush, m);
+  if (s.twi) m.twi = subMove(s.twi, m);
   if (s.last) m.last = subMove(s.last, m);
   return m;
 }
@@ -346,6 +355,14 @@ export function validate(key, d) {
     if (m.beam && m.type !== 'shot') errors.push(`${m.id}: a beam is a shot (type 'shot')`);
     if (m.places && m.type !== 'summon') errors.push(`${m.id}: places on a move that isn't a summon`);
     if (m.hopOut && !Array.isArray(m.hopOut.v)) errors.push(`${m.id}: hopOut needs v: [vx, vy]`);
+    // the night gardener (game.js "the night gardener"): Blight, moths, owls, passages, sigils
+    if ((m.blightApply || m.blightScene) && !d.blight) errors.push(`${m.id}: Blight on a character without the blight settings`);
+    if (m.anchor && !(d.anchors && C.beasts && C.beasts[d.anchors.beast])) errors.push(`${m.id}: anchor on a character without anchors (and their creature)`);
+    if (m.anchor && m.type !== 'shot') errors.push(`${m.id}: only a shot leaves a moth (anchor)`);
+    if (m.at === 'anchor' && !d.anchors) errors.push(`${m.id}: at 'anchor' on a character without anchors`);
+    if (m.at === 'sigil' && !m.sigil) errors.push(`${m.id}: at 'sigil' needs sigil: { min, max, y }`);
+    if (m.type === 'tele' && !d.anchors) errors.push(`${m.id}: a passage (type 'tele') needs anchors`);
+    if (m.tapHold && !(m.tapHold.at > 0 && m.tapHold.at < m.stF && m.tapHold.set)) errors.push(`${m.id}: tapHold needs at (a start-up frame) and set`);
     if (m.sub && m.cmds.length) errors.push(`${m.id}: a sub-move is never pressed (no cmd)`);
     if (!m.cmds.length && !m.sub) errors.push(`${m.id} has no command`);
     if (m.cost < 0 || m.cost > 100) errors.push(`${m.id}: cost ${m.cost} is outside 0-100`);
@@ -356,7 +373,8 @@ export function validate(key, d) {
     if (!b.box) errors.push(`beast ${b.key}: no hitbox (box)`);
     if (b.path === 'trap' && !(b.arm > 0 && b.life > 0)) errors.push(`beast ${b.key}: a trap needs arm and life (frames)`);
     if (b.stock && !(d.resource && d.resource.trap)) errors.push(`beast ${b.key}: a stock trap needs a trap resource`);
-    if (!b.m.dmg && b.path !== 'none') warnings.push(`beast ${b.key} does no damage`);
+    if (!b.m.dmg && b.path !== 'none' && b.path !== 'anchor') warnings.push(`beast ${b.key} does no damage`);
+    if (b.path === 'anchor' && !(b.free && b.hp === 0)) errors.push(`beast ${b.key}: an anchor is free (not a projectile) and can't be hit (hp 0)`);
   }
   return { errors, warnings, C };
 }

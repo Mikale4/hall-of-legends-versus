@@ -192,9 +192,88 @@ function toad(M, k = 1) {
   return 22 * k * S;
 }
 
+// Elegy's creatures (docs/characters/elegy.md). A lantern moth: a velvet-black body with a glowing crimson lantern for an
+// abdomen, feathered antennae, four wings held up like a resting butterfly's (so the side-on camera sees them), black
+// shading to crimson (or violet) at the edges with a glowing eye-spot on each forewing. A night owl: a round dark body
+// barred in ash, crimson-tipped flight feathers, a pale ash face disc with two crimson eyes, ear tufts, a hooked beak. The
+// Garden of Thorns: a crimson rose open on the floor in black-green leaves; thorned black vines rise out of it (a part of
+// its own, grown by `rise`), crimson-tipped, with buds
+const VEL = 0x15101a, VEL2 = 0x221a28, CR = 0xc0204a, CR2 = 0x8a1430, PALEG = 0xffd0a0;
+const vel = (x, y, z) => { const h = H(x, y, z); return h < 0.2 ? 0x0c080e : h > 0.85 ? VEL2 : VEL; };
+function moth(M, edge, edge2, k = 1) {
+  const r = v => Math.round(v * k);
+  const body = M.part('body', null, [0, 0, 0]);
+  body.ell(0, 0, r(1), r(2.2), r(2.2), r(3), vel);                                   // the thorax
+  body.ell(0, -1, r(-4), r(2.4), r(2.4), r(4), (x, y, z) => glow(Math.abs(z + r(4)) % 3 === 0 ? edge2 : edge));   // the lantern abdomen
+  body.ell(0, 1, r(4.5), r(1.6), r(1.6), r(1.6), vel);                               // the head
+  for (const s of [1, -1]) { body.set(s, 2, r(5.5), glow(PALEG)); for (let i = 0; i < r(5); i++) { body.set(s * (1 + (i >> 1)), 3 + i, r(5) + (i >> 1), VEL2); if (i % 2) body.set(s * (2 + (i >> 1)), 3 + i, r(5) + (i >> 1), edge2); } }
+  for (const s of [1, -1]) {
+    const n = s > 0 ? 'L' : 'R', w = M.part('wing' + n, 'body', [s * r(2), r(1), r(1)]);
+    const span = r(11);
+    for (let i = 0; i < span; i++) {
+      // the forewing: broad, swept forward a little; the hindwing behind it, rounder and shorter
+      const fw = Math.round(r(4) + i * 0.35), hw = Math.round(Math.max(0, r(4) - Math.abs(i - span * 0.35) * 0.6));
+      for (let j = -fw; j <= 1; j++) {
+        const rim = i >= span - 2 || j === -fw, spot = Math.hypot(i - span * 0.62, j + fw * 0.45) < 1.6 * k;
+        w.set(s * (r(2) + i), 0, r(1) - j + Math.round(i * 0.25), spot ? glow(PALEG) : rim ? glow(edge) : i > span * 0.55 ? (H(i, j, s) < 0.5 ? edge2 : VEL2) : vel(i, j, s));
+      }
+      for (let j = 0; j < hw; j++) w.set(s * (r(2) + i), 0, r(-1) - j, j === hw - 1 || i === span - 1 ? glow(edge2) : i > span * 0.4 ? edge2 : VEL);
+    }
+  }
+  return 10 * k * S;
+}
+function owl(M, k = 1) {
+  const r = v => Math.round(v * k), O1 = 0x2a2026, O2 = 0x3c3036, O3 = 0x140e12, ASH = 0xb8acb2, ASH2 = 0x8a7e86;
+  const feath = (x, y, z) => { const h = H(x, y, z); return (y + 40) % 3 === 0 ? ASH2 : h < 0.2 ? O3 : h > 0.8 ? O2 : O1; };
+  const body = M.part('body', null, [0, 0, 0]);
+  body.ell(0, 0, 0, r(5), r(5.5), r(7), feath);
+  body.ell(0, r(-1), r(3), r(3.6), r(4), r(4), (x, y, z) => ((y + 40) % 2 ? ASH : ASH2));       // the barred chest
+  const head = M.part('head', 'body', [0, r(3), r(5)]);
+  head.ell(0, r(6), r(6), r(4.8), r(4.4), r(4.4), feath);
+  head.ell(0, r(6), r(9), r(4), r(3.6), r(1.4), (x, y, z) => (Math.hypot(x, y - r(6)) > r(3.2) ? ASH2 : ASH));   // the face disc
+  for (const s of [1, -1]) {
+    head.ell(s * r(1.8), r(7), r(10), r(1.3), r(1.3), r(0.8), glow(0xff3050)); head.set(s * r(1.8), r(7), r(11), O3);   // the eyes
+    for (let i = 0; i < r(4); i++) head.set(s * (r(3) + (i >> 1)), r(10) + i, r(6), i === r(4) - 1 ? CR2 : O2);   // the ear tufts
+  }
+  head.set(0, r(5), r(11), BONE2); head.set(0, r(4), r(11), BONE3); head.set(0, r(4), r(10), BONE2);   // the beak
+  for (const s of [1, -1]) {
+    const n = s > 0 ? 'L' : 'R', wg = M.part('wing' + n, 'body', [s * r(4), r(2), r(1)]);
+    const span = r(18), chord = r(10);
+    for (let i = 0; i < span; i++) for (let j = 0; j < chord - Math.max(0, i - span * 0.6) * 0.8; j++) {
+      const trail = j >= chord - Math.max(0, i - span * 0.6) * 0.8 - 2;
+      wg.set(s * (r(4) + i), r(2) + Math.round(Math.sin(i / span * Math.PI) * 1.5 * k), r(4) - j, trail ? (i % 3 === 0 ? CR : CR2) : (i + j) % 4 === 0 ? ASH2 : feath(i, j, s));
+    }
+  }
+  const tail = M.part('tail', 'body', [0, 0, r(-6)]);
+  for (let i = 0; i < r(5); i++) for (let x = -r(2) - (i >> 1); x <= r(2) + (i >> 1); x++) tail.set(x, 0, r(-6) - i, i === r(5) - 1 ? CR2 : (x + i) % 2 ? O1 : ASH2);
+  for (const s of [1, -1]) { const t = M.part('talon' + (s > 0 ? 'L' : 'R'), 'body', [s * r(2), r(-4), r(1)]); t.box(s * r(2), r(-7), r(1), s * r(2), r(-4), r(1), ASH2); t.set(s * r(2), r(-7), r(2), 0x2a2a2a); t.set(s * r(2), r(-7), r(3), 0x2a2a2a); }
+  return 18 * k * S;
+}
+function briar(M, k = 1) {
+  const r = v => Math.round(v * k), LEAF = 0x1a2a1e, LEAF2 = 0x0e1a12, VINE = 0x2a0a14, VINE2 = 0x40101e;
+  const fl = M.part('flower', null, [0, 0, 0]);
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; for (let j = 2; j < r(7); j++) fl.set(Math.round(Math.cos(a) * j), j > r(5) ? 0 : 1, Math.round(Math.sin(a) * j), (i + j) % 3 ? LEAF : LEAF2); }   // leaves
+  fl.ell(0, r(2), 0, r(3.6), r(2), r(3.6), (x, y, z) => { const rr = Math.hypot(x, z); return (Math.round(rr * 2 + Math.atan2(z, x) * 1.3) & 3) === 0 ? CR2 : y > r(3) ? 0xe0306a : CR; });   // the rose
+  fl.ell(0, r(3), 0, r(1.2), r(1), r(1.2), glow(0xff6a8a));
+  const th = M.part('thorns', null, [0, 0, 0]);
+  const vines = [[-0.7, 0.15, 1.0], [0.55, -0.2, 0.92], [-0.2, 0.45, 0.8], [0.25, 0.1, 1.05], [0.85, 0.3, 0.7], [-0.9, -0.3, 0.75]];
+  for (const [ax, az, hk] of vines) {
+    const h = r(66 * hk), x0 = Math.round(az * r(4)), z0 = Math.round(ax * r(5)), z1 = Math.round(ax * r(20)), x1 = Math.round(az * r(6));
+    for (let y = 1; y <= h; y++) {
+      const t = y / h, bend = Math.sin(t * Math.PI) * r(3) * Math.sign(ax || 1), x = Math.round(lerpN(x0, x1, t)), z = Math.round(lerpN(z0, z1, t * t) + bend * 0.4);
+      th.set(x, y, z, y % 5 ? VINE : VINE2); if (t < 0.6) th.set(x + 1, y, z, VINE);
+      if (y % 6 === 3) { const s = (y / 6 | 0) % 2 ? 1 : -1; th.set(x, y + 1, z + s, VINE2); th.set(x, y + 2, z + 2 * s, glow(CR)); }   // a thorn
+      if (y === h) { th.ell(x, y + 1, z, 1.6, 2, 1.6, CR); th.set(x, y + 3, z, glow(0xff6a8a)); }                                // a bud at the tip
+    }
+  }
+  return 4 * k * S;
+}
+const lerpN = (a, b, t) => a + (b - a) * t;
+
 const BUILD = {
   crow: M => bird(M, 1), raven: M => bird(M, 1.45), serpent: M => serpent(M, 1.1),
   stag: M => quadruped(M, 'stag', 1.05), hound: M => quadruped(M, 'hound', 1.15), viper: M => riser(M, 1), maw: M => riser(M, 1.35), toad: M => toad(M, 1),
+  moth: M => moth(M, CR, CR2), mothV: M => moth(M, 0x8a3ad0, 0x5a1a90), owl: M => owl(M, 1.15), briar: M => briar(M, 1),
 };
 export const CREATURES = Object.keys(BUILD);
 
@@ -306,6 +385,19 @@ export function animCreature(c, s) {
     set('body', air ? -0.25 : -lunge * 0.3 + br, 0, 0); set('head', -open * 0.35, 0, 0); set('jaw', open * 0.85);
     set('spring', 0, s.st === 'arm' ? t * 26 : Math.sin(t * 2) * 0.15, 0);
     for (const n of ['L', 'R']) { set('legF' + n, air ? -0.6 : -lunge * 0.8); set('legB' + n, air ? 0.5 : lunge * 1.1 + (s.run ? Math.sin(t * TAU * s.run) * 0.4 : 0)); }
+  } else if (c.kind === 'moth' || c.kind === 'mothV') {
+    // wings held up like a resting butterfly's, beating slowly; the body bobs
+    const w = 1.05 + 0.42 * Math.sin(t * 9) * (s.flap ?? 1);
+    set('wingL', 0, 0, w); set('wingR', 0, 0, -w); set('body', Math.sin(t * 3) * 0.08, 0, 0);
+  } else if (c.kind === 'owl') {
+    const f = s.flap ?? 1, w = Math.sin(t * 10) * 0.85 * f + (1 - f) * -0.3;
+    set('wingL', 0, 0, w); set('wingR', 0, 0, -w); set('head', -0.1 + (s.dive || 0) * 0.4, Math.sin(t * 2.3) * 0.2, 0); set('tail', 0.1 * Math.sin(t * 5), 0, 0);
+    set('talonL', -0.4 - (s.open || 0) * 0.8); set('talonR', -0.4 - (s.open || 0) * 0.8); set('body', Math.sin(t * 10) * 0.04 * f, 0, 0);
+  } else if (c.kind === 'briar') {
+    // the rose stays open on the floor; the vines grow out of it (rise) and sway
+    if (P.thorns) { P.thorns.scale.set(1, Math.max(0.02, s.rise ?? 1), 1); P.thorns.rotation.set(Math.sin(t * 2.4) * 0.05, 0, Math.sin(t * 1.9) * 0.05); }
+    if (P.flower) P.flower.rotation.set(0, t * 0.4, 0);
+    c.root.scale.set(1, 1, 1); return;
   } else if (c.kind === 'viper' || c.kind === 'maw') {
     set('neck', 0.1 + Math.sin(t * 5) * 0.06, Math.sin(t * 3) * 0.2, 0);
     set('head', 0.35 - open * 0.55, 0, 0); set('jaw', open * 1.0);

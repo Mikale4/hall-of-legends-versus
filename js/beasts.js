@@ -152,9 +152,49 @@ function riser(M, k = 1) {
   return 56 * k * S;
 }
 
+// Ruckus's Tin Toad (docs/characters/ruckus.md): a wind-up tin toy, pink tin with a mint belly and a yellow stripe down its
+// back, rows of rivets, big glass headlamp eyes lit cyan, a hinged jaw of zigzag tin teeth, a coil spring on its back (it
+// spins as the toad arms), little front legs and big folded back ones
+const TIN = 0xff4fa8, TIN2 = 0xd6337f, TIN3 = 0xff86c4, MINT = 0x7affd4, MINT2 = 0x3ec9a0, RIVET = 0xd8d4e4, STEEL = 0x8a86a0, STEEL2 = 0x55526a;
+const tin = (x, y, z) => { const h = H(x, y, z); return h < 0.12 ? TIN2 : h > 0.9 ? TIN3 : TIN; };
+function toad(M, k = 1) {
+  const r = v => Math.round(v * k);
+  const body = M.part('body', null, [0, r(7), 0]);
+  body.ell(0, r(8), 0, r(8), r(6), r(10), (x, y, z) => (y < r(5) ? (H(x, y, z) < 0.2 ? MINT2 : MINT) : Math.abs(x) <= 1 && y > r(12) ? 0xffe04a : tin(x, y, z)));
+  for (let z = -r(8); z <= r(6); z += 3) for (const sd of [1, -1]) body.set(sd * r(8), r(9), z, RIVET);     // the rivets
+  for (let x = -r(6); x <= r(6); x += 3) body.set(x, r(8), -r(10), RIVET);
+  const head = M.part('head', 'body', [0, r(10), r(5)]);
+  head.ell(0, r(11), r(9), r(7), r(4), r(6), (x, y, z) => (Math.abs(x) <= 1 && y > r(13) ? 0xffe04a : tin(x, y, z)));
+  for (const sd of [1, -1]) {                                                  // the headlamp eyes
+    head.ell(sd * r(4), r(15), r(9), r(2.6), r(2.6), r(2.6), STEEL2);
+    head.ell(sd * r(4), r(15), r(10), r(2), r(2), r(2), glow(0x4af0ff));
+    head.set(sd * r(4) + sd, r(16), r(12), glow(0xffffff));
+  }
+  for (let x = -r(6); x <= r(6); x++) head.set(x, r(8), r(9) + Math.round(Math.sqrt(Math.max(0, 36 - x * x)) * 0.9), x % 2 ? RIVET : STEEL);   // the upper teeth
+  head.box(-r(5), r(8), r(4), r(5), r(9), r(12), 0x5a1438);                    // the mouth's inside
+  const J = M.part('jaw', 'head', [0, r(7), r(4)]);
+  J.box(-r(6), r(5), r(4), r(6), r(6), r(14), MINT);
+  for (let x = -r(6); x <= r(6); x++) J.set(x, r(7), r(14) - (Math.abs(x) > r(4) ? 2 : 0), x % 2 ? RIVET : STEEL);
+  for (let z = r(5); z <= r(13); z += 2) for (const sd of [1, -1]) J.set(sd * r(6), r(7), z, RIVET);
+  const sp = M.part('spring', 'body', [0, r(13), -r(4)]);                        // the coil spring
+  for (let i = 0; i < r(7); i++) { const rr = i % 2 ? 2 : 3; for (let a = 0; a < 12; a++) { const t = a / 12 * TAU; sp.set(Math.round(Math.cos(t) * rr), r(13) + i, -r(4) + Math.round(Math.sin(t) * rr), i % 2 ? STEEL : RIVET); } }
+  sp.ell(0, r(13) + r(7) + 1, -r(4), 2, 1.5, 2, TIN3);
+  for (const sd of [1, -1]) {
+    const n = sd > 0 ? 'L' : 'R';
+    const F = M.part('legF' + n, 'body', [sd * r(5), r(6), r(6)]);             // a little front leg
+    F.box(sd * r(5) - 1, 1, r(6), sd * r(5) + 1, r(6), r(7), TIN2);
+    F.box(sd * r(5) - 1, 0, r(6), sd * r(5) + 1, 0, r(10), MINT2);
+    const B = M.part('legB' + n, 'body', [sd * r(7), r(7), -r(5)]);            // a big folded back leg
+    B.ell(sd * r(8), r(6), -r(4), r(2.4), r(3.5), r(5), tin);
+    B.box(sd * r(8) - 1, 0, -r(9), sd * r(8) + 1, r(3), -r(7), TIN2);
+    B.box(sd * r(8) - 2, 0, -r(9), sd * r(8) + 2, 0, r(1), MINT2);
+  }
+  return 22 * k * S;
+}
+
 const BUILD = {
   crow: M => bird(M, 1), raven: M => bird(M, 1.45), serpent: M => serpent(M, 1.1),
-  stag: M => quadruped(M, 'stag', 1.05), hound: M => quadruped(M, 'hound', 1.15), viper: M => riser(M, 1), maw: M => riser(M, 1.35),
+  stag: M => quadruped(M, 'stag', 1.05), hound: M => quadruped(M, 'hound', 1.15), viper: M => riser(M, 1), maw: M => riser(M, 1.35), toad: M => toad(M, 1),
 };
 export const CREATURES = Object.keys(BUILD);
 
@@ -260,6 +300,12 @@ export function animCreature(c, s) {
     set('legBL', Math.sin(ph + Math.PI) * a + lunge * 0.7); set('legBR', Math.sin(ph + Math.PI + 0.6) * a + lunge * 0.7);
     set('body', Math.sin(ph * 2) * 0.04 * (s.run ? 1 : 0) - lunge * 0.25); set('neck', c.kind === 'stag' ? 0.2 + (s.lower || 0) * 0.9 : 0.1 - lunge * 0.3);
     set('head', c.kind === 'stag' ? (s.lower || 0) * 0.6 : -open * 0.3); set('jaw', open * 0.8); set('tail', 0, Math.sin(t * 8) * 0.3, 0);
+  } else if (c.kind === 'toad') {
+    // thrown: tucked, tumbling forward; arming: the spring spins; waiting: a slow breath; biting: the back legs kick out
+    const air = s.st === 'move', lunge = s.lunge || 0, br = Math.sin(t * 3.2) * 0.04;
+    set('body', air ? -0.25 : -lunge * 0.3 + br, 0, 0); set('head', -open * 0.35, 0, 0); set('jaw', open * 0.85);
+    set('spring', 0, s.st === 'arm' ? t * 26 : Math.sin(t * 2) * 0.15, 0);
+    for (const n of ['L', 'R']) { set('legF' + n, air ? -0.6 : -lunge * 0.8); set('legB' + n, air ? 0.5 : lunge * 1.1 + (s.run ? Math.sin(t * TAU * s.run) * 0.4 : 0)); }
   } else if (c.kind === 'viper' || c.kind === 'maw') {
     set('neck', 0.1 + Math.sin(t * 5) * 0.06, Math.sin(t * 3) * 0.2, 0);
     set('head', 0.35 - open * 0.55, 0, 0); set('jaw', open * 1.0);

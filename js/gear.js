@@ -957,6 +957,145 @@ function exodusGear(M, r, big) {
 }
 
 /* ------------------------------------------------------------------ the cast -- */
+// Ruckus (NEON_HAVOC; docs/characters/ruckus.md): a small, wiry party-chaos inventor. Hot-pink hair in two big curly
+// pom-pom pigtails, mint at the tips, a blunt fringe, welding goggles pushed up on it; mint eyes (pink while Sugar Rush
+// lasts: rushEyes). A black crop tee with a doodled smiley, a purple mechanic's jumpsuit tied at the waist by its sleeves
+// (the legs rolled to below the knee), a tool belt, mismatched striped knee socks, chunky boots. Marker doodles on her
+// left arm (stars, a bolt, a smiley). On her right arm the Mitt: a chunky home-made gauntlet with hazard bands, its
+// lights cyan in Rapid mode and magenta in Heavy (mittRapid / mittHeavy), an emitter ring at the knuckles. On her back a
+// boombox with a cartoon face (its speakers are eyes). No guns, no shark, no cloud tattoos, no braids.
+const RK_PINK = 0xff4fa8, RK_PINK_D = 0xd8307e, RK_MINT = 0x7affd4, RK_MINT_D = 0x3ad8a4, RK_TEE = 0x1c1a22, RK_TEE_L = 0x2c2834,
+  RK_SUIT = 0x6a3aa8, RK_SUIT_D = 0x4a2878, RK_SUIT_L = 0x8a5ac8, RK_TAN = 0x9a6a3a, RK_TAN_D = 0x6e4a26, RK_BOOT = 0x22202a, RK_SOLE = 0xeceaf2,
+  RK_YEL = 0xffd23a, RK_CYAN = 0x4af0ff, RK_MAG = 0xff4ad8, RK_METAL = 0x4a4258, RK_METAL_L = 0x6a6080, RK_METAL_D = 0x2e2838;
+function ruckusGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, { B, W, HR, FZ, Z0 } = r, hd = P.head.grid, skin = r.skin, skin2 = r.skin2;
+  const clear = g => { const all = []; g.each((x, y, z) => all.push([x, y, z])); for (const q of all) g.del(...q); };
+  // the hair: the blunt fringe, straight across; the people builder's little tufts go, the pom-poms come in
+  for (let x = -W; x <= W; x++) for (let rr = HR - 2; rr >= HR - 4; rr--) hd.set(x, B + rr, FZ + 1, rr === HR - 4 ? RK_PINK_D : RK_PINK);
+  for (const n of ['tuftL', 'tuftR']) if (P[n]) clear(P[n].grid);
+  const curl = (x, y, z) => { const h = H(x, y, z); return h < 0.22 ? RK_PINK_D : h > 0.9 ? tint(RK_PINK, 0.3) : RK_PINK; };
+  for (const sd of [1, -1]) {
+    const cx = sd * (W + 5), cy = B + HR - 3, g = M.part(sd > 0 ? 'pomL' : 'pomR', 'head', [sd * (W + 1), B + HR - 3, -2]);
+    g.box(sd * (W + 1), cy - 1, -3, sd * (W + 2), cy + 1, -1, RK_MINT_D);                        // the band that ties it
+    g.ell(cx, cy, -2.5, 3.6, 3.4, 3.4, curl);                                                    // the pom-pom ...
+    for (let i = 0; i < 14; i++) {                                                               // ... lumpy with curls
+      const a = H(i, sd + 3, 7) * TAU, e = (H(i, 2, sd + 5) - 0.5) * 2.4;
+      g.ell(cx + Math.cos(a) * 3.4, cy + e * 1.3, -2.5 + Math.sin(a) * 3.2, 1.3, 1.3, 1.3, curl);
+    }
+    for (let i = 0; i < 9; i++) {                                                                // a curly fall below it, mint at the tips
+      const y = cy - 4 - i, x = cx + sd * Math.round(Math.sin(i * 1.3) * 1.2), z = -2.5 + Math.round(Math.cos(i * 1.3) * 1.2);
+      g.ell(x, y, z, 1.6 - i * 0.06, 1.0, 1.6 - i * 0.06, i >= 6 ? (i === 8 ? RK_MINT : (x, yy, zz) => (H(x, yy, zz) < 0.5 ? RK_MINT : RK_MINT_D)) : curl);
+    }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.ell(cx + Math.cos(a) * 2.6, cy + 3.2, -2.5 + Math.sin(a) * 2.4, 0.9, 0.7, 0.9, (x, y, z) => (H(x, y, z) < 0.5 ? RK_MINT : tint(RK_PINK, 0.2))); }   // mint flecks on top
+  }
+  // the welding goggles, pushed up on the fringe: a strap round the head, two round lenses
+  for (let x = -W - 1; x <= W + 1; x++) hd.set(x, B + HR - 1, FZ + 2, Math.abs(x) <= W - 1 ? RK_METAL_D : RK_METAL);
+  for (const s2 of [1, -1]) {
+    for (let z = Z0 - 1; z <= FZ + 1; z++) hd.set(s2 * (W + 1), B + HR - 1, z, RK_METAL_D);
+    for (let a = 0; a < 12; a++) { const t = a / 12 * TAU; hd.set(s2 * 3 + Math.round(Math.cos(t) * 1.6), B + HR + Math.round(Math.sin(t) * 1.6), FZ + 2, RK_METAL_L); }
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) hd.set(s2 * 3 + dx, B + HR + dy, FZ + 3, glow(dx === -1 && dy === 1 ? 0xfff6c0 : 0xffb84a));
+  }
+  // her eyes in Sugar Rush: pink light over them (hidden till then)
+  { const g = M.part('rushEyes', 'head', [0, B + 7, FZ]);
+    for (const s2 of [1, -1]) for (const dx of [1, 2, 3]) for (const dy of [6, 7]) g.set(s2 * dx, B + dy, FZ + 1, glow(dx === 2 && dy === 7 ? 0xffe0f4 : RK_MAG)); }
+  // the crop tee: black from the shoulders to above the navel (the midriff bare), a doodled smiley and a bolt on the
+  // chest; the boombox's straps over the shoulders
+  const chestY = Math.round(Wt + (top - Wt) * 0.6), crop = Wt + 4;
+  tor.paint((x, y, z) => outer(tor, x, y, z) && y >= Wt, (x, y, z) => {
+    if (y < crop) return H(x, y, z) < 0.1 ? skin2 : skin;
+    if (y === crop) return RK_TEE_L;
+    if (z >= 1 && Math.abs(x) === 2 && y > chestY + 1) return RK_SUIT_D;                          // the straps
+    return H(x, y, z) < 0.1 ? RK_TEE_L : RK_TEE;
+  });
+  { const cy = chestY - 1;
+    for (let a = 0; a < 14; a++) { const t = a / 14 * TAU, x = Math.round(Math.cos(t) * 2.2), y = Math.round(cy + Math.sin(t) * 2.2), z = r.frontOf(tor, x, y); if (z != null) tor.set(x, y, z, RK_YEL); }
+    for (const [x, y, c] of [[-1, cy + 1, RK_YEL], [1, cy + 1, RK_YEL], [-1, cy - 1, RK_YEL], [0, cy - 1, RK_YEL], [1, cy - 1, RK_YEL]]) { const z = r.frontOf(tor, x, y); if (z != null) tor.set(x, y, z, c); }
+    for (const [x, y] of [[4, cy + 3], [3, cy + 2], [4, cy + 1], [3, cy]]) { const z = r.frontOf(tor, x, y); if (z != null) tor.set(x, y, z, RK_CYAN); } }
+  // the boombox on her back: a box with two speaker eyes, a grin, a handle on top, antennae
+  { const zb = (r.backOf(tor, 0, chestY) ?? -(b.dC + 1)) - 1, bx = M.part('boombox', 'torso', [0, chestY, zb]);
+    const y0 = crop + 1, y1 = top - 1, z0 = zb - 4;
+    bx.box(-5, y0, z0, 5, y1, zb, (x, y, z) => (y === y1 || y === y0 || Math.abs(x) === 5 ? RK_METAL_D : z === z0 ? RK_MAG : RK_METAL));
+    for (const s2 of [1, -1]) {
+      const sx = s2 * 2.6, sy = y1 - 3;
+      for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) { const d = Math.hypot(x, y); if (d <= 2.4) bx.set(sx + x, sy + y, z0 - 1, d > 1.6 ? RK_SOLE : d > 0.8 ? 0x141218 : glow(RK_CYAN)); }
+    }
+    for (let x = -3; x <= 3; x++) bx.set(x, y0 + 2 - (Math.abs(x) === 3 ? -1 : 0), z0 - 1, RK_SOLE);   // the grin
+    bx.box(-3, y1 + 1, zb - 2, -3, y1 + 2, zb - 2, RK_METAL_D); bx.box(3, y1 + 1, zb - 2, 3, y1 + 2, zb - 2, RK_METAL_D); bx.box(-3, y1 + 2, zb - 2, 3, y1 + 2, zb - 2, RK_METAL_L);
+    bx.line(4, y1 + 1, zb - 1, 6, y1 + 6, zb - 1, RK_METAL_L); bx.set(6, y1 + 7, zb - 1, glow(RK_MAG)); }
+  // the arms: the tee's short sleeves, then bare; marker doodles on the left; a black wristband on the left
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX, ua = P['uArm' + n].grid, fa = P['fArm' + n].grid;
+    ua.paint((x, y, z) => true, (x, y, z) => (y >= r.Sh - 2.5 ? (y < r.Sh - 2 ? RK_TEE_L : RK_TEE) : z < 0 ? skin2 : skin));
+    fa.paint((x, y, z) => true, (x, y, z) => (z < 0 ? skin2 : skin));
+    if (n === 'L') {
+      fa.disc(ax, 0, b.foR + 0.45, r.Wr + 0.5, r.Wr + 2, (x, y) => (y === Math.round(r.Wr + 2) ? RK_MAG : RK_TEE));
+      const doodle = (g, pts, c) => { for (const [dy, a] of pts) { const y = Math.round(dy), t = a * Math.PI / 180, x = Math.round(ax + Math.sin(t) * (s * 4)), z = Math.round(Math.cos(t) * 4); for (let k = 0; k < 4; k++) { const xx = Math.round(ax + Math.sin(t) * (b.upR + 1 - k * 0.3)), zz = Math.round(Math.cos(t) * (b.upR + 1 - k * 0.3)); if (g.get(xx, y, zz) >= 0) { g.set(xx, y, zz, c); break; } } } };
+      doodle(ua, [[r.Sh - 5, 60], [r.Sh - 4, 70], [r.Sh - 6, 70], [r.Sh - 5, 80], [r.Sh - 5, 70]], RK_MAG);          // a star
+      doodle(ua, [[r.E + 3, 20], [r.E + 2, 30], [r.E + 1, 20], [r.E + 2, 10]], 0x2a7aff);                             // a bolt
+      doodle(fa, [[r.Wr + 6, 40], [r.Wr + 6, 60], [r.Wr + 4, 40], [r.Wr + 4, 50], [r.Wr + 4, 60]], 0xe8a020);         // a smiley
+      doodle(fa, [[r.E - 2, 110], [r.E - 3, 120], [r.E - 2, 130]], 0x2aa84a);                                       // a squiggle
+    }
+  }
+  // the Mitt (right arm, -x): a chunky casing over the forearm, hazard bands, rivets, a big fist with an emitter ring;
+  // two copies of its lights (cyan for Rapid, magenta for Heavy; the game shows the one in use)
+  const ax = -r.armX, sx = -1, fa = P.fArmR.grid, hg = P.handR.grid, R0 = b.foR + 1.9;
+  for (let y = Math.round(r.Wr - 1); y <= Math.round(r.E - 1); y++) {
+    const t = (y - r.Wr) / (r.E - r.Wr), rr = R0 + Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.9 - (t > 0.9 ? 1.2 : 0);
+    fa.disc(ax, 0, rr, y, y, (x, yy, z) => {
+      const k = (yy - Math.round(r.Wr)) % 6;
+      if (k === 1) return ((x + z + 40) % 4 < 2) ? RK_YEL : 0x18161e;                               // the hazard bands
+      if (k === 4 && Math.abs(z) <= 1) return RK_METAL_L;                                             // rivets
+      return H(x, yy, z) < 0.12 ? RK_METAL_L : z < -1 && H(x, yy, z) > 0.9 ? RK_METAL_D : RK_METAL;
+    });
+  }
+  const lights = (name, c0, c1) => {
+    const g = M.part(name, 'fArmR', [ax, r.Wr, 0]);
+    for (let y = Math.round(r.Wr + 2); y <= Math.round(r.E - 3); y++) {
+      if ((y - Math.round(r.Wr)) % 6 === 1) continue;
+      const t = (y - r.Wr) / (r.E - r.Wr), rr = R0 + Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.9 + 0.6;
+      for (const a of [0.2, 1.4]) g.set(Math.round(ax + sx * Math.cos(a) * rr), y, Math.round(Math.sin(a) * rr), glow((y & 1) ? c0 : c1));
+    }
+    const w = Math.round(r.Wr - 0.5);
+    for (let a = 0; a < 10; a++) { const t = a / 10 * TAU; g.set(Math.round(ax + Math.cos(t) * 1.6), Math.round(w - 4 + Math.sin(t) * 1.6), 6, glow(a & 1 ? c0 : c1)); }   // the emitter ring
+    g.set(ax, w - 4, 6, glow(0xffffff));
+    return g;
+  };
+  lights('mittRapid', RK_CYAN, 0xc8fcff); lights('mittHeavy', RK_MAG, 0xffc8f4);
+  { const w = Math.round(r.Wr - 0.5);
+    hg.box(ax - 3, w - 7, -3, ax + 3, w, 4, (x, y, z) => (y === w - 7 ? RK_METAL_D : z === 4 ? (Math.abs(x - ax) % 2 === 0 ? RK_YEL : RK_METAL_D) : Math.abs(x - ax) === 3 ? RK_METAL_D : y > w - 2 ? RK_METAL_D : RK_METAL));
+    for (let a = 0; a < 14; a++) { const t = a / 14 * TAU; hg.set(Math.round(ax + Math.cos(t) * 2.2), Math.round(w - 4 + Math.sin(t) * 2.2), 5, RK_METAL_L); }
+    hg.box(ax + 3, w - 5, 0, ax + 4, w - 1, 3, RK_METAL_L); }
+  // the jumpsuit tied at the waist: its sleeves round her, knotted in front, the cuffs hanging (they swing: 'scarf');
+  // the tool belt over it, a pouch each side and a wrench
+  for (let y = Wt - 2; y <= Wt; y++) hips.paint((x, yy, z) => yy === y && outer(hips, x, yy, z), (x, yy, z) => (yy === Wt ? RK_SUIT_L : H(x, yy, z) < 0.2 ? RK_SUIT_D : RK_SUIT));
+  hips.paint((x, y, z) => y === Wt - 3 && outer(hips, x, y, z), (x, y, z) => (z > 1 && Math.abs(x) <= 1 ? RK_YEL : RK_TAN));
+  for (const s2 of [1, -1]) { const x = s2 * (b.hipW + 0.5), z = r.frontOf(hips, Math.round(s2 * (b.hipW - 1)), Wt - 4) ?? 1; hips.box(x - 1, Wt - 6, z - 2, x + 1, Wt - 3, z, (xx, y) => (y === Wt - 3 ? RK_TAN_D : RK_TAN)); }
+  { const z = (r.frontOf(hips, 0, Wt - 1) ?? 2) + 1; hips.ell(0, Wt - 1, z, 1.4, 1.2, 1.0, RK_SUIT_D);
+    const tl = M.part('scarf', 'hips', [0, Wt - 1, z]);
+    for (const k of [-1, 1]) for (let i = 0; i < 9; i++) { const x = k * (1 + Math.round(i * 0.25)), y = Wt - 2 - i, zz = z + (i > 6 ? 0 : 0); for (const dx of [0, k]) tl.set(x + dx, y, zz, i === 8 ? RK_SUIT_L : H(x, y, zz) < 0.2 ? RK_SUIT_D : RK_SUIT); } }
+  { const wx = -(b.hipW + 1); hips.line(wx, Wt - 4, 0, wx - 1, Wt - 9, 1, RK_METAL_L); hips.box(wx - 2, Wt - 10, 0, wx, Wt - 9, 2, RK_METAL_L); }
+  // the legs: purple to below the knee (the cuff rolled up), then socks (left mint and white, right pink and black)
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, th = P['thigh' + n].grid, sh = P['shin' + n].grid;
+    th.paint((x, y, z) => true, (x, y, z) => (H(x, y, z) < 0.12 ? RK_SUIT_D : RK_SUIT));
+    const cuff = r.K - 3;
+    sh.paint((x, y, z) => true, (x, y, z) => {
+      if (y >= cuff + 1) return H(x, y, z) < 0.12 ? RK_SUIT_D : RK_SUIT;
+      if (y >= cuff - 1) return RK_SUIT_L;
+      const odd = ((y + 40) >> 1) & 1;
+      return n === 'L' ? (odd ? RK_MINT : 0xf4f4f8) : (odd ? RK_PINK : 0x1a181e);
+    });
+    sh.disc(s * b.legX, 0, b.caR + 0.7, cuff - 1, cuff, RK_SUIT_L);
+    const ft = P['foot' + n]; if (ft) {
+      const g = ft.grid; let zmax = -99, zmin = 99; g.each((x, y, z) => { if (z > zmax) zmax = z; if (z < zmin) zmin = z; });
+      g.paint(() => true, (x, y, z) => (y === 0 ? RK_SOLE : z >= zmax - 1 && y <= 2 ? RK_SOLE : RK_BOOT));
+      const xs = []; g.each((x, y, z) => { if (y === 0) xs.push(x); }); const x0 = Math.min(...xs), x1 = Math.max(...xs);
+      for (let x = x0 - 1; x <= x1 + 1; x++) for (let z = zmin - 1; z <= zmax + 1; z++) g.set(x, -1, z, RK_SOLE);   // the chunky sole
+      for (let x = x0; x <= x1; x++) g.set(x, 3, zmax - 2, RK_MAG);                                               // laces
+    }
+  }
+}
+
 // each fighter's look: the PEOPLE description, then what goes on top
 export const LOOKS = {
   samurai: { L: { h: 1, skin: 1, hair: 'black', style: 'topknot', eye: 0x3a2a20, shirt: 0x2c3460, legs: 0x262a40, boots: 0x2a2226, sleeve: 0x2c3460 },
@@ -995,6 +1134,9 @@ export const LOOKS = {
   // kept the size of Cantor's
   exodusC: { scale: 1.24, L: { big: true, h: 2, girth: 1.12, ua: 13, fa: 12, armOut: 3, armGirth: 1.7, skin: EX_GR, hair: 0x1a1a1e, style: 'shaved', eye: EX_VIO, shirt: EX_GR, sleeve: EX_JOINT, legs: EX_GR_D, boots: EX_JOINT, gloves: EX_JOINT, tunic: false },
     gear: (M, r) => exodusGear(M, r, true), post: R => { R.parts.head.scale.setScalar(0.84); R.parts.wpnBack.rotation.z = 0.32; } },
+  // (girth 0.8: small and wiry; long-legged for her size)
+  ruckus: { scale: 0.95, L: { fem: true, girth: 0.8, skin: 0xf4d8c8, hair: RK_PINK, style: 'pigtails', ribbon: RK_MINT_D, eye: 0x3affc0, shirt: RK_TEE, sleeve: RK_TEE, legs: RK_SUIT, boots: RK_BOOT, tunic: false, lips: true },
+    gear: (M, r) => ruckusGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };

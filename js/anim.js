@@ -45,6 +45,10 @@ export const STANCE = {
     thighL: d(-10, 0, 4), shinL: d(10), thighR: d(6, 0, -4), shinR: d(6) }),
   colossus: P({ drop: 0.12, torso: d(22, 10), head: d(-20, -8), uArmR: d(-40, 0, -22), fArmR: d(-86), uArmL: d(-50, 0, 22), fArmL: d(-92), thighL: d(-30, 0, 14), shinL: d(30), thighR: d(18, 0, -14), shinR: d(24), hips: d(0, 8) }),
   titan: P({ drop: 0.07, torso: d(14, -12), head: d(-12, 10), uArmR: d(-26, 0, -18), fArmR: d(-74), uArmL: d(-38, 0, 18), fArmL: d(-70), thighL: d(-20, 0, 10), shinL: d(22), thighR: d(12, 0, -10), shinR: d(18), hips: d(0, 8) }),
+  // Ruckus (docs/characters/ruckus.md): up on her toes, weight on the front foot, the Mitt cocked low at her hip pointing
+  // forward, the left hand up loose by her chin (she bounces on it: the unit's idle bob)
+  ruckus: P({ drop: 0.06, torso: d(10, -18, -4), head: d(-8, 14, 6), uArmR: d(-36, 0, -16), fArmR: d(-70), uArmL: d(-24, 0, 26), fArmL: d(-118, -20), handL: d(0, 0, 20),
+    thighL: d(-26, 0, 8), shinL: d(30), thighR: d(16, 0, -8), shinR: d(22), hips: d(0, 10, 4) }),
 };
 
 // actions (used across stances)
@@ -283,6 +287,25 @@ export const POSE = {
   exLowFist: P({ drop: 0.4, fwd: 0.1, torso: d(44, 30), head: d(-30, -24), uArmR: d(-50, 0, -4), fArmR: d(-4), uArmL: d(-20, 0, 30), fArmL: d(-80), thighL: d(-80, 0, 8), shinL: d(84), thighR: d(26), shinR: d(100) }),
   exLowSweep: P({ drop: 0.44, fwd: 0.1, torso: d(46, 50), head: d(-30, -40), uArmR: d(-48, 0, -30), fArmR: d(-2), uArmL: d(-20, 0, 30), fArmL: d(-80), thighL: d(-84, 0, 8), shinL: d(88), thighR: d(28), shinR: d(104) }),
   stroll: P({ drop: 0.02, torso: d(-6, -6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(-26), shinL: d(14), thighR: d(18), shinR: d(10) }),
+  // Ruckus: the Mitt aimed (level, up, down) and drawn back for it; an upward swing of a construct off the Mitt (the
+  // construct drawn is the hitbox: area); a toss, a wave, the leap's tuck, the dial turned for a Remix, her laugh, a
+  // shy toss for the ultimate, sitting on the floor after it; her guard behind the Mitt
+  rkGuard: P({ drop: 0.1, torso: d(12, 14), head: d(-6, -12), uArmR: d(-76, 0, 12), fArmR: d(-96, 36), uArmL: d(-50, 0, -6), fArmL: d(-118), thighL: d(-26, 0, 10), shinL: d(28), thighR: d(16, 0, -10), shinR: d(20) }),
+  rkAimWind: P({ drop: 0.08, torso: d(4, -30), head: d(-6, 26), uArmR: d(14, 0, -22), fArmR: d(-96), uArmL: d(-64, 0, 18), fArmL: d(-56), thighL: d(-24), shinL: d(24), thighR: d(16), shinR: d(16) }),
+  rkAim: P({ drop: 0.08, fwd: 0.06, torso: d(8, 32), head: d(-6, -26), uArmR: d(-90, 0, -2), fArmR: d(-4), uArmL: d(-62, 0, 34), fArmL: d(-70, -30), thighL: d(-32), shinL: d(26), thighR: d(20), shinR: d(14), hips: d(0, 14) }),
+  rkAimUp: P({ drop: 0.06, torso: d(-10, 26), head: d(-24, -20), uArmR: d(-136, 0, -4), fArmR: d(-4), uArmL: d(-40, 0, 34), fArmL: d(-80), thighL: d(-28), shinL: d(22), thighR: d(16), shinR: d(12) }),
+  rkAimDown: P({ torso: d(22, 26), head: d(12, -20), uArmR: d(-52, 0, -4), fArmR: d(-4), uArmL: d(-30, 0, 40), fArmL: d(-70), thighL: d(-64), shinL: d(84), thighR: d(-30), shinR: d(72) }),
+  rkCharge: P({ drop: 0.12, torso: d(10, -24), head: d(-8, 22), uArmR: d(-30, 0, -22), fArmR: d(-104), uArmL: d(-66, 0, -26), fArmL: d(-84, 30), thighL: d(-34, 0, 10), shinL: d(34), thighR: d(22, 0, -10), shinR: d(22) }),
+  rkUpSwing: P({ drop: 0.04, torso: d(-10, 20), head: d(-24, -14), uArmR: d(-158, 0, -8), fArmR: d(-10), uArmL: d(-20, 0, 30), fArmL: d(-74), thighL: d(-30), shinL: d(20), thighR: d(10), shinR: d(10) }),
+  rkTossWind: P({ drop: 0.08, torso: d(14, -22), head: d(-10, 18), uArmR: d(34, 0, -14), fArmR: d(-30), uArmL: d(-44, 0, 20), fArmL: d(-74), thighL: d(-26), shinL: d(26), thighR: d(16), shinR: d(18) }),
+  rkWave: P({ drop: 0.02, torso: d(-6, -10), head: d(-12, 10), uArmL: d(-150, 0, 24), fArmL: d(-34), handL: d(0, 0, 20), uArmR: d(-30, 0, -14), fArmR: d(-64), thighL: d(-10, 0, 6), shinL: d(8), thighR: d(-6, 0, -6), shinR: d(6) }),
+  rkHop: P({ torso: d(34), head: d(12), uArmR: d(-64, 0, -30), fArmR: d(-104), uArmL: d(-64, 0, 30), fArmL: d(-104), thighL: d(-104), shinL: d(124), thighR: d(-92), shinR: d(124) }),
+  rkRemix: P({ drop: 0.06, torso: d(8, -12), head: d(14, 10), uArmR: d(-62, 0, 14), fArmR: d(-92, -30), uArmL: d(-58, 0, -24), fArmL: d(-82, 34), thighL: d(-18, 0, 8), shinL: d(20), thighR: d(12, 0, -8), shinR: d(14) }),
+  rkShowWind: P({ drop: 0.08, torso: d(4, -24), head: d(-6, 20), uArmR: d(-40, 0, 20), fArmR: d(-120, -20), uArmL: d(-30, 0, 30), fArmL: d(-90), thighL: d(-22), shinL: d(22), thighR: d(14), shinR: d(14) }),
+  rkShow: P({ drop: 0.02, torso: d(-6, 28), head: d(-12, -24), uArmR: d(-112, 0, -6), fArmR: d(0), uArmL: d(10, 0, 40), fArmL: d(-104), thighL: d(-22, 0, 8), shinL: d(14), thighR: d(10, 0, -8), shinR: d(8) }),
+  rkLaugh: P({ drop: 0.02, torso: d(-20), head: d(-30), uArmR: d(12, 0, -40), fArmR: d(-104), uArmL: d(12, 0, 40), fArmL: d(-104), thighL: d(-6, 0, 12), shinL: d(4), thighR: d(-6, 0, -12), shinR: d(4) }),
+  rkPeek: P({ drop: 0.04, torso: d(12), head: d(14), uArmR: d(-40, 0, 12), fArmR: d(-112, -30), uArmL: d(-40, 0, -12), fArmL: d(-112, 30), thighL: d(-10, 0, -4), shinL: d(10), thighR: d(-10, 0, 4), shinR: d(10) }),
+  rkSit: P({ drop: 0.42, torso: d(-14), head: d(-16, 10), uArmL: d(20, 0, 30), fArmL: d(-20), uArmR: d(20, 0, -30), fArmR: d(-20), thighL: d(-80, 0, 30), shinL: d(120), thighR: d(-80, 0, -30), shinR: d(120) }),
 };
 
 // beasts: a few poses each, on their own joints

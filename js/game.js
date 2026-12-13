@@ -449,6 +449,8 @@ const GAIT = {
   // a big man's unhurried advance: long flat-footed steps, shoulders square, the body rolling a little over each foot,
   // the gauntlet barely swinging
   march: { step: 1.0, lift: 0.16, late: 0.55, bob: 1.1, dip: 0.025, sway: 0.06, twist: 0.04, arms: 0.12, lean: -0.03 },
+  // springy and quick: short steps up on the toes, a big bob, the knees kicking up, arms loose (Ruckus)
+  bounce: { step: 0.62, lift: 0.22, late: 0.4, bob: 1.9, dip: 0, sway: 0.03, twist: 0.08, arms: 0.5, lean: 0.06 },
   run:   { step: 1.4, lift: 0.32, late: 0.45, bob: 0.5, dip: 0, sway: 0.025, twist: 0.12, arms: 0.85, lean: 0.12 },
 };
 function gait(u, dt, add) {
@@ -538,6 +540,8 @@ function unitUpdate(u, dt) {
     if (u.rig.parts.robeF) { const sw = (u.gw || 0) * Math.sin(u.gp || 0) * 0.22; add.robeF = [-0.04 + sw + Math.sin(clock * 1.9 + u.phase) * 0.02, 0, 0]; add.robeB = [0.06 + (u.gw || 0) * 0.18 - sw * 0.6, 0, 0]; }
     if (u.rig.parts.fins) add.fins = [Math.sin(clock * 1.3 + u.phase) * 0.05, 0, Math.sin(clock * 0.9 + u.phase) * 0.03];
     if (u.rig.parts.halo) add.halo = [0, 0, Math.sin(clock * 1.1 + u.phase) * 0.06];
+    // pom-pom pigtails bounce with her step and sway when she's still (Ruckus)
+    if (u.rig.parts.pomL) { const b = Math.sin(clock * 3.4 + u.phase), st = (u.gw || 0) * Math.sin((u.gp || 0) * 2); add.pomL = [b * 0.04 + st * 0.14, 0, b * 0.05 + st * 0.06]; add.pomR = [-b * 0.04 + st * 0.14, 0, -b * 0.05 - st * 0.06]; }
   } else if (u.alive && !u.busy) {
     const b = Math.sin(clock * 2 + u.phase);
     if (u.bk === 'griffin') { add.wingL = [0, 0, b * 0.08]; add.wingR = [0, 0, -b * 0.08]; add.head = [b * 0.05, 0, 0]; }
@@ -684,6 +688,26 @@ function trainUI() {
     if (T.gate && D.simT - T.gate.t < 1.5) ev.push(T.gate.why);
     ex = `<div class="cmb">${p1.map(esc).join(' · ')}</div><div class="cmb">${p2.map(esc).join(' · ')}</div>${ev.length ? `<div class="cmb">${ev.map(esc).join(' · ')}</div>` : ''}`;
   }
+  // the trap zoner (spec NEON_HAVOC section 41): the mode, Excitement (or Sugar Rush's time and how much it has been
+  // stretched), the stocks and the toads out (thrown, arming, waiting), the rush's movement cancel, the rival slowed; the
+  // last gain, trap event, slow, bounce, burst or refusal
+  if (FA.u.d.excite) {
+    const X = FA.xcC, c = D.combo.A, live = c && (HURT.includes(D.f.B.mode) || D.f.B.u.state), p1 = [], p2 = [], O = D.f.B;
+    p1.push(`${(FA.u.d.modes.names || {})[FA.emode] || FA.emode} mode`);
+    p1.push(rushOn(FA) ? `Sugar Rush ${Math.ceil(FA.inst * 60 - 1e-6)}f (stretched ${Math.round((FA.rushExt || 0) * 60)}f)` : `Excitement ${Math.floor(FA.xc)}/${X.max}${FA.xc >= X.max - 1e-6 ? ' · 22E ready' : ''}`);
+    if (live) p1.push(`this combo +${Math.round(c.xc || 0)}/${X.cap}${c.xcCats ? ` · ${c.xcCats.size} kinds` : ''}`);
+    const toads = D.ents.filter(e => e.F === FA && e.path === 'trap' && beastLive(e));
+    p2.push(`${RA.name} ${FA.res}/${RA.max}${(FA.trapRet || []).length ? ` · back in ${FA.trapRet.map(t => Math.ceil(t * 60 - 1e-6) + 'f').join(', ')}` : ''}`);
+    if (toads.length) p2.push(`Out: ${toads.map(e => e.st === 'wait' ? `waiting ${Math.max(0, Math.ceil((fr(e.def.wait || 300) - e.t) * 60))}f` : e.st === 'arm' ? `arming ${Math.max(0, Math.ceil((e.armT - e.t) * 60))}f` : e.st === 'move' || e.st === 'emerge' ? 'thrown' : e.st).join(', ')}`);
+    if (rushOn(FA)) p2.push(`Movement cancel ${FA.rushMvKey ? 'used' : 'ready'}`);
+    if (O.mslT > 0) p2.push(`Rival slowed ${Math.round((O.mslK || 0) * 100)}% · ${Math.ceil(O.mslT * 60 - 1e-6)}f`); else if (O.mslR > 0) p2.push(`Slow resisted ${Math.ceil(O.mslR * 60 - 1e-6)}f`);
+    const ev = [['xc', e => `Excitement +${(+e.pts).toFixed(1)} (${e.why})`], ['mode', e => `${e.to} (${e.why})`], ['trapArm', () => 'Toad armed'], ['trapGo', e => `Toad bites (${e.how})`],
+      ['stockBack', e => `Stock back (${e.res})`], ['slow', e => (e.refused ? `Slow refused (${e.refused})` : `Slowed ${Math.round(e.k * 100)}%`)], ['bounce', e => `Bounce ${e.n}`], ['blast', e => `Burst (${e.why})`],
+      ['rushMv', e => `${e.what} cancel`], ['hop', e => `Leap (${e.id})`], ['wallKick', () => 'Wall jump'], ['inst', e => (e.refresh != null ? `Sugar High +${Math.round(e.refresh * 60)}f` : '')], ['xcCap', () => 'Combo cap reached']]
+      .map(([k, f]) => T[k] != null && D.simT - (T[k].t ?? T[k]) < 2 ? f(T[k]) : '').filter(Boolean);
+    if (T.gate && D.simT - T.gate.t < 1.5) ev.push(T.gate.why);
+    ex = `<div class="cmb">${p1.map(esc).join(' · ')}</div><div class="cmb">${p2.map(esc).join(' · ')}</div>${ev.length ? `<div class="cmb">${ev.map(esc).join(' · ')}</div>` : ''}`;
+  }
   // an ultimate held back for low health, and a hidden ritual: whether they can be done now
   const ux = [];
   for (const m of (FA.C && FA.C.list) || []) {
@@ -748,7 +772,7 @@ function hudOpen(D) {
   // and the two walls' gauges between
   // a gauge that makes the next ability stronger (Crucible's Temper) and lamps for the abilities on cooldowns
   // (the dual-form fighter's Colossus gauge: segmented, a mark where 22E opens, violet lamps)
-  const gl = d => !d.gauge && !d.lamps && !d.altForm ? '' : `<div class="row">${d.gauge ? `<div class="rs tmp" title="${esc(d.gauge.tip || d.gauge.name)}"><span>${esc(d.gauge.name)}</span><b><i></i></b></div>` : ''}${d.altForm
+  const gl = d => !d.gauge && !d.lamps && !d.altForm && !d.excite && !d.modes ? '' : `<div class="row">${d.modes ? `<div class="rs md" title="Energy mode (4E: the other one)"><em></em></div>` : ''}${d.excite ? `<div class="rs xc" title="Excitement: 22E at 100 is Sugar Rush; it fills with varied offence and drains when she goes quiet"><span>Excitement</span><b><i></i></b></div>` : ''}${d.gauge ? `<div class="rs tmp" title="${esc(d.gauge.tip || d.gauge.name)}"><span>${esc(d.gauge.name)}</span><b><i></i></b></div>` : ''}${d.altForm
     ? `<div class="rs cgs" title="${esc(d.altForm.name)} gauge: 22E at ${d.altForm.gauge.min ?? 40} or more; it drains in the ${esc(d.altForm.name)}" style="--m:${d.altForm.gauge.min ?? 40}%"><span>${esc(d.altForm.name)}</span><b><i></i><s></s></b></div>` : ''}${d.lamps
     ? `<div class="rs cdl${d.altForm ? ' exo' : ''}">${d.lamps.map(l => `<em data-k="${esc(l.key)}" title="${esc(l.name)}"><span>${esc(l.s)}</span></em>`).join('')}</div>` : ''}</div>`;
   const meter = s => {
@@ -778,7 +802,12 @@ function meterUI() {
       const ps = el.querySelectorAll('.rs.pips b i'), per = (R.regen || 120) / 60;
       el.querySelector('.rs').classList.toggle('warn', R.warn != null && F.res <= R.warn);   // the last cue (or none): the pips pulse
       el.querySelector('.rs').classList.toggle('off', !!F.alt);                                 // (the Colossus can't spend the beads)
-      ps.forEach((p, i) => { p.classList.toggle('on', i < F.res); const nx = i === F.res && F.res < R.max; p.classList.toggle('next', nx); if (nx) p.style.setProperty('--k', (100 * clamp((F.resT || 0) / per, 0, 1)).toFixed(0) + '%'); });
+      if (R.trap) {
+        // a toad's stock: lit when it's in hand; out (hollow) while its toad is on the stage; filling while it comes back
+        const back = (F.trapRet || []).slice().sort((x, y) => x - y), T = fr(R.ret ?? 60);
+        ps.forEach((p, i) => { const j = i - F.res, nx = j >= 0 && j < back.length; p.classList.toggle('on', i < F.res); p.classList.toggle('next', nx); p.classList.toggle('out', j >= back.length);
+          if (nx) p.style.setProperty('--k', (100 * clamp(1 - back[j] / T, 0, 1)).toFixed(0) + '%'); });
+      } else ps.forEach((p, i) => { p.classList.toggle('on', i < F.res); const nx = i === F.res && F.res < R.max; p.classList.toggle('next', nx); if (nx) p.style.setProperty('--k', (100 * clamp((F.resT || 0) / per, 0, 1)).toFixed(0) + '%'); });
       const ib = el.querySelector('.rs u'); ib.classList.toggle('on', F.inst > 0); if (F.inst > 0) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
     } else if (R.diamond) {
       // the Dash Charge's diamond (fills as it comes back, glows when ready, flashes on a reset); a cooldown's ring; the install
@@ -789,6 +818,16 @@ function meterUI() {
       if (rf) { const k = R.cdShow.key, left = (F.cd && F.cd[k]) || 0, mx = (F.cdMax && F.cdMax[k]) || 1; rf.style.setProperty('--k', (100 * (1 - clamp(left / mx, 0, 1))).toFixed(0) + '%'); rf.classList.toggle('ready', left <= 0); }
       const ib = el.querySelector('.rs.dia u'); ib.classList.toggle('on', F.inst > 0); if (F.inst > 0) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
     } else { const rs = el.querySelector('.rs i'); if (rs) rs.style.width = clamp(100 * F.res / (R.max || 100), 0, 100).toFixed(1) + '%'; }
+    // Excitement: pink, glowing at 100 (22E is open); in Sugar Rush it is the time left, flashing pink and cyan
+    const xe = F.xcC && el.querySelector('.rs.xc');
+    if (xe) {
+      const k = clamp(F.xc / (F.xcC.max || 100), 0, 1), on = rushOn(F);
+      xe.querySelector('i').style.width = (100 * k).toFixed(1) + '%';
+      xe.classList.toggle('full', !on && k >= 1 - 1e-6); xe.classList.toggle('on', on);
+      const nm = on ? 'Sugar Rush' : 'Excitement', sp = xe.querySelector('span'); if (sp.textContent !== nm) sp.textContent = nm;
+    }
+    const md = F.u.d.modes && el.querySelector('.rs.md');
+    if (md) { const M = F.u.d.modes, nm = (M.names && M.names[F.emode]) || F.emode || '', em = md.firstChild; if (em.textContent !== nm) { em.textContent = nm; md.dataset.m = F.emode; } }
     // the Temper gauge: orange, turning blue as it fills; bright blue and named once he is Tempered
     const G = F.u.d.gauge, tg = G && el.querySelector('.rs.tmp');
     if (tg) {
@@ -841,6 +880,7 @@ function hudState(F) {
   // a player-aimed landing (Heaven's Anvil): the aim left, then the commitment
   const M = F.met; if (M && M.st === 'aim') t.push(`Aim ${Math.max(0, fr(M.k.aim) - M.t).toFixed(1)}s`); else if (M && (M.st === 'lock' || M.st === 'fall')) t.push('Locked: incoming');
   if (F.curse > 0) t.push(`Typecast ${Math.ceil(F.curse)}s`);
+  if (F.mslT > 0) t.push('Slowed');                                          // (Live Wire's movement slow)
   if (F.alt && !(F.inst > 0 && F.instKind)) t.unshift(F.domT > 0 ? `${F.u.d.altForm.name} · Dominion` : F.u.d.altForm.name);   // the dual-form fighter's giant body
   return t.join(' · ');
 }
@@ -1082,6 +1122,7 @@ const MOVES = {
   },
   async kickUp(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.kick, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   async exChase(a, T, sk, c, t) { await approach(a, t, 1.1, 0.2); await swing(a, POSE.straightWind, POSE.straight, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
+  async rkChase(a, T, sk, c, t) { await approach(a, t, 0.85, 0.2); await swing(a, POSE.rkTossWind, POSE.rkUpSwing, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async driveChase(a, T, sk, c, t) { await approach(a, t, 0.9, 0.2); await swing(a, POSE.forgeDraw, POSE.forgeDrive, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async summitChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.summit, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   // Halcyon: a Streak through the reeling rival, a jade line left behind
@@ -1277,6 +1318,8 @@ function makeF(u, ctrl, tac, x) {
     stance: null, stanceT: 0, aonce: new Set(), res: (d.resource && d.resource.start) || 0, resT: 0, resP: 0, inst: 0, gprot: null, gate: null, tprot: 0, shOk: 0, fd: false, homing: 0, techT: 0,
     root: null, rootT: -1, stunned: false, freeAt: 0,
     aim: d.aim ? aimNew(d.aim) : null, curse: 0, curseMax: 0, instKind: null, spots: null,   // targeting (Caprice), Typecast
+    // the trap zoner (NEON_HAVOC): the energy mode, Excitement, stocks coming back; the movement slow (any fighter)
+    emode: d.modes ? d.modes.start || 'rapid' : null, xc: d.excite ? d.excite.start || 0 : 0, xcC: xcCfg(d), xcAt: 0, trapRet: [], mslT: 0, mslR: 0, mslK: 0,
     hh: sz.h || 1, hw: HW * (sz.w || 1),
     // the dual-form stance fighter (altForm): which body, the Colossus gauge and its lockout, the armor's eligibility
     alt: false, cg: d.altForm ? d.altForm.gauge.start ?? 50 : 0, cgLock: 0, cgOut: false, armorOk: true, cantorT: 0, cgNew: 0, armBank: 0, domT: 0, fld: null,
@@ -1408,6 +1451,8 @@ function fighterStep(D, F, O, dt) {
   resTick(F, dts, HURT.includes(F.mode) || (F.mode === 'guard' && F.bs > 0));
   if (F.u.d.oh) ohTick(F, dts);
   if (F.u.d.altForm) cgTick(D, F, O, dts);                                // the Colossus gauge: fills in one form, drains in the other
+  slowTick(F, dts);                                                       // a movement slow wears off (then a resistance)
+  if (F.xcC) ruckTick(D, F, O, dts);                                      // Excitement, the stocks coming back
   if (F.u.d.empParts && F.empShown !== !!F.emp) { const E = F.u.d.empParts; F.empShown = !!F.emp; partsShow(F.u.rig, E.on, F.empShown); partsShow(F.u.rig, E.off, !F.empShown); }   // the Tempered gauntlet
   if (F.inst > 0 && !D.cine) (F.instKind === 'form' ? formTick : F.instKind ? aimInstTick : instTick)(D, F, dts);
   if (F.stance && F.mode !== 'atk' && (F.stanceT -= dts) <= 0) { F.stance = null; if (F.mode === 'idle') setMode(F, 'idle'); }
@@ -1476,8 +1521,9 @@ function act(D, F, O, dts) {
   if (m === 'wall') { wallStep(D, F, O, dts); return; }
   if (tryStart(D, F, O)) return;
   if (airborne(F)) {
-    if (F.mvk.ffall && takeP(F, 'ffall') && !F.ffUsed) fastFall(F);
-    if (F.mvk.wall && wallReach(F)) { wallStart(F); return; }
+    // (move.ffDelay: the fast fall waits a few frames for the button of a 22 move, an air trap, that would take it)
+    if (F.mvk.ffall) { const fp = F.pend.find(p => p.kind === 'ffall'); if (fp && D.simT - fp.st >= fr(F.mvk.ffDelay || 0) - EPS) { takeP(F, 'ffall'); if (!F.ffUsed) fastFall(F); } }
+    if (F.mvk.wall && !F.mvk.wall.kick && wallReach(F)) { wallStart(F); return; }
     // air control (move.airDrift, per second: the specs' "air acceleration"; 3, the default, is moderate): held, the
     // drift eases toward a little over walking speed that way (so holding forward reins in a rocket jump's carry too)
     if (F.hold.x) F.vx += (F.hold.x * F.mvk.walk * 1.1 - F.vx) * Math.min(1, (F.mvk.airDrift ?? 3) * fldK(F, 'drift') * dts);   // (a gravity field steers less: fldK)
@@ -1521,6 +1567,7 @@ function tryStart(D, F, O) {
   let p;
   if ((p = takeP(F, 'jump'))) {
     if (!airborne(F)) return startJump(F, p.sup);
+    if (wallKickOk(F)) return wallKick(F);                                   // a wall kick (Ruckus): away from the wall, near it
     if (F.jumps > 0) { airJump(F); return true; }
   }
   if ((p = takeP(F, 'dash')) && dashStart(F, p.dx)) return true;
@@ -1554,7 +1601,7 @@ function airTech(D, F, O) {
 function startJump(F, sup) { F.airFrom = null; F.sup = !!sup && F.mvk.superJump !== false; F.jrun = F.mode === 'dash' && F.mvk.dashJump ? F.vx * F.mvk.dashJump : 0; F.vx *= 0.5; setMode(F, 'pre'); return true; }
 function launchJump(F) {
   const sj = F.sup;
-  F.vy = F.mvk.jump * (sj ? 1.22 : 1); F.vx = Math.sign(F.hold.x) * F.mvk.jumpX * (sj ? 1.1 : 1); F.y = 0.001;
+  F.vy = F.mvk.jump * (sj ? 1.22 : 1); F.vx = Math.sign(F.hold.x) * F.mvk.jumpX * (sj ? 1.1 : 1) * slowK(F); F.y = 0.001;
   // a jump out of a run (move.dashJump): that share of the run's speed, forward or neutral, up to move.vxMax
   if (F.jrun && Math.sign(F.hold.x) !== -Math.sign(F.jrun)) F.vx = Math.sign(F.jrun) * Math.min(F.mvk.vxMax || 12, Math.max(Math.abs(F.vx), Math.abs(F.jrun)));
   F.jrun = 0;
@@ -1563,7 +1610,7 @@ function launchJump(F) {
   if (sj) { fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0xe8f0ff, 0.9, 0.25); floater(F.u, 'Super jump', 'miss', 0.1); }
 }
 function airJump(F) {
-  F.jumps--; F.vy = F.mvk.jump * 0.9; F.vx = Math.sign(F.hold.x) * F.mvk.jumpX; resetAir(F); F.mv = null;
+  F.jumps--; F.vy = F.mvk.jump * 0.9; F.vx = Math.sign(F.hold.x) * F.mvk.jumpX * slowK(F); resetAir(F); F.mv = null;
   setMode(F, 'air'); sfx.whoosh(); fx.ring(V3().set(F.x, F.y + 0.1, DUEL_Z), 0xe8e0ff, 0.7, 0.3);
 }
 // The wall (data move.wall: { climb, cling, vy, jump: [vx, vy] }; the cyber-ninja, EMERALD_CIRCUIT spec section 8):
@@ -1688,10 +1735,13 @@ function refillDo(D, F, m) {
 // form: kind belong to it. A move with formEnd spends what is left (formScale: its damage from none left to all).
 function formStart(D, F, O, m) {
   const k = m.formStart;
+  if (k.refresh && F.form && F.inst > 0 && F.form.kind === k.kind) return rushRefresh(D, F, k);   // Sugar High over Sugar Rush: time back, no stacking
   if (F.form && F.inst > 0 && F.form !== k) formEnd(D, F, false, true);     // (an `over` install replaces the one running: Requiem over the Infinite Void)
   F.inst = F.instMax = fr(k.dur); F.instKind = 'form'; F.form = k;
   if (k.kind === 'req') reqStart(D, F, k);
   if (k.spd) { F.mvk0 = F.mvk0 || { ...F.mvk }; for (const n of ['walk', 'back', 'runV', 'dashV', 'jumpX', 'airV']) if (F.mvk0[n] != null || n === 'airV') F.mvk[n] = (F.mvk0[n] ?? 8.5) * k.spd; }
+  if (k.spdBy) { F.mvk0 = F.mvk0 || { ...F.mvk }; for (const n in k.spdBy) F.mvk[n] = (F.mvk0[n] ?? (n === 'airV' ? 8.5 : 0)) * k.spdBy[n]; }   // each its own (Sugar Rush)
+  if (k.kind === 'rush') rushStart(D, F, k, m);
   partsShow(F.u.rig, k.parts, true);                                    // wings, talons of light
   if (k.reset) dashReset(D, F, 'Install');
   if (k.emp) empOn(D, F, 'install');                                    // Unbreakable Will: Overcharged at once
@@ -1706,6 +1756,7 @@ function partsFold(F) { if (F.fold) { partsShow(F.u.rig, F.fold, false); F.fold 
 function formTick(D, F, dts) {
   if (F.form.kind === 'req') return reqTick(D, F, dts);
   F.inst -= dts;
+  if (F.form.kind === 'rush') F.rushAge = (F.rushAge || 0) + dts;
   if (fxLevel() > 0 && F.u.alive && rnd() < dts * 14) {
     const w = worldOf(F.u), c = F.form.col || 0x3cffa0;
     fx.spawn(V3().set(w.x + (rnd() - 0.5) * 0.9, 0.3 + rnd() * 1.8, w.z + (rnd() - 0.5) * 0.6), { col: rnd() < 0.7 ? c : 0xffffff, size: 0.05, life: 0.5, g: -1 });
@@ -1719,6 +1770,7 @@ function formEnd(D, F, spent, quiet) {
   if (F.mvk0) { Object.assign(F.mvk, F.mvk0); F.mvk0 = null; }
   if (k && !spent && !quiet) floater(F.u, k.endWord || 'Install over', 'miss', 0.2);
   if (k && k.ohMax && F.u.d.oh) F.u.shield = Math.min(F.u.shield, ohCap(F));   // the raised cap goes with it
+  if (k && k.kind === 'rush') { F.xc = 0; F.xcAt = battle && battle.duel ? battle.duel.simT : 0; F.rushMvKey = null; }   // Sugar Rush over: the gauge is empty
   if (D.train) D.train.instEnd = { t: D.simT, kind: k && k.kind, spent: !!spent };
 }
 
@@ -2001,29 +2053,29 @@ function vanish(F, dx) {
   sfx.magic();
 }
 function dashStart(F, dx, focus) {
-  const rel = dx * F.dir, mv = F.mvk;
+  const rel = dx * F.dir, mv = F.mvk, sk = slowK(F);                       // (a movement slow: slower dashes)
   if (F.aim && F.aim.st === 'prec' && !focus && !airborne(F)) return false;      // precision tracking: no ground dash
   if (focus) { F.vx = dx * 9; F.dashFocus = true; setMode(F, 'dash', 0.18); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), 6); return true; }
   if (airborne(F)) {
     if (F.adash <= 0 || (rel < 0 && !mv.airBack)) return false;
-    F.adash--; F.vx = dx * (mv.airV || 8.5); F.vy = 0; setMode(F, 'adash', 0.22); sfx.whoosh(); fx.ring(chest(F.u), 0xe8f0ff, 0.6, 0.25);
+    F.adash--; F.vx = dx * (mv.airV || 8.5) * sk; F.vy = 0; setMode(F, 'adash', 0.22); sfx.whoosh(); fx.ring(chest(F.u), 0xe8f0ff, 0.6, 0.25);
     return true;
   }
   if (rel > 0) {
-    if (mv.dash === 'step') { F.vx = F.dir * (mv.dashV || 13); setMode(F, 'dash', 0.2); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), 6); return true; }
-    if (mv.dash === 'run') { F.vx = F.dir * (mv.runV || 6); setMode(F, 'dash'); sfx.whoosh(); return true; }
+    if (mv.dash === 'step') { F.vx = F.dir * (mv.dashV || 13) * sk; setMode(F, 'dash', 0.2); sfx.whoosh(); fx.dust(V3().set(F.x, 0, DUEL_Z), 6); return true; }
+    if (mv.dash === 'run') { F.vx = F.dir * (mv.runV || 6) * sk; setMode(F, 'dash'); sfx.whoosh(); return true; }
     if (mv.dash === 'blink') { vanish(F, F.dir * 2.4); F.inv = 0.26; F.vx = 0; setMode(F, 'bdash', 0.22); return true; }
     return false;
   }
   const bd = mv.backdash;
   if (mv.bd) {
     // a character's own backdash: a heavy one slides back on the ground, invulnerable for its first frames
-    F.vx = -F.dir * mv.bd.vx; F.vy = mv.bd.vy || 0; if (F.vy > 0) F.y = 0.001; F.inv = fr(mv.bd.inv || 0);
+    F.vx = -F.dir * mv.bd.vx * sk; F.vy = mv.bd.vy || 0; if (F.vy > 0) F.y = 0.001; F.inv = fr(mv.bd.inv || 0);
     setMode(F, 'bdash', fr(mv.bd.dur)); sfx.whoosh(); if (mv.heavy) { sfx.step(); fx.dust(V3().set(F.x, 0, DUEL_Z), 8); }
     return true;
   }
-  if (bd === 'hop') { F.vx = -F.dir * 5.6 * (mv.bdK || 1); F.vy = 3.2; F.y = 0.001; F.inv = 0.12; setMode(F, 'bdash', 0.26); sfx.whoosh(); return true; }
-  if (bd === 'flip') { F.vx = -F.dir * 6.8 * (mv.bdK || 1); F.vy = 6.4; F.y = 0.001; F.inv = 0.2; setMode(F, 'bdash', 0.34); sfx.whoosh(); return true; }
+  if (bd === 'hop') { F.vx = -F.dir * 5.6 * (mv.bdK || 1) * sk; F.vy = 3.2; F.y = 0.001; F.inv = 0.12; setMode(F, 'bdash', 0.26); sfx.whoosh(); return true; }
+  if (bd === 'flip') { F.vx = -F.dir * 6.8 * (mv.bdK || 1) * sk; F.vy = 6.4; F.y = 0.001; F.inv = 0.2; setMode(F, 'bdash', 0.34); sfx.whoosh(); return true; }
   if (bd === 'blink') { vanish(F, -F.dir * 2.6); F.inv = 0.28; F.vx = 0; setMode(F, 'bdash', 0.22); return true; }
   return false;
 }
@@ -2196,8 +2248,9 @@ function domDo(D, F, O, m, ctx) {
 function streamStep(D, F, m) {
   const S = m.stream, n = Math.min(S.max, Math.floor((m.held + EPS) / fr(S.gap)));
   while ((m.sN || 0) < n) {
-    if (F.res < 1 - 1e-9) { m.holdLet = true; gateNote(D, F, 'No ' + ((F.u.d.resource || {}).name || 'stock').toLowerCase()); break; }
-    spendRes(F, 1); m.sN = (m.sN || 0) + 1; fireOne(D, F, m, (m.n || 1) + m.sN);
+    if (!S.free && F.res < 1 - 1e-9) { m.holdLet = true; gateNote(D, F, 'No ' + ((F.u.d.resource || {}).name || 'stock').toLowerCase()); break; }
+    if (!S.free) spendRes(F, 1);
+    m.sN = (m.sN || 0) + 1; fireOne(D, F, m, (m.n || 1) + m.sN);
   }
   if ((m.sN || 0) >= S.max) m.holdLet = true;
   if (D.train) D.train.stream = { t: D.simT, id: m.id, n: m.sN || 0 };
@@ -2390,7 +2443,8 @@ function fieldStep(D, dt) {
   }
 }
 // a fighter in a rival's field: the share of their ground speed, their gravity and their air control
-const fldK = (F, k) => (F.fld && F.fld.k[k] != null ? F.fld.k[k] : 1);
+// (a movement slow, onHit.slow, cuts the ground speed and the air control too)
+const fldK = (F, k) => (F.fld && F.fld.k[k] != null ? F.fld.k[k] : 1) * (k !== 'air' && F.mslT > 0 ? 1 - (F.mslK || 0) : 1);
 
 /* Requiem (an install of kind 'req'; formStart { kind: 'req', dur, max, r, tick, dmg, blk, fd, inK, pen, toAlt, restore }):
    he is the Colossus for it (transforming if he wasn't); the gauge doesn't drain. A ring of radius r moves with him; while
@@ -2450,6 +2504,362 @@ function reqEnd(D, F, k, spent) {
   if (F.alt && (F.cg <= 0 || F.reqOut)) F.cgOut = true;                     // (an empty gauge ends the Colossus once he's free)
 }
 
+/* ---------------------------------------------------- the trap zoner (NEON_HAVOC) -- */
+// Ruckus (spec NEON_HAVOC; docs/characters/ruckus.md). Her systems, each a data key any fighter can use:
+//   modes: { start, list, names, cols, parts }  two energy modes (F.emode): a move with `mode` exists only in that mode;
+//     a move's modeSet: { rapid: {...}, heavy: {...} } is laid over it in that mode. Type 'emode' (4E, Remix) switches: a
+//     move like any other, with its own frames (no invulnerability; it erases no recovery and frees no projectile)
+//   excite: {...}  the Excitement gauge (F.xc, XC_DEF): a hit scores by its class once a use (light, medium, heavy,
+//     special, trap, throw, super; a counter hit, an overhead, a wall bounce or break add more); her last few scoring
+//     moves score less when repeated; a combo's gain is capped; a third class in one combo adds a bonus. With no gain for
+//     `idle` frames it decays. xcNeed on a move (22E) needs that much and spends it
+//   the install kind 'rush' (Sugar Rush): the gauge shows the time left; gains extend it (to `ext` frames more, `absMax`
+//     in all); a move's `rush: {...}` is laid over it while it runs; form.mvCancel: one more movement cancel a combo (a
+//     dash, an air dash, a jump or a Remix out of a move that made contact); form.armK, retK: faster traps and stocks;
+//     form.refresh (Sugar High): over a running one it adds that many frames (to absMax), never stacking the speed
+//   beasts path 'trap': thrown (it hops, or falls from the air, to its spot), armed after `arm` frames, then it waits
+//     `wait` frames for a grounded rival within `trig` m, or a command (22D, only to an armed trap); its bite holds them
+//     (onHit.snare frames, standing). Each later trap in one combo does 0.7× the damage and holds 0.75× as long. A trap
+//     `stock` creature gives its stock back `ret` frames after it is gone. A trap is a projectile (the rule) while it is
+//     thrown, travelling and arming; once it waits it no longer holds back her other projectiles
+//   places: [m, ...] on a summon: a formation, one trap a place while stocks last (grp: a formation group: a new one
+//     replaces the old; with no res cost it uses none)
+//   blast: { r, hits, gap, hold, col }: a shot that bursts (on contact with the rival or a creature, at `range` m, on the
+//     floor or a wall, or when it runs out): the burst, a still circle of radius r, is its only hit
+//   bounce: { n, k, vy }: a shot that bounces off the floor (n times; each at k of its speed, or vy) and the walls, then
+//     bursts
+//   beam: { ang, len, w, t, ox, oy, col, tele }: a line of energy from her hand, there at once for t frames: anything on it
+//     is hit (multi for more hits), stopped by a Sanctum Wall or a decoy, it wears down rival shots and creatures in it;
+//     tele: frames of a thin line before it
+//   onHit.slow: { t, k }: their movement only (walk, run, dashes, jumps, air control) at 1-k for t frames; never stacks; a
+//     resistance after it (SLOW_RES). onHit.snare: frames held standing (a trap's bite)
+//   hopOut: { v: [vx, vy], landRc, tag }: a leap at the end of the active frames into an airtime tagged 'hop' (its
+//     follow-ups: airAfter 'hop', airOnce 'hopFU'); landing without one costs landRc frames
+//   last: {...}: a volley's last shot (Double Trouble's heavy construct). recoil: m/s an air shot pushes her back
+//   stream.free: a held volley that spends no stock
+//   sceneClear: 'traps' (her traps go as the scene starts), sceneAfter: { stocks, rush, xc } (after it, the round going on)
+//   type 'party': Everybody Get Down (party: [{ at, off, tele }]: a drop at the rival's place plus off m, at `at` frames)
+//   move.wall.kick: a wall kick (away from the wall + up, near it), once a jump; move.ffDelay: frames a fast fall waits for
+//   a 22 + button (an air trap)
+const XC_DEF = { max: 100, start: 0, idle: 300, decay: 3, rep: [1, 0.6, 0.35, 0.2], recent: 6, cap: 40, vary: 3, ext: 120, absMax: 600, extK: 1.5,
+  gain: { light: 1, medium: 2, heavy: 4, special: 5, trap: 8, ch: 5, oh: 5, throw: 6, wb: 5, wbreak: 15, super: 10, vary: 5 } };
+const SLOW_RES = 60;                                                     // frames a slowed fighter can't be slowed again [P]
+const MODE_COL = { rapid: 0x4af0ff, heavy: 0xff4ad8 };
+const xcCfg = d => (d.excite ? { ...XC_DEF, ...d.excite, gain: { ...XC_DEF.gain, ...(d.excite.gain || {}) } } : null);
+const rushOn = F => !!(F.form && F.inst > 0 && F.form.kind === 'rush');
+const slowK = F => (F.mslT > 0 ? 1 - (F.mslK || 0) : 1);
+function emodeSet(D, F, to, why) {
+  const M = F.u.d.modes; if (!M) return;
+  const L = M.list || ['rapid', 'heavy'];
+  F.emode = to || L[(L.indexOf(F.emode) + 1) % L.length];
+  const col = (M.cols && M.cols[F.emode]) || MODE_COL[F.emode] || 0xffffff;
+  modeLook(F);
+  if (why !== 'round') {
+    floater(F.u, ((M.names && M.names[F.emode]) || F.emode) + '!', 'state', 0.12); sfx.ui();
+    if (fxLevel() > 0) { fx.ring(chest(F.u), col, 0.9, 0.25); fx.burst(chest(F.u), [col, 0xffffff], 12, 1.8, 0.05, 0.3, 0); }
+  }
+  if (D && D.train) D.train.mode = { t: D.simT, to: F.emode, why: why || 'switch' };
+}
+// her devices show the mode (data modes.parts: { rapid: [names], heavy: [names] })
+function modeLook(F) {
+  const P = F.u.d.modes && F.u.d.modes.parts; if (!P) return;
+  for (const k in P) partsShow(F.u.rig, P[k], k === F.emode);
+}
+// the class a hit scores as
+function xcClass(m) {
+  if (m.beast && m.beast.def.trap) return 'trap';
+  if (m.kind === 'throw' || m.type === 'grab') return 'throw';
+  if (m.kind === 'super' || m.ultimate) return 'super';
+  if (m.special || m.kind === 'ex' || projMove(m)) return 'special';
+  return m.btn === 'A' ? 'light' : m.btn === 'B' ? 'medium' : 'heavy';
+}
+// a hit of hers (first of a use): what it scores
+function xcHit(D, F, O, m, ch, c) {
+  const X = F.xcC; if (!X) return;
+  const cls = xcClass(m), G = X.gain, R = F.xcLast || (F.xcLast = []), id = m.id || '?', n = R.filter(k => k === id).length;
+  R.push(id); if (R.length > X.recent) R.shift();
+  let pts = (G[cls] || 0) * X.rep[Math.min(n, X.rep.length - 1)];
+  if (ch) pts += G.ch;
+  if (m.oh && !m.air) pts += G.oh;
+  if (m.xcBonus) pts += m.xcBonus;                                         // (a charged Live Wire, Rapid Popcorn, Double Trouble)
+  const cat = NORMALS.includes(m.kind) && m.air ? 'air' : cls;
+  (c.xcCats || (c.xcCats = new Set())).add(cat);
+  if (!c.xcVary && c.xcCats.size >= X.vary) { c.xcVary = true; pts += G.vary; floater(F.u, 'Variety!', 'state', 0.15); }
+  xcAdd(D, F, pts, cls, c);
+}
+function xcAdd(D, F, pts, why, c) {
+  const X = F.xcC; if (!X || !(pts > 0)) return 0;
+  if (c) { pts = Math.min(pts, Math.max(0, X.cap - (c.xc || 0))); c.xc = (c.xc || 0) + pts; if (pts <= 0) { if (D.train) D.train.xcCap = D.simT; return 0; } }
+  F.xcAt = D.simT;
+  if (rushOn(F)) { rushExtend(D, F, pts); if (D.train) D.train.xc = { t: D.simT, pts, why, xc: F.xc, ext: F.rushExt }; return pts; }
+  const was = F.xc; F.xc = Math.min(X.max, F.xc + pts);
+  if (was < X.max && F.xc >= X.max - 1e-6) {
+    floater(F.u, 'Excitement max!', 'state st-launch', 0.3); sfx.art();
+    if (fxLevel() > 0) fx.burst(chest(F.u), [0xff4ad8, 0x4af0ff, 0xffffff, 0xffb040], 22, 3, 0.06, 0.4, 0);
+  }
+  if (D.train) D.train.xc = { t: D.simT, pts, why, xc: F.xc };
+  return pts;
+}
+// gains in Sugar Rush stretch it, to ext frames more and absMax in all
+function rushExtend(D, F, pts) {
+  const X = F.xcC, add = Math.min(fr(pts * X.extK), fr(X.ext) - (F.rushExt || 0), fr(X.absMax) - ((F.rushAge || 0) + F.inst));
+  if (add > 1e-6) { F.inst += add; F.rushExt = (F.rushExt || 0) + add; }
+}
+function rushStart(D, F, k, m) {
+  if (m && m.xcNeed) F.xc = Math.max(0, F.xc - m.xcNeed);
+  F.rushAge = 0; F.rushExt = 0; F.rushMvKey = null;
+  if (k.stock) trapStock(F, k.stock);
+  if (fxLevel() > 0) { for (const c of [0xff4ad8, 0x4af0ff, 0xffb040]) fx.ring(worldOf(F.u), c, 2.0 + rnd(), 0.5); }
+}
+// Sugar High over a running Sugar Rush: a part of it back, never past the absolute maximum; the speed doesn't stack
+function rushRefresh(D, F, k) {
+  const X = F.xcC || XC_DEF, add = Math.max(0, Math.min(fr(k.refresh), fr(X.absMax) - ((F.rushAge || 0) + F.inst)));
+  F.inst += add; if (k.stock) trapStock(F, k.stock);
+  floater(F.u, (k.name || 'Install') + ' +' + Math.round(add * 60) + 'f', 'state big burstf', 0.4); sfx.art();
+  if (fxLevel() > 0) fx.burst(chest(F.u), [0xff4ad8, 0x4af0ff, 0xffffff], 30, 3.6, 0.08, 0.6, 0);
+  if (D.train) D.train.inst = { t: D.simT, kind: k.kind, refresh: add };
+}
+// her own every frame: the gauge's decay, the stocks coming back, the rush's movement cancel freed between strings
+function ruckTick(D, F, O, dts) {
+  const X = F.xcC;
+  if (rushOn(F)) F.xc = X.max * clamp(F.inst / F.instMax, 0, 1);
+  else if (F.xc > 0 && !D.cine && D.simT - (F.xcAt ?? 0) > fr(X.idle)) F.xc = Math.max(0, F.xc - X.decay * dts);
+  if (F.trapRet && F.trapRet.length) {
+    const k = rushOn(F) ? F.form.retK || 1 : 1, R = F.u.d.resource;
+    for (let i = F.trapRet.length - 1; i >= 0; i--) {
+      if ((F.trapRet[i] -= dts / k) > EPS) continue;
+      F.trapRet.splice(i, 1);
+      if (R && F.res < R.max) { F.res = Math.min(R.max, F.res + 1); if (D.train) D.train.stockBack = { t: D.simT, res: F.res }; }
+    }
+  }
+  if (F.rushMvKey && !liveCombo(D, F, O) && !(O.mode === 'guard' && O.bs > 0)) F.rushMvKey = null;
+}
+function trapStock(F, n) { const R = F.u.d.resource; if (R) F.res = Math.min(R.max, F.res + n); }
+// Sugar Rush: one more movement cancel a combo (or a blockstring), out of a move that made contact
+function rushMvOk(D, F, O, cur) {
+  if (!rushOn(F) || !F.form.mvCancel || !cur || !cur.v2 || (cur.phase === 'st' && !cur.conIn) || !(cur.hit || cur.blk || cur.conIn)) return false;
+  if (cur.kind === 'super' || cur.ultimate || cur.sc || cur.grabbed || cur.kind === 'throw') return false;
+  return !F.rushMvKey;
+}
+function rushMvUse(D, F, O, what) {
+  F.rushMvKey = liveCombo(D, F, O) || 'blk';
+  floater(F.u, what + ' cancel', 'state st-launch', 0.1);
+  if (fxLevel() > 0) fx.ring(chest(F.u), 0xff4ad8, 0.8, 0.2);
+  if (D.train) D.train.rushMv = { t: D.simT, what };
+}
+// the movement slow (onHit.slow): never stacks, a resistance after it
+function slowApply(D, F, O, s) {
+  if (O.mslT > 0 || O.mslR > 0) { if (D.train) D.train.slow = { t: D.simT, refused: O.mslT > 0 ? 'stack' : 'resist' }; return false; }
+  O.mslT = O.mslMax = fr(s.t || 90); O.mslK = s.k ?? 0.15;
+  floater(O.u, 'Slowed', 'state st-reel', 0.3);
+  if (fxLevel() > 0) fx.burst(chest(O.u), [0x4af0ff, 0xff4ad8, 0xffffff], 14, 2.2, 0.05, 0.3, 0);
+  if (D.train) D.train.slow = { t: D.simT, k: O.mslK, dur: O.mslT };
+  return true;
+}
+function slowTick(F, dts) {
+  if (F.mslT > 0) {
+    if ((F.mslT -= dts) <= 0) { F.mslT = 0; F.mslR = fr(SLOW_RES); }
+    else if (fxLevel() > 0 && rnd() < dts * 12) { const c = chest(F.u); c.x += (rnd() - 0.5) * 0.5; c.y += (rnd() - 0.5) * 0.9; fx.spawn(c, { col: rnd() < 0.5 ? 0x4af0ff : 0xffffff, size: 0.04, life: 0.15, g: 0 }); }
+  } else if (F.mslR > 0) F.mslR = Math.max(0, F.mslR - dts);
+}
+// a trap's bite: each later one in the same combo does less and holds less
+function trapScale(D, e, mm) {
+  const c = liveCombo(D, e.F, D.f[foe(e.side)]), n = c ? c.trapN || 0 : 0;
+  mm.trapN = n;
+  if (n) { mm.dmg = (mm.dmg || 0) * 0.7 ** n; const oh = mm.onHit || {}; mm.onHit = { ...oh, snare: Math.round((oh.snare || 40) * 0.75 ** n) }; }
+}
+// a thrown trap's arc to its spot: it lands (y = 0) at tx
+function trapThrow(e) {
+  const d = e.def, g = e.g = d.g || 26, dx = e.tx - e.x, T = Math.max(fr(d.fly || 12), Math.abs(dx) / (d.speed || 8));
+  e.vx = dx / T; e.vy = (0.5 * g * T * T - e.y) / T; if (e.vx) e.mdir = Math.sign(e.vx);
+}
+function trapMove(D, e, dt, O) {
+  const d = e.def, T = n => e.t >= fr(n) - EPS;
+  if (e.st === 'emerge') { if (T(d.emerge || 4)) { e.st = 'move'; e.t = 0; trapThrow(e); } return; }
+  if (e.st === 'move') {
+    e.vy -= e.g * dt; e.x += e.vx * dt; e.y += e.vy * dt;
+    if (Math.abs(e.x) > STAGE_X) { e.x = clamp(e.x, -STAGE_X, STAGE_X); e.vx = 0; }
+    if (e.y <= 0 && e.vy < 0) {
+      e.y = 0; e.vx = e.vy = 0; e.st = 'arm'; e.t = 0; e.open = 0.4;
+      if (fxLevel() > 0) fx.dust(V3().set(e.x, 0, DUEL_Z + BZ), 5, 0x8a7a9a);
+      sfx.step();
+    }
+    return;
+  }
+  if (e.st === 'arm') {
+    if (e.t >= e.armT - EPS) {
+      e.st = 'wait'; e.t = 0; e.open = 1;
+      if (fxLevel() > 0) fx.ring(V3().set(e.x, 0.04, DUEL_Z + BZ), d.col || 0xff4ad8, 0.6, 0.3);
+      sfx.ui();
+      if (D.train) D.train.trapArm = { t: D.simT, id: e.id, x: e.x };
+    }
+    return;
+  }
+  if (e.st === 'wait') {
+    e.dir = Math.sign(O.x - e.x) || e.dir;
+    if (e.t >= fr(d.wait || 300) - EPS) return beastGo(e, 'expired');
+    const near = O.u.alive && !airborne(O) && !['down', 'getup', 'roll', 'thrown'].includes(O.mode) && Math.abs(O.x - e.x) <= (d.trig || 0.5) + ((O.hw || HW) - HW) + 0.25;
+    if (e.go || near) {
+      beastCommit(e); e.st = 'attack'; e.t = 0; e.act = true; e.lunge = 1; e.byCmd = !!e.go;
+      if (fxLevel() > 0) fx.burst(V3().set(e.x, 0.3, DUEL_Z + BZ), [d.col || 0xff4ad8, 0x4af0ff, 0xffffff], 10, 2.2, 0.05, 0.3);
+      sfx.whoosh();
+      if (D.train) D.train.trapGo = { t: D.simT, id: e.id, how: e.byCmd ? 'command' : 'contact' };
+    }
+    return;
+  }
+  if (e.st === 'attack') {
+    if (T(d.act || 8) || e.hitN >= d.m.hits) {
+      e.st = 'recover'; e.t = 0; e.act = false; e.lunge = 0;
+      if (!e.hitN && fxLevel() > 0) fx.burst(V3().set(e.x, 0.3, DUEL_Z + BZ), [0xffffff, d.col || 0xff4ad8], 8, 1.6, 0.05, 0.3);
+    }
+  }
+}
+// a formation (data places): one trap a place while stocks last; a grouped formation replaces its group's last one
+function trapsOut(D, F, O, m) {
+  if (m.grp) for (const e of D.ents) if (e.F === F && e.grp === m.grp && beastLive(e)) beastGo(e, 'replaced');
+  const per = (m.res && m.res.cost) || 0, n = per ? Math.min(m.places.length, Math.floor(F.res / per + 1e-9)) : m.places.length;
+  let first = null;
+  for (let i = 0; i < n; i++) { spendRes(F, per); const e = spawnEnt(D, F, O, { ...m, place: m.places[i] }); e.cost = per; first = first || e; }
+  if (fxLevel() > 0) fx.burst(chest(F.u), [0xff4ad8, 0x4af0ff, 0xffffff], 12, 2.2, 0.06, 0.4, 0);
+  sfx.whoosh();
+  if (D.train) D.train.traps = { t: D.simT, n, grp: m.grp || null };
+  return first;
+}
+// a burst (data burst): a still circle that is the shot's only hit
+const BLAST_GEO = new THREE.SphereGeometry(1, 18, 12), BLAST_RING = new THREE.RingGeometry(0.88, 1, 40);
+function blastMesh(col) {
+  const g = new THREE.Group();
+  const a = new THREE.Mesh(BLAST_GEO, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  const b = new THREE.Mesh(BLAST_RING, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  g.add(a); g.add(b); g.userData.mats = [a.material, b.material];
+  return g;
+}
+function blastOut(D, p, why) {
+  const b = p.m.blast, r = b.r || 0.8, col = b.col ?? 0xff4ad8, x = clamp(p.x, -WALL_X, WALL_X), y = Math.max(p.y, r * 0.55);
+  const m = { ...p.m, ...b, id: p.m.id, uid: p.m.uid, blast: null, bounce: null, noReflect: true, from: p.m.from };
+  const life = fr(((b.hits || 1) - 1) * (b.gap || 6) + (b.hold || 8));
+  const obj = blastMesh(col); obj.position.set(x, y, DUEL_Z); obj.scale.setScalar(r * 0.4); scene.add(obj);
+  D.projs.push({ F: p.F, m, obj, kind: 'blast', blast: true, dirX: Math.sign(p.vx) || p.F.dir, x, y, vx: 0, vy: 0, g: 0, life, life0: life, r, still: true, ground: false,
+    multi: (b.hits || 1) > 1 ? { hits: b.hits, gap: b.gap || 6 } : null, n: 0, cd: 0, x0: p.x0 });
+  if (fxLevel() > 0) {
+    const at = V3().set(x, y, DUEL_Z);
+    fx.burst(at, [col, 0x4af0ff, 0xffffff, 0xffb040], 18 + Math.round(r * 16), 3 + r * 2, 0.08, 0.5); fx.ring(at, col, r * 2.2, 0.3);
+    if (b.confetti !== false) for (let i = 0; i < 10; i++) fx.spawn(at, { v: V3().set((rnd() - 0.5) * 6, 2 + rnd() * 4, (rnd() - 0.5) * 2), col: [0xff4ad8, 0x4af0ff, 0xffe04a, 0x8aff6a][i & 3], size: 0.06, life: 0.8, g: 8 });
+  }
+  sfx.boom(); shake(0.06 + r * 0.08);
+  if (D.train) D.train.blast = { t: D.simT, id: m.id, x, y, r, why };
+}
+// a beam (data beam): a line from her hand, at once
+const BEAM_GEO = new THREE.BoxGeometry(1, 1, 1);
+function beamMesh(col, w) {
+  const g = new THREE.Group(), core = new THREE.Mesh(BEAM_GEO, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  const glow = new THREE.Mesh(BEAM_GEO, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  core.scale.set(1, w * 0.45, w * 0.45); glow.scale.set(1, w * 1.6, w * 1.6); core.position.x = glow.position.x = 0.5;
+  g.add(glow); g.add(core); g.userData.mats = [core.material, glow.material]; g.userData.parts = [core, glow];
+  return g;
+}
+const beamAt = (F, b) => [F.x + F.dir * (b.ox ?? 0.6) * (F.hw / HW || 1), F.y + (b.oy ?? 1.25) * (F.hh || 1)];
+function beamOut(D, F, m) {
+  const b = m.beam, a = (b.ang || 0) * Math.PI / 180, [x, y] = beamAt(F, b), ux = F.dir * Math.cos(a), uy = Math.sin(a), col = b.col ?? 0x4af0ff, w = b.w || 0.25;
+  const obj = beamMesh(col, w); obj.position.set(x, y, DUEL_Z); obj.rotation.z = Math.atan2(uy, ux); scene.add(obj);
+  const life = fr(b.t || 8);
+  D.projs.push({ F, m, obj, kind: 'beam', beam: true, x, y, ux, uy, len: b.len || 12, len0: b.len || 12, w, vx: 0, vy: 0, g: 0, life, life0: life, still: true,
+    multi: m.multi || null, n: 0, cd: 0, x0: x, dur: (m.dur || 3) });
+  if (fxLevel() > 0) { const at = V3().set(x, y, DUEL_Z); fx.burst(at, [col, 0xffffff, 0xff4ad8], 16, 3, 0.05, 0.3); fx.ring(at, col, 0.7, 0.2); }
+  sfx.magic(); sfx.hit(true); shake(0.08);
+}
+// the first time along the line that it meets the box [a, b] x [c, d], or -1
+function segBox(x0, y0, ux, uy, len, a, b, c, d) {
+  let t0 = 0, t1 = len;
+  for (const [p, u, lo, hi] of [[x0, ux, a, b], [y0, uy, c, d]]) {
+    if (Math.abs(u) < 1e-9) { if (p < lo || p > hi) return -1; continue; }
+    let ta = (lo - p) / u, tb = (hi - p) / u; if (ta > tb) [ta, tb] = [tb, ta];
+    t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) return -1;
+  }
+  return t0;
+}
+// one step of a beam: what stops it, what it wears down, whether it touches them
+function beamStep(D, p, O) {
+  const w = p.w, side = p.F.side;
+  let len = p.len0;
+  for (const b of D.bars) {
+    if (b.F.side === side) continue;
+    const t = segBox(p.x, p.y, p.ux, p.uy, len, b.x - BAR_HW, b.x + BAR_HW, -0.2, b.h);
+    if (t >= 0 && t < len) { len = t; if (!p.barHit) { p.barHit = true; b.hp -= Math.max(10, (p.m.dmg || 0) * ((p.multi && p.multi.hits) || 1)); sfx.clank(); if (b.hp <= 0) barGo(D, b, 'broken'); } }
+  }
+  for (const d of D.decoys) {
+    if (d.side === side || d.hp <= 0) continue;
+    const t = segBox(p.x, p.y, p.ux, p.uy, len, d.x - DECOY_W, d.x + DECOY_W, 0, 1.9);
+    if (t >= 0 && t < len) { len = t; if (!(p.hitD || (p.hitD = new Set())).has(d)) { p.hitD.add(d); decoyStruck(D, d, p.x); } }
+  }
+  p.len = len;
+  // rival shots on the line: each wears it down by its durability
+  for (const q of D.projs) {
+    if (q === p || q.F.side === side || q.ground || q.blast || q.beam || q.life <= 0) continue;
+    if (segBox(p.x, p.y, p.ux, p.uy, len, q.x - w - 0.15, q.x + w + 0.15, q.y - w - 0.15, q.y + w + 0.15) < 0) continue;
+    const a = p.dur || 1, k = q.dur || 1;
+    if (a >= k) { p.dur = a - k; scene.remove(q.obj); q.life = -1; fx.burst(q.obj.position, [0xffffff, 0x4af0ff], 10, 2); }
+    else { q.dur = k - a; p.life = 0; }
+  }
+  for (const e of D.ents) {
+    if (e.side === side || !beastHittable(e)) continue;
+    const [a, b, y0, y1] = beastBox(e);
+    if (segBox(p.x, p.y, p.ux, p.uy, len, a - w, b + w, y0 - w, y1 + w) >= 0) beastStruck(D, e, p.m.kind === 'super' ? 2 : 1, 'b' + p.m.uid);
+  }
+  const hw = (O.hw || HW) * 0.9;
+  return O.u.alive && segBox(p.x, p.y, p.ux, p.uy, len, O.x - hw - w, O.x + hw + w, O.y - w, O.y + hurtTop(O) + w) >= 0;
+}
+function beamTele(F, m) {
+  const b = m.beam; if (fxLevel() === 0) return;
+  const a = (b.ang || 0) * Math.PI / 180, [x, y] = beamAt(F, b), obj = beamMesh(b.col ?? 0x4af0ff, 0.035);
+  obj.position.set(x, y, DUEL_Z); obj.rotation.z = Math.atan2(Math.sin(a), F.dir * Math.cos(a)); obj.scale.x = b.len || 12;
+  for (const mt of obj.userData.mats) mt.opacity *= 0.6;
+  scene.add(obj); later(Math.max(0.05, fr(b.tele)), () => scene.remove(obj));
+}
+// a movement special's leap (data hopOut): out of the active frames into the air, its follow-ups or an empty landing
+function hopOut(D, F, O, m) {
+  const h = m.hopOut, [vx, vy] = h.v;
+  F.vx = F.dir * vx * slowK(F); F.vy = vy; F.y = Math.max(F.y, 0.001);
+  F.mv = null; freed(F); resetString(F); resetAir(F);
+  F.airFrom = h.tag || 'hop'; F.hopLand = h.landRc ?? 8; F.jumps = h.jumps ?? 0; F.adash = h.adash ?? 0;
+  setMode(F, 'air'); F.u.poser.set(P_(h.pose) || POSE.leap, 0.08);
+  sfx.whoosh(); if (fxLevel() > 0) { fx.dust(V3().set(F.x, 0, DUEL_Z), 8); fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0xff4ad8, 1.1, 0.3); }
+  if (D.train) D.train.hop = { t: D.simT, id: m.id };
+}
+// a wall kick (data move.wall.kick): away from the wall and up, near it; once a jump; the air normals are fresh, the jumps and
+// air dashes are not given back
+function wallKickOk(F) {
+  const W = F.mvk.wall; if (!W || !W.kick || F.wjUsed || !airborne(F)) return false;
+  return Math.abs(F.x) >= STAGE_X - (W.near ?? 0.5) && !!F.hold.x && Math.sign(F.hold.x) === -Math.sign(F.x);
+}
+function wallKick(F) {
+  const W = F.mvk.wall, s = Math.sign(F.x) || 1, [vx, vy] = W.jump || [6, 8];
+  F.wjUsed = true; F.vx = -s * vx * slowK(F); F.vy = vy; F.dir = -s; resetAir(F); F.mv = null;
+  setMode(F, 'air'); sfx.whoosh(); floater(F.u, 'Wall jump', 'miss', 0.1);
+  if (fxLevel() > 0) { const at = V3().set(s * WALL_X, F.y + 0.8, DUEL_Z); fx.ring(at, 0xff4ad8, 0.8, 0.25); fx.burst(at, [0xff4ad8, 0x4af0ff, 0xffffff], 12, 2.4, 0.05, 0.3); }
+  if (battle && battle.duel && battle.duel.train) battle.duel.train.wallKick = battle.duel.simT;
+  return true;
+}
+// Everybody Get Down (type 'party'): a scripted run of drops, each at the rival's place then (plus its offset)
+function partyOut(D, F, O, m) {
+  for (const s of m.party) D.drops.push({ F, m, x: O.x, party: s, pre: fr(s.at), t: fr(s.tele ?? 16) });
+  if (fxLevel() > 0) for (const c of [0xff4ad8, 0x4af0ff, 0xffe04a]) fx.ring(worldOf(F.u), c, 2.6 + rnd(), 0.5);
+  sfx.art();
+  if (D.train) D.train.party = { t: D.simT, n: m.party.length };
+}
+// the ultimate's after: stocks, Excitement, Sugar Rush (the round going on)
+function sceneAfterDo(D, F, O, m) {
+  const A = m.sceneAfter, R = F.u.d.resource;
+  if (A.stocks && R) { F.res = R.max; F.trapRet = []; }
+  if (A.xc) xcAdd(D, F, A.xc, 'super', null);
+  const r = A.rush && F.C.moves[A.rush];
+  if (r && O.u.alive) {
+    if (rushOn(F)) rushRefresh(D, F, { ...r.formStart, refresh: r.formStart.dur });
+    else formStart(D, F, O, { ...r, xcNeed: 0 });                            // (a gift: the gauge isn't spent)
+  }
+  if (D.train) D.train.after = { t: D.simT, id: m.id };
+}
+
 /* ------------------------------------------------------------- commands -- */
 // can this move be done right now? ctx: 'neutral', 'cancel' (out of the move under way), 'pre' (before a
 // jump leaves the ground) or 'guard' (in blockstun)
@@ -2462,6 +2872,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.only === 'shield' && !(F.shOk > 0)) return false;
   if (m.only !== 'follow' && m.only !== 'shield' && m.only) return false;
   if (m.stance && m.stance !== F.stance) return false;
+  if (m.mode && m.mode !== F.emode) return false;                                // a move of the other energy mode (Ruckus)
   if (F.u.d.altForm && !m.uni && !m.anyForm && !!m.altForm !== !!F.alt) return false;   // the dual-form fighter: the body's own table
   if (F.cgOut && m.altForm && m.special) return false;                        // the Colossus gauge ran out: no new Colossus special
   if (!!c.air !== air) return false;
@@ -2477,7 +2888,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.cost > battle.tension[F.side] + 1e-6) return false;
   if (m.inst && F.inst > 0) return false;                                       // an install does not stack with itself
   if (m.aimInst && F.inst > 0) return false;                                    // Caprice's two installs: neither stacks
-  if (m.type === 'form' && F.inst > 0 && !(m.formStart.over && F.form && F.form.kind !== m.formStart.kind && F.form.kind !== 'req')) return false;   // nor do the cyber-ninja's (or any install; an `over` one replaces another)
+  if (m.type === 'form' && F.inst > 0 && !(m.formStart.refresh && F.form && F.form.kind === m.formStart.kind) && !(m.formStart.over && F.form && F.form.kind !== m.formStart.kind && F.form.kind !== 'req')) return false;   // nor do the cyber-ninja's (or any install; an `over` one replaces another)
   if (m.form && !(F.form && F.inst > 0 && F.form.kind === m.form)) { if (m.swallow) F.gate = m.formWhy || 'Not now'; return false; }   // a move of an install's own table (swallow: its press is used up, formWhy says why)
   if (F.form && F.inst > 0 && F.form.off && F.form.off.includes(m.id)) return false;   // ... and the move it replaces
   if (m.wallOnly && F.mode !== 'wall' && !(F.mode === 'air' && F.wallLeft != null && D.simT - F.wallLeft < fr(WALL_GRACE) + EPS)) return false;   // only from the wall (Wall Rebound)
@@ -2490,7 +2901,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (!ok) return false;
   // what would come out but has a projectile still out, no stock or nothing to act on: F.gate says why, and the press
   // is used up with that word (a refused super never comes out as the special its motion also spells)
-  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' || m.cool || m.streak || m.refill ? gateWhy(D, F, m) : null;
+  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' || m.cool || m.streak || m.refill || m.xcNeed ? gateWhy(D, F, m) : null;
   if (why) { F.gate = why; return false; }
   return true;
 }
@@ -2501,6 +2912,7 @@ function cancelOk(D, F, O, cur, m, p) {
   if (cur.shielded) return false;
   const cn = cur.cancel || {}, con = cn.hitOnly ? !!cur.hit : (cur.hit || cur.blk);   // hitOnly: a Streak cancels only once it hit
   if (Array.isArray(cn.free) && cn.free.includes(m.id) && cur.phase !== 'st') return true;   // a summon's recovery into a command
+  if (m.type === 'emode' && rushMvOk(D, F, O, cur)) return true;                 // Sugar Rush: a Remix out of a move that made contact (once)
   if (p && cur.ev && cur.phase === 'st' && cur.t <= fr(UNI.upgrade) && p.t >= cur.ev.t - 1e-9 && p.t - cur.ev.t <= SIM + 1e-6 && m.score > cur.score && m.id !== cur.id) return true;
   if (karaWin(cur) && cur.karaInto.includes(m.id)) return true;
   // Wind the Watch: each cue it restores opens a short window into a special, an Overdrive or a grab (not the EX's)
@@ -2659,6 +3071,11 @@ function doMove(D, F, O, m, p, ctx) {
   if (m.freshAir) resetAir(F);                                            // an air Streak: the air normals are fresh after it (spec Mechanic 02)
   if (m.stance !== F.stance && m.toStance === undefined) F.stance = null;
   const x = { ...m, uid: ++useN, ev: p && p.e ? p.e : null, rb, invW: m.invW, armorW: m.armorW ? { ...m.armorW } : null, onHit: m.onHit };
+  if (x.modeSet && x.modeSet[F.emode]) Object.assign(x, x.modeSet[F.emode]);   // the energy mode's version of it (Ruckus)
+  if (x.rush && rushOn(F)) Object.assign(x, x.rush);                          // ... and Sugar Rush's
+  if (m.type === 'emode' && ctx === 'cancel' && prev && !remixFree(prev, m)) rushMvUse(D, F, O, 'Remix');   // (the rush's extra cancel)
+  if (m.type === 'emode' && ctx === 'cancel' && prev) x.conIn = !!(prev.hit || prev.blk || prev.conIn);   // (a Remix keeps the contact it came out of: 236A > Remix > dash)
+  if (F.mvk.ffDelay && airborne(F) && m.cmds.some(c => c.motion && c.motion.name === '22')) F.pend = F.pend.filter(q => q.kind !== 'ffall');   // an air trap, not a fast fall
   if (prev && prev.perfect && m.perfSt != null) x.st = fr(m.perfSt);       // out of a Perfect absorb: the follow-up is quicker
   if (m.leap && !airborne(F)) x.gnd = true;
   // a kara cancel: the special carries the kara move's push through its start-up
@@ -2688,6 +3105,12 @@ function doMove(D, F, O, m, p, ctx) {
   if (x.fall && airborne(F)) fallStart(F, O, x);
   if (m.flash) superFlash(D, F, m);
 }
+// a Remix the move under way allows anyway (its free list, or a special cancel): not the rush's extra cancel
+function remixFree(cur, m) {
+  const cn = cur.cancel || {}, con = cur.hit || cur.blk;
+  if (Array.isArray(cn.free) && cn.free.includes(m.id) && cur.phase !== 'st') return true;
+  return !!cn.sp && (!Array.isArray(cn.sp) || cn.sp.includes(m.id)) && (con || cn.sp === 'always');
+}
 // a move that drops out of the air (data fall: [vx, vy]; fallTo: 'behind' lands it just behind the rival)
 function fallStart(F, O, m) {
   const [vx, vy] = m.fall, g = F.mvk.grav || 22;
@@ -2710,7 +3133,12 @@ function tryCancel(D, F, O) {
     const p = takeP(F, 'jump'); if (p || F.hold.up) { jumpCancel(F, O); return; }
   }
   // (a dash it can't make, no air dash left, leaves the move as it was)
-  if (cn.dc && con && hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (!dashStart(F, p.dx)) F.mv = m0; }
+  if (cn.dc && con && hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (!dashStart(F, p.dx)) F.mv = m0; else return; }
+  // Sugar Rush: one more movement cancel a combo, a dash, an air dash or a jump out of a move that made contact
+  if (rushMvOk(D, F, O, m)) {
+    if (hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (dashStart(F, p.dx)) { rushMvUse(D, F, O, 'Dash'); return; } F.mv = m0; }
+    if (hasP(F, 'jump') && (!airborne(F) || F.jumps > 0)) { takeP(F, 'jump'); jumpCancel(F, O); rushMvUse(D, F, O, 'Jump'); return; }
+  }
 }
 // the system: Psych Burst and Roman Cancel, before anything else
 function sysStep(D, F, O) {
@@ -2771,6 +3199,7 @@ function moveStep(D, F, O, dts) {
       if (m.hold.lv) holdLevel(F, m);
       m.charged = true;
     }
+    if (m.beam && m.beam.tele && !m.teled && m.t >= m.st - fr(m.beam.tele) - EPS) { m.teled = true; beamTele(F, m); }   // a beam's thin line first
     if (m.t >= m.st - EPS) activate(D, F, O, m);
   }
   if (m.phase === 'ac') {
@@ -2796,6 +3225,7 @@ function moveStep(D, F, O, dts) {
     // a stance he can walk in (data absorb.walk: a share of his walk; Brace)
     if (m.absorbing && m.absorb && m.absorb.walk && !airborne(F)) { F.vx = (F.hold.x || 0) * F.mvk.walk * m.absorb.walk; u.run = Math.abs(F.vx) > 0.05; }
     if (F.mode === 'atk' && F.mv === m && m.t >= m.st + m.ac - EPS && !(m.diving && airborne(F))) {
+      if (m.hopOut) { hopOut(D, F, O, m); return; }                              // a movement special: off she goes
       m.phase = 'rc'; if (!airborne(F)) F.vx = 0;
       if (m.turnRc && Math.abs(O.x - F.x) > 0.08) F.dir = Math.sign(O.x - F.x);   // a Streak that went through them turns round
       if (m.type === 'vigil') vigilDone(D, F, O, m);
@@ -3070,6 +3500,7 @@ function activate(D, F, O, m) {
   if ((m.diving || (m.leap && airborne(F))) && m.dive) { F.vx = F.dir * m.dive[0]; F.vy = m.dive[1]; m.ac = 2; }   // (a leap's dive: down from the top of it)
   if (m.leap) m.diving = true;                            // active until it lands
   if (m.airHop && airborne(F)) F.vy = Math.max(F.vy, m.airHop);
+  if (m.recoil && airborne(F)) F.vx = clamp(F.vx - F.dir * m.recoil, -7, 7);   // an air shot pushes her back (capped)
   if (m.karaV && !airborne(F) && m.type === 'grab') F.vx = 0;
   if (m.rise) { F.vy = m.rise; F.vx = F.dir * (m.vx || 0.6); F.y = Math.max(F.y, 0.001); F.airFrom = m.airTag || 'rise'; }
   if (m.hop) { F.vx = -F.dir * m.hop[0]; F.vy = m.hop[1]; F.y = Math.max(F.y, 0.001); }
@@ -3090,8 +3521,10 @@ function activate(D, F, O, m) {
   if (m.burst) { burstWave(D, F, O, m); return; }
   if (m.kind === 'shield') { fx.ring(chest(u), 0x9ad8ff, 0.9, m.ac); sfx.block(); return; }
   if (m.kind === 'throw' || (m.v2 && t === 'grab')) { m.throwing = true; sfx.whoosh(); throwTry(D, F, O, m); return; }
-  if (t === 'shot') shoot(D, F, m);
+  if (t === 'shot') { if (m.beam) beamOut(D, F, m); else shoot(D, F, m); }
   else if (t === 'drop') dropAt(D, F, O, m);
+  else if (t === 'emode') emodeSet(D, F, null, 'switch');                    // Remix: the other energy mode
+  else if (t === 'party') partyOut(D, F, O, m);                              // Everybody Get Down
   else if (t === 'trap') placeTrap(D, F, m);
   else if (t === 'buff') { applyBuff(F, m); if (m.v2 && m.toStance !== undefined) { F.stance = m.toStance; F.stanceT = m.stanceTime ? fr(m.stanceTime) : 3; } }
   else if (t === 'counter') { F.ctr = m.window || m.ac; m.ac = m.window || m.ac; fx.ring(chest(u), 0xfff3c8, 0.9, 0.3); sfx.ui(); }
@@ -3528,6 +3961,7 @@ function sceneStart(D, F, O, m) {
   // a scene at a distance (the array's remote flag: Caprice's supers, whose first strike was an impact): they stay
   // where they were caught and the keys' ox/oy are offsets from there; a key's cam.on 'O' puts the camera on them
   m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K, low, remote: !!K.remote, ox0: O.x, oy0: O.y };
+  if (m.sceneClear === 'traps') for (const e of D.ents) if (e.F === F && e.def.trap && beastLive(e)) beastGo(e, 'cleared');   // the ultimate clears her traps
   if (low && D.train) D.train.sceneLow = { t: D.simT, id: m.id };
   D.cine = true; F.inv = 99; O.vx = O.vy = 0;
   cam.cine = K[0].cam && K[0].cam.on === 'O' ? O.u : F.u; cam.cineO = K[0].cam || null; cam.k = 6;
@@ -3553,6 +3987,7 @@ function sceneStep(D, F, O, m, dts) {
       sceneEnd(D, F, O, m);
       F.y = 0; F.vy = 0; F.vx = 0; m.phase = 'rc'; m.t = m.st + m.ac; m.rc = fr(m.sceneRc ?? 16);
       F.u.poser.set(P_(m.sceneEndPose) || POSE.rise, 0.12); if (F.u.d.steam) { steamAt(F.u, 16); sfx.steam(); }
+      if (m.sceneAfter && O.u.alive) sceneAfterDo(D, F, O, m);                // stocks, Sugar Rush (Ruckus's ultimate)
       return;
     }
     if (k.pose) F.u.poser.set(P_(k.pose) || POSE.raise, k.t ? 0.1 : 0.05, true);
@@ -4333,6 +4768,7 @@ function landHitV2(D, F, O, m, from, ch) {
   if (F.u.d.streak) streakHit(D, F, O, m, c, ch, first);
   if (m.ohGain && first && F.u.d.oh) ohGain(D, F, m, m.ohGain, c);           // Overhealth: once a use, on a hit
   if (first && F.u.d.altForm && !F.alt) cgHit(D, F, m);                     // the Colossus gauge: once a use, by the hit's class
+  if (first && F.xcC) xcHit(D, F, O, m, ch, c);                            // Excitement (Ruckus): once a use, by the hit's class
   O.mv = null; resetString(O); O.ctr = 0; O.stance = null; O.fd = false;
   stopFor(m, O, fr(m.hitstopF + (ch ? L.chHs : 0)));
   if (ch) counterFx(D, F, O, m);
@@ -4368,6 +4804,10 @@ function landHitV2(D, F, O, m, from, ch) {
     if (R.launch) tumble(O, R.launch[1] * Math.max(0.5, decay), away * R.launch[0], 'hard', fr(R.untech ?? L.ut + 10) * decay);
     else tumble(O, 6.6 * (1 - 0.15 * (c.otg - 1)), away * 1.2, 'hard', 0.4);
     O.st = 'down';
+  } else if (R.snare && !airborne(O)) {
+    // a trap's bite: held standing (hitstun that scales like any)
+    setMode(O, 'stun', fr(R.snare) * Math.max(0.6, decay)); O.vx = 0; O.st = null;
+    floater(O.u, R.word || 'Snapped!', 'state st-lift', 0.35); shake(0.1);
   } else if (R.crumple) {
     setMode(O, 'crumple', fr(R.crumple) * Math.max(0.6, decay)); O.vx = away * 0.8; O.st = null;
     floater(O.u, 'Crumple!', 'state st-lift', 0.35); shake(0.15);
@@ -4395,6 +4835,7 @@ function landHitV2(D, F, O, m, from, ch) {
     O.vx = away * (m.push || 0.2) * 7;
   }
   if (R.pull) O.vx = -away * R.pull;
+  if (R.slow && O.u.alive) slowApply(D, F, O, R.slow);                     // a movement slow (Live Wire)
   // the chase states the assists answer: from the data, or from what the hit did
   const st = R.state || (R.launch && R.launch[1] >= 9 ? 'launch' : R.launch && R.launch[1] >= 5 ? 'lift' : R.kd ? 'down' : R.wb ? 'reel' : null);
   if (st && !otg) stateTag(c, O, st, m, from);
@@ -4480,6 +4921,7 @@ function wallHit(D, F, O) {
   F.reel = false; F.wsp = false;
   if (!splat && (!c || (!c.wb && !c.wall))) {
     if (c) c.wb = true;
+    if (O.xcC) xcAdd(D, O, O.xcC.gain.wb, 'wb', c);
     tumble(F, 6.8, -Math.sign(F.x) * 3.4, 'soft', 0.55); F.st = 'lift';
     floater(F.u, 'Wall bounce!', 'state st-reel', 0.5); sfx.wall(); shake(0.25); hitstop = Math.max(hitstop, 0.1);
   } else if (!c || !c.ws) {
@@ -4494,6 +4936,7 @@ function wallHit(D, F, O) {
 // the one who broke it gets Positive Bonus
 function wallBreak(D, F, O) {
   const ws = Math.sign(F.x) || 1, c = D.combo[O.side];
+  if (O.xcC) xcAdd(D, O, O.xcC.gain.wbreak, 'wbreak', null);
   D.wallG = { '-1': 0, 1: 0 };
   blow(O.u, F.u, 60, c, 'pts', { heavy: true, noArc: true, n: 30 });
   banner('Wall Break', '', 'duelb wb', 1300); sfx.boom(); sfx.wall(); shake(0.6); hitstop = Math.max(hitstop, 0.4); slowmo(0.6);
@@ -4527,6 +4970,7 @@ function physics(D, F, O, dts) {
   if (!airborne(F) && ['idle', 'walk', 'crouch', 'guard', 'stun', 'getup'].includes(F.mode) && Math.abs(O.x - F.x) > 0.08) F.dir = Math.sign(O.x - F.x);
 }
 function land(D, F, O) {
+  const hopL = F.airFrom === 'hop' && !F.aonce.has('hopFU') ? F.hopLand || 0 : 0;   // a movement special's leap with no follow-up
   F.y = 0; F.jumps = F.mvk.jumps || 1; F.adash = F.mvk.air || 0; F.upUsed = false; resetAir(F); F.aonce.clear(); F.airFrom = null;
   F.wallUsed = false; F.wjUsed = false; F.ffUsed = false; F.airN = {}; F.wallLeft = null;
   fx.dust(V3().set(F.x, 0, DUEL_Z), 4);
@@ -4559,8 +5003,9 @@ function land(D, F, O) {
   if (F.mode === 'air' || F.mode === 'adash' || F.mode === 'bdash') {
     F.vx = 0;
     if (F.mvk.heavy) { fx.dust(V3().set(F.x, 0, DUEL_Z), 14); sfx.step(true); shake(0.08); }
-    // a heavy landing: a few frames on the floor before anything else
-    if (F.mvk.land) { F.mv = { kind: 'land', phase: 'rc', t: 0, st: 0, ac: 0, rc: fr(F.mvk.land), hit: false }; setMode(F, 'atk'); F.u.poser.set(POSE.crouch, 0.04); }
+    // an empty landing out of a movement special's leap (hopOut.landRc), or a heavy landing: frames on the floor first
+    if (hopL) { F.mv = { kind: 'land', phase: 'rc', t: 0, st: 0, ac: 0, rc: fr(hopL), hit: false }; setMode(F, 'atk'); F.u.poser.set(POSE.crouch, 0.04); if (D.train) D.train.emptyLand = { t: D.simT, rc: hopL }; }
+    else if (F.mvk.land) { F.mv = { kind: 'land', phase: 'rc', t: 0, st: 0, ac: 0, rc: fr(F.mvk.land), hit: false }; setMode(F, 'atk'); F.u.poser.set(POSE.crouch, 0.04); }
     else setMode(F, 'idle');
   }
 }
@@ -4667,6 +5112,35 @@ const PROJ = {
   curse: () => { const g = new THREE.Group(), c = ORB(0x7a2ad0), sh = ORB(0x1a0a24), gl = ORB(0xffd870); sh.scale.setScalar(1.3); gl.scale.setScalar(0.35); gl.position.set(0.05, 0.06, 0.08); g.add(sh); g.add(c); g.add(gl); g.scale.setScalar(0.75); return g; },
 };
 const BARRIER_GEO = [new THREE.BoxGeometry(0.42, 3.3, 1.3), new THREE.BoxGeometry(0.14, 3.1, 0.9)];
+// Ruckus's shots (docs/characters/ruckus.md): Popcorn's pellets (a puff of glowing kernels, cyan, pink or white); the
+// Piñata, a grinning star-shaped construct striped pink, cyan and yellow (its face forward); the big one for the super;
+// Bouncing Mayhem's grinning ball (face to the camera, it rolls); a tiny tin toad, tumbling (the ultimate, the assist)
+const PINATA = (big) => voxObj('pinata' + (big ? 'B' : ''), g => {
+  const band = (x, y, z) => VX.glow([0xff4ad8, 0x4af0ff, 0xffe04a, 0x7affd4][((y + 20) >> 1) & 3]);
+  g.ell(0, 0, 0, 6, 6, 5, band);
+  for (const [x, y] of [[8, 0], [-8, 0], [0, 8], [0, -8], [6, 6], [-6, 6], [6, -6], [-6, -6]]) g.line(Math.sign(x) * 4, Math.sign(y) * 4, 0, x, y, 0, VX.glow(x * y ? 0xffffff : 0xffe04a), 1.4);
+  for (const sx of [2, -2]) { g.ell(sx, 2, 5, 1.4, 1.6, 0.8, VX.glow(0xffffff)); g.set(sx, 2, 6, 0x1a1020); }
+  for (let x = -3; x <= 3; x++) g.set(x, -2 - (Math.abs(x) < 3 ? 1 : 0), 5, 0x1a1020);
+  if (big) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.set(Math.round(Math.cos(a) * 7), Math.round(Math.sin(a) * 7), -4, VX.glow(0xffffff)); }
+});
+const BOUNCER = () => voxObj('bouncer', g => {
+  g.ell(0, 0, 0, 6, 6, 6, (x, y, z) => VX.glow(Math.abs(y) <= 1 ? 0x4af0ff : 0xff4ad8));
+  for (const sx of [2, -2]) { g.ell(sx, 2, 5, 1.2, 1.5, 0.8, VX.glow(0xffffff)); g.set(sx, 2, 6, 0x1a1020); }
+  for (let x = -3; x <= 3; x++) g.set(x, -3 + (Math.abs(x) > 2 ? 1 : 0), 6, 0x1a1020);
+});
+const TINY = () => voxObj('tinytoad', g => {
+  g.ell(0, 0, 0, 4, 3, 5, (x, y, z) => (y < -1 ? 0x7affd4 : 0xff4fa8));
+  for (const sx of [2, -2]) { g.ell(sx, 3, 3, 1.2, 1.2, 1.2, VX.glow(0x4af0ff)); }
+  for (let x = -3; x <= 3; x++) g.set(x, -1, 5, x % 2 ? 0xd8d4e4 : 0x5a1438);
+  for (let y = 3; y <= 6; y++) g.set(0, y, -2, y % 2 ? 0x8a86a0 : 0xd8d4e4);
+});
+const POPS = [0x4af0ff, 0xff4ad8, 0xffffff];
+Object.assign(PROJ, {
+  pop: () => { const g = new THREE.Group(), c = ORB(POPS[(rnd() * 3) | 0]); g.add(c); for (const [x, y, z] of [[0.06, 0.05, 0.03], [-0.06, -0.03, 0.04], [0.02, -0.06, -0.05]]) { const o = ORB(0xfff6c8); o.scale.setScalar(0.5); o.position.set(x, y, z); g.add(o); } return g; },
+  pinata: () => PINATA(false), pinataBig: () => { const o = PINATA(true); o.scale.setScalar(2.6); return o; },
+  bouncer: () => BOUNCER(), toadTiny: () => TINY(),
+});
+
 function shoot(D, F, m) {
   const n = m.n || 1;
   for (let i = 0; i < n; i++) {
@@ -4674,6 +5148,7 @@ function shoot(D, F, m) {
   }
 }
 function fireOne(D, F, m, i = 0) {
+  if (m.last && i === (m.n || 1) - 1) m = { ...m, ...m.last };             // a volley's last shot (Double Trouble)
   const kind = m.proj || 'arrow', obj = PROJ[kind](), dir = m.odir ?? F.dir, ox = m.ox ?? F.x, oy = m.oy ?? F.y;
   if (kind === 'pistol') { sfx.shot(); fx.burst(V3().set(ox + dir * 0.7, oy + 1.25, DUEL_Z), [0xffe08a, 0xffffff, 0x8a8a8a], 12, 2.4); shake(0.08); }
   else if (kind === 'arrow' || kind === 'javelin') sfx.bow(); else if (kind === 'kunai' || kind === 'axe') sfx.whoosh(); else if (kind === 'wave') { sfx.hit(true); shake(0.12); }
@@ -4685,8 +5160,8 @@ function fireOne(D, F, m, i = 0) {
   if (m.size) obj.scale.multiplyScalar(m.size);
   if (kind === 'cinder' || kind === 'cinderBig') { sfx.magic(); sfx.hit(true); fx.burst(V3().set(ox + dir * 0.6, oy + 1.15, DUEL_Z), [0x7a2ad0, 0xff3040, 0x1a0c22], 14, 2.6); }
   D.projs.push({ F, m, obj, kind, x: ox + dir * (bar ? 1.0 + ((F.hw || HW) - HW) : 0.55), y: wave ? 0.25 : bar ? 1.65 : oy + (m.oyAt ?? 1.15), vx: dir * sp * ca, vy: ang ? -sp * sa : m.vy0 ?? (arc ? 3 : 0), g: m.grav ?? (arc ? 6 : 0), life: m.life || 1.6,
-    spin: kind === 'axe', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : kind === 'curse' ? 0x9a4ad0 : kind === 'feather' || kind === 'lance' || kind === 'jadeWave' ? 0x3cffa0 : null,
-    multi: m.multi || null, n: 0, cd: 0, dur: (m.dur || 1) * ((F.form && F.inst > 0 && F.form.projDur) || 1), boom: !!m.boom, x0: ox });   // (projDur: an install's sturdier shots)
+    spin: kind === 'axe' || kind === 'toadTiny', still: bar, trail: kind === 'orb' ? 0xc8a0ff : kind === 'pistol' ? 0xffe08a : kind === 'cinder' || kind === 'cinderBig' ? 0xff3040 : kind === 'curse' ? 0x9a4ad0 : kind === 'feather' || kind === 'lance' || kind === 'jadeWave' ? 0x3cffa0 : kind === 'pop' ? 0xfff0a0 : kind === 'pinata' || kind === 'pinataBig' || kind === 'bouncer' ? 0xff4ad8 : null,
+    multi: m.multi || null, n: 0, cd: 0, dur: (m.dur || 1) * ((F.form && F.inst > 0 && F.form.projDur) || 1), boom: !!m.boom, x0: ox, bn: 0 });   // (projDur: an install's sturdier shots)
 }
 // a shot that meets the floor (data boom): it bursts there
 function shotBoom(p) {
@@ -4709,7 +5184,8 @@ function projStep(D, dt) {
     if (!p.obj.parent) { D.projs.splice(i, 1); continue; }
     p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.cd -= dt;
     p.obj.position.set(p.x, p.y, DUEL_Z);
-    if (p.spin) p.obj.rotation.z += dt * 18; else if (!p.still) p.obj.lookAt(p.x + p.vx, p.y + p.vy, DUEL_Z);
+    if (p.blast || p.beam) { if (stillStep(D, p, O)) projGo(D, p); continue; }     // a burst or a beam (Ruckus)
+    if (p.spin) p.obj.rotation.z += dt * 18; else if (p.m.bounce) p.obj.rotation.z -= dt * 8 * Math.sign(p.vx || 1); else if (!p.still) p.obj.lookAt(p.x + p.vx, p.y + p.vy, DUEL_Z);
     if (p.trail && rnd() < 0.6) fx.spawn(p.obj.position, { col: p.trail, size: 0.05, life: 0.25, g: 0, drag: 2 });
     if ((p.kind === 'wave' || p.kind === 'jadeWave') && rnd() < 0.8) fx.dust(V3().set(p.x, 0, DUEL_Z), 2);
     if (p.kind === 'quake') {
@@ -4744,7 +5220,7 @@ function projStep(D, dt) {
     if (D.bars && D.bars.length && barStops(D, p, p.x - p.vx * dt)) { scene.remove(p.obj); D.projs.splice(i, 1); continue; }
     // two shots that meet wear each other down by their durability (data dur, 1 by default): the weaker is gone,
     // the stronger keeps going with what is left; a barrier eats what it meets; a ground wave passes under both
-    const clash = !p.ground && D.projs.find(q => q !== p && !q.ground && q.life > 0 && q.F.side !== p.F.side && Math.abs(q.x - p.x) < (p.kind === 'barrier' || q.kind === 'barrier' ? 0.55 : 0.35) && Math.abs(q.y - p.y) < (p.kind === 'barrier' || q.kind === 'barrier' ? 1.8 : 0.5));
+    const clash = !p.ground && D.projs.find(q => q !== p && !q.ground && !q.blast && !q.beam && q.life > 0 && q.F.side !== p.F.side && Math.abs(q.x - p.x) < (p.kind === 'barrier' || q.kind === 'barrier' ? 0.55 : 0.35) && Math.abs(q.y - p.y) < (p.kind === 'barrier' || q.kind === 'barrier' ? 1.8 : 0.5));
     if (clash) {
       fx.burst(clash.obj.position, [0xffffff, 0xfff0b0], 10, 2);
       if (p.kind === 'barrier' && clash.kind !== 'barrier') { scene.remove(clash.obj); clash.life = -1; continue; }
@@ -4762,6 +5238,7 @@ function projStep(D, dt) {
         const [a, b, y0, y1] = beastBox(e);
         return p.x > a - 0.2 && p.x < b + 0.2 && p.y > y0 - 0.2 && p.y < y1 + 0.2;
       });
+      if (be && p.m.blast) { blastOut(D, p, 'creature'); projGo(D, p); continue; }   // a bursting shot bursts on it
       if (be) {
         (p.hitE || (p.hitE = new Set())).add(be);
         beastStruck(D, be, p.kind === 'barrier' || p.m.kind === 'super' ? 2 : 1, null);
@@ -4773,8 +5250,25 @@ function projStep(D, dt) {
       const dc = D.decoys.find(d => d.side !== p.F.side && d.hp > 0 && !(p.hitD && p.hitD.has(d)) && Math.abs(p.x - d.x) < DECOY_W + 0.2 && p.y > -0.1 && p.y < 1.9);
       if (dc) {
         (p.hitD || (p.hitD = new Set())).add(dc); decoyStruck(D, dc, p.x);
+        if (p.m.blast) { blastOut(D, p, 'decoy'); projGo(D, p); continue; }
         if (p.kind !== 'barrier') { scene.remove(p.obj); const j = D.projs.indexOf(p); if (j >= 0) D.projs.splice(j, 1); continue; }
       }
+    }
+    // a bouncing shot (data bounce): off the floor n times, off the walls; a bursting one (data blast) bursts at its range,
+    // the floor, a wall or the end of its life
+    if (p.m.bounce) {
+      const B = p.m.bounce, fl = B.floor ?? 0.2;
+      if (p.y <= fl && p.vy < 0) {
+        p.bn++; p.y = fl;
+        if (p.bn >= (B.n || 1)) { blastOut(D, p, 'bounce'); projGo(D, p); continue; }
+        p.vy = B.vy ?? -p.vy * (B.k ?? 0.8); sfx.step(); if (fxLevel() > 0) fx.ring(V3().set(p.x, 0.05, DUEL_Z), 0xff4ad8, 0.6, 0.2);
+        if (D.train) D.train.bounce = { t: D.simT, n: p.bn, x: p.x };
+      }
+      if (Math.abs(p.x) > STAGE_X + 0.3 && Math.sign(p.vx) === Math.sign(p.x)) { p.vx = -p.vx; p.x = Math.sign(p.x) * (STAGE_X + 0.3); sfx.step(); if (D.train) D.train.bounceWall = D.simT; }
+    }
+    if (p.m.blast) {
+      const why = p.life <= 0 ? 'life' : p.m.range && Math.abs(p.x - p.x0) >= p.m.range ? 'range' : !p.m.bounce && Math.abs(p.x) > STAGE_X + 0.4 ? 'wall' : !p.m.bounce && p.y < 0.15 && p.vy < 0 ? 'floor' : null;
+      if (why) { blastOut(D, p, why); projGo(D, p); continue; }
     }
     const wideB = p.kind === 'barrier' ? 0.3 : 0;
     const reachX = 0.45 + ((O.hw || HW) - HW) + wideB;
@@ -4787,6 +5281,7 @@ function projStep(D, dt) {
     if (p.boom && p.y < -0.1) shotBoom(p);
     const sa = !hit && !p.ground && D.acts.find(A => A.side !== p.F.side && A.phase !== 'in' && !A.struck && Math.abs(p.x - A.x) < 0.45 + wideB && p.y > A.y - (wideB ? 2 : 0.3) && p.y < A.y + 1.9);
     if (sa) { assistStruck(D, sa, p.F.side); gone = !p.multi; }
+    if (hit && p.m.blast) { blastOut(D, p, 'contact'); projGo(D, p); continue; }   // the burst is its hit
     if (hit) {
       // a shot weaker the farther it went (data falloff: [from, to, share] in metres)
       const fo = p.m.falloff, fk = fo ? 1 - (1 - fo[2]) * clamp((Math.abs(p.x - p.x0) - fo[0]) / (fo[1] - fo[0]), 0, 1) : 1;
@@ -4794,11 +5289,44 @@ function projStep(D, dt) {
       if (r === 'miss' && (invNow(O, 'proj') || invNow(O, 'strike') || O.inv > 0)) p.passed = O;
       if (r !== 'miss') {
         if (p.multi) { p.n++; p.cd = fr(p.multi.gap || 10); if (p.n >= p.multi.hits) gone = true; else if (p.multi.stick) p.vx = Math.sign(p.vx) * Math.min(Math.abs(p.vx), p.multi.stick); } else gone = true;
-        if (p.F.mv === p.m && r === 'hit') { p.m.hit = true; p.m.hitT = p.m.t; }
+        if (p.F.mv && p.F.mv.uid === p.m.uid && r === 'hit') { p.F.mv.hit = true; p.F.mv.hitT = p.F.mv.t; }
+        if (shotScene(D, p, O, r)) gone = true;                                  // a super's shot that starts its scene
       }
     }
     if (gone) { scene.remove(p.obj); const j = D.projs.indexOf(p); if (j >= 0) D.projs.splice(j, 1); }   // (the list may have been cleared by its hit)
   }
+}
+function projGo(D, p) { scene.remove(p.obj); const j = D.projs.indexOf(p); if (j >= 0) D.projs.splice(j, 1); }
+// a shot whose hit starts its move's scene where they were caught (a super's projectile: Piñata Supreme, the ultimate)
+function shotScene(D, p, O, r) {
+  const F = p.F;
+  if (r !== 'hit' || !p.m.scene || !SCENE[p.m.scene] || F.mode !== 'atk' || !F.mv || F.mv.uid !== p.m.uid || !O.u.alive || F.mv.grabbed) return false;
+  remoteCatch(D, F, O, F.mv); return true;
+}
+// a burst or a beam, every frame: its look, its hit (a multi-hit one every gap frames), its end
+function stillStep(D, p, O) {
+  const k = clamp(1 - p.life / p.life0, 0, 1), M = p.obj.userData.mats;
+  let hit;
+  if (p.blast) {
+    p.obj.scale.setScalar(p.r * (0.55 + 0.45 * Math.min(1, k * 4))); M[0].opacity = 0.45 * (1 - k * 0.8); M[1].opacity = 0.9 * (1 - k);
+    for (const e of D.ents) if (e.side !== p.F.side && beastHittable(e)) { const [a, b, y0, y1] = beastBox(e); if (circBox(p.x, p.y, p.r, a, b, y0, y1)) beastStruck(D, e, p.m.kind === 'super' ? 2 : 1, 'x' + p.m.uid); }
+    const hw = (O.hw || HW) * 0.9;
+    hit = O.u.alive && circBox(p.x, p.y, p.r, O.x - hw, O.x + hw, O.y, O.y + hurtTop(O));
+  } else {
+    hit = beamStep(D, p, O);
+    p.obj.scale.x = Math.max(0.05, p.len); const f = 0.75 + 0.25 * Math.sin(clock * 70); M[0].opacity = 0.95 * f * (1 - k * 0.6); M[1].opacity = 0.55 * f * (1 - k * 0.5);
+  }
+  if (hit && p.passed === O) hit = false;
+  if (hit && !p.done && (!p.multi || p.cd <= 0)) {
+    const r = resolve(D, p.F, O, { ...p.m, ox: p.blast ? p.x - (p.dirX || p.F.dir) * 0.6 : p.x, tick: p.n, hits: p.multi ? p.multi.hits : p.m.hits });
+    if (r === 'miss' && (invNow(O, 'proj') || invNow(O, 'strike') || O.inv > 0)) p.passed = O;
+    if (r !== 'miss') {
+      if (p.multi) { p.n++; p.cd = fr(p.multi.gap || 6); if (p.n >= p.multi.hits) p.done = true; } else p.done = true;
+      if (p.F.mv && p.F.mv.uid === p.m.uid && r === 'hit') { p.F.mv.hit = true; p.F.mv.hitT = p.F.mv.t; }
+      if (shotScene(D, p, O, r)) return true;
+    }
+  }
+  return p.life <= 0;
 }
 function dropAt(D, F, O, m) {
   const x = clamp(O.x, -STAGE_X, STAGE_X);
@@ -4808,21 +5336,44 @@ function dropAt(D, F, O, m) {
 }
 function dropStep(D, dt) {
   for (let i = D.drops.length - 1; i >= 0; i--) {
-    const d = D.drops[i]; if (!d) continue; d.t -= dt; if (d.t > 0) continue;
+    const d = D.drops[i]; if (!d) continue;
+    if (d.pre != null) {                                                          // a scripted drop (Everybody Get Down): its place, then its mark
+      if ((d.pre -= dt) > EPS) continue;
+      d.pre = null; d.x = clamp(D.f[foe(d.F.side)].x + (d.party.off || 0) * d.F.dir, -STAGE_X, STAGE_X); partyMark(d);
+      continue;
+    }
+    d.t -= dt; if (d.t > 0) continue;
     D.drops.splice(i, 1);
     const O = D.f[foe(d.F.side)], m = d.m, base = V3().set(d.x, 0, DUEL_Z);
     if (m.fx === 'arrows') {
       for (let k = 0; k < 5; k++) { const to = V3().set(d.x + (rnd() - 0.5) * (m.w || 1.2), 0.1, DUEL_Z); fly(ARROW(), to.clone().add(V3().set(-0.6, 5, 0)), to, 0.12 + k * 0.02); }
       sfx.bow();
-    } else {
+    } else if (m.fx === 'party') partyFx(d, base);
+    else {
       for (let y = 0; y < 6; y += 0.4) fx.spawn(V3().set(d.x + (rnd() - 0.5) * 0.25, y, DUEL_Z), { col: m.art ? 0xffe08a : 0xd8f4ff, size: 0.09, life: 0.25, g: 0 });
       fx.ring(base, m.art ? 0xffe08a : 0x9ad8ff, 1.4, 0.4); sfx.magic(); shake(0.12);
     }
     if (O.u.alive && Math.abs(O.x - d.x) < (m.w || 1.1) / 2 + 0.38 && O.y < 3) {
       const r = resolve(D, d.F, O, { ...m, ox: d.x - d.F.dir });
-      if (r === 'hit' && d.F.mv === m) { m.hit = true; m.hitT = m.t; }
+      if (r === 'hit' && d.F.mv && d.F.mv.uid === m.uid) { d.F.mv.hit = true; d.F.mv.hitT = d.F.mv.t; }
     }
   }
+}
+// a party drop's mark (the rival's place when its turn comes), and its landing
+function partyMark(d) {
+  const s = d.party, col = s.col ?? [0xff4ad8, 0x4af0ff, 0xffe04a][(d.m.party.indexOf(s)) % 3];
+  if (fxLevel() > 0) fx.ring(V3().set(d.x, 0.05, DUEL_Z), col, (d.m.w || 1.2) * 0.6, d.t);
+  const mk = PROJ[s.kind || 'pinata'] || PROJ.orb, obj = mk();
+  fly(obj, V3().set(d.x - d.F.dir * 1.2, 6.5, DUEL_Z), V3().set(d.x, 0.35, DUEL_Z), d.t, 0.8, col);
+  sfx.whoosh();
+}
+function partyFx(d, base) {
+  if (fxLevel() > 0) {
+    const at = base.clone(); at.y = 0.5;
+    fx.burst(at, [0xff4ad8, 0x4af0ff, 0xffe04a, 0xffffff], 26, 3.6, 0.08, 0.5); fx.ring(base, 0xff4ad8, 1.6, 0.35);
+    for (let i = 0; i < 8; i++) fx.spawn(at, { v: V3().set((rnd() - 0.5) * 5, 2 + rnd() * 4, (rnd() - 0.5) * 2), col: [0xff4ad8, 0x4af0ff, 0xffe04a, 0x8aff6a][i & 3], size: 0.06, life: 0.8, g: 8 });
+  }
+  sfx.boom();
 }
 function placeTrap(D, F, m) {
   for (const t of D.traps.filter(t => t.F === F)) { scene.remove(t.obj); t.life = -1; }
@@ -4911,7 +5462,8 @@ const beastHittable = e => beastLive(e) && !e.under && (e.def.hp ?? 1) > 0;
 // a creature still to resolve: out and not yet done (it hasn't landed all its hits, been blocked, been destroyed,
 // been recalled or run out of time). A creature on its way out after its last hit has resolved; a `free` one
 // (a decoy, an anchor: nothing that hits on its own) is never a projectile.
-const beastPending = e => beastLive(e) && !e.def.free && e.st !== 'recover' && e.hitN < ((e.def.m && e.def.m.hits) || 1);
+const beastPending = e => beastLive(e) && !e.def.free && (e.path === 'trap' ? ['emerge', 'move', 'arm'].includes(e.st)   // (a trap: till it waits)
+  : e.st !== 'recover' && e.hitN < ((e.def.m && e.def.m.hits) || 1));
 const beastsPending = (D, F) => D.ents.reduce((n, e) => n + (e.F === F && beastPending(e) ? 1 : 0), 0);
 // THE PROJECTILE RULE (owner, every fighter): a projectile move (a shot, a creature, a ground shockwave, a drop; an
 // EX or a super that sends one too) waits until every projectile of the fighter's own has resolved: landed all its
@@ -4923,7 +5475,7 @@ const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst) || D.drops.
 function beastBox(e) { const b = e.def.box || { w: 0.3, y0: -0.3, y1: 0.3 }; return [e.x - b.w, e.x + b.w, e.y + b.y0, e.y + b.y1]; }
 // the creatures a command can act on: 6E sends those waiting that answer it; 4E takes back those that haven't struck
 function beastsFor(D, F, need) {
-  return D.ents.filter(e => e.F === F && beastLive(e) && (need === 'recall' ? !e.hitN : !!e.def.cmd && !e.committed && !e.go));
+  return D.ents.filter(e => e.F === F && beastLive(e) && (need === 'recall' ? !e.hitN : !!e.def.cmd && !e.committed && !e.go && (e.path !== 'trap' || e.st === 'wait')));
 }
 // a move that can't be done: a projectile of theirs still out, no stock, or no creature to act on
 function gateWhy(D, F, m) {
@@ -4943,9 +5495,10 @@ function gateWhy(D, F, m) {
   if (m.streak && streakCapped(D, F)) return 'Combo limit';
   if (m.refill && !refillHas(F, m)) return 'Already full';
   if (F.form && F.inst > 0 && F.form.noProj && projMove(m) && !m.form) return F.form.noProjWhy || 'Not now';
+  if (m.xcNeed && (F.xc || 0) < m.xcNeed - 1e-6) return 'Not excited yet';            // Sugar Rush needs a full gauge
   return null;
 }
-const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge' || !!m.cool || !!m.streak || !!m.refill);   // never read as another move
+const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge' || !!m.cool || !!m.streak || !!m.refill || !!m.xcNeed);   // never read as another move
 function gateNote(D, F, why) {
   if (D.simT - (F.gateT ?? -9) > 0.35 || F.gateW !== why) { floater(F.u, why, 'miss', 0.2); F.gateT = D.simT; F.gateW = why; }
   if (D.train) D.train.gate = { t: D.simT, why };
@@ -4969,6 +5522,7 @@ function resTick(F, dts, stunned) {
 function summonOut(D, F, O, m) {
   const why = gateWhy(D, F, m);
   if (why) { gateNote(D, F, why); return null; }
+  if (m.places) return trapsOut(D, F, O, m);                              // a formation of traps (Ruckus)
   spendRes(F, (m.res && m.res.cost) || 0);
   if (m.absorb) beastsAbsorb(D, F);
   const e = spawnEnt(D, F, O, m);
@@ -4988,6 +5542,9 @@ function spawnEnt(D, F, O, m) {
   if (p === 'crawl' || p === 'charge' || p === 'hound' || p === 'burrow') e.y = Math.max(0, F.y + (at[1] || 0));
   if (p === 'burrow') e.tx = clamp(F.x + dir * (d.place || 1.4), -STAGE_X, STAGE_X);
   if (p === 'pit') { e.x = clamp(d.place != null ? F.x + dir * d.place : O.x, -STAGE_X, STAGE_X); e.y = 0; e.st = 'wait'; e.under = true; e.rise = 0; }
+  // a trap: thrown from her hand (or dropped from the air) to its spot, armed there (faster in Sugar Rush: form.armK)
+  if (p === 'trap') { e.y = Math.max(0, F.y + (at[1] ?? 0.9)); e.tx = clamp(F.x + dir * (m.place ?? d.place ?? 1.2), -STAGE_X + 0.25, STAGE_X - 0.25);
+    e.armT = fr(m.arm ?? d.arm ?? 25) * (rushOn(F) ? F.form.armK || 1 : 1); e.grp = m.grp || null; }
   e.vis = beastModel(d);
   if (p === 'pit') e.vis.obj.visible = false;
   D.ents.push(e);
@@ -4998,6 +5555,7 @@ function spawnEnt(D, F, O, m) {
 function beastGo(e, why) {
   if (e.st === 'gone') return;
   e.st = 'gone'; e.act = false; e.why = why;
+  if (e.def.stock && e.cost && e.F && e.F.trapRet) e.F.trapRet.push(fr(e.def.ret ?? 60));   // a trap's stock comes back a moment after it is gone
   if (e.vis && !e.under && fxLevel() > 0) {
     const b = e.def.box || {}, at = V3().set(e.x, e.y + ((b.y0 || 0) + (b.y1 || 0)) / 2, DUEL_Z + BZ);
     fx.burst(at, [0x141219, 0x2c2838, 0x6e0c16], why === 'destroyed' ? 20 : 10, why === 'destroyed' ? 3.2 : 1.8, 0.07, 0.45, why === 'destroyed' ? 4 : 0);
@@ -5072,8 +5630,10 @@ function beastTouch(D, e, O) {
   const F = e.F, m = e.def.m;
   const mm = { ...m, type: 'shot', proj: 'beast', beast: e, uid: e.uid, ox: e.x - e.mdir * 0.4, tick: e.hitN, hits: m.hits, from: F.u,
     far: Math.abs(e.x - F.x) > BEAST_FAR, yLo: y0 - O.y };
+  if (e.def.trap) trapScale(D, e, mm);                                    // later traps in one combo: less
   const r = resolve(D, F, O, mm);
   if (r === 'miss') return;
+  if (e.def.trap && r === 'hit') { const c = D.combo[F.side]; if (c) c.trapN = (c.trapN || 0) + 1; }
   e.hitN++; e.cd = fr(e.def.gap || 8); e.open = 1;
   if (e.vis) beastContacts.push({ D, e, O });                            // shown touching once the frame is posed
   if (r === 'hit' || r === 'armour') e.landed = true;
@@ -5108,6 +5668,7 @@ function beastMove(D, e, dt) {
   if (e.age >= fr(d.life || 600) - EPS && !e.act) return beastGo(e, 'expired');
   const run = (vx, vy = 0) => { e.vx = vx; e.vy = vy; if (vx) e.mdir = Math.sign(vx); };
   switch (e.path) {
+    case 'trap': trapMove(D, e, dt, O); break;
     case 'line': case 'crawl':
       if (e.st === 'emerge') { if (T(d.emerge || 6)) { beastCommit(e); e.st = 'move'; e.t = 0; run(e.dir * (d.speed || 7), d.vy || 0); e.act = true; } }
       else if (e.st === 'move') {
@@ -5212,7 +5773,7 @@ function beastAnim(e, dt) {
   const ground = !fly, spd = Math.abs(e.vx);
   const s = { t: 0, flap: e.st === 'wait' ? 0.7 : e.st === 'attack' && e.path === 'dive' ? 0.15 : 1, run: ground && spd > 0.1 ? spd / 2.2 : 0,
     open: Math.max(e.open, e.act ? 0.6 : 0.15), rise: e.rise, dive: e.path === 'dive' && (e.st === 'aim' || e.st === 'attack') ? 1 : 0,
-    lunge: e.lunge, lower: e.path === 'charge' && e.st === 'attack' ? 1 : 0 };
+    lunge: e.lunge, lower: e.path === 'charge' && e.st === 'attack' ? 1 : 0, st: e.st };
   for (const c of v.cs) { s.t = e.age + c.ph; animCreature(c, s); }
 }
 /* ------------------------------------------------------------- targeting -- */
@@ -5670,8 +6231,8 @@ function echoShow(F, m, o = {}) {
     partsShow(rig, u.d.hideParts, false);
     u.echoRig = { rig, g, P: new Poser(rig), t: 0 }; scene.add(g);
   }
-  const E = u.echoRig, lilac = o.col === 'lilac', jade = o.col === 'jade';
-  E.rig.mat.color.setHex(lilac ? 0xc8b0ff : jade ? 0x8affc8 : 0xffe08a); if (E.rig.mat.emissive) lilac ? E.rig.mat.emissive.setRGB(0.12, 0.08, 0.2) : jade ? E.rig.mat.emissive.setRGB(0.04, 0.26, 0.14) : E.rig.mat.emissive.setRGB(0.3, 0.22, 0.05);
+  const E = u.echoRig, lilac = o.col === 'lilac', jade = o.col === 'jade', pink = o.col === 'pink';
+  E.rig.mat.color.setHex(lilac ? 0xc8b0ff : jade ? 0x8affc8 : pink ? 0xffa0e0 : 0xffe08a); if (E.rig.mat.emissive) lilac ? E.rig.mat.emissive.setRGB(0.12, 0.08, 0.2) : jade ? E.rig.mat.emissive.setRGB(0.04, 0.26, 0.14) : pink ? E.rig.mat.emissive.setRGB(0.3, 0.06, 0.2) : E.rig.mat.emissive.setRGB(0.3, 0.22, 0.05);
   E.P.set(P_(o.pose || m.pose) || u.stance, 0.0001); E.P.update(0.001); E.t = E.t0 = o.t ?? 0.3; E.g.visible = true;
   E.g.position.set(o.x ?? F.x - F.dir * 0.3, F.y, DUEL_Z - 0.1); E.g.rotation.y = u.g.rotation.y;
 }
@@ -5839,6 +6400,10 @@ function propAdd(D, model, o = {}) {
     const root = chairModel(), obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
     obj.add(yaw); yaw.add(pitch); pitch.add(root); scene.add(obj);
     v = { obj, yaw, pitch, cs: [], chair: root };
+  } else if (typeof model === 'string' && model.startsWith('proj:')) {                 // a shot's model as a prop (Ruckus's piñata)
+    const root = PROJ[model.slice(5)](), obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
+    obj.add(yaw); yaw.add(pitch); pitch.add(root); scene.add(obj);
+    v = { obj, yaw, pitch, cs: [], proj: root };
   } else v = beastModel({ model });
   const p = { v, t: 0, yawA: o.yawA, life: o.life ?? 9, x: o.x ?? 0, y: o.y ?? 0, z: o.z ?? 0, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g || 0,
     dir: o.dir ?? 1, scale: o.scale ?? 1, pitch: o.pitch || 0, roll: o.roll || 0, open: o.open ?? 0.2, run: o.run ?? 0, flap: o.flap ?? 1, rise: o.rise ?? 1,
@@ -5867,7 +6432,7 @@ function chairModel() {
 function propPlace(p) {
   const v = p.v; if (!v) return;
   v.obj.position.set(p.x, p.y, DUEL_Z + BZ + p.z); v.obj.scale.setScalar(p.scale);
-  v.yaw.rotation.y = p.yawA ?? (v.panel || v.mouth || v.void ? 0 : p.dir > 0 ? Math.PI / 2 : -Math.PI / 2); v.pitch.rotation.set(p.pitch, 0, p.roll);
+  v.yaw.rotation.y = p.yawA ?? (v.panel || v.mouth || v.void || v.proj ? 0 : p.dir > 0 ? Math.PI / 2 : -Math.PI / 2); v.pitch.rotation.set(p.pitch, 0, p.roll);
   if (v.panel) {
     if (p.flash > 0) p.flash -= 1 / 60;
     v.panel.face.material.opacity = (p.flash > 0 ? 0.8 : 0.3) * p.open; v.panel.edge.material.opacity = 0.95 * p.open;
@@ -6362,6 +6927,92 @@ Object.assign(SHOW, {
 async function playIntros(D) {
   await Promise.all(['A', 'B'].map(sd => { const F = D.f[sd], n = F.u.d.intro; return n && SHOW[n] ? SHOW[n](D, F) : null; }));
 }
+// Ruckus (spec NEON_HAVOC section 39; docs/characters/ruckus.md). The intro: an empty stage; a tin toad hops on and looks
+// round; a second one; a cloud of colour bursts behind them and she comes out of it laughing, scoops one up and holds it
+// by her face, looks at them, grins, stance. Victories: she dances and her toads try to copy her; she pulls out a toad,
+// praises it, then argues with it; she sits on the floor beside a big grinning piñata construct and chats to it. In
+// Sugar Rush: she zips about leaving pink afterimages, stops dead, looks at the camera and laughs in a spray of paint.
+// By her ultimate: still sitting in the confetti, a toad hops up beside her and pops a tiny puff; she jumps, then laughs.
+// Defeated: a toad hops over and sits beside her
+const rkPuff = (at, n = 14, r = 1.6) => { if (fxLevel() > 0) { fx.burst(at, RK_PARTY, n, r, 0.06, 0.5, 0); rkConfetti(at, n >> 1, 3); } };
+function rkToadProp(D, F, x, o = {}) {
+  return showProp(D, F, 'toad', { x, y: o.y ?? 0, dir: o.dir ?? -F.dir, scale: o.scale ?? 1, open: 0.2 }, o.path || (p => {}), o.at, o.gx, o.gy);
+}
+function rkDefeat(D, F) {
+  if (!F.u.d.excite) return;
+  const x = clamp(F.x + F.dir * 0.7, -STAGE_X, STAGE_X);
+  later(0.6, () => { if (!battle || battle.duel !== D) return; const p = propAdd(D, 'toad', { x: x + F.dir * 1.5, y: 0, dir: -F.dir, life: 3.5, tag: 'rkLoss', open: 0.2,
+    upd: (q, dt) => { const k = Math.min(1, q.t / 0.9); q.x = lerp(x + F.dir * 1.5, x, k); q.y = k < 1 ? Math.abs(Math.sin(q.t * 10)) * 0.12 : 0; q.run = k < 1 ? 2 : 0; q.open = k < 1 ? 0.2 : 0.05 + 0.05 * Math.sin(q.t * 3); } });
+    const tick = () => { if (p.v && battle && battle.duel === D) { propStep(D, 1 / 60, 'rkLoss'); later(1 / 60, tick); } }; tick(); });
+}
+Object.assign(SHOW, {
+  ruckusIntro(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    u.body.visible = false;
+    const hop = (x1, x2, t0, t1) => p => { const k = clamp((p.t - t0) / (t1 - t0), 0, 1); p.x = lerp(x1, x2, k); p.y = k > 0 && k < 1 ? Math.abs(Math.sin(p.t * 9)) * 0.15 : 0; p.run = k > 0 && k < 1 ? 2.5 : 0; p.open = 0.15 + (p.t > t1 && p.t < t1 + 0.5 ? 0.5 : 0); };
+    const a = x0 + s * 0.9, b = x0 - s * 0.6;
+    return showRun(D, F, 4.2, [
+      [0.0, () => rkToadProp(D, F, x0 + s * 3.2, { dir: -s, path: hop(x0 + s * 3.2, a, 0, 1.0) })],
+      [0.9, () => sfx.ui()],
+      [1.0, () => rkToadProp(D, F, x0 - s * 3, { dir: s, path: hop(x0 - s * 3, b, 0, 0.8) })],
+      [1.9, () => { sfx.boom(); if (fxLevel() > 0) { const c = V3().set(x0, 1.0, DUEL_Z - 0.3); fx.burst(c, RK_PARTY, 60, 4, 0.14, 0.9, 0); for (const k of [1.6, 2.4]) fx.ring(c, 0xff4ad8, k, 0.5); rkConfetti(c, 24, 5); } shake(0.2); }],
+      [2.05, () => { u.body.visible = true; u.poser.set(POSE.rkLaugh, 0.15); sfx.art(); floater(u, 'Ha! Did I miss the start?', 'state st-launch', 0.2); }],
+      [2.8, () => { u.poser.set(POSE.rkPeek, 0.25); rkToadProp(D, F, x0 + s * 0.25, { y: 1.35, dir: s, scale: 0.7, path: p => { p.x = x0 + s * 0.25; p.y = 1.35; p.open = 0.3 + 0.2 * Math.sin(p.t * 6); } }); }],
+      [3.4, () => { u.poser.set(POSE.rkShow, 0.25); floater(u, 'You look fun.', 'state st-launch', 0.2); }],
+      [3.85, () => rest(u, 0.3)],
+    ]);
+  },
+  ruckusDance(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x, poses = [POSE.rkLaugh, POSE.rkWave, POSE.rkShow, POSE.rkHop, POSE.rkWave, POSE.rkLaugh];
+    const copy = (i) => p => { const k = (p.t * 2.2 + i * 0.3) % 1; p.y = Math.abs(Math.sin(k * Math.PI)) * 0.3; p.pitch = Math.sin(p.t * 9 + i) * 0.2; p.roll = Math.sin(p.t * 7 + i) * 0.3; p.open = 0.4; };
+    return showRun(D, F, 3.4, [
+      [0, () => { for (let i = 0; i < 3; i++) rkToadProp(D, F, x0 + s * (0.9 + i * 0.55), { dir: -s, scale: 0.8, path: copy(i) }); }],
+      ...poses.map((P, i) => [0.1 + i * 0.42, () => { u.poser.set(P, 0.18); rkPuff(chest(u), 6, 1); sfx.step(); }]),
+      [2.7, () => { u.poser.set(POSE.rkLaugh, 0.2); floater(u, 'Everybody, again!', 'state st-launch', 0.2); }],
+    ]);
+  },
+  ruckusToad(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    let t = null;
+    return showRun(D, F, 3.6, [
+      [0.1, () => { u.poser.set(POSE.rkPeek, 0.3); t = rkToadProp(D, F, x0 + s * 0.3, { y: 1.3, dir: -s, scale: 0.75, path: p => { p.x = x0 + s * 0.3; p.y = 1.3; p.open = p.t > 1.6 ? 0.2 + 0.6 * Math.abs(Math.sin(p.t * 12)) : 0.2; } }); }],
+      [0.6, () => floater(u, 'Who did great? You did great.', 'state st-launch', 0.2)],
+      [1.6, () => { u.poser.set(POSE.rkShow, 0.2); floater(u, '...What do you mean, you did all the work?', 'state st-reel', 0.2); }],
+      [2.6, () => { u.poser.set(POSE.rkLaugh, 0.2); rkPuff(chest(u), 10); floater(u, 'Fine. We both did.', 'state st-launch', 0.2); }],
+    ]);
+  },
+  ruckusFriend(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    return showRun(D, F, 3.8, [
+      [0.1, () => { u.poser.set(POSE.rkSit, 0.4); sfx.step(); }],
+      [0.5, () => { const x = x0 + s * 0.85; rkPuff(V3().set(x, 0.8, DUEL_Z), 20, 2.4); sfx.magic();
+        showProp(D, F, 'proj:pinataBig', { x, y: 0.75, scale: 0.6, yawA: 0 }, p => { p.y = 0.75 + Math.sin(p.t * 3) * 0.05; p.roll = Math.sin(p.t * 2) * 0.1; p.scale = 0.6 + (p.t > 1.6 && p.t < 2.0 ? 0.12 : 0) + (p.t > 2.6 ? 0.08 * Math.sin(p.t * 14) : 0); }); }],
+      [1.0, () => floater(u, 'So then I said...', 'state st-launch', 0.2)],
+      [2.1, () => { floater(u, 'Right? RIGHT?', 'state st-launch', 0.2); sfx.ui(); }],
+      [3.0, () => { u.poser.set(POSE.rkLaugh, 0.25); rkPuff(chest(u), 8); }],
+    ]);
+  },
+  ruckusRush(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x, xs = [x0 + s * 1.2, x0 - s * 1.0, x0 + s * 0.6, x0 - s * 0.4, x0];
+    return showRun(D, F, 3.4, [
+      ...xs.map((x, i) => [0.05 + i * 0.32, () => { echoShow(F, {}, { x: u.g.position.x, pose: i % 2 ? 'rkHop' : 'rkShow', t: 0.45, col: 'pink' }); u.g.position.x = clamp(x, -STAGE_X, STAGE_X); u.poser.set(i % 2 ? POSE.rkShow : POSE.rkHop, 0.1); sfx.whoosh(); rkPuff(chest(u), 6, 1.2); }]),
+      [1.8, () => { u.poser.set(POSE.rkPeek, 0.15); cam.cineO = { w: 4.5, y0: 1.35, yk: 1, pitch: 0.05 }; cam.cine = u; }],
+      [2.2, () => { u.poser.set(POSE.rkLaugh, 0.2); sfx.art(); floater(u, 'AGAIN! AGAIN!', 'state st-launch', 0.25);
+        if (fxLevel() > 0) for (let i = 0; i < 6; i++) later(i * 0.08, () => { const at = chest(u).add(V3().set((rnd() - 0.5) * 3, (rnd() - 0.3) * 2, 0.6)); fx.burst(at, [RK_PARTY[i % 5], 0xffffff], 18, 2.4, 0.1, 0.6, 0); fx.ring(at, RK_PARTY[(i + 2) % 5], 0.9, 0.4); }); }],
+      [3.2, () => { cam.cine = null; cam.cineO = null; u.g.position.x = x0; }],
+    ]);
+  },
+  ruckusParty(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x;
+    u.poser.set(POSE.rkSit, 0.1);
+    return showRun(D, F, 3.4, [
+      [0.5, () => rkToadProp(D, F, x0 + s * 1.6, { dir: -s, scale: 0.8, path: p => { const k = Math.min(1, p.t / 0.6); p.x = lerp(x0 + s * 1.6, x0 + s * 0.6, k); p.y = k < 1 ? Math.abs(Math.sin(p.t * 10)) * 0.12 : 0; p.run = k < 1 ? 2 : 0; p.open = p.t > 1.0 && p.t < 1.3 ? 0.9 : 0.15; } })],
+      [1.55, () => { rkPuff(V3().set(x0 + s * 0.6, 0.35, DUEL_Z + 0.3), 10, 0.8); sfx.ui(); }],
+      [1.65, () => { u.poser.set(POSE.rkHop, 0.08); u.g.position.y = 0.4; later(0.25, () => { u.g.position.y = 0; }); floater(u, 'Eep!', 'state st-reel', 0.15); }],
+      [2.2, () => { u.poser.set(POSE.rkLaugh, 0.2); sfx.art(); rkPuff(chest(u), 12); }],
+    ]);
+  },
+});
 // Exodus's drawn energy (MFX): each fills the move's hitbox (area moves), so what touches them is what is drawn
 function exArcFx(F, m, up, n) {
   if (fxLevel() === 0) return;
@@ -6389,6 +7040,56 @@ function exColFx(F, m, w, fwd) {
   }
   fx.ring(V3().set((x0 + x1) / 2, 0.05, DUEL_Z), EXO_COL, Math.abs(x1 - x0) * 1.4, 0.35);
 }
+// Ruckus's drawn energy (MFX): a construct off the Mitt in pink, cyan and yellow, with confetti; each fills the move's
+// hitbox (area moves), so what touches them is what is drawn
+const RK_COLS = [0xff4ad8, 0x4af0ff, 0xffe04a, 0xffffff];
+function rkConfetti(at, n, up = 3) {
+  for (let i = 0; i < n; i++) fx.spawn(at, { v: V3().set((rnd() - 0.5) * 4, up * (0.5 + rnd()), (rnd() - 0.5) * 2), col: [0xff4ad8, 0x4af0ff, 0xffe04a, 0x8aff6a][i & 3], size: 0.055, life: 0.7, g: 8 });
+}
+function rkArcFx(F, m, up, n) {
+  if (fxLevel() === 0) return;
+  const r = m.reach || 1.1, y0 = F.y + (m.yLo ?? 0.2), y1 = F.y + (m.yHi ?? 2.4), cy = (y0 + y1) / 2, hh = (y1 - y0) / 2;
+  for (let a = 0; a <= n; a++) {
+    const t = (a / n - 0.5) * Math.PI * up;
+    for (const k of [0.4, 0.75, 1]) fx.spawn(V3().set(F.x + F.dir * Math.cos(t) * r * k, Math.max(0.05, cy + Math.sin(t) * hh * k), DUEL_Z), { v: V3().set(F.dir * 0.6, up * 1.4, 0), col: RK_COLS[(a + (k * 4 | 0)) % 4], size: 0.11, life: 0.24, g: 0, drag: 3 });
+  }
+  rkConfetti(V3().set(F.x + F.dir * r * 0.7, y1, DUEL_Z), 6);
+}
+function rkLineFx(F, m, w) {
+  if (fxLevel() === 0) return;
+  const r = m.reach || 1.6, y = F.y + ((m.yLo ?? 0.8) + (m.yHi ?? 1.7)) / 2, hh = ((m.yHi ?? 1.7) - (m.yLo ?? 0.8)) / 2;
+  for (let i = 0; i <= 22; i++) {
+    const k = 0.25 + 0.75 * i / 22;
+    for (const dy of [-hh * 0.8, 0, hh * 0.8]) fx.spawn(V3().set(F.x + F.dir * r * k, y + dy, DUEL_Z), { v: V3().set(F.dir * 2, 0, 0), col: dy ? RK_COLS[i % 2] : 0xffffff, size: (dy ? 0.07 : 0.12) * w, life: 0.22, g: 0, drag: 4 });
+  }
+  fx.ring(V3().set(F.x + F.dir * r, y, DUEL_Z), 0xff4ad8, 0.9 * w, 0.25); rkConfetti(V3().set(F.x + F.dir * r, y, DUEL_Z), 5);
+}
+// a construct slammed down: the hitbox's box from the floor up, filled with a falling burst
+function rkSlamFx(F, m, w) {
+  if (fxLevel() === 0) return;
+  const r = m.reach || 1.0, y0 = Math.max(0.05, F.y + (m.yLo ?? 0)), y1 = F.y + (m.yHi ?? 2), x0 = F.x + F.dir * 0.25, x1 = F.x + F.dir * r;
+  for (let i = 0; i < 30 * w; i++) fx.spawn(V3().set(lerp(x0, x1, rnd()), lerp(y0, y1, rnd()), DUEL_Z + (rnd() - 0.5) * 0.4), { v: V3().set(0, -3 - rnd() * 3, 0), col: RK_COLS[i % 4], size: 0.1, life: 0.25, g: 0, drag: 1 });
+  const at = V3().set((x0 + x1) / 2, Math.max(0.05, y0), DUEL_Z);
+  fx.ring(at, 0xff4ad8, Math.abs(x1 - x0) * 1.4 * w, 0.3); rkConfetti(at, 8, 4);
+}
+// a burst under her feet as she leaps (her leaps' takeoff hits)
+function rkPopFx(F, m, w) {
+  if (fxLevel() === 0) return;
+  const at = V3().set(F.x, 0.3, DUEL_Z);
+  fx.burst(at, RK_COLS, 18 * w, 3 * w, 0.07, 0.4); fx.ring(V3().set(F.x, 0.05, DUEL_Z), 0xff4ad8, (m.reach || 0.9) * 2 * w, 0.3); rkConfetti(at, 10, 5);
+}
+Object.assign(MFX, {
+  rkArc(D, F, O, m) { rkArcFx(F, m, 1, 18); sfx.whoosh(); },
+  rkArcBig(D, F, O, m) { rkArcFx(F, m, 1, 26); sfx.whoosh(); sfx.magic(); },
+  rkLine(D, F, O, m) { rkLineFx(F, m, 1); sfx.magic(); },
+  rkLineBig(D, F, O, m) { rkLineFx(F, m, 1.6); sfx.magic(); sfx.whoosh(); },
+  rkSlam(D, F, O, m) { rkSlamFx(F, m, 1); sfx.whoosh(); },
+  rkSlamBig(D, F, O, m) { rkSlamFx(F, m, 1.5); sfx.boom(); shake(0.12); },
+  rkPop(D, F, O, m) { rkPopFx(F, m, 1); sfx.boom(); },
+  rkPopBig(D, F, O, m) { rkPopFx(F, m, 1.5); sfx.boom(); shake(0.12); },
+  rkPink(D, F, O, m) { if (fxLevel() > 0) { fx.burst(chest(F.u), [0xff4ad8, 0xffffff], 30, 4, 0.1, 0.5, 0); for (const c of [0xff4ad8, 0xffffff]) fx.ring(chest(F.u), c, 2.2, 0.35); } sfx.art(); shake(0.2); },
+  rkRush(D, F, O, m) { if (fxLevel() > 0) { fx.burst(chest(F.u), RK_COLS, 34, 4, 0.08, 0.6, 0); rkConfetti(chest(F.u), 18, 6); } sfx.art(); },
+});
 // a Smite's wave: on from the fist to the end of its reach
 function exSmiteFx(F, m, w) {
   if (fxLevel() === 0) return;
@@ -6661,6 +7362,76 @@ Object.assign(PFX, {
     if (F.aim) { F.aim.comp = F.aim.cfg.comp; F.aim.depT = 0; aimLog(F, 'restored'); }
     fx.burst(worldOf(F.u, 'head'), [0xfff6d8, 0xffd870], 10, 0.9, 0.04, 0.4, -0.5); sfx.ui();
   },
+});
+// Ruckus (NEON_HAVOC). Piñata Supreme: the giant piñata has them; it bursts on them again and again while she turns to
+// the camera and laughs, then it goes up in an enormous eruption of light and confetti. The Biggest Party Ever: calm for
+// once, she tosses a tiny toad; the world goes quiet; then the lights come up and the party lands on them: tin toads,
+// piñatas, the Mitt, and one huge piñata from the sky; she sits down in the confetti, very pleased with herself
+SCENE.rkPinata = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'rkShow', free: true, fx: 'rkPinCatch', cam: { on: 'O', w: 7, y0: 1.4, yk: 1 } },
+  ...[0.35, 0.55, 0.75].map((t, i) => ({ t, ox: 0.1 * (i + 1), oy: 0.15 + i * 0.1, rot: i % 2 ? -0.2 : 0.15, free: true, hit: 30 / 280, fx: 'rkPinHit' })),
+  { t: 0.95, ox: 0.3, oy: 0.45, rot: -0.1, pose: 'rkLaugh', free: true, fx: 'rkLaughCam', cam: { w: 4.6, y0: 1.35, yk: 1, dx: 0.1, pitch: 0.06 } },
+  { t: 1.55, ox: 0.4, oy: 0.5, rot: -0.2, pose: 'rkLaugh', free: true, cam: { on: 'O', w: 11, y0: 1.8, yk: 1, pitch: 0.12 } },
+  { t: 1.7, ox: 1.2, oy: 0.4, rot: -1.3, pose: 'rkShow', free: true, hit: 190 / 280, fx: 'rkErupt' },
+  { t: 2.3, pose: 'ruckus', free: true, cam: { w: 6.5, y0: 1.5, yk: 1 } },
+  { t: 2.6, end: true },
+], { remote: true });
+SCENE.rkParty = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'rkPeek', free: true, fx: 'rkHush', cam: { on: 'O', w: 6, y0: 1.3, yk: 1 } },
+  { t: 0.5, ox: 0, oy: 0, rot: 0, pose: 'rkWave', free: true, fx: 'rkLightsUp', cam: { on: 'O', w: 9.5, y0: 1.8, yk: 1, pitch: 0.1 } },
+  ...[0.8, 0.95, 1.1, 1.25, 1.4].map((t, i) => ({ t, ox: i % 2 ? 0.1 : -0.1, oy: 0.1 + i * 0.06, rot: i % 2 ? -0.2 : 0.2, pose: i % 2 ? 'rkLaugh' : 'rkWave', free: true, hit: 25 / 440, fx: 'rkToadBite' })),
+  { t: 1.62, ox: 0.2, oy: 0.5, rot: -0.3, free: true, hit: 40 / 440, fx: 'rkPinHit', cam: { on: 'O', w: 7.5, y0: 1.8, yk: 1, dx: -0.5, pitch: 0.15 } },
+  { t: 1.82, ox: 0.1, oy: 0.8, rot: 0.3, free: true, hit: 40 / 440, fx: 'rkPinHit' },
+  { t: 2.05, near: 1.0, ox: 0.1, oy: 1.1, rot: 0, pose: 'rkUpSwing', free: true, hit: 40 / 440, fx: 'rkMittBlast', cam: { w: 7, y0: 1.9, yk: 1, dx: 0.5 } },
+  { t: 2.45, near: 1.0, ox: 0.2, oy: 1.6, rot: -0.4, pose: 'rkShow', free: true, fx: 'rkBigCome', cam: { on: 'O', w: 12, y0: 2.2, yk: 1, pitch: 0.14 } },
+  { t: 2.75, near: 1.0, ox: 1.4, oy: 0.4, rot: -1.4, pose: 'rkLaugh', free: true, hit: 195 / 440, fx: 'rkErupt' },
+  { t: 3.25, pose: 'rkSit', free: true, fx: 'rkConfettiRain', cam: { w: 5, y0: 1.0, yk: 1, pitch: 0.08 } },
+  { t: 3.8, end: true },
+], { remote: true });
+const RK_PARTY = [0xff4ad8, 0x4af0ff, 0xffe04a, 0x8aff6a, 0xffffff];
+function rkRain(at, n, spread = 2) {
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < n; i++) fx.spawn(V3().set(at.x + (rnd() - 0.5) * spread * 2, at.y + rnd() * 2, DUEL_Z + (rnd() - 0.5) * 1.2), { v: V3().set((rnd() - 0.5) * 1.5, -0.5 - rnd(), 0), col: RK_PARTY[i % 5], size: 0.06, life: 1.4, g: 2, drag: 1 });
+}
+Object.assign(PFX, {
+  // the giant piñata closes over them from behind, grinning at the camera; each hit squashes it and spits confetti
+  rkPinCatch(D, F, O) {
+    const c = chest(O.u);
+    propAdd(D, 'proj:pinataBig', { x: O.x, y: c.y + 0.4, z: -0.5, yawA: 0, life: 1.8, tag: 'rkPin', scale: 1.15,
+      upd: (p, dt) => { p.x = O.x; p.y = chest(O.u).y + 0.4 + Math.sin(p.t * 9) * 0.05; p.roll = Math.sin(p.t * 7) * 0.12; p.scale = toward(p.scale, 1.15, dt * 8); } });
+    fx.burst(c, RK_PARTY, 30, 3.4, 0.08, 0.5, 0); fx.ring(c, 0xff4ad8, 2.4, 0.4); sfx.boom(); shake(0.2);
+  },
+  rkPinHit(D, F, O) {
+    for (const p of propsTagged(D, 'rkPin')) p.scale = 1.45;
+    const c = chest(O.u); fx.burst(c, RK_PARTY, 22, 3.2, 0.07, 0.4, 0); fx.ring(c, RK_PARTY[(rnd() * 3) | 0], 1.6, 0.25); rkConfetti(c, 10, 4); sfx.hit(true); sfx.boom(); shake(0.18);
+  },
+  rkLaughCam(D, F, O) { const h = worldOf(F.u, 'head'); fx.burst(h, [0xff4ad8, 0xffe04a, 0xffffff], 12, 1.2, 0.05, 0.5, -0.5); rkConfetti(h, 8, 3); sfx.ui(); },
+  rkErupt(D, F, O) {
+    for (const p of propsTagged(D, 'rkPin')) p.life = 0;
+    const at = chest(O.u); document.body.classList.remove('housedim'); flashBody('wbflash', 0.12);
+    fx.burst(at, RK_PARTY, 100, 9, 0.14, 1.1, 0); for (const [c, r] of [[0xffffff, 5.5], [0xff4ad8, 3.8], [0x4af0ff, 2.4]]) fx.ring(at, c, r, 0.55);
+    rkConfetti(at, 40, 8); rkRain(V3().set(at.x, 4, 0), 50, 3);
+    sfx.boom(); sfx.thud(); sfx.art(); shake(0.9);
+  },
+  // the world goes quiet for a moment (she's calm, for once)
+  rkHush(D, F, O) { document.body.classList.add('housedim'); fx.ring(chest(O.u), 0xffffff, 1.2, 0.5); sfx.ui(); },
+  // the lights come up: rings of colour round them, the toads arrive
+  rkLightsUp(D, F, O) {
+    document.body.classList.remove('housedim'); const c = chest(O.u);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; fx.ring(V3().set(c.x + Math.cos(a) * 1.3, c.y + Math.sin(a) * 1.0, DUEL_Z + 0.3), RK_PARTY[i % 5], 0.8, 0.5); }
+    for (let i = 0; i < 5; i++) propAdd(D, 'toad', { x: O.x + (i - 2) * 0.45, y: 4 + i * 0.3, vy: -2, g: 14, dir: i % 2 ? -1 : 1, life: 1.2, tag: 'rkToads', open: 0.8,
+      upd: (p, dt) => { p.vy -= p.g * dt; p.y = Math.max(0, p.y + p.vy * dt); p.open = 0.5 + 0.4 * Math.sin(p.t * 18); } });
+    rkRain(V3().set(c.x, 3, 0), 30, 2.5); sfx.art(); sfx.boom(); shake(0.2);
+  },
+  rkToadBite(D, F, O) { const c = chest(O.u); c.x += (rnd() - 0.5) * 0.4; fx.burst(c, [0xff4ad8, 0x7affd4, 0xffffff], 14, 2.4, 0.06, 0.3, 0); fx.ring(c, 0x7affd4, 1.0, 0.2); sfx.hit(); sfx.clank(); shake(0.1); },
+  rkMittBlast(D, F, O) { const h = palmOf(F.u, 'R') || chest(F.u); fx.burst(h, [0xff4ad8, 0x4af0ff, 0xffffff], 30, 4, 0.08, 0.4, 0); fx.ring(h, 0x4af0ff, 1.8, 0.3); sfx.hit(true); sfx.boom(); shake(0.3); },
+  // one huge piñata from the sky
+  rkBigCome(D, F, O) {
+    const c = chest(O.u);
+    propAdd(D, 'proj:pinataBig', { x: O.x, y: 7, z: -0.3, yawA: 0, life: 0.32, tag: 'rkPin', scale: 2.2, upd: (p, dt) => { p.x = O.x; p.y = toward(p.y, chest(O.u).y + 0.6, dt * 9); p.roll += dt * 3; } });
+    fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xff4ad8, 2.6, 0.3); sfx.whoosh(); sfx.art();
+  },
+  rkConfettiRain(D, F, O) { rkRain(V3().set(F.x, 3.5, 0), 70, 3.5); fx.burst(worldOf(F.u, 'head'), RK_PARTY, 14, 1.2, 0.05, 0.6, -0.5); sfx.ui(); },
 });
 const STAGE_GOLD = [0xffd870, 0xfff6d8, 0xe8be4a];
 // the tip of his baton (the hand when he holds none)
@@ -7437,6 +8208,26 @@ function aiSetup(D, F, O, dist, K) {
     if (dist > 2.2 && dist < 4 && r < 0.04) return go(dist > 3.2 ? 'cMandC' : 'cMandB');
     return false;
   }
+  // the trap zoner: Sugar Rush at a full gauge (most on a knockdown or close in), Sugar High with the bar, Everybody Get
+  // Down from a distance; a Remix now and then (Heavy far away, Rapid close in); a toad when there's room (where they
+  // stand, or where they'll get up), the Overdrive formation with no stocks left
+  if (F.u.d.excite) {
+    if (airborne(F)) return false;
+    const X = F.xcC, on = rushOn(F);
+    if (X && !on && F.xc >= X.max - 1e-6 && (O.mode === 'down' || dist < 2.8) && r < 0.5) return go('rush');
+    if (ten >= 50 && !on && (O.mode === 'down' || dist > 3) && r < 0.03) return go('high');
+    if (ten >= 50 && dist > 3.2 && r < 0.02) return go('party');
+    const want = dist > 4 ? 'heavy' : dist < 2.2 ? 'rapid' : null;
+    if (want && F.emode !== want && r < 0.12) return go('remix');
+    if (dist < 1.6 && O.mode !== 'down') return false;
+    if (F.res >= 1 && r < (O.mode === 'down' ? 0.45 : 0.1)) {
+      const to = Math.max(0.6, dist - (O.mode === 'down' ? 0 : 0.4)), ids = ['toadA', 'toadB', 'toadC'];
+      const id = ids.reduce((b, k) => (Math.abs(C[k].place - to) < Math.abs(C[b].place - to) ? k : b), 'toadA');
+      return go(id);
+    }
+    if (ten >= 25 && F.res === 0 && dist > 2.4 && r < 0.03) return go('toadEX');
+    return false;
+  }
   if (!A || dist < 3 || airborne(F)) return false;
   if (F.res <= 1 && r < 0.6) return (F.res === 0 && ten >= 50 && rnd() < 0.5 && go('windEX')) || go('wind');
   if ((A.comp < 35 || A.depT > 0) && r < 0.5) return go('between');
@@ -7749,6 +8540,7 @@ function newRound(final) {
     partsShow(u.rig, u.d.hideParts, false);
     resetLook(u); placeUnit(u, s, x); rest(u, 0.1);
     D.f[s] = makeF(u, ctrl, ctrl === 'cpu' || ctrl === 'dummy' ? cpuTactic(u) : 'manual', x);
+    modeLook(D.f[s]);                                                     // her devices in the starting energy mode (Ruckus)
     D.slots[s] = a ? [{ u: a, i: 0, cd: 0, max: AST.cd }] : [];
     if (a) { a.alive = true; a.side = s; a.role = 'assist'; resetLook(a); a.g.visible = false; a.state = null; }
     applyBuffs(D, s);
@@ -7800,6 +8592,7 @@ async function runMatch(id) {
     for (const s of ['A', 'B']) { const F = D.f[s]; if (F.mv && F.mv.sc) sceneEnd(D, F, D.f[s === 'A' ? 'B' : 'A'], F.mv); F.mv = null; F.hold.x = 0; }
     document.body.classList.remove('ashen', 'ashhit', 'ashwhite', 'housedim', 'mono');
     for (const s of ['A', 'B']) if (s !== win && D.f[s].u.d.altForm) exDefeat(D, D.f[s]);   // the dual-form fighter beaten: the Cantor again
+    for (const s of ['A', 'B']) if (s !== win && win && D.f[s].u.d.excite) rkDefeat(D, D.f[s]);   // Ruckus beaten: a toad comes to sit with her
     let show = null;
     // a round won by a finishing scene (data finWin) plays that scene's own victory (finShow), after a moment's silence
     let fin = w && D.finisher && D.finisher.side === win && w.d.finShow && w.d.finShow[D.finisher.id];
@@ -8772,6 +9565,19 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
   forge: { ohCap, empOn: (F, why) => empOn(battle.duel, F, why), gaugeAdd: (F, n) => gaugeAdd(battle.duel, F, n), meteorClear,
     reset(F) { if (F.met) meteorClear(F); F.u.shield = 0; F.ohT = 0; F.emp = false; F.gauge = 0; F.cd = {}; F.cdMax = {}; F.empShown = null; } },
   // Exodus's systems: the two forms, the Colossus gauge, the wall and the fields, Requiem (tests/browser/exo)
+  // Ruckus (tests): a clean slate (no toads, Rapid mode, no Excitement, no Sugar Rush, nobody slowed), and her state set
+  ruck: { rush: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], { ...F.C.moves.rush, xcNeed: 0 }), emodeSet: (F, to) => emodeSet(battle.duel, F, to, 'test'), xcAdd: (F, n) => xcAdd(battle.duel, F, n, 'test', null), rushOn, slowK, XC_DEF,
+    traps: F => battle.duel.ents.filter(e => e.F === F && e.path === 'trap' && beastLive(e)),
+    reset(F, o = {}) {
+      const D = battle.duel; if (F.form) formEnd(D, F, false, true);
+      for (const e of D.ents.slice()) if (e.F === F && beastLive(e)) beastGo(e, 'cleared');
+      F.inst = 0; F.instKind = null; F.form = null; F.rushAge = 0; F.rushExt = 0; F.rushMvKey = null; F.trapRet = []; F.xcLast = []; F.xcAt = D.simT;
+      emodeSet(D, F, o.mode || (F.u.d.modes && F.u.d.modes.start) || 'rapid', 'round');
+      F.xc = o.xc ?? 0; F.res = o.res ?? ((F.u.d.resource || {}).max || 0); F.wjUsed = false; F.cd = {}; F.cdMax = {};
+      for (const G of Object.values(D.f)) { G.mslT = 0; G.mslR = 0; G.mslK = 0; }
+      if (D.train) for (const k of ['xc', 'mode', 'trapArm', 'trapGo', 'stockBack', 'slow', 'bounce', 'bounceWall', 'blast', 'rushMv', 'hop', 'wallKick', 'inst', 'xcCap', 'traps', 'party', 'after']) D.train[k] = null;
+    },
+  },
   exo: { altSet: (F, on, why) => altSet(battle.duel, F, on, why || 'manual'), cgGain: (F, n) => cgGain(battle.duel, F, n, 'test'), cgFree,
     bars: () => (battle && battle.duel && battle.duel.bars) || [], fields: () => (battle && battle.duel && battle.duel.fields) || [],
     reset(F) {

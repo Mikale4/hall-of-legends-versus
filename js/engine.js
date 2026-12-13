@@ -229,7 +229,29 @@ function compileMove(id, s, d) {
   if (s.armor) m.armorW = typeof s.armor === 'number' ? { hits: s.armor, from: 1, to: m.stF + m.acF, lows: true, dmg: 1 } : { hits: 1, from: 1, to: m.stF + m.acF, lows: true, dmg: 1, ...s.armor };
   delete m.armor;
   if (m.type === 'shot' && !m.proj) m.proj = 'orb';
+  // a move's variants, laid over it when they apply (a charged hold, an energy mode, an install, a volley's last shot):
+  // written in frames like the move, kept in the fight's units
+  if (s.blast) m.blast = subMove(s.blast, m);
+  if (s.onCharged) m.onCharged = subMove(s.onCharged, m);
+  if (s.modeSet) m.modeSet = Object.fromEntries(Object.entries(s.modeSet).map(([k, v]) => [k, subMove(v, m)]));
+  if (s.rush) m.rush = subMove(s.rush, m);
+  if (s.last) m.last = subMove(s.last, m);
   return m;
+}
+// a variant of a move (the same keys, in frames): to seconds, with the frame counts kept for the frame data
+function subMove(v, m) {
+  const o = { ...v };
+  for (const k of ['st', 'ac', 'rc']) if (v[k] != null) { o[k] = fr(v[k]); o[k + 'F'] = v[k]; }
+  if (v.hitstun != null) o.hitstunF = v.hitstun;
+  if (v.blockstun != null) o.blockstunF = v.blockstun;
+  if (v.hitstop != null) o.hitstopF = v.hitstop;
+  if (v.guard) { o.low = v.guard === 'low'; o.oh = v.guard === 'high'; o.unblock = v.guard === 'unblockable'; }
+  if (v.lv != null) { o.L = LEVELS[Math.max(0, Math.min(4, v.lv))]; o.heavy = v.lv >= 3; }
+  if (typeof v.inv === 'number') o.invW = { strike: [1, v.inv], throw: [1, v.inv] }; else if (v.inv) o.invW = v.inv;
+  delete o.inv;
+  if (v.cancel) o.cancel = { ...m.cancel, ...v.cancel };
+  if (v.blast && v !== m.blast) o.blast = { ...(m.blast || {}), ...subMove(v.blast, {}) };   // (a variant's burst: over the move's own)
+  return o;
 }
 
 // a character, ready to fight: every move compiled, the universal ones filled in
@@ -282,7 +304,7 @@ export function validate(key, d) {
       if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow' && !(m.altForm && m.kind === 'throw' && RESERVED[btns] === 'Throw')) errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
       // follow-ups only clash with follow-ups of the same move
       const ctx = m.only === 'follow' ? (parents[m.id] || []).sort().join(',') : m.only || '';
-      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : '', m.altForm ? 'alt' : ''].join('|');
+      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : '', m.altForm ? 'alt' : '', m.mode || '', [].concat(m.airAfter || []).join(',')].join('|');
       if (seen.has(sig) && seen.get(sig) !== m.id) errors.push(`${m.id} and ${seen.get(sig)} share the command ${c.raw}`);
       seen.set(sig, m.id);
       if (c.btns.some(b => !'ABCDE'.includes(b))) errors.push(`${m.id}: ${c.raw} uses a button that doesn't exist`);
@@ -311,6 +333,16 @@ export function validate(key, d) {
     if (m.type === 'absorb' && !(m.absorb && m.holdAc)) errors.push(`${m.id}: an absorb stance needs absorb {} and holdAc`);
     if (m.type === 'meteor' && !(m.meteor && Array.isArray(m.meteor.zones) && m.meteor.zones.length)) errors.push(`${m.id}: a meteor needs meteor.zones`);
     if (m.hold && m.hold.cancel && m.hold.cancel.btn === m.hold.btn) errors.push(`${m.id}: hold.cancel can't be the held button`);
+    // the trap zoner (game.js "the trap zoner"): energy modes, the Excitement install, traps, bursts, beams, leaps
+    if (m.mode && !(d.modes && (d.modes.list || ['rapid', 'heavy']).includes(m.mode))) errors.push(`${m.id}: mode ${m.mode} isn't one of the character's modes`);
+    if (m.modeSet && !d.modes) errors.push(`${m.id}: modeSet on a character without modes`);
+    if (m.type === 'emode' && !d.modes) errors.push(`${m.id}: a mode switch on a character without modes`);
+    if (m.xcNeed && !d.excite) errors.push(`${m.id}: xcNeed on a character without the Excitement gauge`);
+    if (m.blast && !(m.blast.r > 0)) errors.push(`${m.id}: a burst needs a radius (blast.r)`);
+    if (m.bounce && !m.blast) errors.push(`${m.id}: a bouncing shot needs a burst (blast) for its last bounce`);
+    if (m.beam && m.type !== 'shot') errors.push(`${m.id}: a beam is a shot (type 'shot')`);
+    if (m.places && m.type !== 'summon') errors.push(`${m.id}: places on a move that isn't a summon`);
+    if (m.hopOut && !Array.isArray(m.hopOut.v)) errors.push(`${m.id}: hopOut needs v: [vx, vy]`);
     if (m.sub && m.cmds.length) errors.push(`${m.id}: a sub-move is never pressed (no cmd)`);
     if (!m.cmds.length && !m.sub) errors.push(`${m.id} has no command`);
     if (m.cost < 0 || m.cost > 100) errors.push(`${m.id}: cost ${m.cost} is outside 0-100`);
@@ -319,6 +351,8 @@ export function validate(key, d) {
   }
   for (const b of Object.values(C.beasts || {})) {
     if (!b.box) errors.push(`beast ${b.key}: no hitbox (box)`);
+    if (b.path === 'trap' && !(b.arm > 0 && b.life > 0)) errors.push(`beast ${b.key}: a trap needs arm and life (frames)`);
+    if (b.stock && !(d.resource && d.resource.trap)) errors.push(`beast ${b.key}: a stock trap needs a trap resource`);
     if (!b.m.dmg && b.path !== 'none') warnings.push(`beast ${b.key} does no damage`);
   }
   return { errors, warnings, C };

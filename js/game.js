@@ -1177,6 +1177,7 @@ const MOVES = {
   async kickUp(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.kick, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   async exChase(a, T, sk, c, t) { await approach(a, t, 1.1, 0.2); await swing(a, POSE.straightWind, POSE.straight, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
   async elChase(a, T, sk, c, t) { await approach(a, t, 1.35, 0.2); await swing(a, POSE.elSweepWind, POSE.elSweep, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
+  async cnChase(a, T, sk, c, t) { await approach(a, t, 0.9, 0.2); await swing(a, POSE.cnRaise, POSE.cnClawDown, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async rkChase(a, T, sk, c, t) { await approach(a, t, 0.85, 0.2); await swing(a, POSE.rkTossWind, POSE.rkUpSwing, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async driveChase(a, T, sk, c, t) { await approach(a, t, 0.9, 0.2); await swing(a, POSE.forgeDraw, POSE.forgeDrive, 0.1, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 16 }) > 0 || true; },
   async summitChase(a, T, sk, c, t) { await approach(a, t, 0.8, 0.2); await swing(a, POSE.crouch, POSE.summit, 0.08, 0.06); return blow(a, t, sk.mult, c, 'chase', { heavy: true, noArc: true, n: 14 }) > 0 || true; },
@@ -6685,7 +6686,14 @@ function echoShow(F, m, o = {}) {
     partsShow(rig, u.d.hideParts, false);
     u.echoRig = { rig, g, P: new Poser(rig), t: 0 }; scene.add(g);
   }
-  const E = u.echoRig, lilac = o.col === 'lilac', jade = o.col === 'jade', pink = o.col === 'pink';
+  const E = u.echoRig;
+  if (typeof o.col === 'number') {                                     // a colour of its own (Cinnabar's vermilion)
+    const c = new THREE.Color(o.col); E.rig.mat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.35); if (E.rig.mat.emissive) E.rig.mat.emissive.copy(c).multiplyScalar(0.3);
+    E.P.set(P_(o.pose || m.pose) || u.stance, 0.0001); E.P.update(0.001); E.t = E.t0 = o.t ?? 0.3; E.g.visible = true;
+    E.g.position.set(o.x ?? F.x - F.dir * 0.3, o.y ?? F.y, DUEL_Z - 0.1); E.g.rotation.y = o.dir != null ? (o.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : u.g.rotation.y;
+    return;
+  }
+  const lilac = o.col === 'lilac', jade = o.col === 'jade', pink = o.col === 'pink';
   E.rig.mat.color.setHex(lilac ? 0xc8b0ff : jade ? 0x8affc8 : pink ? 0xffa0e0 : 0xffe08a); if (E.rig.mat.emissive) lilac ? E.rig.mat.emissive.setRGB(0.12, 0.08, 0.2) : jade ? E.rig.mat.emissive.setRGB(0.04, 0.26, 0.14) : pink ? E.rig.mat.emissive.setRGB(0.3, 0.06, 0.2) : E.rig.mat.emissive.setRGB(0.3, 0.22, 0.05);
   E.P.set(P_(o.pose || m.pose) || u.stance, 0.0001); E.P.update(0.001); E.t = E.t0 = o.t ?? 0.3; E.g.visible = true;
   E.g.position.set(o.x ?? F.x - F.dir * 0.3, F.y, DUEL_Z - 0.1); E.g.rotation.y = u.g.rotation.y;
@@ -6781,7 +6789,7 @@ function aimDraw(D, F, dt) {
 // what targeting, Typecast and the stage draw, every frame the game runs (hitstop keeps them where they are)
 function aimFrame(dt) {
   const D = battle && battle.duel; if (!D || !D.f || !D.f.A) return;
-  for (const s of ['A', 'B']) { const F = D.f[s]; if (F.aim) aimDraw(D, F, dt); curseDraw(F, dt); blightDraw(F, dt); if (F.u.echoRig) echoTick(F.u, dt); }
+  for (const s of ['A', 'B']) { const F = D.f[s]; if (F.aim) aimDraw(D, F, dt); curseDraw(F, dt); blightDraw(F, dt); if (F.u.echoRig) echoTick(F.u, dt); if (F.u.d.claws) clawTick(F, dt); }
 }
 // the arm that holds the baton points at the impact for a moment (an additive layer over whatever the body is doing)
 function aimArmAdd(u, F, add) {
@@ -6858,10 +6866,14 @@ function propAdd(D, model, o = {}) {
     const root = PROJ[model.slice(5)](), obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
     obj.add(yaw); yaw.add(pitch); pitch.add(root); scene.add(obj);
     v = { obj, yaw, pitch, cs: [], proj: root };
+  } else if (typeof model === 'string' && model.startsWith('phantom:')) {              // a homunculus' figure (Cinnabar's scenes)
+    const R = phRig(model.slice(8), o.col), obj = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
+    obj.add(yaw); yaw.add(pitch); pitch.add(R.g); scene.add(obj);
+    v = { obj, yaw, pitch, cs: [], phRig: R };
   } else v = beastModel({ model });
   const p = { v, t: 0, yawA: o.yawA, life: o.life ?? 9, x: o.x ?? 0, y: o.y ?? 0, z: o.z ?? 0, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g || 0,
     dir: o.dir ?? 1, scale: o.scale ?? 1, pitch: o.pitch || 0, roll: o.roll || 0, open: o.open ?? 0.2, run: o.run ?? 0, flap: o.flap ?? 1, rise: o.rise ?? 1,
-    upd: o.upd || null, tag: o.tag || null };
+    upd: o.upd || null, tag: o.tag || null, pose: o.pose || null, op: o.op ?? 0.72 };
   (D.props || (D.props = [])).push(p); propPlace(p);
   return p;
 }
@@ -6895,6 +6907,12 @@ function propPlace(p) {
   if (v.void) animVoid(v.void, p.rise, p.open, p.t);
   if (v.head) animHead(v.head, p.open);
   if (v.mouth) animMouth(v.mouth, p.open);
+  if (v.phRig) {                                                                     // a homunculus: its pose (p.pose) and its glow
+    const R = v.phRig;
+    if (p.pose !== p.pk) { p.pk = p.pose; R.P.set(P_(p.pose) || POSE.charge, p.t ? 0.06 : 0.0001, true); }
+    R.P.update(p.dt || 0.0001);
+    for (const mt of R.mats) mt.opacity = p.op * (0.88 + 0.12 * Math.sin(p.t * 37));
+  }
   for (const c of v.cs) animCreature(c, { t: p.t + c.ph, open: p.open, run: p.run, flap: p.flap, rise: p.rise });
 }
 function propFree(p) {
@@ -6903,6 +6921,7 @@ function propFree(p) {
   if (v.head) { v.pitch.remove(v.head.root); headPool[v.head.kind].push(v.head); }
   if (v.mouth) { v.pitch.remove(v.mouth.root); mouthPool.push(v.mouth); }
   if (v.void) { v.pitch.remove(v.void.root); voidPool.push(v.void); }
+  if (v.phRig) { v.pitch.remove(v.phRig.g); (phRigPool[v.phRig.key] || (phRigPool[v.phRig.key] = [])).push(v.phRig); }
   if (v.panel) { v.panel.face.material.dispose(); v.panel.edge.material.dispose(); }
   for (const c of v.cs) { if (c.root.parent) c.root.parent.remove(c.root); (beastPool[c.kind] || (beastPool[c.kind] = [])).push(c); }
   p.v = null;
@@ -6910,7 +6929,7 @@ function propFree(p) {
 function propStep(D, dt, tag) {
   for (const p of D.props) {
     if (tag && p.tag !== tag) continue;
-    p.t += dt;
+    p.t += dt; p.dt = dt;
     if (p.upd) p.upd(p, dt);
     else { p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; }
     if (p.t >= p.life) propFree(p); else propPlace(p);
@@ -7901,7 +7920,7 @@ Object.assign(PFX, {
 const EL_COLS = [0xc0204a, 0x8a3ad0, 0xff6a8a, 0x1a0a14], EL_PETAL = [0xc0204a, 0xff6a8a, 0x8a1430, 0xffd0a0];
 function elSector(at, rx, ry, a0, a1, o = {}) {
   const dir = o.dir ?? 1, life = o.life ?? 0.3, sw = o.sweep ?? 0, op = o.op ?? 0.9;
-  const m = new THREE.Mesh(new THREE.RingGeometry(o.r0 ?? 0, 1, 36, 1, a0, a1 - a0), new THREE.MeshBasicMaterial({ color: o.col ?? 0xc0204a, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  const m = new THREE.Mesh(new THREE.RingGeometry(o.r0 ?? 0, o.r1 ?? 1, 36, 1, a0, a1 - a0), new THREE.MeshBasicMaterial({ color: o.col ?? 0xc0204a, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   m.position.copy(at); m.scale.set(rx * dir, ry, 1);
   fx.mesh(m, life, (mm, u) => { mm.rotation.z = dir * sw * (1 - easeOut(Math.min(1, u * 3))); mm.material.opacity = op * (1 - u * u); });
   return m;
@@ -7909,9 +7928,9 @@ function elSector(at, rx, ry, a0, a1, o = {}) {
 const deg = a => a * Math.PI / 180;
 // kind: rise (up out of the floor in front), down (over and down), low (along the floor), line (straight out), spiral (all
 // round Elegy), diag (up and out). k: a size for the band and particles; col: the blade's colour
-function elCrescent(F, m, kind, o = {}) {
-  const r = m.reach || 1.1, y0 = F.y + (m.yLo ?? 0.2), y1 = F.y + (m.yHi ?? 2.2), dir = F.dir, life = Math.max(0.22, (m.ac || 0.07) + 0.14), z = DUEL_Z + 0.2;
-  const col = o.col ?? 0xc0204a, k = o.k ?? 1, op = o.op ?? 0.32;
+// (the sector a kind of sweep covers: its centre, radii and angles; Cinnabar's claws use it too)
+function elArcOf(F, m, kind) {
+  const r = m.reach || 1.1, y0 = F.y + (m.yLo ?? 0.2), y1 = F.y + (m.yHi ?? 2.2), dir = F.dir, z = DUEL_Z + 0.2;
   let at, rx, ry, a0, a1, sw;
   if (kind === 'line') { at = V3().set(F.x - dir * 0.1, (y0 + y1) / 2, z); rx = (r + 0.1) * 1.08; ry = (y1 - y0) / 2 * 1.45; a0 = deg(-84); a1 = deg(84); sw = 0.5; }
   else if (kind === 'low') { at = V3().set(F.x - dir * 0.15, Math.max(0.02, y0), z); rx = (r + 0.15) * 1.15; ry = Math.max(0.5, y1 - Math.max(0, y0)) * 1.75; a0 = deg(-2); a1 = deg(88); sw = -0.25; }
@@ -7920,6 +7939,11 @@ function elCrescent(F, m, kind, o = {}) {
   else if (kind === 'spiral') { at = V3().set(F.x, (y0 + y1) / 2, z); rx = r * 1.05; ry = (y1 - y0) / 2 * 1.1; a0 = 0; a1 = Math.PI * 2; sw = 2.5; }
   else if (kind === 'diag') { at = V3().set(F.x - dir * 0.05, Math.max(0.02, y0), z); rx = (r + 0.05) * 1.16; ry = (y1 - y0) * 1.1; a0 = deg(-12); a1 = deg(92); sw = 0.7; }
   else { at = V3().set(F.x - dir * 0.05, Math.max(0.02, y0), z); rx = (r + 0.05) * 1.16; ry = (y1 - y0) * 1.1; a0 = deg(-12); a1 = deg(100); sw = -1.0; }   // rise
+  return { at, rx, ry, a0, a1, sw, r, y0, y1, dir, z };
+}
+function elCrescent(F, m, kind, o = {}) {
+  const { at, rx, ry, a0, a1, sw, r, y0, y1, dir, z } = elArcOf(F, m, kind), life = Math.max(0.22, (m.ac || 0.07) + 0.14);
+  const col = o.col ?? 0xc0204a, k = o.k ?? 1, op = o.op ?? 0.32;
   elSector(at, rx, ry, a0, a1, { dir, life, sweep: sw, op, col: o.fill ?? 0x8a1430 });                                 // the wake: covers the hitbox
   elSector(at, rx, ry, a0, a1, { dir, life: life * 0.9, sweep: sw, op: 0.95, r0: 0.84, col });                       // the blade
   elSector(at, rx, ry, a0, a1, { dir, life: life * 0.7, sweep: sw, op: 0.9, r0: 0.94, col: 0xffd0d8 });              // its bright edge
@@ -8431,8 +8455,10 @@ const PH_POSE = {
   walk: { idle: 'phStand', step: ['phStepA', 'phStepB'], wind: 'phWind', atk: 'phSmash' },
   volley: { idle: 'phConduct', atk: 'phCast' },
 };
-function phantomVis(d) {
-  const key = d.rig || 'phAlbedo', pool = phRigPool[key] || (phRigPool[key] = []);
+// a homunculus' figure from the pool (or built), tinted toward its colour: translucent, glowing a little
+const PH_COL = { phAlbedo: 0xf0ecff, phRubedo: 0xd02a30, phNigredo: 0x3a2050, phPavo: 0x2a90d8 };
+function phRig(key, col) {
+  const pool = phRigPool[key] || (phRigPool[key] = []);
   let R = pool.pop();
   if (!R) {
     const rig = buildFighter(key), g = new THREE.Group(); g.add(rig.root);
@@ -8440,9 +8466,13 @@ function phantomVis(d) {
     for (const mt of mats) { mt.transparent = true; mt.depthWrite = false; }
     R = { key, rig, g, mats, P: new Poser(rig) };
   }
-  const tint = new THREE.Color(d.col ?? 0xffffff);
+  const tint = new THREE.Color(col ?? PH_COL[key] ?? 0xffffff);
   for (const mt of R.mats) { mt.color.setRGB(1, 1, 1).lerp(tint, 0.4); if (mt.emissive) mt.emissive.copy(tint).multiplyScalar(0.25); mt.opacity = 0; }
-  R.g.visible = true; R.g.scale.setScalar(1); scene.add(R.g);
+  R.g.visible = true; R.g.scale.setScalar(1); R.g.position.set(0, 0, 0); R.g.rotation.set(0, 0, 0);
+  return R;
+}
+function phantomVis(d) {
+  const R = phRig(d.rig || 'phAlbedo', d.col); scene.add(R.g);
   const P = { ...PH_POSE[d.ph] || PH_POSE.pale, ...(d.poses || {}) };
   R.P.set(P_(P.idle) || POSE.charge, 0.0001); R.P.update(0.001);
   return { obj: R.g, yaw: R.g, pitch: null, cs: [], ph: R, unit: { rig: R.rig, g: R.g } };
@@ -8570,6 +8600,556 @@ Object.assign(PROJ, {
   },
 });
 
+/* ------------------------------------------- Cinnabar's visuals (VIOLET_APOCRYPHA) -- */
+// Cinnabar (docs/characters/cinnabar.md). Her claws: a dark vermilion wake fitted to the move's hitbox (Elegy's sector
+// shapes, elArcOf), three bright claw marks across it and a quicksilver edge where it ends; quicksilver beads fall off
+// it. Drawn at every effects level: it is how the hitbox is seen (the contact rule). Her threads: thin lines of
+// quicksilver. Her lance: a bar of quicksilver from her hand to the end of its reach, carried with her. Her scenes:
+// claw marks across them, a circle of quicksilver on the floor, the crimson light drawn out of them into her, a giant
+// claw of shadow out of the dark (Q.E.D. and the Theorem), the four homunculi round them (the Theorem)
+const CNC = { ver: 0xe34234, verD: 0x9a1a14, verL: 0xff7a5a, qs: 0xd8dde6, qsL: 0xf6f9ff, brass: 0xc9a24a };
+const CN_SPARK = [CNC.ver, CNC.qs, CNC.verL, CNC.qsL];
+// a bar from a to b that draws itself from a, then fades (a claw mark, a thread)
+function cnSlash(a, b, o = {}) {
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), w = o.w ?? 0.05, life = o.life ?? 0.3, op = o.op ?? 0.95;
+  const g = new THREE.PlaneGeometry(1, 1); g.translate(0.5, 0, 0);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: o.col ?? CNC.ver, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  m.position.set(a.x, a.y, a.z ?? DUEL_Z + 0.3); m.rotation.z = Math.atan2(dy, dx); m.scale.set(0.01, w, 1);
+  fx.mesh(m, life, (mm, u) => { const k = Math.min(1, u * (o.grow ?? 6)); mm.scale.set(Math.max(0.01, len * easeOut(k)), w * (1 - u * 0.5), 1); mm.material.opacity = op * (1 - (o.hold ? Math.max(0, u - 0.7) / 0.3 : u) ** 2); });
+  return m;
+}
+// three claw marks through `at` (ang: their slant), and sparks
+function cnMarks(at, size = 1, ang = -0.9, o = {}) {
+  const c = Math.cos(ang), s = Math.sin(ang), z = DUEL_Z + 0.35;
+  for (let i = -1; i <= 1; i++) {
+    const off = i * size * 0.2, l = size * (1 - Math.abs(i) * 0.15);
+    cnSlash(V3().set(at.x - c * l / 2 - s * off, at.y - s * l / 2 + c * off, z), V3().set(at.x + c * l / 2 - s * off, at.y + s * l / 2 + c * off, z), { w: (o.w ?? 0.06) * size, life: o.life ?? 0.34, col: i ? CNC.ver : CNC.verL });
+  }
+  if (fxLevel() > 0) fx.burst(at, CN_SPARK, Math.round(10 * size), 2.2 * size, 0.05, 0.35, 2);
+}
+const cnThread = (a, b, o = {}) => cnSlash(a, b, { w: 0.025, col: CNC.qsL, op: 0.9, grow: 10, ...o });
+function cnMist(at, n = 14, sp = 1.6) {
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < n; i++) fx.spawn(at.clone().add(V3().set((rnd() - 0.5) * 0.5, (rnd() - 0.5) * 1.0, (rnd() - 0.5) * 0.3)), { v: V3().set((rnd() - 0.5) * sp, rnd() * sp * 0.6, (rnd() - 0.5) * sp * 0.5), col: CN_SPARK[i & 3], size: 0.05 + rnd() * 0.03, life: 0.5 + rnd() * 0.4, g: 0.6, drag: 2 });
+}
+// her claw over a hitbox: kind as Elegy's crescents (line, low, down, under, rise, diag, spiral); k: a size for the
+// sparks; col: the marks' colour; fill: the wake's
+function cnClaw(F, m, kind, o = {}) {
+  const A = elArcOf(F, m, kind), life = Math.max(0.22, (m.ac || 0.07) + 0.14) * (o.lk ?? 1), k = o.k ?? 1, col = o.col ?? CNC.ver;
+  elSector(A.at, A.rx, A.ry, A.a0, A.a1, { dir: A.dir, life, sweep: A.sw, op: o.op ?? 0.26, col: o.fill ?? CNC.verD });             // the wake: covers the hitbox
+  for (const [r0, r1, c, op] of [[0.62, 0.69, col, 0.95], [0.76, 0.83, col, 0.95], [0.9, 0.97, col, 0.95], [0.97, 1, CNC.qsL, 0.85]])   // three claw marks, a quicksilver edge
+    elSector(A.at, A.rx, A.ry, A.a0, A.a1, { dir: A.dir, life: life * 0.9, sweep: A.sw, op, r0, r1, col: c });
+  if (fxLevel() === 0) return;
+  const n = Math.round(12 * k);
+  for (let i = 0; i < n; i++) {
+    const t = lerp(A.a0, A.a1, rnd()), q = 0.7 + rnd() * 0.3;
+    fx.spawn(V3().set(A.at.x + A.dir * Math.cos(t) * A.rx * q, Math.max(0.04, A.at.y + Math.sin(t) * A.ry * q), A.z), { v: V3().set(A.dir * (0.5 + rnd()), 0.2 + rnd() * 0.8, (rnd() - 0.5) * 0.6), col: CN_SPARK[i & 3], size: 0.035 + rnd() * 0.03, life: 0.35 + rnd() * 0.3, g: 3, drag: 2 });
+  }
+}
+// n claws spread over the active frames (a multi-hit move), while she's still in it
+function cnEach(F, m, n, fn) {
+  const mv = F.mv, gap = Math.max(0.03, (m.ac || 0.1) / Math.max(1, n));
+  fn(0);
+  for (let i = 1; i < n; i++) later(i * gap, () => { if (F.u.alive && F.mv === mv && F.mode === 'atk') fn(i); });
+}
+// her hands become claws (data claws: the parts; a move's claw: 'R', 'L' or 'LR'; in her scenes both; a show's
+// F.clawShow): it grows out of the glove and folds back
+function clawTick(F, dt) {
+  const C = F.u.d.claws, P = F.u.rig.parts, m = F.mv;
+  const want = F.clawShow ?? (m && m.sc ? 'LR' : m && F.mode === 'atk' && m.claw && m.phase !== 'rc' ? m.claw : '');
+  const k = F.clawK || (F.clawK = { R: 0, L: 0 });
+  for (const s of ['R', 'L']) {
+    const p = P[C[s]]; if (!p) continue;
+    const k0 = k[s]; k[s] = clamp(k0 + (want.includes(s) ? dt * 16 : -dt * 7), 0, 1);
+    if (k[s] === k0 && (k0 === 0 || k0 === 1) && p.visible === k0 > 0) continue;
+    p.visible = k[s] > 0.02; if (p.visible) p.scale.setScalar(0.3 + 0.7 * easeOut(k[s]));
+  }
+}
+// the drill: a claw straight out, quicksilver spiralling along it
+function cnDrillFx(F, m, k) {
+  cnClaw(F, m, 'line', { k, col: CNC.qsL, fill: 0x4a4e58 });
+  if (fxLevel() === 0) return;
+  const h = strikeHand(F, m), r = m.reach || 1.4, n = Math.round(14 * k);
+  for (let i = 0; i < n; i++) {
+    const u = i / n, a = u * 6 * Math.PI;
+    fx.spawn(V3().set(F.x + F.dir * (0.3 + u * (r - 0.3)), h.y + Math.sin(a) * 0.18 * k, DUEL_Z + 0.2 + Math.cos(a) * 0.18 * k), { v: V3().set(F.dir * 2, 0, 0), col: i & 1 ? CNC.qsL : CNC.ver, size: 0.04, life: 0.22, g: 0, drag: 6 });
+  }
+}
+// the dive: a vermilion streak behind her for as long as she falls
+function cnStreakFx(F) {
+  const mv = F.mv;
+  const tick = n => {
+    if (!F.u.alive || F.mv !== mv || n > 50) return;
+    if (fxLevel() > 0) { const c = chest(F.u); for (let i = 0; i < 3; i++) fx.spawn(c.clone().add(V3().set((rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.2)), { v: V3().set(-F.vx * 0.15, -F.vy * 0.15, 0), col: i ? CNC.ver : CNC.qsL, size: 0.06, life: 0.3, g: 0, drag: 3 }); }
+    later(1 / 60, () => tick(n + 1));
+  };
+  tick(0);
+}
+// the lance: a bar of quicksilver from her hand out over the reach (carried with her through a glide), over a pale wake
+// that covers the hitbox
+function cnLanceFx(F, m, k) {
+  const life = Math.max(0.25, (m.ac || 0.1) + 0.1), yLo = m.yLo ?? 0.4, yHi = m.yHi ?? 2, r = m.reach || 1, yc = (yLo + yHi) / 2;
+  const bar = (w, col, op, h) => {
+    const g = new THREE.PlaneGeometry(1, 1); g.translate(0.5, 0, 0);
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    fx.mesh(mesh, life, (mm, u) => {
+      const e = easeOut(Math.min(1, u * 6)); mm.position.set(F.x - F.dir * 0.15, F.y + yc, DUEL_Z + 0.25);
+      mm.scale.set(F.dir * (r + 0.15) * e, h ? (yHi - yLo) * 1.05 : w, 1); mm.material.opacity = op * (1 - u * u);
+    });
+  };
+  bar(0, 0x6a7080, 0.16, true);                                                  // the wake: the whole hitbox
+  bar(0.16 * k, CNC.ver, 0.55); bar(0.06 * k, CNC.qsL, 0.95);                      // the lance
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < 10 * k; i++) later(i * life / (10 * k), () => { if (F.u.alive) fx.spawn(V3().set(F.x + F.dir * rnd() * r, F.y + yc + (rnd() - 0.5) * 0.2, DUEL_Z + 0.25), { v: V3().set(F.dir * 3, (rnd() - 0.5), 0), col: CN_SPARK[i & 3], size: 0.04, life: 0.25, g: 2, drag: 3 }); });
+}
+// quicksilver spikes up out of the floor across w round x, as tall as h
+function cnSpikesAt(x, w, h, o = {}) {
+  const n = Math.max(3, Math.round(w / 0.2) + 1), life = o.life ?? 0.4;
+  for (let i = 0; i < n; i++) {
+    const xx = x - w / 2 + w * i / (n - 1), hh = h * (0.7 + 0.3 * Math.abs(Math.sin(i * 2.1 + 0.7))), r = 0.07 + 0.04 * (i & 1);
+    const g = new THREE.ConeGeometry(r, 1, 6); g.translate(0, 0.5, 0);
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: i % 3 ? CNC.qs : CNC.verL, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }));
+    mesh.position.set(xx, 0, DUEL_Z + 0.1 + ((i * 7) % 3 - 1) * 0.12); mesh.rotation.z = (rnd() - 0.5) * 0.3;
+    fx.mesh(mesh, life, (mm, u) => { const k = Math.min(1, u * 6); mm.scale.set(1, Math.max(0.01, hh * easeOut(k) * (u > 0.7 ? (1 - u) / 0.3 : 1)), 1); mm.material.opacity = 0.95 * (1 - u * u * u); });
+  }
+  if (fxLevel() === 0) return;
+  for (let i = 0; i < 14; i++) fx.spawn(V3().set(x + (rnd() - 0.5) * w, rnd() * h, DUEL_Z + 0.2), { v: V3().set((rnd() - 0.5), 1.5 + rnd() * 2, 0), col: CN_SPARK[i & 3], size: 0.05, life: 0.45, g: 4, drag: 1 });
+}
+// Chain Reaction's and the Theorem's first strike: the web across the hitbox, threads out from her hands, circles
+// turning round her
+function cnWebFx(F, m) {
+  const r = m.reach || 2.4, y0 = F.y + (m.yLo ?? 0.2), y1 = F.y + (m.yHi ?? 2.4), life = Math.max(0.3, (m.ac || 0.08) + 0.2);
+  cnClaw(F, m, 'line', { col: CNC.qsL, fill: 0x4a4e58, k: 1.4 });
+  const hs = [palmOf(F.u, 'R') || chest(F.u), palmOf(F.u, 'L') || chest(F.u)];
+  for (let i = 0; i < 9; i++) {
+    const h = hs[i & 1], t = (i - 4) / 4, x = F.x + F.dir * r * (0.75 + 0.25 * Math.cos(t * 1.2)), y = lerp(y0, y1, 0.5 + t * 0.48);
+    cnThread(h, V3().set(x, y, DUEL_Z + 0.3), { life, w: 0.03 });
+  }
+  const c = chest(F.u);
+  for (const [rr, sw] of [[0.9, 3], [1.3, -2]]) elSector(c, rr, rr, 0, Math.PI * 2, { life: life + 0.2, sweep: sw, op: 0.85, r0: 0.9, col: sw > 0 ? CNC.qsL : CNC.ver });
+}
+// Boiling Point: her composure breaks
+function cnBoilFx(D, F) {
+  const c = chest(F.u); eyesFlare(F.u);
+  if (fxLevel() > 0) { fx.ring(c, CNC.ver, 2.6, 0.5); fx.ring(c, CNC.qsL, 1.6, 0.4); fx.burst(c, [CNC.ver, CNC.verL, CNC.qsL, 0x2a0a0a], 40, 4, 0.07, 0.6, 1); }
+  flashBody('gcflash', 0.08); sfx.art(); sfx.magic(); shake(0.2);
+}
+Object.assign(MFX, {
+  cnFlick(D, F, O, m) { if (fxLevel() > 0) fx.burst(strikeHand(F, m), [CNC.qs, CNC.ver, 0xffffff], 6, 0.9, 0.04, 0.2, 0); },
+  cnClaws(D, F, O, m) { cnEach(F, m, m.hits || 2, i => cnClaw(F, m, i & 1 ? 'diag' : 'line')); sfx.whoosh(); },
+  cnClawBig(D, F, O, m) { cnClaw(F, m, 'line', { k: 1.6 }); echoShow(F, m, { col: CNC.ver, x: F.x - F.dir * 0.5, pose: 'cnClawWind', t: 0.25 }); sfx.whoosh(); sfx.magic(); },
+  cnClawDown(D, F, O, m) { cnClaw(F, m, 'down'); sfx.whoosh(); },
+  cnClawLow(D, F, O, m) { cnClaw(F, m, 'low'); sfx.whoosh(); },
+  cnClawUp(D, F, O, m) { cnEach(F, m, m.hits || 1, () => cnClaw(F, m, 'rise')); sfx.whoosh(); },
+  cnDrill(D, F, O, m) { cnEach(F, m, m.hits || 3, () => cnDrillFx(F, m, 1)); sfx.whoosh(); },
+  cnDrillBig(D, F, O, m) { cnEach(F, m, m.hits || 4, () => cnDrillFx(F, m, 1.5)); sfx.whoosh(); sfx.magic(); },
+  cnClawAir(D, F, O, m) { cnEach(F, m, m.hits || 1, i => cnClaw(F, m, i & 1 ? 'diag' : 'line')); sfx.whoosh(); },
+  cnStreak(D, F, O, m) { cnStreakFx(F); if (m.cue && fxLevel() > 0) fx.ring(chest(F.u), CNC.qsL, 1.4, 0.3); sfx.whoosh(); },
+  cnOrbit(D, F, O, m) { cnEach(F, m, m.hits || 2, () => cnClaw(F, m, 'spiral', { k: 1.3 })); sfx.whoosh(); },
+  cnSolve(D, F, O, m) { cnEach(F, m, m.hits || 1, i => cnClaw(F, m, i & 1 ? 'diag' : 'line', { k: 1.2 })); echoShow(F, m, { col: CNC.ver, x: F.x - F.dir * 0.6, pose: 'cnClawWind', t: 0.25 }); sfx.whoosh(); },
+  cnSolveBig(D, F, O, m) { cnEach(F, m, m.hits || 1, i => cnClaw(F, m, i & 1 ? 'diag' : 'line', { k: 1.7 })); echoShow(F, m, { col: CNC.ver, x: F.x - F.dir * 0.8, pose: 'cnClawWind', t: 0.3 }); sfx.whoosh(); sfx.magic(); },
+  cnClawTower(D, F, O, m) {
+    cnEach(F, m, m.hits || 1, () => cnClaw(F, m, 'rise', { k: 1.6 }));
+    cnSpikesAt(F.x + F.dir * (m.reach || 1.2) * 0.55, (m.reach || 1.2) * 0.8, (m.yHi || 3) * 0.6, { life: Math.max(0.35, (m.ac || 0.1) + 0.2) }); sfx.whoosh(); sfx.magic();
+  },
+  cnLance(D, F, O, m) { cnLanceFx(F, m, 1); sfx.whoosh(); },
+  cnLanceBig(D, F, O, m) { cnLanceFx(F, m, 1.5); sfx.whoosh(); sfx.magic(); },
+  cnAfter(D, F, O, m) { echoShow(F, m, { col: CNC.ver, x: F.x, pose: 'cnVanish', t: 0.4 }); cnMist(chest(F.u), 16); sfx.whoosh(); },
+  cnWeb(D, F, O, m) { cnWebFx(F, m); sfx.magic(); sfx.whoosh(); },
+  cnBoil(D, F, O, m) { cnBoilFx(D, F); },
+});
+Object.assign(IMPFX, {
+  // Precipitate: quicksilver spikes up through the burst (the ball drawn is the hitbox)
+  cnSpikes(D, ip) { cnSpikesAt(ip.x, ip.r * 2, ip.y + ip.r, { life: Math.max(0.3, ip.ac + 0.15) }); fx.dust(V3().set(ip.x, 0, DUEL_Z), 8, 0x6a6e78); sfx.boom(); shake(0.08); },
+  // Dissolve: the homunculus comes apart into a burst of quicksilver
+  cnDissolve(D, ip) {
+    if (fxLevel() > 0) { const at = V3().set(ip.x, ip.y, DUEL_Z + 0.3); fx.ring(at, CNC.qsL, ip.r * 2.6, 0.3); fx.burst(at, CN_SPARK, 30, 3.4, 0.06, 0.45, 2); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; cnThread(at, at.clone().add(V3().set(Math.cos(a) * ip.r * 1.6, Math.sin(a) * ip.r * 1.6, 0)), { life: 0.3 }); } }
+    sfx.magic(); sfx.boom(); shake(0.08);
+  },
+});
+
+// models: the giant claw of shadow (Q.E.D., the Theorem), an alchemical circle (flat; pitch it up to stand it), a
+// formula (a turning wire solid), a red moon, glyphs
+const CN_GEO = {};
+function cnCircleObj() {
+  if (!CN_GEO.circle) {
+    const M = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    CN_GEO.circle = { rings: [[0.94, 1], [0.8, 0.84], [0.5, 0.53]].map(([a, b]) => new THREE.RingGeometry(a, b, 64)), tri: new THREE.RingGeometry(0.62, 0.66, 3), sq: new THREE.RingGeometry(0.66, 0.69, 4),
+      spoke: new THREE.PlaneGeometry(0.02, 0.3), mV: M(CNC.ver, 0.85), mQ: M(CNC.qsL, 0.8) };
+  }
+  const G = CN_GEO.circle, root = new THREE.Group(), flat = new THREE.Group(); flat.rotation.x = -Math.PI / 2; root.add(flat);
+  G.rings.forEach((g, i) => flat.add(new THREE.Mesh(g, i === 1 ? G.mQ : G.mV)));
+  const t = new THREE.Mesh(G.tri, G.mQ); t.rotation.z = Math.PI / 2; flat.add(t);
+  const q = new THREE.Mesh(G.sq, G.mV); q.rotation.z = Math.PI / 4; flat.add(q);
+  for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(G.spoke, i & 1 ? G.mV : G.mQ), a = i / 12 * TAU; s.position.set(Math.cos(a) * 0.87, Math.sin(a) * 0.87, 0); s.rotation.z = a + Math.PI / 2; s.scale.y = 0.4; flat.add(s); }
+  return root;
+}
+function cnFormulaObj() {
+  if (!CN_GEO.formula) CN_GEO.formula = { a: new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1, 0)), b: new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.55, 0)),
+    mQ: new THREE.LineBasicMaterial({ color: CNC.qsL, transparent: true, opacity: 0.95, toneMapped: false }), mV: new THREE.LineBasicMaterial({ color: CNC.ver, transparent: true, opacity: 0.95, toneMapped: false }) };
+  const G = CN_GEO.formula, root = new THREE.Group(); root.add(new THREE.LineSegments(G.a, G.mQ)); const b = new THREE.LineSegments(G.b, G.mV); b.rotation.set(0.6, 0.3, 0); root.add(b);
+  return root;
+}
+function cnGridObj() {
+  if (!CN_GEO.grid) {
+    const pts = [];
+    for (let z = -2.4; z <= 2.41; z += 0.8) pts.push(-9, 0, z, 9, 0, z);                              // on the floor
+    for (let x = -9; x <= 9.01; x += 0.8) pts.push(x, 0, -2.4, x, 0, 2.4);
+    for (let y = 0.8; y <= 6.41; y += 0.8) pts.push(-9, y, -2.4, 9, y, -2.4);                          // and up the back
+    for (let x = -9; x <= 9.01; x += 0.8) pts.push(x, 0, -2.4, x, 6.4, -2.4);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    CN_GEO.grid = { g, m: new THREE.LineBasicMaterial({ color: CNC.qs, transparent: true, opacity: 0.5, toneMapped: false }) };
+  }
+  return new THREE.LineSegments(CN_GEO.grid.g, CN_GEO.grid.m);
+}
+Object.assign(PROJ, {
+  cnBigClaw: () => voxObj('cnBigClaw', g => {
+    const I = 0x141218, I2 = 0x26222c, V = VX.glow(CNC.ver);
+    g.ell(0, 6, 0, 9, 7, 4, (x, y) => ((x * 3 + y * 5) % 11 === 0 ? V : I));                         // the back of the hand, veined in vermilion
+    for (let y = 12; y <= 22; y++) g.ell(0, y, 0, 4.5 - (y - 12) * 0.15, 1, 3, I2);                     // the wrist, up into the dark
+    for (const [x0, len] of [[-7, 14], [-2.5, 17], [2.5, 17], [7, 14]]) for (let i = 0; i <= len; i++) {  // four fingers, curling in to talons
+      const t = i / len, x = Math.round(x0 * (1 - 0.35 * t * t)), z = Math.round(Math.sin(t * 1.4) * 4), w = t > 0.7 ? 0 : 0.6;
+      g.ell(x, -i, z, 1.2 + w, 0.8, 1.2 + w, t > 0.72 ? V : I);
+    }
+    for (let i = 0; i <= 10; i++) g.ell(Math.round(-9 - i * 0.8), Math.round(4 - i * 0.9), 0, 1.4, 0.8, 1.4, i > 7 ? V : I);   // the thumb
+  }, 0.03),
+  cnCircle: () => cnCircleObj(),
+  cnFormula: () => cnFormulaObj(),
+  cnGrid: () => cnGridObj(),
+  cnMoon: () => {
+    const g = new THREE.Group(), M = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: op < 1, opacity: op, depthWrite: op >= 1, blending: op < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false });
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(1.4, 48), M(CNC.verD, 0.4)); halo.position.z = -0.02;
+    g.add(halo); g.add(new THREE.Mesh(new THREE.CircleGeometry(1, 48), M(0xc8281e, 1)));
+    for (const [x, y, r] of [[0.3, 0.2, 0.18], [-0.35, -0.1, 0.12], [0.05, -0.45, 0.1]]) { const c = new THREE.Mesh(new THREE.CircleGeometry(r, 20), M(0x8a1810, 1)); c.position.set(x, y, 0.01); g.add(c); }
+    return g;
+  },
+  cnGlyph: () => voxObj('cnGlyph', g => { const Q = VX.glow(CNC.qsL), V = VX.glow(CNC.ver); for (let a = 0; a < 24; a++) { const t = a / 24 * TAU; g.set(Math.round(Math.cos(t) * 5), Math.round(Math.sin(t) * 5), 0, Q); } for (let i = -4; i <= 4; i++) { g.set(i, -2, 0, V); g.set(Math.round(i / 2), 3 - Math.abs(i), 0, V); } g.set(0, 0, 0, Q); }, 0.03),
+});
+
+// her scenes (spec sections 30-39, ours in the detail). Distillation: she lands on them, a hand at the throat, and
+// drives them into the floor. The grab: claws, then the slam. Quicksilver Bind: threads draw them onto her claw.
+// Overclock Coagula: quicksilver closes round them; up, a claw, down. Overclock Distillation: up with them, two claws
+// in the air, the crater. Transfusion: a circle of quicksilver opens under them and their crimson light runs into her
+SCENE.cnDistill = [
+  { t: 0, y: null, dx: 0, ox: 0.75, oy: -0.9, rot: 0, pose: 'cnClawDown', at: 'chest', one: true, fx: 'cnGrip', cam: { w: 7.5, y0: 1.5, yk: 1 } },
+  { t: 0.16, y: 0.9, dx: 0.2, ox: 0.75, oy: -0.5, rot: -0.5, pose: 'cnClawDown', at: 'chest', one: true },
+  { t: 0.32, y: 0, dx: 0.4, ox: 0.95, oy: 0, rot: -1.5, pose: 'cnPalmDown', free: true, hit: 1, fx: 'cnSlam', cam: { w: 8, y0: 1.2, yk: 1 } },
+  { t: 0.6, end: true },
+];
+SCENE.cnDistillGrab = [
+  { t: 0, y: null, dx: 0, ox: 0.7, oy: -0.8, rot: 0, pose: 'cnClawDown', at: 'chest', one: true, fx: 'cnGrip', cam: { w: 7, y0: 1.6, yk: 1 } },
+  { t: 0.2, y: 0, dx: 0.1, ox: 0.75, oy: 0, rot: 0, pose: 'reachOut', at: 'chest', one: true },
+  { t: 0.38, ox: 0.9, oy: 0.1, rot: 0.2, pose: 'cnClaw', free: true, hit: 0.3, fx: 'cnRip' },
+  { t: 0.58, ox: 0.95, oy: 0.25, rot: -0.25, pose: 'cnClawUp', free: true, hit: 0.3, fx: 'cnRipUp', cam: { w: 7.5, y0: 1.8, yk: 1, pitch: 0.08 } },
+  { t: 0.86, ox: 1.05, oy: 0, rot: -1.5, pose: 'cnClawDown', free: true, hit: 0.4, fx: 'cnSlam' },
+  { t: 1.15, end: true },
+];
+SCENE.cnBind = [
+  { t: 0, y: 0, dx: 0, ox: 1.0, oy: 0, rot: 0, pose: 'reachOut', at: 'chest', one: true, fx: 'cnThreads', cam: { w: 7.5, y0: 1.5, yk: 1 } },
+  { t: 0.3, ox: 0.75, oy: 0.1, rot: 0.1, pose: 'reachOut', at: 'chest', one: true, fx: 'cnPull' },
+  { t: 0.5, ox: 0.75, oy: 0.15, rot: 0.1, pose: 'cnClawWind', at: 'chest', one: true },
+  { t: 0.66, ox: 0.95, oy: 0.2, rot: -0.6, pose: 'cnClaw', free: true, hit: 1, fx: 'cnBurst' },
+  { t: 0.95, end: true },
+];
+SCENE.cnCoagula = [
+  { t: 0, y: null, dx: 0, ox: 0.8, oy: 0.6, rot: 0, pose: 'cnRise', free: true, fx: 'cnCage', cam: { w: 8, y0: 2.2, yk: 1 } },
+  { t: 0.25, y: 1.8, dx: 0.1, ox: 0.8, oy: 0.4, rot: -0.3, pose: 'cnClawUp', free: true, hit: 0.35, fx: 'cnRipUp' },
+  { t: 0.45, y: 2.4, dx: 0.15, ox: 0.75, oy: 0.3, rot: -0.6, pose: 'reachOut', at: 'chest', one: true },
+  { t: 0.62, y: 0, dx: 0.4, ox: 1.0, oy: 0, rot: -1.5, pose: 'cnClawDown', free: true, hit: 0.65, fx: 'cnSlam', cam: { w: 8.5, y0: 1.3, yk: 1 } },
+  { t: 0.95, end: true },
+];
+SCENE.cnDistillEX = [
+  { t: 0, y: null, dx: 0, ox: 0.75, oy: -0.9, rot: 0, pose: 'cnClawDown', at: 'chest', one: true, fx: 'cnGrip', cam: { w: 8, y0: 1.6, yk: 1 } },
+  { t: 0.18, y: 2.6, dx: 0.3, ox: 0.8, oy: -0.3, rot: -0.4, pose: 'cnOrbit', free: true, hit: 0.25, fx: 'cnRip', cam: { w: 9, y0: 2.4, yk: 1, pitch: 0.1 } },
+  { t: 0.38, y: 3.0, dx: 0.4, ox: 0.85, oy: -0.4, rot: -0.9, pose: 'cnAirClaw', free: true, hit: 0.25, fx: 'cnRipUp' },
+  { t: 0.62, y: 0, dx: 0.7, ox: 1.05, oy: 0, rot: -1.5, pose: 'cnClawDown', free: true, hit: 0.5, fx: 'cnCrater', cam: { w: 9, y0: 1.3, yk: 1 } },
+  { t: 1.0, end: true },
+];
+SCENE.cnTransfusion = [
+  { t: 0, y: 0, dx: 0, ox: 0.8, oy: 0, rot: 0, pose: 'reachOut', at: 'chest', one: true, fx: 'cnGrip', cam: { w: 7, y0: 1.6, yk: 1 } },
+  { t: 0.3, ox: 0.75, oy: 0.3, rot: 0.15, pose: 'cnHunger', at: 'chest', fx: 'cnCircle', cam: { w: 9, y0: 2.0, yk: 1, pitch: 0.18 } },
+  ...[0.7, 1.0, 1.3].map((t, i) => ({ t, ox: 0.75, oy: 0.4 + i * 0.05, rot: 0.2 + i * 0.05, pose: 'cnHunger', at: 'chest', hit: 0.2, fx: 'cnDrain',
+    cam: i === 2 ? { w: 6.5, y0: 1.9, yk: 1, dx: 0.3 } : undefined })),
+  { t: 1.6, ox: 0.8, oy: 0.4, rot: 0.2, pose: 'reachOut', at: 'chest', one: true },
+  { t: 1.76, ox: 1.05, oy: 0, rot: -1.5, pose: 'cnClaw', free: true, hit: 0.4, fx: 'cnFeast', cam: { w: 8, y0: 1.4, yk: 1 } },
+  { t: 2.15, end: true },
+];
+// Total Transfusion: a wider field round them, copies of her on every side clawing through them, then the drain and
+// the last claw
+SCENE.cnTotal = [
+  { t: 0, y: 0, dx: 0, ox: 0.8, oy: 0, rot: 0, pose: 'reachOut', at: 'chest', one: true, fx: 'cnGrip', cam: { w: 7.5, y0: 1.6, yk: 1 } },
+  { t: 0.3, ox: 0.8, oy: 0.3, rot: 0.1, pose: 'cnHunger', at: 'chest', fx: 'cnField', cam: { w: 10, y0: 2.2, yk: 1, pitch: 0.2 } },
+  ...[0.7, 0.88, 1.04, 1.18, 1.3, 1.4].map((t, i) => ({ t, ox: 0.8, oy: 0.4 + i * 0.05, rot: i % 2 ? -0.25 : 0.2, pose: 'cnHunger', at: 'chest', hit: 25 / 370, fx: 'cnCopyCut' })),
+  { t: 1.6, ox: 0.8, oy: 0.7, rot: 0.2, pose: 'cnHunger', at: 'chest', hit: 50 / 370, fx: 'cnDrainBig', cam: { w: 6.5, y0: 2.0, yk: 1, dx: 0.3 } },
+  { t: 1.95, ox: 0.85, oy: 0.6, rot: 0.1, pose: 'reachOut', at: 'chest', one: true },
+  { t: 2.12, ox: 1.1, oy: 0, rot: -1.5, pose: 'cnClaw', free: true, hit: 170 / 370, fx: 'cnFeastBig', cam: { w: 9, y0: 1.4, yk: 1 } },
+  { t: 2.6, end: true },
+];
+// Chain Reaction (remote: they stay where the web caught them; near: she stands that far in front of them). Claw after
+// claw, each lighting a thread of the web; she draws it in and it all goes off at once
+SCENE.cnChain = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'cnThreadOut', free: true, fx: 'cnWebHold', cam: { on: 'O', w: 9, y0: 1.6, yk: 1 } },
+  { t: 0.22, near: 0.85, ox: 0, oy: 0.1, rot: 0, pose: 'cnSurge', free: true, fx: 'cnBlink' },
+  ...[0.4, 0.55, 0.68, 0.8, 0.9, 0.99].map((t, i) => ({ t, near: 0.85, ox: i % 2 ? 0.08 : -0.06, oy: 0.1 + i * 0.06, rot: i % 2 ? -0.2 : 0.18,
+    pose: ['cnClaw', 'cnClawUp', 'cnClawDown', 'cnClaw', 'cnClawUp', 'cnLowClaw'][i], free: true, hit: 26 / 290, fx: 'cnChainCut' })),
+  { t: 1.2, near: 1.6, ox: 0, oy: 0.5, rot: -0.2, pose: 'cnThreadOut', free: true, fx: 'cnWebPull', cam: { on: 'O', w: 10, y0: 2.0, yk: 1, pitch: 0.12 } },
+  { t: 1.5, near: 1.6, ox: 0.8, oy: 0.3, rot: -1.2, pose: 'cnClench', free: true, hit: 134 / 290, fx: 'cnWebBlast' },
+  { t: 1.95, near: 1.6, pose: 'cnRead', free: true, cam: { w: 6.5, y0: 1.6, yk: 1 } },
+  { t: 2.3, end: true },
+], { remote: true });
+// Q.E.D. (remote): the stage goes dark; a giant claw of shadow comes down out of it on them, wherever they are
+SCENE.cnQED = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'cnHandHead', free: true, fx: 'cnQEDDark', cam: { w: 6, y0: 1.7, yk: 1, dx: 0.2 } },
+  { t: 0.5, ox: 0, oy: 0.05, rot: 0, pose: 'cnRaise', free: true, fx: 'cnQEDRise', cam: { on: 'O', w: 12, y0: 3, yk: 1, pitch: 0.18 } },
+  { t: 1.05, ox: 0, oy: 0, rot: -0.3, pose: 'cnRaise', free: true, fx: 'cnQEDClaw' },
+  { t: 1.3, ox: 0.3, oy: 0, rot: -1.5, pose: 'cnClawDown', free: true, hit: 1, fx: 'cnQEDCrush', cam: { on: 'O', w: 10, y0: 1.4, yk: 1 } },
+  { t: 1.8, pose: 'cnBow', free: true, fx: 'cnQEDEnd', cam: { w: 6, y0: 1.6, yk: 1 } },
+  { t: 2.2, end: true },
+], { remote: true });
+// The Theorem of the Final Night (remote): a grid of quicksilver over the stage, a red moon, the four homunculi round
+// them; each strikes; she flickers between them; one enormous claw
+SCENE.cnTheorem = Object.assign([
+  { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'cnThreadOut', free: true, fx: 'cnThGrid', cam: { on: 'O', w: 10, y0: 2, yk: 1, pitch: 0.12 } },
+  { t: 0.45, ox: 0, oy: 0.1, rot: 0, pose: 'cnConduct', free: true, fx: 'cnThMoon', cam: { on: 'O', w: 13, y0: 3, yk: 1, pitch: 0.2 } },
+  { t: 0.9, ox: 0, oy: 0.15, rot: 0, pose: 'cnConduct', free: true, fx: 'cnThFour' },
+  { t: 1.25, ox: -0.1, oy: 0.2, rot: 0.2, free: true, hit: 50 / 420, fx: 'cnThAlbedo', cam: { on: 'O', w: 6.5, y0: 1.6, yk: 1, dx: 0.6, pitch: 0.06 } },
+  { t: 1.5, ox: 0.1, oy: 0.9, rot: -0.3, free: true, hit: 50 / 420, fx: 'cnThRubedo', cam: { on: 'O', w: 7.5, y0: 2.2, yk: 1, dx: -0.6 } },
+  { t: 1.75, ox: 0.2, oy: 0.6, rot: -0.5, free: true, hit: 50 / 420, fx: 'cnThNigredo', cam: { on: 'O', w: 7, y0: 1.8, yk: 1, dx: 0.4, pitch: 0.1 } },
+  { t: 2.0, ox: 0.1, oy: 0.7, rot: 0.25, free: true, hit: 50 / 420, fx: 'cnThPavo' },
+  ...[2.2, 2.32, 2.44, 2.56].map((t, i) => ({ t, near: 0.8, ox: 0, oy: 0.7 + i * 0.05, rot: i % 2 ? -0.2 : 0.2, pose: i % 2 ? 'cnClawUp' : 'cnClaw', free: true, hit: 20 / 420, fx: 'cnThFlicker' })),
+  { t: 2.8, near: 2.2, ox: 0, oy: 0.9, rot: -0.2, pose: 'cnRaise', free: true, fx: 'cnThWind', cam: { on: 'O', w: 12, y0: 3.2, yk: 1, pitch: 0.2 } },
+  { t: 3.15, near: 2.2, ox: 0.6, oy: 0, rot: -1.5, pose: 'cnClawDown', free: true, hit: 140 / 420, fx: 'cnThClaw', cam: { on: 'O', w: 10, y0: 1.5, yk: 1 } },
+  { t: 3.7, near: 2.2, pose: 'cnRead', free: true, fx: 'cnThEnd', cam: { w: 6, y0: 1.6, yk: 1 } },
+  { t: 4.1, end: true },
+], { remote: true });
+// a scene's claw of shadow: high over them, it grows, then drops at `at` seconds and stays down
+function cnClawProp(D, O, o = {}) {
+  const x = O.x, at = o.at ?? 0.55, sc = o.scale ?? 4, y1 = o.y1 ?? 2.3;
+  return propAdd(D, 'proj:cnBigClaw', { x, y: 9, z: -0.5, scale: 0.4, yawA: 0, life: 9, tag: 'cnClaw', upd: (p, dt) => {
+    p.x = toward(p.x, O.x, dt * 6);
+    if (p.t < at) { p.scale = toward(p.scale, sc, dt * 4); p.y = 9 - p.t * 2; }
+    else { const k = clamp((p.t - at) / 0.22, 0, 1); p.y = lerp(9 - at * 2, y1, easeIn(k)); p.scale = sc; }
+  } });
+}
+// a homunculus of the Theorem's: it rises out of the quicksilver (p.op), a pose of its own
+function cnPhProp(D, key, k, x, z, dir) {
+  const p = propAdd(D, 'phantom:' + key, { x, y: 0, z, dir, pose: key === 'phNigredo' ? 'phStand' : key === 'phPavo' ? 'phConduct' : 'phCrouch', op: 0, life: 9, tag: 'cnTh', upd: (p, dt) => { if (!p.gone) p.op = Math.min(0.75, p.op + dt * 2.5); else p.op = Math.max(0, p.op - dt * 3); } });
+  p.k = k; return p;
+}
+const cnThPh = (D, k) => propsTagged(D, 'cnTh').find(p => p.k === k);
+function cnDrainFx(F, O, n = 16) {
+  if (fxLevel() === 0) return;
+  const a = chest(O.u), b = chest(F.u);
+  for (let i = 0; i < n; i++) later(i * 0.012, () => { const p = a.clone().add(V3().set((rnd() - 0.5) * 0.4, (rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.3)); fx.spawn(p, { v: b.clone().sub(p).multiplyScalar(1 / 0.35), col: i % 3 ? 0xd0102a : CNC.verL, size: 0.06, life: 0.35, g: 0, drag: 0 }); });
+}
+function cnCopy(F, O, i) {
+  const s = i % 2 ? -1 : 1, x = O.x + s * 0.85;
+  echoShow(F, {}, { col: CNC.ver, x, y: Math.max(0, O.y - 0.1), dir: -s, pose: i % 3 === 2 ? 'cnClawUp' : 'cnClaw', t: 0.22 });
+  cnMarks(chest(O.u), 0.8, s > 0 ? 2.3 : -0.8);
+}
+Object.assign(PFX, {
+  cnGrip(D, F, O) { sfx.grip(); if (fxLevel() > 0) fx.burst(palmOf(F.u, 'R') || chest(F.u), [CNC.qsL, CNC.ver], 10, 1.2, 0.04, 0.3, 0); },
+  cnRip(D, F, O) { cnMarks(chest(O.u), 0.9, -0.8); sfx.hit(true); shake(0.08); },
+  cnRipUp(D, F, O) { cnMarks(chest(O.u), 1.0, 1.1); sfx.hit(true); shake(0.1); },
+  cnSlam(D, F, O) {
+    const at = V3().set(O.x, 0.05, DUEL_Z);
+    cnMarks(chest(O.u), 1.1, -1.2); fx.dust(at, 22); fx.ring(at, CNC.ver, 2.4, 0.4); fx.ring(at, CNC.qsL, 1.4, 0.3);
+    sfx.thud(); sfx.boom(); shake(0.45);
+  },
+  cnCrater(D, F, O) {
+    const at = V3().set(O.x, 0.05, DUEL_Z);
+    cnMarks(chest(O.u), 1.3, -1.2); cnSpikesAt(O.x, 2.2, 1.6, { life: 0.5 }); fx.dust(at, 36); fx.ring(at, CNC.ver, 3.8, 0.55); fx.ring(at, CNC.qsL, 2.2, 0.4);
+    sfx.thud(); sfx.boom(); shake(0.65);
+  },
+  cnThreads(D, F, O) {
+    const h = palmOf(F.u, 'R') || chest(F.u), c = chest(O.u);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; cnThread(h, c.clone().add(V3().set(Math.cos(a) * 0.35, Math.sin(a) * 0.5, 0)), { life: 0.65, hold: true }); }
+    if (fxLevel() > 0) fx.ring(c, CNC.qsL, 1.2, 0.35); sfx.magic(); sfx.grip();
+  },
+  cnPull(D, F, O) { const h = palmOf(F.u, 'R') || chest(F.u), c = chest(O.u); for (let i = 0; i < 4; i++) cnThread(c.clone().add(V3().set((rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.6, 0)), h, { life: 0.3 }); sfx.whoosh(); },
+  cnBurst(D, F, O) { const c = chest(O.u); cnMarks(c, 1.3, -0.7); if (fxLevel() > 0) { fx.ring(c, CNC.ver, 2.2, 0.35); fx.burst(c, CN_SPARK, 26, 3.4, 0.06, 0.45, 2); } sfx.hit(true); sfx.boom(); shake(0.35); },
+  cnCage(D, F, O) { cnSpikesAt(O.x, 1.6, Math.max(2.2, O.y + 1.8), { life: 0.55 }); if (fxLevel() > 0) fx.ring(V3().set(O.x, 0.05, DUEL_Z), CNC.qsL, 2, 0.4); sfx.magic(); sfx.grip(); },
+  cnCircle(D, F, O) {
+    propAdd(D, 'proj:cnCircle', { x: (F.x + O.x) / 2, y: 0.04, scale: 0.3, yawA: 0, life: 9, tag: 'cnTf', upd: (p, dt) => { p.scale = toward(p.scale, 1.9, dt * 5); p.roll = p.t * 0.6; } });
+    if (fxLevel() > 0) fx.ring(V3().set((F.x + O.x) / 2, 0.05, DUEL_Z), CNC.qsL, 3.6, 0.5); eyesFlare(F.u); sfx.magic(); sfx.art();
+  },
+  cnDrain(D, F, O) { cnDrainFx(F, O, 16); if (fxLevel() > 0) fx.burst(chest(O.u), [0xd0102a, CNC.verL], 10, 1.4, 0.05, 0.3, 0); sfx.hit(); shake(0.06); },
+  cnDrainBig(D, F, O) { cnDrainFx(F, O, 36); if (fxLevel() > 0) fx.ring(chest(F.u), CNC.ver, 2, 0.4); eyesFlare(F.u); sfx.magic(); sfx.hit(true); shake(0.12); },
+  cnFeast(D, F, O) {
+    const c = chest(O.u); cnMarks(c, 1.4, -1.0);
+    if (fxLevel() > 0) { fx.ring(c, CNC.ver, 2.6, 0.4); fx.burst(c, [0xd0102a, CNC.ver, CNC.qsL, 0xffffff], 36, 4.2, 0.07, 0.5, 2); }
+    sfx.hit(true); sfx.boom(); shake(0.45);
+  },
+  cnFeastBig(D, F, O) {
+    const c = chest(O.u); cnMarks(c, 1.8, -1.0); flashBody('wbflash', 0.08);
+    if (fxLevel() > 0) { for (const [col, r] of [[0xffffff, 3.6], [CNC.ver, 2.8], [CNC.qsL, 1.8]]) fx.ring(c, col, r, 0.5); fx.burst(c, [0xd0102a, CNC.ver, CNC.qsL, 0xffffff], 60, 6, 0.09, 0.7, 2); }
+    sfx.hit(true); sfx.boom(); sfx.thud(); shake(0.7);
+  },
+  cnField(D, F, O) {
+    propAdd(D, 'proj:cnCircle', { x: O.x, y: 0.04, scale: 0.3, yawA: 0, life: 9, tag: 'cnTf', upd: (p, dt) => { p.scale = toward(p.scale, 2.6, dt * 5); p.roll = p.t * 0.8; } });
+    propAdd(D, 'proj:cnCircle', { x: O.x, y: 1.2, z: -0.4, scale: 0.3, yawA: 0, pitch: Math.PI / 2, life: 9, tag: 'cnTf', upd: (p, dt) => { p.scale = toward(p.scale, 1.6, dt * 4); p.roll = -p.t * 1.2; } });
+    if (fxLevel() > 0) { fx.ring(V3().set(O.x, 0.05, DUEL_Z), CNC.qsL, 4.4, 0.6); fx.ring(V3().set(O.x, 0.05, DUEL_Z), CNC.ver, 3, 0.5); }
+    eyesFlare(F.u); sfx.art(); sfx.magic();
+  },
+  cnCopyCut(D, F, O) { cnCopy(F, O, (D.cnCut = (D.cnCut || 0) + 1)); sfx.hit(true); sfx.whoosh(); shake(0.08); },
+  cnWebHold(D, F, O) {
+    const c = chest(O.u);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; cnThread(c, c.clone().add(V3().set(Math.cos(a) * 2.6, Math.sin(a) * 1.6, 0)), { life: 2.2, hold: true, w: 0.02 }); }
+    const h = chest(F.u); for (const [rr, sw] of [[0.9, 3], [1.3, -2]]) elSector(h, rr, rr, 0, Math.PI * 2, { life: 0.6, sweep: sw, op: 0.85, r0: 0.9, col: sw > 0 ? CNC.qsL : CNC.ver });
+    sfx.magic();
+  },
+  cnBlink(D, F, O) { echoShow(F, {}, { col: CNC.ver, x: F.x, pose: 'cnVanish', t: 0.35 }); cnMist(chest(F.u), 14); sfx.whoosh(); },
+  cnChainCut(D, F, O) {
+    const c = chest(O.u), a = rnd() * Math.PI, d = V3().set(Math.cos(a) * 2.4, Math.sin(a) * 1.4, 0);
+    cnThread(c.clone().sub(d), c.clone().add(d), { life: 0.3, w: 0.045, col: CNC.ver });
+    cnMarks(c, 0.9, (rnd() - 0.5) * 2.4); sfx.hit(true); shake(0.08);
+  },
+  cnWebPull(D, F, O) { const c = chest(O.u); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; cnThread(c.clone().add(V3().set(Math.cos(a) * 3, Math.sin(a) * 2, 0)), c, { life: 0.35, w: 0.03 }); } if (fxLevel() > 0) fx.ring(c, CNC.qsL, 3, 0.35); sfx.magic(); sfx.whoosh(); },
+  cnWebBlast(D, F, O) {
+    const c = chest(O.u); flashBody('wbflash', 0.1);
+    if (fxLevel() > 0) { for (const [col, r] of [[0xffffff, 4.6], [CNC.ver, 3.4], [CNC.qsL, 2.2]]) fx.ring(c, col, r, 0.55); fx.burst(c, CN_SPARK, 80, 7, 0.1, 0.8, 2); }
+    cnSpikesAt(O.x, 2.6, 2.8, { life: 0.5 }); sfx.boom(); sfx.thud(); sfx.art(); shake(0.8);
+  },
+  cnQEDDark(D, F, O) { document.body.classList.add('housedim'); eyesFlare(F.u); if (fxLevel() > 0) fx.ring(chest(F.u), CNC.ver, 2, 0.5); sfx.art(); },
+  cnQEDRise(D, F, O) { cnClawProp(D, O, { at: 0.55, scale: 4 }); if (fxLevel() > 0) fx.ring(V3().set(O.x, 6, DUEL_Z - 0.5), CNC.ver, 3.6, 0.6); sfx.magic(); sfx.boom(); },
+  cnQEDClaw(D, F, O) { sfx.whoosh(); if (fxLevel() > 0) fx.burst(V3().set(O.x, 4.4, DUEL_Z), [CNC.ver, 0x141218], 20, 3, 0.08, 0.4, 0); },
+  cnQEDCrush(D, F, O) {
+    const at = V3().set(O.x, 0.05, DUEL_Z), c = chest(O.u); flashBody('wbflash', 0.12);
+    cnMarks(c, 2.2, -1.4, { life: 0.5 }); fx.dust(at, 40, 0x2a2228);
+    if (fxLevel() > 0) { for (const [col, r] of [[0xffffff, 5], [CNC.ver, 3.8], [0x3a1a20, 2.6]]) fx.ring(at, col, r, 0.6); fx.burst(c, [CNC.ver, 0x141218, 0xffffff, CNC.verL], 70, 7, 0.1, 0.8, 4); }
+    sfx.boom(); sfx.thud(); sfx.art(); shake(0.9);
+  },
+  cnQEDEnd(D, F, O) { document.body.classList.remove('housedim'); for (const p of propsTagged(D, 'cnClaw')) { p.upd = (p, dt) => { p.scale = toward(p.scale, 0.01, dt * 4); p.y += dt * 2; }; } setFace(F.u, 'calm', 'flat'); },
+  cnThGrid(D, F, O) {
+    document.body.classList.add('housedim');
+    propAdd(D, 'proj:cnGrid', { x: O.x, y: 0.03, z: 0, scale: 0.05, yawA: 0, life: 9, tag: 'cnTh', upd: (p, dt) => { p.scale = toward(p.scale, 1, dt * 5); } });
+    eyesFlare(F.u); setFace(F.u, 'calm', 'flat'); sfx.magic(); sfx.art();
+  },
+  cnThMoon(D, F, O) {
+    propAdd(D, 'proj:cnMoon', { x: O.x + F.dir * 0.6, y: 2.4, z: -3.4, yawA: 0, life: 9, tag: 'cnTh', scale: 0.4, upd: (p, dt) => { p.y = toward(p.y, 5.6, dt * 3); p.scale = toward(p.scale, 2.2, dt * 2.4); } });
+    if (fxLevel() > 0) fx.ring(V3().set(O.x, 4.5, DUEL_Z - 2), CNC.ver, 4, 0.8); sfx.boom();
+  },
+  cnThFour(D, F, O) {
+    const s = F.dir;
+    cnPhProp(D, 'phAlbedo', 'albedo', O.x - s * 1.1, -0.6, s); cnPhProp(D, 'phRubedo', 'rubedo', O.x + s * 1.1, 0, -s);
+    cnPhProp(D, 'phNigredo', 'nigredo', O.x + s * 0.9, -0.9, -s); cnPhProp(D, 'phPavo', 'pavo', O.x - s * 2.2, -0.5, s);
+    if (fxLevel() > 0) for (const dx of [-1.1, 1.1, 0.9, -2.2]) fx.ring(V3().set(O.x + s * dx, 0.05, DUEL_Z), CNC.qsL, 1.2, 0.4);
+    sfx.magic(); sfx.ui();
+  },
+  cnThAlbedo(D, F, O) { const p = cnThPh(D, 'albedo'); if (p) { p.x = O.x - F.dir * 0.8; p.pose = 'phClawA'; later(0.1, () => { if (p.v) p.pose = 'phClawB'; }); } cnMarks(chest(O.u), 1, -0.7); cnMarks(chest(O.u), 0.8, 0.6); sfx.hit(true); shake(0.12); },
+  cnThRubedo(D, F, O) { const p = cnThPh(D, 'rubedo'); if (p) { p.x = O.x + F.dir * 0.6; p.pose = 'phRushHit'; } cnMarks(chest(O.u), 1.1, 1.2); sfx.hit(true); shake(0.15); },
+  cnThNigredo(D, F, O) { const p = cnThPh(D, 'nigredo'); if (p) { p.x = O.x + F.dir * 0.85; p.z = 0; p.pose = 'phSmash'; } const c = chest(O.u); cnMarks(c, 1.2, -1.3); if (fxLevel() > 0) fx.ring(c, CNC.verD, 2.2, 0.35); sfx.hit(true); sfx.thud(); shake(0.25); },
+  cnThPavo(D, F, O) {
+    const p = cnThPh(D, 'pavo'); if (p) p.pose = 'phCast';
+    const from = p ? V3().set(p.x, 1.5, DUEL_Z) : chest(F.u), to = chest(O.u);
+    for (let i = 0; i < 5; i++) cnThread(from.clone().add(V3().set(0, (i - 2) * 0.12, 0)), to.clone().add(V3().set(0, (i - 2) * 0.18, 0)), { life: 0.25, w: 0.05, col: 0x5ab8ff });
+    if (fxLevel() > 0) fx.burst(to, [0x5ab8ff, 0xffffff, 0x2a90d8], 24, 3, 0.06, 0.4, 1); sfx.hit(true); shake(0.12);
+  },
+  cnThFlicker(D, F, O) {
+    for (const p of propsTagged(D, 'cnTh')) if (p.k) p.gone = true;
+    cnCopy(F, O, (D.cnCut = (D.cnCut || 0) + 1)); sfx.whoosh(); sfx.hit(true); shake(0.08);
+  },
+  cnThWind(D, F, O) { cnClawProp(D, O, { at: 0.12, scale: 5, y1: 2.6 }); eyesFlare(F.u); if (fxLevel() > 0) fx.ring(V3().set(O.x, 6.5, DUEL_Z - 0.5), CNC.ver, 4.4, 0.5); sfx.art(); sfx.whoosh(); },
+  cnThClaw(D, F, O) {
+    PFX.cnQEDCrush(D, F, O); cnSpikesAt(O.x, 3.4, 3, { life: 0.6 });
+  },
+  cnThEnd(D, F, O) {
+    document.body.classList.remove('housedim');
+    for (const p of [...propsTagged(D, 'cnTh'), ...propsTagged(D, 'cnClaw')]) p.life = Math.min(p.life, p.t + 0.4);
+    cnMist(chest(F.u), 12);
+  },
+});
+// her intro and victories (spec section 56; the beret is a monocle on our design). The intro: a small circle of
+// quicksilver; symbols over it; she is there, reading a turning formula, and solves it; it's gone; she looks at them,
+// her eyes light; one hand becomes a claw and is a hand again; she settles her monocle. Victories: the diagram that
+// came out as calculated; a homunculus she looks over and dissolves; the laugh she doesn't like. Won by Transfusion: the
+// crimson light round her hand fades and she closes her eyes. By Q.E.D.: the claw stays in the dark behind her, the
+// symbols go out and she walks away. By the Theorem: the moon over the grid and the four homunculi, gone one by one
+function cnGlyphs(D, F, x0, n, y0 = 2.2) {
+  const ps = [];
+  for (let i = 0; i < n; i++) ps.push(showProp(D, F, 'proj:cnGlyph', { x: x0 + (i - (n - 1) / 2) * 0.45, y: y0 + (i & 1) * 0.35, scale: 0.01, yawA: 0 }, p => { p.scale = toward(p.scale, 0.7, 0.08); p.y = y0 + (i & 1) * 0.35 + Math.sin(p.t * 2 + i) * 0.08; p.roll = Math.sin(p.t + i) * 0.4; }));
+  return ps;
+}
+function cnWalkAway(u, s, dur, dist) {
+  const xs = u.g.position.x; u.g.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+  tween(dur, k => { u.g.position.x = lerp(xs, xs - s * dist, k); u.poser.set(Math.floor(k * dur * 3.2) & 1 ? POSE.treadR : POSE.treadL, 0.3); });
+}
+Object.assign(SHOW, {
+  cnIntro(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x; let form = null, gl = [];
+    u.body.visible = false;
+    return showRun(D, F, 4.8, [
+      [0.0, () => { showProp(D, F, 'proj:cnCircle', { x: x0, y: 0.03, scale: 0.1, yawA: 0 }, p => { p.scale = toward(p.scale, 0.9, 0.08); p.roll = p.t * 0.5; }); if (fxLevel() > 0) fx.ring(V3().set(x0, 0.05, DUEL_Z), CNC.ver, 1.6, 0.6); sfx.magic(); }],
+      [0.45, () => { gl = cnGlyphs(D, F, x0, 5); sfx.ui(); }],
+      [1.0, () => { u.body.visible = true; u.poser.set(POSE.cnRead, 0.01); form = showProp(D, F, 'proj:cnFormula', { x: x0 + s * 0.55, y: 1.75, scale: 0.01, yawA: 0 }, p => { p.scale = toward(p.scale, 0.28, 0.1); p.yawA = p.t * 1.6; p.pitch = p.t * 0.7; }); cnMist(V3().set(x0, 1.2, DUEL_Z), 24); sfx.art(); }],
+      [2.1, () => { if (form) { form.life = 0; if (fxLevel() > 0) fx.burst(V3().set(x0 + s * 0.55, 1.75, DUEL_Z), CN_SPARK, 20, 1.6, 0.05, 0.4, 0); } for (const p of gl) p.life = 0; floater(u, 'Solved.', 'state st-launch', 0.2); sfx.magic(); }],
+      [2.6, () => { u.poser.set(POSE.cnGuard, 0.3); eyesFlare(u); setFace(u, 'stern', 'flat'); }],
+      [3.1, () => { F.clawShow = 'R'; partsShow(u.rig, ['cnClawR'], true); u.poser.set(POSE.cnClaw, 0.15); if (fxLevel() > 0) fx.burst(palmOf(u, 'R') || chest(u), [CNC.ver, CNC.qsL], 10, 1, 0.04, 0.3, 0); sfx.whoosh(); }],
+      [3.6, () => { F.clawShow = ''; u.poser.set(POSE.cnHandHead, 0.25); setFace(u, 'calm', 'flat'); }],
+      [4.3, () => rest(u, 0.3)],
+    ]).then(() => { F.clawShow = null; });
+  },
+  cnNotes(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x; let dg = null;
+    return showRun(D, F, 4.4, [
+      [0.1, () => { u.poser.set(POSE.cnRead, 0.3); dg = showProp(D, F, 'proj:cnCircle', { x: x0 + s * 0.75, y: 1.6, scale: 0.05, yawA: 0, pitch: Math.PI / 2 }, p => { p.scale = toward(p.scale, 0.55, 0.1); p.roll = p.t * 0.5; }); sfx.magic(); }],
+      [1.2, () => { floater(u, 'As calculated.', 'state st-launch', 0.2); setFace(u, 'calm', 'flat'); }],
+      [2.4, () => { u.poser.set(POSE.cnSnap, 0.15); if (dg) dg.life = 0; if (fxLevel() > 0) fx.burst(V3().set(x0 + s * 0.75, 1.6, DUEL_Z), CN_SPARK, 20, 2, 0.05, 0.5, 0); sfx.ui(); }],
+      [2.9, () => cnWalkAway(u, s, 1.4, 1.2)],
+    ]);
+  },
+  cnSpecimen(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x; let ph = null;
+    return showRun(D, F, 4.2, [
+      [0.1, () => { ph = showProp(D, F, 'phantom:phAlbedo', { x: x0 + s * 1.0, y: 0, dir: -s, pose: 'phStand', op: 0 }, p => { p.op = Math.min(0.72, p.t * 1.5); }); if (fxLevel() > 0) fx.ring(V3().set(x0 + s, 0.05, DUEL_Z), CNC.qsL, 1.4, 0.5); sfx.magic(); }],
+      [0.9, () => { u.poser.set(POSE.cnRead, 0.3); floater(u, 'Hm. Adequate.', 'state st-launch', 0.2); }],
+      [2.0, () => { u.poser.set(POSE.cnCast, 0.2); }],
+      [2.3, () => { if (ph) { const at = V3().set(ph.x, 1.0, DUEL_Z); ph.life = 0; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; cnThread(at, at.clone().add(V3().set(Math.cos(a) * 0.9, Math.sin(a) * 1.1, 0)), { life: 0.5 }); } cnMist(at, 24); } sfx.magic(); }],
+      [3.0, () => { setFace(u, 'calm', 'smile'); rest(u, 0.4); }],
+    ]);
+  },
+  cnHunger(D, F) {
+    const u = F.u, s = F.dir;
+    return showRun(D, F, 4.4, [
+      [0.1, () => { u.poser.set(POSE.cnHandHead, 0.35); }],
+      [0.7, () => { eyesFlare(u); setFace(u, 'open', 'smirk'); }],
+      [1.1, () => { setFace(u, 'squeeze', 'open'); floater(u, 'Ha... ha ha ha ha!', 'state st-launch', 0.2); tween(1.1, k => { u.g.position.y = Math.abs(Math.sin(k * 22)) * 0.03; }); }],
+      [2.4, () => { setFace(u, 'open', 'flat'); u.poser.set(POSE.cnRead, 0.4); floater(u, '...', 'state st-launch', 0.2); }],
+      [3.3, () => { const r0 = u.g.rotation.y; tween(0.5, k => { u.g.rotation.y = lerp(r0, s > 0 ? -Math.PI / 2 : Math.PI / 2, k); }); }],
+    ]);
+  },
+  cnSated(D, F) {
+    const u = F.u, s = F.dir;
+    return showRun(D, F, 4.2, [
+      [0.1, () => { u.poser.set(POSE.cnClench, 0.35); }],
+      ...[0.3, 0.6, 0.9, 1.2, 1.5].map((t, i) => [t, () => { if (fxLevel() > 0) fx.burst(palmOf(u, 'R') || chest(u), [0xd0102a, CNC.ver, CNC.verL], 12 - i * 2, 0.9, 0.05, 0.5, -0.6); }]),
+      [1.9, () => { setFace(u, 'shut', 'smile'); u.poser.set(POSE.cnRead, 0.4); }],
+      [2.8, () => { setFace(u, 'shut', 'flat'); floater(u, '...', 'state st-launch', 0.2); }],
+      [3.6, () => rest(u, 0.4)],
+    ]);
+  },
+  cnQEDWin(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x; let claw = null, gl = [];
+    return showRun(D, F, 4.6, [
+      [0.0, () => { document.body.classList.add('housedim'); claw = showProp(D, F, 'proj:cnBigClaw', { x: x0 + s * 1.6, y: 3.6, z: -3, scale: 3.6, yawA: 0 }, p => { p.y = 3.6 + Math.sin(p.t * 0.8) * 0.1; }); gl = cnGlyphs(D, F, x0, 6, 2.6); }],
+      [0.5, () => { u.poser.set(POSE.cnSnap, 0.3); sfx.grip(); }],
+      [1.6, () => { for (const p of gl) { if (fxLevel() > 0) fx.burst(V3().set(p.x, p.y, DUEL_Z), CN_SPARK, 6, 0.8, 0.04, 0.4, 0); p.life = 0; } sfx.magic(); }],
+      [2.2, () => { cnWalkAway(u, s, 1.8, 1.4); if (claw) { claw.upd = p => { p.scale = toward(p.scale, 0.01, 0.03); p.y += 0.01; }; } }],
+      [4.3, () => document.body.classList.remove('housedim')],
+    ]).then(() => document.body.classList.remove('housedim'));
+  },
+  cnTheoremWin(D, F) {
+    const u = F.u, s = F.dir, x0 = F.x, ps = [];
+    return showRun(D, F, 4.8, [
+      [0.0, () => { document.body.classList.add('housedim'); showProp(D, F, 'proj:cnMoon', { x: x0 + s * 1.2, y: 5.4, z: -3.4, scale: 2.2, yawA: 0 }, p => {}); }],
+      [0.3, () => { [['phAlbedo', -1.3], ['phRubedo', 1.3], ['phNigredo', -2.1], ['phPavo', 2.1]].forEach(([k, dx], i) => ps.push(showProp(D, F, 'phantom:' + k, { x: x0 + s * dx, y: 0, z: -0.6, dir: dx > 0 ? -s : s, pose: 'phStand', op: 0 }, p => { p.op = p.gone ? Math.max(0, p.op - 0.03) : Math.min(0.72, p.t * 1.2); }))); sfx.magic(); }],
+      [1.2, () => { u.poser.set(POSE.cnRead, 0.35); floater(u, 'The theorem holds.', 'state st-launch', 0.2); }],
+      ...[2.2, 2.55, 2.9, 3.25].map((t, i) => [t, () => { const p = ps[i]; if (p) { p.gone = true; cnMist(V3().set(p.x, 1, DUEL_Z), 14); } sfx.ui(); }]),
+      [3.7, () => { setFace(u, 'calm', 'smile'); rest(u, 0.4); }],
+      [4.5, () => document.body.classList.remove('housedim')],
+    ]).then(() => document.body.classList.remove('housedim'));
+  },
+});
 /* ---------------------------------------------------------------- assists -- */
 // One assist each, with no health bar. Called in, they drop onto the stage from behind you (or behind the
 // rival), do their move and leave. Called mid-combo while the rival is in the state their chase answers,
@@ -10628,6 +11208,17 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
       if (D.train) for (const k of ['xc', 'mode', 'trapArm', 'trapGo', 'stockBack', 'slow', 'bounce', 'bounceWall', 'blast', 'rushMv', 'hop', 'wallKick', 'inst', 'xcCap', 'traps', 'party', 'after']) D.train[k] = null;
     },
   },
+  // Cinnabar (tests/browser/alch): a clean slate (no homunculi, no Boiling Point, nothing healed), and her state set
+  cn: { boil: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], F.C.moves.boil), pick: F => phantomPick(battle.duel, F),
+    phs: F => battle.duel.ents.filter(e => e.F === F && e.path === 'phantom' && beastLive(e)),
+    reset(F) {
+      const D = battle.duel; if (F.form) formEnd(D, F, false, true);
+      for (const e of D.ents.slice()) if (e.F === F && beastLive(e)) beastGo(e, 'cleared');
+      F.inst = 0; F.instKind = null; F.form = null; F.healed = 0; F.cd = {}; F.cdMax = {}; F.aonce.clear(); F.pShOk = 0; F.clawShow = null;
+      if (D.imps) { for (const ip of D.imps.filter(q => q.F === F)) impFree(ip); D.imps = D.imps.filter(q => q.F !== F); }
+      if (D.train) for (const k of ['heal', 'landSide', 'otgPop', 'phGo', 'phKeep', 'phPush', 'relaunch', 'sClash', 'pShield', 'dissolve']) D.train[k] = null;
+      document.body.classList.remove('housedim');
+    } },
   exo: { altSet: (F, on, why) => altSet(battle.duel, F, on, why || 'manual'), cgGain: (F, n) => cgGain(battle.duel, F, n, 'test'), cgFree,
     bars: () => (battle && battle.duel && battle.duel.bars) || [], fields: () => (battle && battle.duel && battle.duel.fields) || [],
     reset(F) {

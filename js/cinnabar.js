@@ -52,13 +52,13 @@ export const CINNABAR = {
   strengths: 'Very fast movement, strong pressure and mix-ups, homunculi that cover her offence, the best okizeme in the game, long combos, healing supers',
   weaknesses: 'Low damage from single hits, short reach, few answers at full screen, demanding execution, weak when her setup fails, needs meter to defend',
   quote: 'I have already calculated how this ends. You may still surprise me. You won’t.',
-  intro: 'cnIntro', wins: ['cnNotes', 'cnSpecimen', 'cnHunger'], finShow: { ult: 'cnTheorem' },   // spec section 56 (game.js SHOW)
+  intro: 'cnIntro', wins: ['cnNotes', 'cnSpecimen', 'cnHunger'], finShow: { tf: 'cnSated', tfX: 'cnSated', qed: 'cnQEDWin', theorem: 'cnTheoremWin' },   // spec section 56 (game.js SHOW): Cruel Blood's and No Ark's victories, and the ultimate's
   bio: 'An alchemist who reached the last page of a forbidden formula and was changed by it. She still keeps her notes. She also keeps getting hungry.',
   ai: { style: 'rush' },
   size: { h: 0.95, w: 0.88 },
   // spec 44: her healing never takes more than 20% of her health back in a round
   healCap: 0.2,
-  hideParts: ['cnClawR', 'cnClawL', 'cnBoil'],
+  hideParts: ['cnClawR', 'cnClawL', 'cnBoil'], claws: { R: 'cnClawR', L: 'cnClawL' },   // (her hands become claws on her clawing moves (a move's claw) and in her scenes)
   // spec 10 and 13: walk 110% (3.63), back walk 105% (2.73), dash 130% (run 9.1, step 15.6), backdash 115%, air dash 120%
   // (10.2), a fast jump start-up, gravity a little below average, high air acceleration; double jump, air dash, super jump,
   // a fast fall (j.22, once a jump), no wall jump. A low, predatory prowl of a walk (gait 'stalk')
@@ -85,47 +85,47 @@ export const CINNABAR = {
       tapHold: { at: 5, name: 'Charged Predatory Knee', set: { st: 13, dmg: 40, reach: 1.15, yHi: 2.2, lunge: 0.7, blockstun: 13, onHit: { launch: [0.6, 6.8], state: 'lift' }, lv: 3 } },
       desc: 'A stepping knee: +2 on block, jump-cancels on hit, a counter hit links into itself. Hold B: a higher, longer knee that lifts them (combo filler, catches jumps)' },
     // (two hits, the second the cancel point; held: Devouring Claw, one great swipe)
-    '5C': { name: 'Double Claw', cmd: '5C', st: 9, ac: 7, rc: 15, dmg: 24, hits: 2, lv: 3, hitstun: 21, reach: 1.15, yLo: 0.5, yHi: 1.8, lunge: 0.55, area: true, bigCH: true,
+    '5C': { name: 'Double Claw', claw: 'LR', cmd: '5C', st: 9, ac: 7, rc: 15, dmg: 24, hits: 2, lv: 3, hitstun: 21, reach: 1.15, yLo: 0.5, yHi: 1.8, lunge: 0.55, area: true, bigCH: true,
       wind: 'cnClawWind', pose: 'cnClaw', fx: 'cnClaws', ai: ['combo'],
       tapHold: { at: 8, name: 'Devouring Claw', set: { st: 19, hits: 1, ac: 4, dmg: 64, reach: 1.55, blockstun: 22, wallDmg: 18, lunge: 0.7, onCH: { launch: [4, 6], wb: true, state: 'reel' }, fx: 'cnClawBig' } },
       desc: 'Both hands become claws: two advancing swipes, the second the cancel point. Hold C: Devouring Claw, one huge swipe further out, plus on block, a counter hit bounces them off a wall' },
     // her Dust (spec 5E): a claw over the head and down; held, Crimson Eclipse launches them and she follows
-    dust: { name: 'Crimson Descent', cmd: '5E', kind: 'dust', st: 20, ac: 4, rc: 22, dmg: 50, lv: 3, guard: 'high', reach: 1.1, yLo: 0.3, yHi: 2.5, area: true,
+    dust: { name: 'Crimson Descent', claw: 'R', cmd: '5E', kind: 'dust', st: 20, ac: 4, rc: 22, dmg: 50, lv: 3, guard: 'high', reach: 1.1, yLo: 0.3, yHi: 2.5, area: true,
       hold: { btn: 'E', max: 22, lv2: 22 }, onCharged: { name: 'Crimson Eclipse', dmg: 68, homing: true, onHit: { launch: [0, 13], untech: 60, state: 'launch' } },
       cancel: { chain: false, sp: false, su: true }, wind: 'cnRaise', pose: 'cnClawDown', fx: 'cnClawDown', ai: ['mixup'],
       desc: 'A great claw brought down from above: an overhead. Hold E: Crimson Eclipse launches them and she goes up after them' },
 
     /* --------------------------------------------------------- crouching (17) -- */
     '2A': { name: 'Low Predatory Kick', cmd: '2A', st: 4, ac: 2, rc: 8, dmg: 17, guard: 'low', blockstun: 12, reach: 0.95, yHi: 0.5, rapid: 2, hipsIn: 0.5, pose: 'shinKick', by: 'legL', ai: ['poke'] },
-    '2B': { name: 'Hungry Advance', cmd: '2B', st: 6, ac: 3, rc: 10, dmg: 27, guard: 'low', blockstun: 15, reach: 1.15, yHi: 0.55, lunge: 0.5, area: true, wind: 'crouch', pose: 'cnLowClaw',
+    '2B': { name: 'Hungry Advance', claw: 'R', cmd: '2B', st: 6, ac: 3, rc: 10, dmg: 27, guard: 'low', blockstun: 15, reach: 1.15, yHi: 0.55, lunge: 0.5, area: true, wind: 'crouch', pose: 'cnLowClaw',
       fx: 'cnClawLow', ai: ['poke', 'combo'], desc: 'A lunge with a claw along the floor: a low, plus on block' },
     // (it hits a rival on the floor: a small bounce (otgPop [P]); jump-cancels on hit for the spec's "2C > j.2B OTG")
-    '2C': { name: 'Crimson Sweep', cmd: '2C', st: 9, ac: 4, rc: 17, dmg: 40, lv: 3, guard: 'low', reach: 1.4, yHi: 0.55, area: true, otg: true, otgPop: [0.4, 3.4],
+    '2C': { name: 'Crimson Sweep', claw: 'R', cmd: '2C', st: 9, ac: 4, rc: 17, dmg: 40, lv: 3, guard: 'low', reach: 1.4, yHi: 0.55, area: true, otg: true, otgPop: [0.4, 3.4],
       onHit: { kd: 'soft', launch: [0.6, 3], state: 'down' }, cancel: { jc: 'hit' }, wind: 'crouch', pose: 'cnSweep', fx: 'cnClawLow', ai: ['ender', 'combo'],
       tapHold: { at: 8, name: 'Charged Crimson Sweep', set: { st: 16, dmg: 50, reach: 1.7, lunge: 0.7, relaunch: true, onHit: { kd: 'soft', launch: [0.6, 3.5], state: 'down' } } },
       desc: 'A broad claw sweep: a low and a knockdown; it hits them on the floor too, and jump-cancels on hit. Hold C: further, harder, and it relaunches them off the floor (once a combo)' },
-    sweep: { name: 'Fallen Calculation', cmd: '2E', kind: 'dust', st: 11, ac: 4, rc: 22, dmg: 46, lv: 3, guard: 'low', reach: 1.5, yHi: 0.55, area: true, onHit: { kd: 'hard', state: 'down' },
+    sweep: { name: 'Fallen Calculation', claw: 'R', cmd: '2E', kind: 'dust', st: 11, ac: 4, rc: 22, dmg: 46, lv: 3, guard: 'low', reach: 1.5, yHi: 0.55, area: true, onHit: { kd: 'hard', state: 'down' },
       cancel: { chain: false, sp: true, su: true }, wind: 'crouch', pose: 'cnSweep', fx: 'cnClawLow', ai: ['ender', 'poke'],
       desc: 'A long low sweep: a hard knockdown that lasts. Cancels into a homunculus (setplay)' },
 
     /* ----------------------------------------------------------- command (18) -- */
-    '4B': { name: 'Forward Claw', cmd: '4B', st: 8, ac: 4, rc: 14, dmg: 32, reach: 1.15, yLo: 0.7, yHi: 2.3, lunge: 0.55, area: true, cancel: { jc: 'hit' }, wind: 'cnClawWind',
+    '4B': { name: 'Forward Claw', claw: 'R', cmd: '4B', st: 8, ac: 4, rc: 14, dmg: 32, reach: 1.15, yLo: 0.7, yHi: 2.3, lunge: 0.55, area: true, cancel: { jc: 'hit' }, wind: 'cnClawWind',
       pose: 'cnClawUp', fx: 'cnClawUp', ai: ['antiair', 'poke'], desc: 'Arm drawn back, then a claw up and out as she steps in: an anti-air ahead of her; jump-cancels on hit' },
-    '6A': { name: 'Ascending Rejection', cmd: '6A', st: 9, ac: 4, rc: 17, dmg: 34, lv: 2, reach: 0.95, yLo: 0.9, yHi: 2.8, inv: { upper: [3, 12] }, area: true, onHit: { launch: [1, 6.6], state: 'lift' },
+    '6A': { name: 'Ascending Rejection', claw: 'R', cmd: '6A', st: 9, ac: 4, rc: 17, dmg: 34, lv: 2, reach: 0.95, yLo: 0.9, yHi: 2.8, inv: { upper: [3, 12] }, area: true, onHit: { launch: [1, 6.6], state: 'lift' },
       wind: 'crouch', pose: 'cnRise', fx: 'cnClawUp', ai: ['antiair'], desc: 'A rising strike, the upper body out of reach: her anti-air' },
     // (Etherlite Drill renamed: threads of quicksilver spin round her hand)
-    '6B': { name: 'Quicksilver Drill', cmd: '6B', st: 11, ac: 9, rc: 16, dmg: 13, hits: 3, lv: 2, reach: 1.45, yLo: 0.6, yHi: 2.4, area: true, scaleOnce: true, wind: 'cnThreadWind', pose: 'cnDrill',
+    '6B': { name: 'Quicksilver Drill', claw: 'R', cmd: '6B', st: 11, ac: 9, rc: 16, dmg: 13, hits: 3, lv: 2, reach: 1.45, yLo: 0.6, yHi: 2.4, area: true, scaleOnce: true, wind: 'cnThreadWind', pose: 'cnDrill',
       fx: 'cnDrill', ai: ['antiair', 'combo'],
       tapHold: { at: 10, name: 'Charged Quicksilver Drill', set: { st: 20, hits: 4, ac: 12, dmg: 15, reach: 1.75, yHi: 3.0, onCH: { launch: [1.5, 8], state: 'launch' }, fx: 'cnDrillBig' } },
       desc: 'Threads of quicksilver spin out from her hand into a drill: three hits, ahead and up. Hold B: bigger and higher, a counter hit launches' },
-    '3C': { name: 'Vampire Launcher', cmd: '3C', st: 9, ac: 4, rc: 20, dmg: 42, lv: 3, reach: 1.05, yLo: 0.2, yHi: 2.6, push: 1.0, area: true, onHit: { launch: [0.6, 10.5], state: 'launch' },
+    '3C': { name: 'Vampire Launcher', claw: 'LR', cmd: '3C', st: 9, ac: 4, rc: 20, dmg: 42, lv: 3, reach: 1.05, yLo: 0.2, yHi: 2.6, push: 1.0, area: true, onHit: { launch: [0.6, 10.5], state: 'launch' },
       cancel: { sp: 'hit', su: 'hit', jc: 'hit' }, wind: 'crouch', pose: 'cnLaunch', fx: 'cnClawUp', ai: ['launcher'], desc: 'Both hands up: launches them. Jump-cancels on hit; on block it pushes her away and cancels into nothing' },
     // (6C 19 frames, the spec's 18-22; over lows from frame 5 (inv.low) [P])
     '6C': { name: 'Blood Somersault', cmd: '6C', st: 19, ac: 4, rc: 16, dmg: 40, lv: 3, guard: 'high', reach: 1.05, yLo: 0.4, yHi: 2.2, hitstun: 22, inv: { low: [5, 20] }, lunge: 0.5,
       cancel: { sp: 'hit', su: true }, wind: 'cnFlipWind', pose: 'cnFlip', by: 'legR', ai: ['mixup'],
       tapHold: { at: 12, name: 'Charged Blood Somersault', set: { st: 28, dmg: 54, reach: 1.25, lunge: 1.1, blockstun: 22, wallDmg: 16, onCH: { gb: true, state: 'down' } } },
       desc: 'A forward flip and a heel down on them: an overhead that sails over lows. Hold C: slower, further, plus on block, and a counter hit bounces them off the floor' },
-    '4C': { name: 'Corrupted Impulse', cmd: '4C', st: 16, ac: 5, rc: 26, dmg: 60, lv: 4, reach: 1.75, yLo: 0.4, yHi: 1.9, lunge: 0.8, area: true, bigCH: true, wallDmg: 20, hitstun: 26,
+    '4C': { name: 'Corrupted Impulse', claw: 'R', cmd: '4C', st: 16, ac: 5, rc: 26, dmg: 60, lv: 4, reach: 1.75, yLo: 0.4, yHi: 1.9, lunge: 0.8, area: true, bigCH: true, wallDmg: 20, hitstun: 26,
       onHit: { state: 'reel' }, onWall: { wb: true }, onCH: { gb: true, launch: [1, -6], state: 'down' }, chainIn: ['5B', '5C', '2B'], cancel: { chain: false, sp: true, su: true },
       wind: 'cnClawWind', pose: 'cnLunge', fx: 'cnClawBig', shake: 0.14, ai: ['poke'],
       desc: 'A heavy lunging claw: big reach, wall damage, a counter hit bounces them off the floor (her route into the ultimate). Long recovery if it misses' },
@@ -135,7 +135,7 @@ export const CINNABAR = {
 
     /* --------------------------------------------------------------- air (19) -- */
     jA: { name: 'Descending Kick', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 18, reach: 0.9, yLo: -0.6, yHi: 1.2, rapid: 2, cancel: { jc: 'contact' }, hipsIn: 0.8, pose: 'airCheck', by: 'legL' },
-    jB: { name: 'Twin Claw', cmd: 'j.B', st: 7, ac: 4, rc: 12, dmg: 29, reach: 1.25, yLo: -0.4, yHi: 1.4, area: true, cancel: { jc: 'contact', dc: 'hit' }, pose: 'cnAirClaw', fx: 'cnClawAir',
+    jB: { name: 'Twin Claw', claw: 'LR', cmd: 'j.B', st: 7, ac: 4, rc: 12, dmg: 29, reach: 1.25, yLo: -0.4, yHi: 1.4, area: true, cancel: { jc: 'contact', dc: 'hit' }, pose: 'cnAirClaw', fx: 'cnClawAir',
       desc: 'Both claws across the air: long sideways reach, a cross-up. Double-jumps out on contact, air-dashes out on hit' },
     jC: { name: 'Crimson Somersault', cmd: 'j.C', st: 8, ac: 5, rc: 14, dmg: 40, lv: 3, reach: 1.0, yLo: -0.5, yHi: 2.0, bigCH: true, cancel: { jc: 'contact' }, pose: 'cnAirFlip', by: 'legR',
       desc: 'A somersault kick that covers above and in front: her best air-to-air. Double-jumps out on contact' },
@@ -145,9 +145,9 @@ export const CINNABAR = {
     j2B: { name: 'Predatory Dive', cmd: 'j.2B', st: 6, ac: 30, rc: 10, dmg: 30, lv: 2, mid: true, reach: 0.85, yLo: -0.8, yHi: 0.6, minY: 1.1, airOnce: 'dive', diving: true, dive: [6.5, -11],
       otg: true, otgPop: [0.5, 3.2], landRc: 6, onHit: { state: 'reel' }, cancel: { chain: false, sp: false, su: true }, pose: 'diveKick', by: 'legL', fx: 'cnStreak',
       ai: ['approach'], desc: 'A dive kick straight down at an angle: a mid (crouch-blockable), plus if it lands low on them, punishable high. Hits them on the floor. Once a jump; not too low' },
-    j2C: { name: 'Nightmare Descent', cmd: 'j.2C', st: 12, ac: 5, rc: 14, dmg: 46, lv: 3, guard: 'high', reach: 1.0, yLo: -1.3, yHi: 0.5, area: true, airOnce: 'j2C', landRc: 10,
+    j2C: { name: 'Nightmare Descent', claw: 'R', cmd: 'j.2C', st: 12, ac: 5, rc: 14, dmg: 46, lv: 3, guard: 'high', reach: 1.0, yLo: -1.3, yHi: 0.5, area: true, airOnce: 'j2C', landRc: 10,
       onAir: { gb: true, state: 'down' }, pose: 'cnAirDown', fx: 'cnClawDown', ai: ['approach'], desc: 'A great claw brought down beneath her: an overhead; a rival in the air bounces off the floor. A long landing' },
-    airDust: { name: 'Crimson Orbit', cmd: 'j.E', kind: 'dust', st: 12, ac: 8, rc: 16, dmg: 22, lv: 3, hits: 2, reach: 1.15, yLo: -0.8, yHi: 1.8, both: true, area: true, airOnce: 'jE', wallDmg: 22,
+    airDust: { name: 'Crimson Orbit', claw: 'LR', cmd: 'j.E', kind: 'dust', st: 12, ac: 8, rc: 16, dmg: 22, lv: 3, hits: 2, reach: 1.15, yLo: -0.8, yHi: 1.8, both: true, area: true, airOnce: 'jE', wallDmg: 22,
       onHit: { launch: [4.5, 3], state: 'reel' }, onAir: { gb: true, state: 'down' }, cancel: { chain: false, sp: true, su: true }, pose: 'cnOrbit', fx: 'cnOrbit', ai: ['ender'],
       desc: 'Claws turn all the way round her: knocks them away, heavy wall damage; in a combo it bounces them off the floor' },
 
@@ -160,25 +160,25 @@ export const CINNABAR = {
 
     /* --------------------------------------------- Solve (21, Terror News: Lie) -- */
     // (renamed: "solve", to dissolve, the alchemists' first half of "solve et coagula")
-    slA: { name: 'Solve', cmd: '236A', kind: 'special', st: 10, ac: 4, rc: 18, dmg: 44, lv: 3, reach: 1.55, yLo: 0.4, yHi: 1.9, lunge: 1.0, area: true, cancel: SP_C, wind: 'cnClawWind',
+    slA: { name: 'Solve', claw: 'R', cmd: '236A', kind: 'special', st: 10, ac: 4, rc: 18, dmg: 44, lv: 3, reach: 1.55, yLo: 0.4, yHi: 1.9, lunge: 1.0, area: true, cancel: SP_C, wind: 'cnClawWind',
       pose: 'cnLunge', fx: 'cnSolve', ai: ['combo', 'ender'], desc: 'An arm swells into a huge claw and she swipes forward: quick, a combo ender. -4 on block' },
     // (236B: a clash in its start-up (clash [P]); held, Charged Solve)
-    slB: { name: 'Solve (medium)', cmd: '236B', kind: 'special', st: 14, ac: 8, rc: 14, dmg: 26, hits: 2, lv: 3, blockstun: 20, reach: 1.6, yLo: 0.4, yHi: 2.0, lunge: 0.8, area: true, clash: [4, 13],
+    slB: { name: 'Solve (medium)', claw: 'R', cmd: '236B', kind: 'special', st: 14, ac: 8, rc: 14, dmg: 26, hits: 2, lv: 3, blockstun: 20, reach: 1.6, yLo: 0.4, yHi: 2.0, lunge: 0.8, area: true, clash: [4, 13],
       scaleOnce: true, cancel: SP_C, wind: 'cnClawWind', pose: 'cnLunge', fx: 'cnSolve', ai: ['combo', 'poke'],
       tapHold: { at: 10, name: 'Charged Solve', set: { st: 24, dmg: 30, blockstun: 24, reach: 1.85, clash: [4, 23], fx: 'cnSolveBig' } },
       desc: 'Slower: two hits, plus on block, and it beats a hit into its start-up (a clash). Hold B: bigger, more plus, a longer clash' },
-    slC: { name: 'Solve (heavy)', cmd: '236C', kind: 'special', st: 18, ac: 5, rc: 26, dmg: 70, lv: 4, reach: 1.85, yLo: 0.3, yHi: 2.3, lunge: 1.2, area: true, wallDmg: 22, bigCH: true,
+    slC: { name: 'Solve (heavy)', claw: 'R', cmd: '236C', kind: 'special', st: 18, ac: 5, rc: 26, dmg: 70, lv: 4, reach: 1.85, yLo: 0.3, yHi: 2.3, lunge: 1.2, area: true, wallDmg: 22, bigCH: true,
       onHit: { launch: [5, 4], state: 'reel' }, onCH: { launch: [6, 4], wb: true, state: 'reel' }, cancel: SP_C, wind: 'cnClawWind', pose: 'cnLunge', fx: 'cnSolveBig', shake: 0.15,
       ai: ['ender', 'punish'], desc: 'A huge claw smash: big damage, knocks them away, wall damage; a counter hit bounces them off a wall. A long recovery' },
 
     /* ------------------------------------------- Coagula (22, Terror News: Malice) -- */
-    coA: { name: 'Coagula', cmd: '623A', kind: 'special', st: 6, ac: 4, rc: 20, dmg: 44, lv: 3, reach: 1.0, yLo: 0.6, yHi: 2.6, inv: { upper: [1, 9] }, area: true,
+    coA: { name: 'Coagula', claw: 'R', cmd: '623A', kind: 'special', st: 6, ac: 4, rc: 20, dmg: 44, lv: 3, reach: 1.0, yLo: 0.6, yHi: 2.6, inv: { upper: [1, 9] }, area: true,
       onHit: { launch: [1.2, 7], state: 'lift' }, cancel: SP_C, wind: 'crouch', pose: 'cnRise', fx: 'cnClawUp', ai: ['antiair', 'reversal'],
       desc: 'A rising claw: quick, the upper body out of reach. Her anti-air' },
-    coB: { name: 'Coagula (medium)', cmd: '623B', kind: 'special', st: 8, ac: 8, rc: 22, dmg: 28, hits: 2, lv: 3, reach: 1.05, yLo: 0.4, yHi: 3.0, inv: { upper: [1, 8] }, area: true, carry: true,
+    coB: { name: 'Coagula (medium)', claw: 'R', cmd: '623B', kind: 'special', st: 8, ac: 8, rc: 22, dmg: 28, hits: 2, lv: 3, reach: 1.05, yLo: 0.4, yHi: 3.0, inv: { upper: [1, 8] }, area: true, carry: true,
       onHit: { launch: [0.4, 4], state: 'lift' }, lastHit: { launch: [0.5, 10.5], state: 'launch' }, cancel: { chain: false, sp: false, su: true, jc: 'hit' }, wind: 'crouch', pose: 'cnRise',
       fx: 'cnClawUp', ai: ['launcher', 'antiair'], desc: 'Two rising claws: launches them; jump-cancels on hit into an air combo' },
-    coC: { name: 'Coagula (heavy)', cmd: '623C', kind: 'special', st: 11, ac: 10, rc: 30, dmg: 30, hits: 3, lv: 3, reach: 1.2, yLo: 0.2, yHi: 3.6, inv: { upper: [6, 14] }, area: true, scaleOnce: true, carry: true,
+    coC: { name: 'Coagula (heavy)', claw: 'R', cmd: '623C', kind: 'special', st: 11, ac: 10, rc: 30, dmg: 30, hits: 3, lv: 3, reach: 1.2, yLo: 0.2, yHi: 3.6, inv: { upper: [6, 14] }, area: true, scaleOnce: true, carry: true,
       onHit: { launch: [0.4, 4], state: 'lift' }, lastHit: { launch: [1.5, 9.5], state: 'launch' }, bigCH: true, cancel: { chain: false, sp: false, su: false }, wind: 'crouch', pose: 'cnRise',
       fx: 'cnClawTower', ai: ['antiair'], desc: 'A tower of claws: three hits, high damage; nothing out of it at first. A long recovery' },
 
@@ -199,17 +199,17 @@ export const CINNABAR = {
       wind: 'cnSnap', pose: 'cnClench', ai: ['combo'], desc: 'A homunculus that hasn’t struck yet comes apart into a burst of quicksilver where it stands: a hit there, now' },
 
     /* ------------------------------------------- Calcination (26, Busy Bug) -- */
-    caE: { name: 'Calcination', cmd: '236E', kind: 'special', st: 14, ac: 5, rc: 24, dmg: 56, lv: 4, reach: 1.55, yLo: 0.3, yHi: 3.0, area: true, onHit: { kd: 'hard', launch: [2.5, 5.5], state: 'down' },
+    caE: { name: 'Calcination', claw: 'R', cmd: '236E', kind: 'special', st: 14, ac: 5, rc: 24, dmg: 56, lv: 4, reach: 1.55, yLo: 0.3, yHi: 3.0, area: true, onHit: { kd: 'hard', launch: [2.5, 5.5], state: 'down' },
       cancel: SP_C, wind: 'cnClawWind', pose: 'cnClawUp', fx: 'cnClawTower', shake: 0.12, ai: ['ender'],
       tapHold: { at: 12, name: 'Calcination (overhead)', set: { st: 26, guard: 'high', reach: 1.8, onHit: { launch: [0.5, 7], state: 'lift' }, fx: 'cnClawDown', pose: 'cnClawDown' } },
       desc: 'Her right arm becomes an enormous claw that sweeps forward and up: a hard knockdown, her setup ender. Hold E: slower, further, an overhead that lifts them for a combo' },
 
     /* ---------------------------------- Sublimation (27, aerial Busy Bug) -- */
-    sbA: { name: 'Sublimation', cmd: 'j.236A', ...SUB, st: 9, ac: 5, rc: 16, dmg: 40, lv: 3, reach: 1.4, yLo: -0.6, yHi: 1.6, halt: true, landRc: 8, ai: ['antiair'],
+    sbA: { name: 'Sublimation', claw: 'LR', cmd: 'j.236A', ...SUB, st: 9, ac: 5, rc: 16, dmg: 40, lv: 3, reach: 1.4, yLo: -0.6, yHi: 1.6, halt: true, landRc: 8, ai: ['antiair'],
       desc: 'A great claw across the air; she stops dead in the air for it' },
-    sbB: { name: 'Sublimation (back)', cmd: 'j.236B', ...SUB, st: 10, ac: 5, rc: 16, dmg: 40, lv: 3, reach: 1.4, yLo: -0.6, yHi: 1.6, drift: [-3.2, 2.5], landRc: 8, ai: ['retreat'],
+    sbB: { name: 'Sublimation (back)', claw: 'LR', cmd: 'j.236B', ...SUB, st: 10, ac: 5, rc: 16, dmg: 40, lv: 3, reach: 1.4, yLo: -0.6, yHi: 1.6, drift: [-3.2, 2.5], landRc: 8, ai: ['retreat'],
       desc: 'The same claw while drifting back: baits an anti-air' },
-    sbC: { name: 'Sublimation (heavy)', cmd: 'j.236C', ...SUB, st: 13, ac: 6, rc: 20, dmg: 54, lv: 4, reach: 1.65, yLo: -0.8, yHi: 1.9, halt: true, landRc: 12, onHit: { launch: [4.5, 3], state: 'reel' },
+    sbC: { name: 'Sublimation (heavy)', claw: 'LR', cmd: 'j.236C', ...SUB, st: 13, ac: 6, rc: 20, dmg: 54, lv: 4, reach: 1.65, yLo: -0.8, yHi: 1.9, halt: true, landRc: 12, onHit: { launch: [4.5, 3], state: 'reel' },
       onCH: { launch: [5.5, 3.5], wb: true, state: 'reel' }, ai: ['ender'], desc: 'A bigger claw: knocks them away; a counter hit bounces them off a wall' },
 
     /* ---------------------------------- Quicksilver Lance (28, Etherlite Thrust) -- */
@@ -240,13 +240,13 @@ export const CINNABAR = {
     /* ------------------------------------------- Distillation (30, Slide Air) -- */
     // (renamed. A: an overhead dive that catches them on a hit; B: slower, an unblockable dive grab on someone standing, not
     // in hit- or blockstun (a sound and a flash at its start: the spec's cue); C: further, an overhead knockdown)
-    dsA: { name: 'Distillation', cmd: 'j.214A', ...DIVE, st: 7, ac: 30, rc: 14, dmg: 54, lv: 3, guard: 'high', reach: 0.9, yLo: -0.9, yHi: 0.8, dive: [6, -12], minY: 0.5, landRc: 14,
+    dsA: { name: 'Distillation', claw: 'LR', cmd: 'j.214A', ...DIVE, st: 7, ac: 30, rc: 14, dmg: 54, lv: 3, guard: 'high', reach: 0.9, yLo: -0.9, yHi: 0.8, dive: [6, -12], minY: 0.5, landRc: 14,
       capture: true, scene: 'cnDistill', sceneDmg: 54, onHit: { kd: 'hard', launch: [2, 4], state: 'down' }, ai: ['mixup'],
       desc: 'She drops on them as a vermilion streak: an overhead that grabs them on a hit and slams them down. Very punishable if blocked' },
-    dsB: { name: 'Distillation (grab)', cmd: 'j.214B', ...DIVE, st: 14, ac: 30, rc: 20, dmg: 10, lv: 3, guard: 'unblockable', gndOnly: true, noStun: true, reach: 0.95, yLo: -0.9, yHi: 0.9, dive: [4, -8.5], minY: 0.5, landRc: 20,
-      cue: true, scene: 'cnDistillGrab', sceneDmg: 110, onHit: { kd: 'hard', state: 'down' }, ai: ['mixup'],
+    dsB: { name: 'Distillation (grab)', claw: 'LR', cmd: 'j.214B', ...DIVE, st: 14, ac: 30, rc: 20, dmg: 10, lv: 3, guard: 'unblockable', gndOnly: true, noStun: true, reach: 0.95, yLo: -0.9, yHi: 0.9, dive: [4, -8.5], minY: 0.5, landRc: 20,
+      cue: true, scene: 'cnDistillGrab', sceneDmg: 110, scaleOnce: true, onHit: { kd: 'hard', state: 'down' }, ai: ['mixup'],
       desc: 'Slower, with a ring of quicksilver first: an unblockable dive grab on someone on the ground (not in the air, not in hit- or blockstun). A long landing if it misses' },
-    dsC: { name: 'Distillation (heavy)', cmd: 'j.214C', ...DIVE, st: 10, ac: 30, rc: 16, dmg: 58, lv: 4, guard: 'high', reach: 1.0, yLo: -0.9, yHi: 0.8, dive: [8, -8], minY: 0.5, landRc: 18,
+    dsC: { name: 'Distillation (heavy)', claw: 'LR', cmd: 'j.214C', ...DIVE, st: 10, ac: 30, rc: 16, dmg: 58, lv: 4, guard: 'high', reach: 1.0, yLo: -0.9, yHi: 0.8, dive: [8, -8], minY: 0.5, landRc: 18,
       onHit: { kd: 'soft', launch: [3, 4], state: 'down' }, ai: ['approach'], desc: 'Further along the floor: an overhead knockdown. A long landing' },
 
     /* -------------------------------------- Quicksilver Bind, Evaporate (31) -- */
@@ -266,20 +266,20 @@ export const CINNABAR = {
       desc: 'Out of her dash: a vermilion surge a fixed distance further, through them. She can’t attack until it’s over' },
 
     /* --------------------------------------------------- EX (21-32, 25 %) -- */
-    slEX: { name: 'Overclock Solve', cmd: '236A+C', kind: 'ex', fallback: 'slA', st: 7, ac: 14, rc: 22, dmg: 30, hits: 3, lv: 3, reach: 1.7, yLo: 0.3, yHi: 2.2, lunge: 1.6, area: true, inv: { strike: [1, 6] },
+    slEX: { name: 'Overclock Solve', claw: 'LR', cmd: '236A+C', kind: 'ex', fallback: 'slA', st: 7, ac: 14, rc: 22, dmg: 30, hits: 3, lv: 3, reach: 1.7, yLo: 0.3, yHi: 2.2, lunge: 1.6, area: true, inv: { strike: [1, 6] },
       scaleOnce: true, carry: true, onHit: { launch: [1, 2], state: 'reel' }, lastHit: { launch: [1, 9.5], state: 'launch' }, cancel: { chain: false, sp: false, su: true, jc: 'hit' },
       wind: 'cnClawWind', pose: 'cnLunge', fx: 'cnSolveBig', ai: ['combo'], desc: 'Both arms become claws: three fast advancing swipes, untouchable as it starts; launches. Corner carry' },
-    coEX: { name: 'Overclock Coagula', cmd: '623A+C', kind: 'ex', fallback: 'coA', st: 6, ac: 6, rc: 36, dmg: 40, lv: 4, reach: 1.15, yLo: 0.2, yHi: 3.2, inv: 12, area: true, airUnblock: true,
-      capture: true, scene: 'cnCoagula', sceneDmg: 130, onHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, wind: 'crouch', pose: 'cnRise', fx: 'cnClawTower',
+    coEX: { name: 'Overclock Coagula', claw: 'R', cmd: '623A+C', kind: 'ex', fallback: 'coA', st: 6, ac: 6, rc: 36, dmg: 40, lv: 4, reach: 1.15, yLo: 0.2, yHi: 3.2, inv: 12, area: true, airUnblock: true,
+      capture: true, scene: 'cnCoagula', sceneDmg: 130, scaleOnce: true, onHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, wind: 'crouch', pose: 'cnRise', fx: 'cnClawTower',
       ai: ['reversal', 'antiair'], desc: 'Untouchable from the start: a rising claw that can’t be blocked in the air and closes on them: a hard knockdown (time to call a homunculus). Very punishable if it misses' },
     hcEX: { name: 'Overclock Call', cmd: '214A+C', kind: 'ex', fallback: 'hcA', ...CALL, group: [{ beast: 'albedoEx', wait: 0 }, { beast: 'rubedoEx', wait: 18 }], st: 13, ac: 2, rc: 20,
       desc: 'Albedo and Rubedo together, one after the other: a flurry, then a launch' },
     hfEX: { name: 'Overclock Cast', cmd: '421A+C', kind: 'ex', fallback: 'hfB', ...CALL, group: [{ beast: 'rubedoEx', behind: true }], st: 14, ac: 2, rc: 20, wind: 'cnCallWind', pose: 'cnCast',
       desc: 'Rubedo stands up behind them and rushes at their back on a set beat (they guard the way it comes from)' },
-    caEX: { name: 'Overclock Calcination', cmd: '236B+E', kind: 'ex', fallback: 'caE', st: 11, ac: 12, rc: 24, dmg: 26, hits: 4, lv: 4, reach: 1.7, yLo: 0.2, yHi: 3.2, area: true, inv: { strike: [1, 4] },
+    caEX: { name: 'Overclock Calcination', claw: 'LR', cmd: '236B+E', kind: 'ex', fallback: 'caE', st: 11, ac: 12, rc: 24, dmg: 26, hits: 4, lv: 4, reach: 1.7, yLo: 0.2, yHi: 3.2, area: true, inv: { strike: [1, 4] },
       scaleOnce: true, noSelf: true, onHit: { launch: [1, 3], state: 'lift' }, lastHit: { launch: [3, 7], state: 'launch' }, cancel: { chain: false, sp: false, su: true }, wind: 'cnClawWind',
       pose: 'cnClawUp', fx: 'cnClawTower', shake: 0.15, ai: ['combo'], desc: 'A bigger claw, four hits: more damage and hitstun, a launch at the end. Not into itself' },
-    sbEX: { name: 'Overclock Sublimation', cmd: 'j.236A+C', kind: 'ex', fallback: 'sbA', ...SUB, st: 7, ac: 8, rc: 18, dmg: 30, hits: 3, lv: 4, reach: 1.7, yLo: -1.0, yHi: 2.0, inv: 6, halt: true,
+    sbEX: { name: 'Overclock Sublimation', claw: 'LR', cmd: 'j.236A+C', kind: 'ex', fallback: 'sbA', ...SUB, st: 7, ac: 8, rc: 18, dmg: 30, hits: 3, lv: 4, reach: 1.7, yLo: -1.0, yHi: 2.0, inv: 6, halt: true,
       scaleOnce: true, landRc: 14, onHit: { launch: [1, 2], state: 'reel' }, lastHit: { kd: 'hard', launch: [2, -8], state: 'down' }, ai: ['ender'],
       desc: 'Untouchable for a moment: three claws across the air, and the last drives them into the floor (a hard knockdown)' },
     lnEX: { name: 'Overclock Lance', cmd: '41236A+C', kind: 'ex', fallback: 'lnA', st: 8, ac: 16, rc: 30, dmg: 24, hits: 5, lv: 4, reach: 1.1, yLo: 0.3, yHi: 2.1, inv: { strike: [1, 9] }, scaleOnce: true,
@@ -292,13 +292,13 @@ export const CINNABAR = {
       lastHit: { launch: [0.4, 9.5], state: 'launch' }, cancel: { chain: false, sp: false, su: true, jc: 'hit' }, impFx: 'cnSpikes', impCol: [QS, VER, 0xffffff], ...NOFD, wind: 'cnLowWind',
       pose: 'cnPalmDown', ai: ['combo'], desc: 'Three eruptions one after another across the floor: several hits, launches, relaunches a rival on the floor (one more than a combo’s one)' },
     // (hold 6: she lands across them; 4: back on her side (landSide))
-    dsEX: { name: 'Overclock Distillation', cmd: 'j.214A+C', kind: 'ex', fallback: 'dsA', ...DIVE, st: 4, ac: 30, rc: 12, dmg: 40, lv: 4, guard: 'high', reach: 1.0, yLo: -1.0, yHi: 0.9, dive: [7, -13],
-      minY: 0.4, inv: 6, landRc: 10, capture: true, scene: 'cnDistillEX', sceneDmg: 150, landSide: true, onHit: { kd: 'hard', untech: 90, state: 'down' }, ai: ['ender'],
+    dsEX: { name: 'Overclock Distillation', claw: 'LR', cmd: 'j.214A+C', kind: 'ex', fallback: 'dsA', ...DIVE, st: 4, ac: 30, rc: 12, dmg: 40, lv: 4, guard: 'high', reach: 1.0, yLo: -1.0, yHi: 0.9, dive: [7, -13],
+      minY: 0.4, inv: 6, landRc: 10, capture: true, scene: 'cnDistillEX', sceneDmg: 150, landSide: true, scaleOnce: true, onHit: { kd: 'hard', untech: 90, state: 'down' }, ai: ['ender'],
       desc: 'Quicker, untouchable for a moment: a big combo ender that leaves them down for good. Hold 6 to land across them, 4 to stay on her side' },
 
     /* --------------------------------------------------- supers (33-36, 50 %) -- */
     // (Cruel Blood renamed. 26%, the spec's 23-28; heals 5% of her health (the spec's), the round's cap 20%)
-    tf: { name: 'Transfusion', cmd: '632146C', kind: 'super', type: 'grab', st: 8, ac: 4, rc: 40, dmg: 255, lv: 4, reach: 1.1, lunge: 2.0, inv: 8, scene: 'cnTransfusion', heal: 0.05,
+    tf: { name: 'Transfusion', cmd: '632146C', kind: 'super', type: 'grab', st: 8, ac: 4, rc: 40, dmg: 255, lv: 4, reach: 1.1, lunge: 2.0, inv: 8, scene: 'cnTransfusion', heal: 0.05, finWin: true, scaleOnce: true,
       onHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'cnHunger', pose: 'reachOut', ai: ['mixup', 'punish'],
       desc: 'Her eyes light: she crosses the gap and seizes them (unblockable; not in the air, not in hit- or blockstun). A circle of quicksilver; crimson light flows out of them into it. Heals 5% of her health. Very punishable if it misses' },
     // (Nightmare Theater renamed: the Great Work in its four stages. 27%, the spec's 23-30, over the four [P])
@@ -306,7 +306,7 @@ export const CINNABAR = {
       { beast: 'opPavo', wait: 60 }], st: 10, ac: 2, rc: 26, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'cnRaise', pose: 'cnConduct', ai: ['ender', 'setup'],
       desc: 'Threads of quicksilver across the whole stage: the four homunculi stand up one after another, each with its blow: Albedo’s flurry, Rubedo’s launch, Nigredo’s heavy blow, Pavo’s shards. She’s free soon after' },
     // (Etherlite Catastrophe renamed. 33%, the spec's 30-36: a blockable first hit, then the scene)
-    chain: { name: 'Chain Reaction', cmd: '214214C', kind: 'super', st: 9, ac: 5, rc: 38, dmg: 40, lv: 4, reach: 2.4, yLo: 0.2, yHi: 2.4, area: true, inv: 9, scene: 'cnChain', sceneDmg: 290, noRC: 'fail',
+    chain: { name: 'Chain Reaction', claw: 'LR', cmd: '214214C', kind: 'super', st: 9, ac: 5, rc: 38, dmg: 40, lv: 4, reach: 2.4, yLo: 0.2, yHi: 2.4, area: true, inv: 9, scene: 'cnChain', sceneDmg: 290, noRC: 'fail', scaleOnce: true,
       sceneOnHit: { kd: 'hard', launch: [7, 5], state: 'reel' }, wallDmg: 40, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'cnThreadWind', pose: 'cnThreadOut', fx: 'cnWeb',
       ai: ['ender', 'punish'], desc: 'Numbers and circles turn round her; a web of quicksilver across the stage. If it catches them: claw after claw, each lighting a part of the web, then it all collapses into one blast' },
 
@@ -320,24 +320,24 @@ export const CINNABAR = {
       desc: '100% Tension, 10 s: her composure breaks. Faster, quicker specials, faster homunculi that stay longer. Transfusion becomes Total Transfusion; a Perfect Shield on the ground, then E, is Q.E.D.' },
     // (Cruel Blood: Awakened renamed. 39%, the spec's 34-40; heals 11% (the spec's 10-12), capped; spends what's left)
     tfX: { name: 'Total Transfusion', cmd: '632146C', kind: 'super', form: 'boil', formEnd: true, cost: 0, type: 'grab', st: 7, ac: 5, rc: 40, dmg: 370, lv: 4, reach: 1.4, lunge: 2.6, inv: 8,
-      scene: 'cnTotal', heal: 0.11, onHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'cnHunger', pose: 'reachOut', ai: ['mixup', 'punish'],
+      scene: 'cnTotal', heal: 0.11, finWin: true, scaleOnce: true, onHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'cnHunger', pose: 'reachOut', ai: ['mixup', 'punish'],
       desc: 'Boiling Point only (it spends what’s left): a longer reach, an alchemical field round them, copies of her on every side; heals 11%' },
     // (No Ark renamed: "what was to be demonstrated". 32% at the least, 53% with all of Boiling Point left (the spec's 32 and
     // 50-55); a grounded Perfect Shield in Boiling Point, then E within its window (the Shield counter's 15 frames). It
     // reaches them wherever they are)
-    qed: { name: 'Q.E.D.', cmd: 'E', kind: 'super', only: 'pshield', form: 'boil', formEnd: true, cost: 0, st: 4, ac: 2, rc: 30, dmg: 320, lv: 4, inv: 30, remote: true, scene: 'cnQED',
+    qed: { name: 'Q.E.D.', claw: 'LR', cmd: 'E', kind: 'super', only: 'pshield', form: 'boil', formEnd: true, cost: 0, st: 4, ac: 2, rc: 30, dmg: 320, lv: 4, inv: 30, remote: true, scene: 'cnQED', finWin: true, scaleOnce: true,
       sceneDmg: 320, formScale: [1, 530 / 320], noRC: true, sceneOnHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'cnHandHead', pose: 'cnRaise',
       ai: [], desc: 'After a Perfect Shield on the ground in Boiling Point, press E: the stage goes dark and a giant claw of shadow comes down on them wherever they are. More damage the more Boiling Point is left; it spends the rest' },
 
     /* ----------------------------------------------------- ultimate (39, 100 %) -- */
     // (the spec's own name. 45%, the spec's 42-48. Not in Boiling Point; it clears her homunculi)
-    theorem: { name: 'Theorem of the Final Night', cmd: '236236E', kind: 'super', ultimate: true, st: 14, ac: 6, rc: 42, dmg: 30, lv: 4, reach: 2.2, yLo: 0.2, yHi: 2.4, area: true, inv: 14, noRC: true,
-      scene: 'cnTheorem', sceneDmg: 420, sceneClear: 'ents', sceneOnHit: { kd: 'hard', launch: [8, 5], state: 'reel' }, wallDmg: 50, finWin: true, cancel: { chain: false, sp: false, su: false }, ...NOFD,
+    theorem: { name: 'Theorem of the Final Night', claw: 'LR', cmd: '236236E', kind: 'super', ultimate: true, st: 14, ac: 6, rc: 42, dmg: 30, lv: 4, reach: 2.2, yLo: 0.2, yHi: 2.4, area: true, inv: 14, noRC: true,
+      scene: 'cnTheorem', sceneDmg: 420, sceneClear: 'ents', scaleOnce: true, sceneOnHit: { kd: 'hard', launch: [8, 5], state: 'reel' }, wallDmg: 50, finWin: true, cancel: { chain: false, sp: false, su: false }, ...NOFD,
       wind: 'cnHandHead', pose: 'cnThreadOut', fx: 'cnWeb', ai: ['ender'],
       desc: 'Her face goes still. A grid of quicksilver over the stage, a red moon, the four homunculi at once. If it catches them: each strikes, she flickers between them, then one enormous claw' },
 
     /* ------------------------------------------------------ Shield (46) -- */
-    shieldCounter: { name: 'Vivisection', cmd: 'D', kind: 'special', only: 'shield', st: 6, ac: 4, rc: 20, dmg: 46, lv: 3, inv: 8, reach: 1.15, yLo: 0.3, yHi: 2.2, area: true, wind: 'cnClawWind',
+    shieldCounter: { name: 'Vivisection', claw: 'R', cmd: 'D', kind: 'special', only: 'shield', st: 6, ac: 4, rc: 20, dmg: 46, lv: 3, inv: 8, reach: 1.15, yLo: 0.3, yHi: 2.2, area: true, wind: 'cnClawWind',
       pose: 'cnClawUp', fx: 'cnClawUp', onHit: { launch: [2.5, 7], state: 'lift' }, cancel: { chain: false, sp: true, su: true, jc: 'hit' } },
 
     /* ------------------------------------------------- Pavo's shards (sub-moves) -- */

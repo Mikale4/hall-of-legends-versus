@@ -1201,6 +1201,173 @@ function elegyGear(M, r) {
     }
   }
 }
+// Cinnabar (VIOLET_APOCRYPHA; docs/characters/cinnabar.md): short, slender and pale, crimson-eyed. Quicksilver hair (silver
+// with a steel sheen) cut at the jaw, and a long high tail tied with a vermilion ribbon, a brass pin through the knot (its
+// own part: it swings). A brass monocle on a fine chain over her left eye. A white alchemist's coat worn open, its turned-up
+// collar lined vermilion, its cuffs and hem stained vermilion, its skirts their own part (they swing); under it a black
+// high-necked dress with vermilion piping and a vermilion cravat pinned with brass; black gloves; a black belt with a brass
+// buckle and three vials on her right hip (vermilion, quicksilver, violet); black tights; black ankle boots with brass
+// buckles. Hidden until she strikes: great claws of black and vermilion over each hand (cnClawR, cnClawL; the game shows
+// them for her claw attacks). In Boiling Point: vermilion cracks of light on her cheeks and a ring of quicksilver drops
+// turning behind her head (cnBoil)
+const CN_VER = 0xe34234, CN_VER_D = 0x9a1a14, CN_VER_L = 0xff7a5a, CN_QS = 0xd8dde6, CN_QS_D = 0x9aa2b0, CN_QS_L = 0xf6f9ff,
+  CN_INK = 0x141218, CN_INK_L = 0x26222c, CN_COAT = 0xeee8de, CN_COAT_D = 0xc9c1b2, CN_BRASS = 0xc9a24a, CN_BRASS_D = 0x8a6a2a,
+  CN_SKIN = 0xf3e7e6;
+// a great claw over a hand (part `name` on hand n): a black shell over the hand and wrist cracked with vermilion light,
+// four long fingers curling to the palm side, spread front to back (a vertical fan when the arm strikes forward), tips
+// of light; k scales it (the homunculi's own claws)
+function clawHand(M, r, n, name, col, edge, tip, k = 1) {
+  const s = n === 'L' ? 1 : -1, ax = s * r.armX, w = Math.round(r.Wr - 0.5), g = M.part(name, 'hand' + n, [ax, w, 0]);
+  for (let y = w - 6; y <= w + 5; y++) {
+    const t = (y - (w - 6)) / 11, rr = (2.2 + Math.sin(t * Math.PI) * 0.6) * Math.max(0.8, k * 0.9);
+    g.disc(ax, 0, rr, y, y, (x, yy, z) => (H(x, yy, z) < 0.1 ? glow(edge) : H(x, yy, z) > 0.9 ? shade(col, 0.75) : col));
+  }
+  const L = Math.round(14 * k);
+  for (const [dz, lk] of [[-2.6, 0.82], [-0.9, 1], [0.9, 1], [2.6, 0.86]]) {
+    const n2 = Math.round(L * lk);
+    for (let i = 0; i <= n2; i++) {
+      const t = i / n2, y = w - 6 - i, x = ax - s * Math.round(t * t * 3.2), z = Math.round(dz * (1 + t * 0.35));
+      const rr = t < 0.7 ? 1 : 0;
+      for (let dx = -rr; dx <= rr; dx++) for (let dd = -rr; dd <= rr; dd++) if (Math.abs(dx) + Math.abs(dd) <= rr) g.set(x + dx, y, z + dd, i >= n2 - 1 ? glow(tip) : dx === -s ? glow(edge) : col);
+    }
+  }
+  for (let i = 0; i <= Math.round(6 * k); i++) g.set(ax + s * (2 + Math.round(i * 0.2)), w - 3 - i, 3 + Math.round(i * 0.4), i >= Math.round(6 * k) - 1 ? glow(tip) : col);   // the thumb
+  return g;
+}
+function cinnabarGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, { B, W, HR, FZ } = r, hd = P.head.grid;
+  // the hair: a steel sheen through the silver
+  hd.paint((x, y, z) => !r.inSkull(x, y, z) && H(x, y, z) < 0.18, (x, y, z) => (H(x, y, z) < 0.06 ? CN_QS_L : CN_QS_D));
+  // the tail: high on the back of the crown, out and down to between the shoulder blades
+  const ty = B + HR - 1, tz = (r.backOf(hd, 0, ty) ?? -6) - 1, tl = M.part('hairTail', 'head', [0, ty, tz]);
+  tl.ell(0, ty, tz, 1.8, 1.8, 1.6, (x, y, z) => (H(x, y, z) < 0.3 ? CN_QS_D : CN_QS));
+  for (let x = -4; x <= 4; x++) tl.set(x, ty + 1, tz - 1, Math.abs(x) === 4 ? CN_VER : CN_BRASS);        // the brass pin
+  for (const [x, y] of [[-1, ty - 2], [1, ty - 2], [-2, ty - 3], [2, ty - 3], [0, ty - 2]]) tl.set(x, y, tz - 1, CN_VER);   // the ribbon
+  for (let i = 0; i < 30; i++) {
+    const t = i / 29, y = ty - 3 - i, z = tz - 1 + 2.5 * t - 2.6 * Math.sin(t * Math.PI) - 0.5, rx = 1.7 - t * 0.9, rz = 1.4 - t * 0.6;
+    tl.ell(0, y, z, Math.max(0.6, rx), 0.8, Math.max(0.6, rz), (xx, yy, zz) => (i >= 27 ? CN_QS_L : H(xx, yy, zz) < 0.22 ? CN_QS_D : (i % 5 === 2 && xx === 0) ? CN_QS_L : CN_QS));
+  }
+  // the monocle over her left eye (+x), a brass chain to behind the ear
+  { const cx = 2.5, cy = B + 7;
+    for (let a = 0; a < 16; a++) { const t = a / 16 * TAU; hd.set(Math.round(cx + Math.cos(t) * 2.1), Math.round(cy + Math.sin(t) * 2.1), FZ + 1, a % 4 === 0 ? CN_BRASS_D : CN_BRASS); }
+    for (let i = 0; i <= 6; i++) if (i % 2 === 0) hd.set(Math.round(cx + 2 + i * 0.45), Math.round(cy - 2 - i * 0.5), FZ - Math.round(i * 0.7), CN_BRASS); }
+  // the dress (black, vermilion piping down the front) and the coat over it (white, open at the front, lapels)
+  tor.paint((x, y, z) => outer(tor, x, y, z) && y >= Wt, (x, y, z) => {
+    const front = z >= 1;
+    if (front && Math.abs(x) <= 1) return x === 0 && y < top - 2 ? CN_VER : noise(CN_INK, x, y, z, 0.12);
+    if (front && Math.abs(x) === 2) return y > Wt + 3 ? CN_COAT_D : CN_COAT;                                  // the lapels
+    return H(x, y, z) < 0.08 ? CN_COAT_D : CN_COAT;
+  });
+  // the turned-up collar: white outside, vermilion inside, open at the throat; the cravat and its pin
+  for (let y = top; y <= top + 3; y++) {
+    const k = y - top, rx = r.chestX * 0.62 + 0.5 - k * 0.12, rz = b.dC + 0.5;
+    for (let a = 0; a < 56; a++) {
+      const t = a / 56 * TAU, x = Math.round(Math.sin(t) * rx), z = Math.round(Math.cos(t) * rz - 0.6);
+      if (z > -1 && Math.abs(x) <= 1 + k * 0.7) continue;
+      tor.set(x, y, z, z > 0 && k >= 1 ? CN_VER : k === 3 ? CN_COAT_D : CN_COAT);
+    }
+  }
+  { const z = (r.frontOf(tor, 0, top - 1) ?? b.dC) + 1;
+    tor.ell(0, top - 1, z, 1.3, 1.0, 0.8, CN_VER); for (const [x, y] of [[-1, top - 3], [1, top - 3], [0, top - 2], [-1, top - 4], [1, top - 4]]) tor.set(x, y, z, x === 0 ? CN_VER : CN_VER_D);
+    tor.set(0, top - 1, z + 1, CN_BRASS); }
+  // the arms: the coat's sleeves; the cuffs turned back and stained vermilion; black gloves below
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX;
+    P['uArm' + n].grid.paint(() => true, (x, y, z) => (H(x, y, z) < 0.08 ? CN_COAT_D : CN_COAT));
+    P['fArm' + n].grid.paint(() => true, (x, y, z) => (y <= r.Wr + 0.5 ? CN_INK_L : y <= r.Wr + 3 ? (H(x, y, z) < 0.45 ? CN_VER_D : CN_VER) : H(x, y, z) < 0.08 ? CN_COAT_D : CN_COAT));
+    P['fArm' + n].grid.disc(ax, 0, b.foR + 0.7, Math.round(r.Wr + 1), Math.round(r.Wr + 2), (x, y, z) => (H(x, y, z) < 0.4 ? CN_VER_D : CN_COAT_D));
+    if (P['hand' + n]) P['hand' + n].grid.paint(() => true, () => CN_INK_L);
+  }
+  // the hips: the dress's skirt, the belt and its buckle, the vials on her right hip
+  hips.paint((x, y, z) => outer(hips, x, y, z), (x, y, z) => (y >= Wt - 1 ? (z > 1 && Math.abs(x) <= 1 ? CN_BRASS : CN_INK_L) : noise(CN_INK, x, y, z, 0.14)));
+  for (const [i, c] of [[0, CN_VER], [1, CN_QS], [2, 0x8a4ad0]]) {
+    const x = -(b.hipW + 1), z = -1 + i * 1.6;
+    hips.box(x, Wt - 5, Math.round(z), x, Wt - 3, Math.round(z), glow(c)); hips.set(x, Wt - 2, Math.round(z), CN_BRASS_D);
+  }
+  // the coat's skirts: round her from the waist to above the knee, open at the front, the hem stained
+  { const bot = Math.round(r.K + 3), sk = M.part('cape', 'hips', [0, Wt, 0]);
+    for (let y = bot; y <= Wt; y++) {
+      const t = (Wt - y) / Math.max(1, Wt - bot), rx = b.hipW + 1.3 + t * 1.6, rz = b.dW + 1.4 + t * 1.3;
+      for (let a = 0; a < 72; a++) {
+        const th = a / 72 * TAU, x = Math.round(Math.sin(th) * rx), z = Math.round(Math.cos(th) * rz);
+        if (z > 0 && Math.abs(x) < 2.2 + t * 1.2) continue;                                               // open in front
+        const hem = y <= bot + 1, stain = hem && H(x, y, z) < 0.5;
+        sk.set(x, y, z, stain ? CN_VER_D : hem ? CN_COAT_D : (z > 0 && Math.abs(x) < 3.4 + t * 1.2) ? CN_VER : H(x, y, z) < 0.07 ? CN_COAT_D : CN_COAT);
+      }
+    }
+  }
+  // the legs: black tights; ankle boots with brass buckles
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, th = P['thigh' + n].grid, sh = P['shin' + n].grid;
+    th.paint(() => true, (x, y, z) => noise(CN_INK, x, y, z, 0.1));
+    sh.paint(() => true, (x, y, z) => (y <= 6 ? (y === 5 && z > 0 ? CN_BRASS : CN_INK_L) : noise(CN_INK, x, y, z, 0.1)));
+    const ft = P['foot' + n]; if (ft) ft.grid.paint(() => true, (x, y, z) => (y === 0 ? 0x0a090c : CN_INK_L));
+  }
+  // the claws
+  clawHand(M, r, 'R', 'cnClawR', CN_INK, CN_VER, CN_VER_L);
+  clawHand(M, r, 'L', 'cnClawL', CN_INK, CN_VER, CN_VER_L);
+  // Boiling Point: cracks of vermilion light on her cheeks, a ring of quicksilver drops behind her head
+  { const g = M.part('cnBoil', 'head', [0, B + 7, 0]);
+    for (const s2 of [1, -1]) for (const [dx, dy] of [[4, 4], [5, 3], [4, 2], [5, 5], [3, 5]]) g.set(s2 * dx, B + dy, FZ + 1, glow(dx === 5 && dy === 3 ? CN_VER_L : CN_VER));
+    const zb = (r.backOf(hd, 0, B + 8) ?? -7) - 3;
+    for (let a = 0; a < 40; a++) { const t = a / 40 * TAU; g.set(Math.round(Math.cos(t) * 10), Math.round(B + 8 + Math.sin(t) * 10), zb, glow(a % 4 === 0 ? CN_QS_L : a % 2 ? CN_VER_D : CN_VER)); }
+    for (let a = 0; a < 10; a++) { const t = a / 10 * TAU; g.ell(Math.round(Math.cos(t) * 10), Math.round(B + 8 + Math.sin(t) * 10), zb, 0.9, 0.9, 0.9, glow(CN_QS_L)); } }
+}
+// the homunculi (game.js "the hungry theorem": drawn see-through and tinted in their own colour; built like people, so
+// they're posed like people). Albedo: small, crouched, a blank porcelain mask, long claws on both hands, torn ribbons.
+// Rubedo: a lean runner, a horned half-mask, one great claw, a scarf of red light that streams behind. Nigredo: tall and
+// broad, hooded, a heavy cloak, great fists of black iron. Pavo: tall and slender, a crystal diadem, a fan of crystal
+// feathers spread behind like a peacock's tail, each with an eye
+function phMask(M, r, col, eye, horns) {
+  const { B, W, FZ } = r, hd = M.parts.head.grid;
+  for (let x = -W + 1; x <= W - 1; x++) for (let y = B + 1; y <= B + 11; y++) {
+    const z = r.frontOf(hd, x, y); if (z == null) continue;
+    const slit = (Math.abs(x) >= 1 && Math.abs(x) <= 3 && (y === B + 7 || y === B + 6));
+    hd.set(x, y, z + 1, slit ? glow(eye) : Math.abs(x) === W - 1 ? shade(col, 0.85) : col);
+  }
+  if (horns) for (const s of [1, -1]) for (let i = 0; i < 6; i++) hd.set(s * (W - 1 + Math.round(i * 0.4)), B + 12 + i, FZ - 2 - Math.round(i * 0.5), i > 3 ? glow(eye) : shade(col, 0.8));
+}
+function phAlbedoGear(M, r) {
+  const P = M.parts, c = 0xf4f2f8, c2 = 0xc8c8d4;
+  phMask(M, r, 0xffffff, 0x9ad8ff, false);
+  for (const n of ['torso', 'hips', 'uArmL', 'uArmR', 'fArmL', 'fArmR', 'thighL', 'thighR', 'shinL', 'shinR']) if (P[n]) P[n].grid.paint(() => true, (x, y, z) => (H(x, y, z) < 0.2 ? c2 : c));
+  clawHand(M, r, 'R', 'phClawR', 0xe8e8f0, 0x9ad8ff, 0xffffff, 0.8); clawHand(M, r, 'L', 'phClawL', 0xe8e8f0, 0x9ad8ff, 0xffffff, 0.8);
+  const sc = M.part('scarf', 'torso', [0, r.topRow, 0]);
+  for (const s of [1, -1]) for (let i = 0; i < 10; i++) sc.set(s * (2 + Math.round(i * 0.3)), r.topRow - i, -(r.b.dC + 2) - Math.round(i * 0.4), i & 1 ? c2 : c);
+}
+function phRubedoGear(M, r) {
+  const P = M.parts, c = 0xd02a30, c2 = 0x8a1418;
+  phMask(M, r, 0x4a0a10, 0xffb040, true);
+  for (const n of ['torso', 'hips', 'uArmL', 'uArmR', 'fArmL', 'fArmR', 'thighL', 'thighR', 'shinL', 'shinR']) if (P[n]) P[n].grid.paint(() => true, (x, y, z) => (H(x, y, z) < 0.25 ? c2 : c));
+  clawHand(M, r, 'R', 'phClawR', 0x5a0a10, 0xffb040, 0xfff0c0, 1.1);
+  const sc = M.part('scarf', 'torso', [0, r.topRow, 0]);
+  for (let i = 0; i < 16; i++) for (const dx of [-1, 0, 1]) sc.set(dx, r.topRow + 1 - Math.round(i * 0.35), -(r.b.dC + 2) - i, glow(i > 11 ? 0xffb040 : 0xe34234));
+}
+function phNigredoGear(M, r) {
+  const P = M.parts, c = 0x2a1e38, c2 = 0x140e1e;
+  hood(M, r, c, c2);
+  for (const n of ['torso', 'hips', 'uArmL', 'uArmR', 'fArmL', 'fArmR', 'thighL', 'thighR', 'shinL', 'shinR']) if (P[n]) P[n].grid.paint(() => true, (x, y, z) => (H(x, y, z) < 0.25 ? c2 : c));
+  cape(M, r, c, 0x5a3a80, r.K - 6);
+  const hd = P.head.grid; for (const s of [1, -1]) hd.set(s * 2, r.B + 7, r.FZ, glow(0xb07aff));
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX, w = Math.round(r.Wr - 0.5), g = M.part('phFist' + n, 'hand' + n, [ax, w, 0]);
+    g.box(ax - 3, w - 8, -3, ax + 3, w + 2, 4, (x, y, z) => (y === w - 8 || Math.abs(x - ax) === 3 ? 0x0a080e : (y - w) % 3 === 0 ? 0x5a3a80 : 0x1e1626));
+  }
+}
+function phPavoGear(M, r) {
+  const P = M.parts, c = 0x2a90d8, c2 = 0x14507a, G = 0x3ad8a0;
+  for (const n of ['torso', 'hips', 'uArmL', 'uArmR', 'fArmL', 'fArmR', 'thighL', 'thighR', 'shinL', 'shinR']) if (P[n]) P[n].grid.paint(() => true, (x, y, z) => (H(x, y, z) < 0.22 ? c2 : c));
+  const { B, HR, W } = r, hd = P.head.grid;
+  for (let x = -W; x <= W; x++) { const h = Math.max(0, 4 - Math.abs(x)); for (let k = 0; k <= h; k++) hd.set(x, B + HR + 1 + k, (r.frontOf(hd, x, B + HR) ?? 3) - 1, glow(k === h ? 0xd8f0ff : c)); }   // the diadem
+  const tor = P.torso.grid, cy = Math.round(r.Wt + (r.topRow - r.Wt) * 0.4), zb = (r.backOf(tor, 0, cy) ?? -3) - 1, fan = M.part('fan', 'torso', [0, cy, zb]);
+  for (let f = 0; f < 9; f++) {
+    const a = (-0.5 + f / 8) * 2.2, len = 24 - Math.abs(f - 4) * 1.5;
+    for (let i = 0; i < len; i++) {
+      const x = Math.round(Math.sin(a) * i), y = cy + Math.round(Math.cos(a) * i * 0.95), z = zb - 1 - Math.round(i * 0.18);
+      fan.set(x, y, z, i > len - 4 ? (i > len - 2 ? glow(0xffd84a) : glow(G)) : (i & 1) ? c : glow(0x8ad0ff));
+    }
+  }
+}
 const lerpG = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 
 export const LOOKS = {
@@ -1247,6 +1414,19 @@ export const LOOKS = {
   elegy: { scale: 1.04, L: { fem: true, h: 3, girth: 0.82, skin: EL_SKIN, hair: EL_HAIR, style: 'long', eye: 0xd81a3a, dress: EL_BLK, bodice: EL_BLK, trim: EL_CR_D, shirt: EL_BLK,
     sleeve: EL_BLK, legs: 0x1c1620, boots: 0x120e14, gloves: EL_BLK, lips: true },
     gear: (M, r) => elegyGear(M, r) },
+  // (short and slender; long-legged for her height)
+  cinnabar: { scale: 0.96, L: { fem: true, h: 1, girth: 0.8, skin: CN_SKIN, hair: CN_QS, style: 'bob', eye: 0xd81a2a, shirt: CN_INK, sleeve: CN_COAT, legs: CN_INK,
+    boots: CN_INK_L, gloves: CN_INK_L, tunic: false, lips: true },
+    gear: (M, r) => cinnabarGear(M, r) },
+  // her homunculi (drawn see-through, tinted in their colour: game.js phantomVis)
+  phAlbedo: { scale: 0.86, L: { fem: true, girth: 0.72, skin: 0xf4f2f8, hair: 0xf4f2f8, style: 'messy', eye: 0x9ad8ff, shirt: 0xf4f2f8, sleeve: 0xf4f2f8, legs: 0xe0e0ea, boots: 0xc8c8d4, tunic: false },
+    gear: (M, r) => phAlbedoGear(M, r) },
+  phRubedo: { scale: 0.95, L: { h: 1, girth: 0.82, skin: 0xd02a30, hair: 0x8a1418, style: 'swept', eye: 0xffb040, shirt: 0xd02a30, sleeve: 0xd02a30, legs: 0x8a1418, boots: 0x5a0a10, tunic: false },
+    gear: (M, r) => phRubedoGear(M, r) },
+  phNigredo: { scale: 1.22, L: { big: true, h: 3, girth: 1.2, skin: 0x2a1e38, hair: 0x140e1e, style: 'short', eye: 0xb07aff, shirt: 0x2a1e38, sleeve: 0x2a1e38, legs: 0x1e1626, boots: 0x140e1e, tunic: false },
+    gear: (M, r) => phNigredoGear(M, r) },
+  phPavo: { scale: 1.02, L: { fem: true, h: 2, girth: 0.78, skin: 0x8ad0ff, hair: 0x14507a, style: 'long', eye: 0xffd84a, shirt: 0x2a90d8, sleeve: 0x2a90d8, legs: 0x14507a, boots: 0x14507a, tunic: false, lips: true },
+    gear: (M, r) => phPavoGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };

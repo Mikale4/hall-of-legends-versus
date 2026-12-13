@@ -45,6 +45,7 @@ import { CRUCIBLE } from './crucible.js';
 import { EXODUS } from './exodus.js';
 import { RUCKUS } from './ruckus.js';
 import { ELEGY } from './elegy.js';
+import { CINNABAR } from './cinnabar.js';
 
 export const STATES = {
   launch: { name: 'Launch', short: 'Launch', col: '#ffcf4a', icon: '⇈' },
@@ -63,6 +64,7 @@ export const ROSTER = {
   exodus: EXODUS,
   ruckus: RUCKUS,
   elegy: ELEGY,
+  cinnabar: CINNABAR,
 };
 
 export const KEYS = Object.keys(ROSTER);

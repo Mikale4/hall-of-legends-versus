@@ -42,7 +42,7 @@ const POP = { type: 'shot', proj: 'pop', size: 0.85, speed: 17, life: 0.95, lv: 
   stream: { gap: 5, max: 8, free: true }, wind: 'rkAimWind', pose: 'rkAim', ai: ['zoning', 'poke', 'combo'] };
 // Piñata (spec S02, Fishbones; renamed): a cartoon piñata construct that flies forward and bursts at its range (or on
 // them, a creature, a wall). The burst is its hit. Heavy mode: a bigger, stronger, sturdier burst; Rapid: smaller, more
-// recovery
+// recovery. (214A 10 and 214B 11 frames to start [P]: quick enough for the spec's 5B > 214A and 5B > 214B routes)
 const PIN = { type: 'shot', proj: 'pinata', size: 2, speed: 9.5, life: 2.4, oyAt: 1.1, lv: 3, cancel: PROJ_C, wind: 'rkAimWind', pose: 'rkAim', ai: ['zoning', 'ender'] };
 // Live Wire (spec S03, Zap!; renamed): a line of electricity from the Mitt, there at once for a few frames after a thin
 // line shows where it will go
@@ -50,7 +50,10 @@ const WIRE = { type: 'shot', lv: 2, cancel: { chain: false, sp: false, su: true 
 // Tin Toads (spec S04, Flame Chompers!; renamed): wind-up tin toads, no key, lobbed to a spot; they arm in 25 frames and
 // wait 300 for her rival to step near (or for 22D). A stock each; it comes back 60 frames after its toad is gone
 const TOAD = { type: 'summon', beast: 'toad', res: { cost: 1 }, cancel: { chain: false, sp: false, su: true, free: ['wake', 'remix'] }, ...NOFD, wind: 'rkTossWind', pose: 'toss', ai: ['setup'] };
-// Bouncing Mayhem (spec S07): a grinning ball of energy that bounces along the floor and off the walls, then bursts
+// Bouncing Mayhem (spec S07): a grinning ball of energy that bounces along the floor and off the walls, then bursts after
+// its last bounce. Touching her rival is a small hit of its own (once) and a bounce up off them, so the burst comes later,
+// beside them (the spec's "Bouncing Mayhem > 5B > c.C > delayed impact > 3C": 20 damage, hitstun 32 so 5B links even when
+// it touches at point blank; it pops straight up off them, the light one lower, and bursts on landing beside them [P])
 const BNC = { type: 'shot', proj: 'bouncer', size: 1.8, oyAt: 1.0, lv: 2, cancel: PROJ_C, wind: 'rkTossWind', pose: 'lob', ai: ['zoning', 'setup'] };
 // the leaps' follow-ups (spec 23): one, in a leap's airtime (airAfter 'hop', airOnce 'hopFU')
 const HOP = { kind: 'special', airAfter: 'hop', airOnce: 'hopFU', prio: 40 };
@@ -97,7 +100,7 @@ export const RUCKUS = {
       rush: { lunge: 0.35 }, ai: ['poke'] },
     '5B': { name: 'Street Smarts', cmd: '5B', st: 6, ac: 3, rc: 12, dmg: 34, reach: 1.2, yLo: 0.45, yHi: 1.3, hipsIn: 0.5, wind: 'kickWind', pose: 'checkKick', by: 'legL',
       rush: { cancel: { jc: 'contact', dc: true } }, ai: ['poke', 'combo'], desc: 'A quick kick. In Sugar Rush it jump- and dash-cancels on contact' },
-    cC: { name: 'Big Problem', cmd: 'c.5C', st: 8, ac: 4, rc: 16, dmg: 53, lv: 3, reach: 1.0, yLo: 0.3, yHi: 2.4, blockstun: 22, bigCH: true, onHit: { launch: [0.8, 7], state: 'lift' },
+    cC: { name: 'Big Problem', cmd: 'c.5C', st: 8, ac: 4, rc: 16, dmg: 53, lv: 3, reach: 1.0, yLo: 0.3, yHi: 2.4, blockstun: 22, bigCH: true, onHit: { launch: [0.3, 7], state: 'lift' },
       cancel: { jc: 'hit' }, area: true, wind: 'crouch', pose: 'rkUpSwing', fx: 'rkArc', rush: { onHit: { launch: [0.6, 8.5], state: 'launch' } }, ai: ['combo', 'antiair'],
       desc: 'A big upward swing of a construct off the Mitt: lifts them, plus on block. Jump-cancels on hit. In Sugar Rush it launches higher' },
     fC: { name: 'Party Crasher', cmd: 'f.5C', st: 11, ac: 4, rc: 22, dmg: 51, lv: 3, reach: 1.7, yLo: 0.7, yHi: 1.65, bigCH: true, area: true, cancel: { hitOnly: false },
@@ -181,13 +184,13 @@ export const RUCKUS = {
       modeSet: { rapid: { rc: 18, xcBonus: 2 }, heavy: { st: 18, stream: { gap: 5, max: 4, free: true }, holdAc: { max: 40, rcK: 0 } } }, rush: { rc: 14 }, desc: 'Seven pellets: long, strong control; a long recovery' },
 
     /* --------------------------------------------- Piñata (18, Fishbones) -- */
-    pinA: { name: 'Piñata (short)', cmd: '214A', ...PIN, st: 13, ac: 2, rc: 20, range: 2.0, dmg: 0,
+    pinA: { name: 'Piñata (short)', cmd: '214A', ...PIN, st: 10, ac: 2, rc: 20, range: 2.0, dmg: 0,
       blast: { r: 0.75, dmg: 58, lv: 3, hold: 8, onHit: { kd: 'soft', launch: [2, 5], state: 'lift' } },
-      modeSet: { rapid: { rc: 24, blast: { r: 0.6 } }, heavy: { blast: { r: 0.95, dmg: 66 }, dur: 2 } }, rush: { st: 10, blast: { r: 0.95 } },
+      modeSet: { rapid: { rc: 24, blast: { r: 0.6 } }, heavy: { blast: { r: 0.95, dmg: 66 }, dur: 2 } }, rush: { st: 8, blast: { r: 0.95 } },
       desc: 'A grinning piñata construct that bursts close: quick, a knockdown, good in combos. Heavy: a bigger, harder burst; Rapid: smaller, more recovery' },
-    pinB: { name: 'Piñata', cmd: '214B', ...PIN, st: 16, ac: 2, rc: 22, range: 4.0, dmg: 0, wallDmg: 10,
+    pinB: { name: 'Piñata', cmd: '214B', ...PIN, st: 11, ac: 2, rc: 22, range: 4.0, dmg: 0, wallDmg: 10,
       blast: { r: 0.9, dmg: 64, lv: 3, hold: 8, onHit: { launch: [5, 4], state: 'reel' } },
-      modeSet: { rapid: { rc: 26, blast: { r: 0.72 } }, heavy: { blast: { r: 1.15, dmg: 72, onHit: { launch: [6, 4], wb: true, state: 'reel' } }, dur: 2 } }, rush: { st: 13, blast: { r: 1.1 } },
+      modeSet: { rapid: { rc: 26, blast: { r: 0.72 } }, heavy: { blast: { r: 1.15, dmg: 72, onHit: { launch: [6, 4], wb: true, state: 'reel' } }, dur: 2 } }, rush: { st: 9, blast: { r: 1.1 } },
       desc: 'Bursts at mid-screen: carries them toward the corner' },
     pinC: { name: 'Piñata (far)', cmd: '214C', ...PIN, st: 20, ac: 2, rc: 28, dmg: 0, wallDmg: 20, speed: 10.5, life: 2.4,
       blast: { r: 1.05, dmg: 76, lv: 4, hold: 10, onHit: { launch: [6, 4], state: 'reel' } },
@@ -198,8 +201,8 @@ export const RUCKUS = {
     wireA: { name: 'Live Wire', cmd: '623A', ...WIRE, st: 14, ac: 6, rc: 28, dmg: 52, hitstun: 22, beam: { ang: 0, len: 14, w: 0.26, t: 6, tele: 6, col: CYAN },
       desc: 'A line of electricity straight across the stage, after a thin line shows where. Staggers them; a long recovery if it misses' },
     wireB: { name: 'Live Wire (up)', cmd: '623B', ...WIRE, st: 11, ac: 6, rc: 26, dmg: 54, hitstun: 24, beam: { ang: 40, len: 9, w: 0.3, t: 6, tele: 4, col: CYAN, oy: 1.4 },
-      onHit: { launch: [1.6, 8], state: 'launch' }, ai: ['antiair', 'zoning'], desc: 'Up at an angle: her special anti-air; launches them' },
-    wireC: { name: 'Live Wire (heavy)', cmd: '623C', ...WIRE, st: 20, ac: 8, rc: 30, dmg: 68, lv: 3, hitstun: 30, beam: { ang: 0, len: 14, w: 0.4, t: 8, tele: 8, col: PINK },
+      onHit: { launch: [1.2, 10], state: 'launch' }, ai: ['antiair', 'zoning'], desc: 'Up at an angle: her special anti-air; launches them high enough to dash in and follow up' },
+    wireC: { name: 'Live Wire (heavy)', cmd: '623C', ...WIRE, st: 20, ac: 8, rc: 30, dmg: 68, lv: 3, hitstun: 54, beam: { ang: 0, len: 14, w: 0.4, t: 8, tele: 8, col: PINK },
       onHit: { slow: { t: 90, k: 0.15 } }, hold: { btn: 'C', max: 45, lv2: 45 },
       onCharged: { name: 'Live Wire (charged)', dmg: 90, rc: 34, xcBonus: 5, onHit: { slow: { t: 120, k: 0.25 } }, onCH: { launch: [6, 3], wst: 30, state: 'reel', slow: { t: 120, k: 0.25 } }, beam: { ang: 0, len: 14, w: 0.55, t: 10, tele: 8, col: PINK } },
       desc: 'Slower and stronger: they move 15% slower for 1.5 s (movement only; it doesn’t stack). Hold C (up to 45 frames): more damage, a stronger slow, a counter hit staggers them on a wall' },
@@ -215,11 +218,11 @@ export const RUCKUS = {
       wind: 'rkWave', pose: 'beckon', rush: { st: 5 }, ai: ['setup'], desc: 'Every armed, waiting toad bites now. Not one still flying or arming' },
 
     /* -------------------------------------------- Bouncing Mayhem (22) -- */
-    bncA: { name: 'Bouncing Mayhem (low)', cmd: '41236A', st: 12, ac: 2, rc: 18, ...BNC, speed: 5, vy0: 4.5, grav: 16, life: 3, dmg: 0, bounce: { n: 2, k: 0.75 },
-      blast: { r: 0.85, dmg: 56, lv: 3, hold: 8, onHit: { launch: [1.5, 6], state: 'lift' } }, desc: 'A grinning ball that bounces once along the floor, then bursts' },
-    bncB: { name: 'Bouncing Mayhem', cmd: '41236B', st: 14, ac: 2, rc: 20, ...BNC, speed: 4.5, vy0: 7, grav: 16, life: 4, dmg: 0, bounce: { n: 3, k: 0.75 },
+    bncA: { name: 'Bouncing Mayhem (low)', cmd: '41236A', st: 12, ac: 2, rc: 18, ...BNC, speed: 5, vy0: 4.5, grav: 16, life: 3, dmg: 0, bounce: { n: 2, k: 0.75, hit: { dmg: 20, lv: 2, hitstun: 32 }, back: 0, up: 3 },
+      blast: { r: 0.85, dmg: 56, lv: 3, hold: 8, onHit: { launch: [0.5, 6], state: 'lift' } }, desc: 'A grinning ball that bounces once along the floor, then bursts' },
+    bncB: { name: 'Bouncing Mayhem', cmd: '41236B', st: 14, ac: 2, rc: 20, ...BNC, speed: 4.5, vy0: 7, grav: 16, life: 4, dmg: 0, bounce: { n: 3, k: 0.75, hit: { dmg: 20, lv: 2, hitstun: 32 }, back: 0 },
       blast: { r: 0.95, dmg: 60, lv: 3, hold: 8, onHit: { launch: [1.5, 6.5], state: 'lift' } }, desc: 'Higher, twice, then bursts' },
-    bncC: { name: 'Bouncing Mayhem (high)', cmd: '41236C', st: 17, ac: 2, rc: 24, ...BNC, speed: 4, vy0: 10, grav: 16, life: 5.5, dmg: 0, dur: 2, bounce: { n: 4, k: 0.8 },
+    bncC: { name: 'Bouncing Mayhem (high)', cmd: '41236C', st: 17, ac: 2, rc: 24, ...BNC, speed: 4, vy0: 10, grav: 16, life: 5.5, dmg: 0, dur: 2, bounce: { n: 4, k: 0.8, hit: { dmg: 20, lv: 2, hitstun: 32 }, back: 0 },
       cancel: { chain: false, sp: false, su: true }, blast: { r: 1.05, dmg: 64, lv: 3, hold: 8, onHit: { launch: [1.5, 7], state: 'lift' } },
       desc: 'High and slow, three bounces: it fills the air. Longer to come out' },
 
@@ -276,11 +279,12 @@ export const RUCKUS = {
     wireEX: { name: 'Overdrive Live Wire', cmd: '623A+C', kind: 'ex', fallback: 'wireA', ...WIRE, st: 10, ac: 12, rc: 26, dmg: 30, hitstun: 26, multi: { hits: 3, gap: 4 }, scaleOnce: true,
       beam: { ang: 0, len: 16, w: 0.45, t: 12, tele: 4, col: PINK }, onHit: { slow: { t: 90, k: 0.15 } }, lastHit: { launch: [6, 3], wst: 30, state: 'reel', slow: { t: 90, k: 0.15 } },
       desc: 'Faster, further, three shocks: more hitstun, slows them, the last staggers them on a wall' },
-    toadEX: { name: 'Overdrive Toads', cmd: '22A+C', kind: 'ex', fallback: 'toadB', type: 'summon', beast: 'toadEx', places: [1.0, 2.2, 3.4], grp: 'ex', st: 12, ac: 2, rc: 18,
+    // (quick to throw, st 8 rc 10 [P]: the spec's 5B > c.C > 22A+C > 2C has 2C reach them before they land)
+    toadEX: { name: 'Overdrive Toads', cmd: '22A+C', kind: 'ex', fallback: 'toadB', type: 'summon', beast: 'toadEx', places: [1.0, 2.2, 3.4], grp: 'ex', st: 8, ac: 2, rc: 10,
       cancel: { chain: false, sp: false, su: true, free: ['wake', 'remix'] }, ...NOFD, wind: 'rkTossWind', pose: 'toss', ai: ['setup'],
       desc: 'Three big toads at once, no stocks: they arm faster, take two hits, bite wider and hold longer. One formation at a time (a new one replaces it)' },
     bncEX: { name: 'Maximum Mayhem', cmd: '41236A+C', kind: 'ex', fallback: 'bncB', ...BNC, st: 12, ac: 2, rc: 22, speed: 5.5, vy0: 9, grav: 16, life: 6, dmg: 0, dur: 3, size: 2.4,
-      bounce: { n: 5, k: 0.82 }, blast: { r: 1.5, dmg: 80, lv: 4, hold: 10, hitstun: 40, onHit: { launch: [2, 8], state: 'launch' } }, cancel: { chain: false, sp: false, su: true },
+      bounce: { n: 5, k: 0.82, hit: { dmg: 26, lv: 3, hitstun: 36 }, back: 0 }, blast: { r: 1.5, dmg: 80, lv: 4, hold: 10, hitstun: 40, onHit: { launch: [2, 8], state: 'launch' } }, cancel: { chain: false, sp: false, su: true },
       desc: 'A big sturdy ball: four bounces, then a huge burst with long hitstun' },
     exit: { name: 'Emergency Exit', cmd: '421A+C', kind: 'ex', fallback: 'blast', st: 6, ac: 3, rc: 1, dmg: 30, lv: 2, reach: 1.0, yLo: 0, yHi: 1.8, area: true, inv: 9, cool: 90, coolKey: 'exit',
       onHit: { launch: [4, 5], state: 'lift' }, hopOut: { v: [-8, 9.5], landRc: 18 }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'crouch', pose: 'rkHop', fx: 'rkPopBig',
@@ -292,7 +296,7 @@ export const RUCKUS = {
 
     /* --------------------------------------------------- supers (26) -- */
     // (Super Mega Everything! renamed: a giant piñata, not a shark. 28-35% in all: 30 + 280 [P])
-    pinSuper: { name: 'Piñata Supreme', cmd: '236236C', kind: 'super', type: 'shot', proj: 'pinataBig', size: 1.3, speed: 11, life: 2.2, oyAt: 1.15, st: 12, ac: 2, rc: 34, dmg: 30, lv: 4, dur: 4,
+    pinSuper: { name: 'Piñata Supreme', cmd: '236236C', kind: 'super', type: 'shot', proj: 'pinataBig', size: 1.3, hitY: 0.5, speed: 11, life: 2.2, oyAt: 1.15, st: 12, ac: 2, rc: 34, dmg: 30, lv: 4, dur: 4,
       noRC: 'hit', scene: 'rkPinata', sceneDmg: 280, sceneRc: 26, sceneEndPose: 'ruckus', scaleOnce: true, wallDmg: 40, sceneAfter: { xc: 10 },
       sceneOnHit: { kd: 'hard', launch: [4, 5], state: 'reel' }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'rkShowWind', pose: 'rkShow', ai: ['ender', 'punish'],
       desc: 'She points; a giant grinning piñata crosses the stage. If it hits: she laughs in front of the camera while it bursts on them in an enormous eruption. Excitement after' },

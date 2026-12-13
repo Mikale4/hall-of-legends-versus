@@ -2518,16 +2518,18 @@ function reqEnd(D, F, k, spent) {
 //     dash, an air dash, a jump or a Remix out of a move that made contact); form.armK, retK: faster traps and stocks;
 //     form.refresh (Sugar High): over a running one it adds that many frames (to absMax), never stacking the speed
 //   beasts path 'trap': thrown (it hops, or falls from the air, to its spot), armed after `arm` frames, then it waits
-//     `wait` frames for a grounded rival within `trig` m, or a command (22D, only to an armed trap); its bite holds them
-//     (onHit.snare frames, standing). Each later trap in one combo does 0.7× the damage and holds 0.75× as long. A trap
+//     `wait` frames for a grounded rival within `trig` m (or one falling onto it in a juggle: in hitstun, coming down, under
+//     0.6 m; never one who jumps over), or a command (22D, only to an armed trap); its bite holds them (onHit.snare frames,
+//     standing, pulled down to the floor). Each later trap in one combo does 0.7× the damage and holds 0.75× as long. A trap
 //     `stock` creature gives its stock back `ret` frames after it is gone. A trap is a projectile (the rule) while it is
 //     thrown, travelling and arming; once it waits it no longer holds back her other projectiles
 //   places: [m, ...] on a summon: a formation, one trap a place while stocks last (grp: a formation group: a new one
 //     replaces the old; with no res cost it uses none)
 //   blast: { r, hits, gap, hold, col }: a shot that bursts (on contact with the rival or a creature, at `range` m, on the
 //     floor or a wall, or when it runs out): the burst, a still circle of radius r, is its only hit
-//   bounce: { n, k, vy }: a shot that bounces off the floor (n times; each at k of its speed, or vy) and the walls, then
-//     bursts
+//   bounce: { n, k, vy, hit, up, back }: a shot that bounces off the floor (n times; each at k of its speed, or vy) and the
+//     walls, then bursts; with hit, touching the rival is a hit of its own (once) and a bounce off them (up: how high; back:
+//     the share of its speed it keeps, turned round)
 //   beam: { ang, len, w, t, ox, oy, col, tele }: a line of energy from her hand, there at once for t frames: anything on it
 //     is hit (multi for more hits), stopped by a Sanctum Wall or a decoy, it wears down rival shots and creatures in it;
 //     tele: frames of a thin line before it
@@ -2699,7 +2701,8 @@ function trapMove(D, e, dt, O) {
   if (e.st === 'wait') {
     e.dir = Math.sign(O.x - e.x) || e.dir;
     if (e.t >= fr(d.wait || 300) - EPS) return beastGo(e, 'expired');
-    const near = O.u.alive && !airborne(O) && !['down', 'getup', 'roll', 'thrown'].includes(O.mode) && Math.abs(O.x - e.x) <= (d.trig || 0.5) + ((O.hw || HW) - HW) + 0.25;
+    const fall = O.mode === 'tumble' && O.vy <= 0 && O.y < 0.6;     // (a juggled rival coming down onto it)
+    const near = O.u.alive && (!airborne(O) || fall) && !['down', 'getup', 'roll', 'thrown'].includes(O.mode) && Math.abs(O.x - e.x) <= (d.trig || 0.5) + ((O.hw || HW) - HW) + 0.25;
     if (e.go || near) {
       beastCommit(e); e.st = 'attack'; e.t = 0; e.act = true; e.lunge = 1; e.byCmd = !!e.go;
       if (fxLevel() > 0) fx.burst(V3().set(e.x, 0.3, DUEL_Z + BZ), [d.col || 0xff4ad8, 0x4af0ff, 0xffffff], 10, 2.2, 0.05, 0.3);
@@ -4806,8 +4809,9 @@ function landHitV2(D, F, O, m, from, ch) {
     if (R.launch) tumble(O, R.launch[1] * Math.max(0.5, decay), away * R.launch[0], 'hard', fr(R.untech ?? L.ut + 10) * decay);
     else tumble(O, 6.6 * (1 - 0.15 * (c.otg - 1)), away * 1.2, 'hard', 0.4);
     O.st = 'down';
-  } else if (R.snare && !airborne(O)) {
-    // a trap's bite: held standing (hitstun that scales like any)
+  } else if (R.snare && (!airborne(O) || (O.mode === 'tumble' && O.y < 0.8))) {
+    // a trap's bite: held standing (hitstun that scales like any); a juggled rival it catches coming down is pulled to the floor
+    if (airborne(O)) { O.y = 0; O.vy = 0; }
     setMode(O, 'stun', fr(R.snare) * Math.max(0.6, decay)); O.vx = 0; O.st = null;
     floater(O.u, R.word || 'Snapped!', 'state st-lift', 0.35); shake(0.1);
   } else if (R.crumple) {
@@ -5277,12 +5281,27 @@ function projStep(D, dt) {
     let hit;
     if (p.ground) hit = O.u.alive && Math.abs(p.x - O.x) < reachX && !airborne(O) && !['down', 'getup', 'roll', 'thrown'].includes(O.mode);
     else if (p.kind === 'barrier') hit = O.u.alive && Math.abs(p.x - O.x) < reachX && O.y < 3.3 && p.cd <= 0;
-    else hit = O.u.alive && Math.abs(p.x - O.x) < reachX && p.y > O.y - 0.3 && p.y < O.y + hurtTop(O) && (p.kind !== 'wave' || O.y < 0.45) && (!p.multi || p.cd <= 0);
+    else hit = O.u.alive && Math.abs(p.x - O.x) < reachX && p.y > O.y - 0.3 - (p.m.hitY || 0) && p.y < O.y + hurtTop(O) + (p.m.hitY || 0) && (p.kind !== 'wave' || O.y < 0.45) && (!p.multi || p.cd <= 0);   // (hitY: a big shot's drawn half-height)
     if (hit && p.passed === O) hit = false;                                // (it went through them while they couldn't be hit: it's past them)
     let gone = p.life <= 0 || Math.abs(p.x) > WALL_X || p.y < -0.1;
     if (p.boom && p.y < -0.1) shotBoom(p);
     const sa = !hit && !p.ground && D.acts.find(A => A.side !== p.F.side && A.phase !== 'in' && !A.struck && Math.abs(p.x - A.x) < 0.45 + wideB && p.y > A.y - (wideB ? 2 : 0.3) && p.y < A.y + 1.9);
     if (sa) { assistStruck(D, sa, p.F.side); gone = !p.multi; }
+    // a bouncing ball with a contact hit (bounce.hit): it hits them once and bounces off them (a bounce of its count); its
+    // burst still waits for its last bounce (Bouncing Mayhem: "after its final bounce, a large impact")
+    if (hit && p.m.blast && p.m.bounce && p.m.bounce.hit) {
+      if (!p.touch) {
+        p.touch = true;
+        const r = resolve(D, p.F, O, { ...p.m, ...p.m.bounce.hit, blast: null, bounce: null, ox: p.x - Math.sign(p.vx || p.F.dir) });
+        if (r !== 'miss') {
+          if (p.F.mv && p.F.mv.uid === p.m.uid && r === 'hit') { p.F.mv.hit = true; p.F.mv.hitT = p.F.mv.t; }
+          p.bn++; p.vx = -p.vx * (p.m.bounce.back ?? 0.35); p.vy = Math.max(Math.abs(p.vy) * 0.5, 0) + (p.m.bounce.up ?? 5); sfx.step();
+          if (D.train) D.train.bounce = { t: D.simT, n: p.bn, x: p.x, on: 'rival' };
+          if (p.bn >= (p.m.bounce.n || 1)) { blastOut(D, p, 'bounce'); projGo(D, p); }
+        } else if (invNow(O, 'proj') || invNow(O, 'strike') || O.inv > 0) p.passed = O;
+      }
+      continue;
+    }
     if (hit && p.m.blast) { blastOut(D, p, 'contact'); projGo(D, p); continue; }   // the burst is its hit
     if (hit) {
       // a shot weaker the farther it went (data falloff: [from, to, share] in metres)
@@ -5472,7 +5491,7 @@ const beastsPending = (D, F) => D.ents.reduce((n, e) => n + (e.F === F && beastP
 // hits, been blocked, clashed, been destroyed, recalled or reflected away, or left the screen or run out. One move's
 // volley is one move. An assist's shots are the assist's, not the point fighter's; a reflected shot is the reflector's.
 const projMove = m => m.type === 'shot' || m.type === 'summon' || m.type === 'drop' || m.type === 'impact' || m.type === 'field' || !!m.quake;
-const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst) || D.drops.some(d => d.F === F && !d.m.asst) || beastsPending(D, F) > 0
+const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst && !p.done) || D.drops.some(d => d.F === F && !d.m.asst) || beastsPending(D, F) > 0
   || (D.imps || []).some(ip => ip.F === F && !ip.m.asst) || (D.fields || []).some(f => f.F === F && !f.m.asst);   // (a gravity field is out until it runs out)
 function beastBox(e) { const b = e.def.box || { w: 0.3, y0: -0.3, y1: 0.3 }; return [e.x - b.w, e.x + b.w, e.y + b.y0, e.y + b.y1]; }
 // the creatures a command can act on: 6E sends those waiting that answer it; 4E takes back those that haven't struck

@@ -232,6 +232,8 @@ function compileMove(id, s, d) {
   // a move's variants, laid over it when they apply (a charged hold, an energy mode, an install, a volley's last shot):
   // written in frames like the move, kept in the fight's units
   if (s.blast) m.blast = subMove(s.blast, m);
+  if (s.bounce && s.bounce.hit) m.bounce = { ...s.bounce, hit: subMove(s.bounce.hit, {}) };   // (a bouncing shot's touch: its own hit)
+  if (Array.isArray(s.party)) m.party = s.party.map(q => q.hit ? { ...q, hit: subMove(q.hit, {}) } : q);   // (a party piece's own hit)
   if (s.onCharged) m.onCharged = subMove(s.onCharged, m);
   if (s.modeSet) m.modeSet = Object.fromEntries(Object.entries(s.modeSet).map(([k, v]) => [k, subMove(v, m)]));
   if (s.rush) m.rush = subMove(s.rush, m);

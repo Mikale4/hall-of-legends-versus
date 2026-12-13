@@ -75,7 +75,8 @@ must equal the data), a few `sim.js` matches with no page errors. Each owner cha
 own scenario file (Bulwark: `titan.js`, 137 checks; Myriad: `myr/`, 137; Ordeal: `ordeal/`, 132; Caprice: `heretic/`, 161;
 Halcyon: `circuit/`, 184; Crucible: `forge/`, 184, built with `MORE="sys sys2 sys3 sys4 combo norm ui ai"`); rerun those
 too. After an AI
-change: `aiproj.js` (CPU against CPU, how projectiles are answered).
+change: `aiproj.js` (CPU against CPU, how projectiles are answered). After adding a character, or any change to the select screen:
+`select.js` against the real roster (port 8810: every mode, every legend's info panel, picks by mouse).
 
 ## Character queue
 

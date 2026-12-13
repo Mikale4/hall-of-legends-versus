@@ -60,6 +60,7 @@ regular expression that picks checks by name as its second.
 | `node tests/browser/beastct.js` | Contact audit for Myriad's creatures |
 | `node tests/browser/ui.js` | The screens: title, select, fight HUD, training, move list, controls, pause; the Options screen's Intros switch (flipped, saved, flipped back) |
 | `node tests/browser/binder.js http://127.0.0.1:8810/index.html` | The key binder end to end on the real build |
+| `node tests/browser/select.js [url]` | The select screen by mouse, real roster (port 8810): every legend's info panel draws as a point and as an assist, in every mode (CPU, Watch, Training, Versus) each legend picked first: nobody is previewed as their own assist, the other side's panel draws, the match starts, no page errors |
 | `node tests/browser/mlcheck.js` | The move list tags projectile moves "One out at a time" (real build) |
 
 Tools that take pictures (written to `tests/out/`): `ctshot.js` (moves at impact), `grabshot.js` (grabs and

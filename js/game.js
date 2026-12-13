@@ -7258,12 +7258,15 @@ function kitInfo(k, asAssist) {
   const d = ROSTER[k];
   if (asAssist) return `<div class="ki"><div class="kh">${esc(nameOf(units[k]))} as an assist</div><p><b>${esc(d.assist.name)}</b> ${esc(d.assist.desc)}</p>
     <div class="kh">Chase</div><p>${(d.chase || []).map(x => `${chip(x.on)}<i>→</i>${chip(x.to)} ${esc(x.name)}`).join('<br>')}</p></div>`;
-  const C = units[k].C, sp = C.list.filter(m => (m.kind === 'special' || m.kind === 'super' || m.type === 'grab') && !m.only).sort(byCmd).slice(0, 7);
+  // (a move with no command of its own, an empowered version or a landing wave, is reached through its parent: not listed)
+  const C = units[k].C, sp = C.list.filter(m => (m.kind === 'special' || m.kind === 'super' || m.type === 'grab') && !m.only && !m.noList && m.cmds.length).sort(byCmd).slice(0, 7);
   return `<div class="ki">
     <div class="ks"><span>HP <b>${d.hp}</b></span>${d.defMod && d.defMod !== 1 ? `<span>Damage taken <b>×${d.defMod}</b></span>` : ''}${d.archetype ? `<span>${esc(d.archetype)}</span>` : ''}</div>
     <ul class="kt">${traitsOf(d).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <div class="kh">Specials</div><ul class="ksp">${sp.map(m => `<li><kbd>${cmdHTML(m.cmds[0])}</kbd><b>${esc(m.name)}</b>${m.kind === 'super' ? ' <b class="chip plain">Overdrive</b>' : m.onHit && m.onHit.state ? ' ' + chip(m.onHit.state) : m.type === 'grab' ? ' <b class="chip plain">Grab</b>' : ''}</li>`).join('')}</ul></div>`;
 }
+// a panel that fails to draw is left out (reported on the console), never the whole screen: the select screen keeps working
+function kitSafe(k, asAssist) { try { return kitInfo(k, asAssist); } catch (e) { console.error('kit info', k, e); return ''; } }
 // how a character moves, in a few words
 function traitsOf(d) {
   const mv = { ...MOVE_DEF, ...(d.move || {}) }, t = [];
@@ -7278,6 +7281,7 @@ function traitsOf(d) {
 }
 // a command as arrows and buttons: 236A as ↓↘→A, [4]6C as [←]→C, j.2C as j.↓C
 function cmdHTML(c) {
+  if (!c) return '';
   let s = c.air ? 'j.' : c.prox === 'c' ? 'close ' : c.prox === 'f' ? 'far ' : '';
   const mo = c.motion;
   if (mo && mo.type === 'btnseq') return esc(mo.steps.map(t => (t.dir ? GLYPH[t.dir] : '') + (t.b || '')).join(' › '));
@@ -7287,16 +7291,17 @@ function cmdHTML(c) {
   return esc(s);
 }
 const KORDER = { normal: 0, command: 1, dust: 2, throw: 3, shield: 4, special: 5, ex: 6, super: 7 };
-const byCmd = (a, b) => (KORDER[a.kind] ?? 5) - (KORDER[b.kind] ?? 5) || (a.cmds[0].motion ? 1 : 0) - (b.cmds[0].motion ? 1 : 0) || (STRENGTH[a.btn] || 0) - (STRENGTH[b.btn] || 0);
+const byCmd = (a, b) => (KORDER[a.kind] ?? 5) - (KORDER[b.kind] ?? 5) || ((a.cmds[0] || {}).motion ? 1 : 0) - ((b.cmds[0] || {}).motion ? 1 : 0) || (STRENGTH[a.btn] || 0) - (STRENGTH[b.btn] || 0);
 function bigSide(s) {
   const P = sel.p[s], cls = s === 'A' ? 'ally' : 'foe';
   const hover = selLive(s) && P.cur < RAND ? KEYS[P.cur] : null;
   const main = P.ph === 'pt' ? hover : P.pt;
-  const as = P.ph === 'as' ? (hover || (P.cur === NONE ? 'none' : null)) : P.as || (P.ph === 'done' && hasAssist(s) ? 'none' : null);
+  // (the assist pick: a legend can't be their own assist, so the cursor resting on the one just picked previews nothing)
+  const as = P.ph === 'as' ? ((hover !== P.pt && hover) || (P.cur === NONE ? 'none' : null)) : P.as || (P.ph === 'done' && hasAssist(s) ? 'none' : null);
   if (!main) return `<div class="bs ${cls} empty"><div class="bimg"><span>?</span></div><div class="bw">${esc(whoOf(sel.mode, s))}</div><div class="bn">${P.ph === 'pt' && selLive(s) && P.cur === RAND ? 'Random' : ''}</div></div>`;
   const d = ROSTER[main];
   const fig = as ? `<figure class="bas">${as === 'none' ? '<span>No assist</span>' : `<img alt="" src="${bodies[as] || portraits[as]}"><figcaption>+ ${esc(nameOf(units[as]))}</figcaption>`}</figure>` : '';
-  const info = P.ph === 'as' && hover ? kitInfo(hover, true) : kitInfo(main, false);
+  const info = P.ph === 'as' && hover && hover !== P.pt ? kitSafe(hover, true) : kitSafe(main, false);
   return `<div class="bs ${cls}"><div class="bimg"><img alt="" src="${bodies[main] || portraits[main]}">${fig}</div><div class="bw">${esc(whoOf(sel.mode, s))}</div><div class="bn">${esc(d.name)}</div><div class="bt">${esc(d.title)} · ${esc(d.role)}</div>${info}</div>`;
 }
 function tile(i) {

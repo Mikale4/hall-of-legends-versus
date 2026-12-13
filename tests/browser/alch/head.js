@@ -73,9 +73,12 @@ const only = process.argv[3];
     // hold back-down until the charge is in, then forward + the button
     // one part of a route: '5A'/'A', '2C', '623C', '632146B', 'j9' (jump), 'dj' (double jump), 'RC'; after it the stick goes back to hold
     window.part = (k, hold = 5) => {
-      if (k === 'j9') { T.dir(9); let n = 0; while (T.A().y < 0.05 && n < 20) { T.step(1); n++; } T.dir(hold); while (T.A().y < 0.4 && n < 30) { T.step(1); n++; } return; }
+      if (/^j[789]$/.test(k)) { T.dir(+k[1]); let n = 0; while (T.A().y < 0.05 && n < 20) { T.step(1); n++; } T.dir(hold); while (T.A().y < 0.4 && n < 30) { T.step(1); n++; } return; }
       if (k === 'dj') { T.dir(5); T.step(1); T.dir(9); T.step(3); T.dir(hold); T.step(2); return; }
       if (k === 'RC') { T.g.inBtn(1, 'Trc', 'rc', true); T.step(3); T.g.inBtn(1, 'Trc', 'rc', false); return; }
+      // '2[C]', '41236[B]': the held version (the button kept down past the move's tapHold frame)
+      const h = /^(\d*)\[([A-E])\]$/.exec(k);
+      if (h) { if (h[1]) T.motion(h[1], null, 2); T.down(h[2]); T.step(16); T.up(h[2]); T.dir(hold); return; }
       const r = /^(\d*)([A-E](?:\+[A-E])?)$/.exec(k), d = r[1], b = r[2];
       if (d.length > 1) T.motion(d, b, 1); else { if (d) { T.dir(+d); T.step(1); } for (const x of b.split('+')) T.down(x); T.step(3); for (const x of b.split('+')) T.up(x); }
       T.dir(hold);
@@ -98,6 +101,8 @@ const only = process.argv[3];
         // 'bfN': wait until the rival is coming down and below N metres
         if (/^bf[\d.]+$/.test(k)) { const y = +k.slice(2); until(() => T.B().vy < 0 && T.B().y < y, 60); continue; }
         if (/^h\d$/.test(k)) { hold = +k[1]; T.dir(hold); continue; }
+        // 'S': note the state here (the result lists the notes: for working out a route)
+        if (k === 'S') { (window.__st = window.__st || []).push(JSON.stringify(T.st())); continue; }
         if (k === 'r') { ready(); continue; }
         // 'tb': wait until a homunculus of hers has hit (at most 150 frames) and its hitstop is over (a
         // player reacts to the hit they see); 'bb': until the Blight Burst has gone off
@@ -112,8 +117,13 @@ const only = process.argv[3];
         if (k === 'ad') { T.dir(5); T.step(1); T.dir(6); T.step(1); T.dir(5); T.step(1); T.dir(6); T.step(2); T.dir(hold); continue; }
         // 'rb': late in his recovery, so the next part is typed as a player buffers it (into the first free frame)
         if (k === 'rb') { let n = 0; while (T.A().mv && !(T.A().mv.phase === 'rc' && T.A().mv.t >= T.A().mv.st + T.A().mv.ac + T.A().mv.rc - 7 / 60) && n < 240) { T.step(1); n++; } continue; }
-        // 'L': wait until his move has touched them
+        // 'L': wait until her move has touched them; 'LL': until all its hits have (and the hitstop is over)
         if (k === 'L') { landed(); continue; }
+        if (k === 'LL') { let n = 0; const all = m => m && m.hit && (m.tick || 0) >= (m.hits || 1) - 1 && m.got === m.tick; while (!all(T.A().mv) && n < 90) { T.step(1); n++; } while (T.g.hitstop > 0 && n < 110) { T.step(1); n++; } continue; }
+        // 'uN': wait until she is N metres up (at most 30 frames)
+        if (/^u[\d.]+$/.test(k)) { let n = 0; while (T.A().y < +k.slice(1) && n < 30) { T.step(1); n++; } continue; }
+        // 'bd': wait until they are down on the floor (at most 90 frames)
+        if (k === 'bd') { let n = 0; while (T.B().mode !== 'down' && n < 90) { T.step(1); n++; } continue; }
         if (/^f[\d.]+$/.test(k)) { let n = 0; while (!(T.A().vy < 0 && T.A().y < +k.slice(1)) && n < 60) { T.step(1); n++; } continue; }
         if (k.startsWith('B:')) { T.g.aiDo(T.B(), k.slice(2), 'neutral'); continue; }
         // 'runN': dash forward and keep running N frames; 'wl': wait until he is free on the floor
@@ -121,18 +131,21 @@ const only = process.argv[3];
         if (k === 'wl') { let n = 0; while ((T.A().mv || T.A().y > 0.01) && n < 240) { T.step(1); n++; } continue; }
         // 'fa': wait until he is free again in the air; 'P:SEQ': a command typed during the hitstop of the part before
         if (k === 'fa') { let n = 0; while (T.A().mv && n < 40) { T.step(1); n++; } continue; }
-        if (k.startsWith('P:')) { const prev = T.A().mv; press(k.slice(2)); let n = 0; while (T.A().mv === prev && n < 30) { T.step(1); n++; } if (T.A().mv && T.A().mv.dmg && parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|bb|po|pe|bf[\d.]+|B:.*|L)$/.test(q))) landed(); continue; }
+        if (k.startsWith('P:')) { const prev = T.A().mv; press(k.slice(2)); let n = 0; while (T.A().mv === prev && n < 30) { T.step(1); n++; } if (T.A().mv && T.A().mv.dmg && parts[i + 1] && parts[i + 1].startsWith('P:')) { while (!(T.A().mv && (T.A().mv.hit || T.A().mv.blk)) && n < 90) { T.step(1); n++; } continue; } if (T.A().mv && T.A().mv.dmg && parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|bb|po|pe|bd|S|u[\d.]+|bf[\d.]+|B:.*|LL?)$/.test(q))) landed(); continue; }
         const nw = k.endsWith('!'), kk = nw ? k.slice(0, -1) : k;
         const prev = T.A().mv; part(kk, hold);
-        if (k === 'j9' || k === 'dj') continue;
+        if (/^j[789]$/.test(k) || k === 'dj') continue;
         if (k === 'RC') { T.step(4); continue; }
         let n = 0; while (T.A().mv === prev && n < 30) { T.step(1); n++; }
         if (nw) continue;
         if (parts[i + 1] && parts[i + 1].startsWith('P:')) { let n = 0; while (!(T.A().mv && (T.A().mv.hit || T.A().mv.blk)) && n < 60) { T.step(1); n++; } continue; }
-        if (parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|bb|po|pe|bf[\d.]+|B:.*|L)$/.test(q))) landed();
+        // (a call that strikes nothing itself, a homunculus: nothing to wait for)
+        if (T.A().mv && T.A().mv.type === 'summon') continue;
+        if (parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|bb|po|pe|bd|S|u[\d.]+|bf[\d.]+|B:.*|LL?)$/.test(q))) landed();
       }
       T.dir(5); T.step(150);
-      return T.log.join() + ' n=' + T.maxN + ' dmg ' + hpLost() + ' [' + __hl.join('>') + '] ' + __fl.join('|');
+      const sn = (window.__st || []).splice(0).join(' ; ');
+      return (sn ? sn + ' :: ' : '') + T.log.join() + ' n=' + T.maxN + ' dmg ' + hpLost() + ' [' + __hl.join('>') + '] ' + __fl.join('|');
     };
     window.ram = (b = 'C', hold = 30) => { T.dir(1); T.step(hold); T.dir(6); T.step(1); T.tap(b); };
   });

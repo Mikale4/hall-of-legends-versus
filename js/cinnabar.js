@@ -138,8 +138,10 @@ export const CINNABAR = {
     jA: { name: 'Descending Kick', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 18, reach: 0.9, yLo: -0.6, yHi: 1.2, rapid: 2, cancel: { jc: 'contact' }, hipsIn: 0.8, pose: 'airCheck', by: 'legL' },
     jB: { name: 'Twin Claw', claw: 'LR', cmd: 'j.B', st: 7, ac: 4, rc: 12, dmg: 29, reach: 1.25, yLo: -0.4, yHi: 1.4, area: true, cancel: { jc: 'contact', dc: 'hit' }, pose: 'cnAirClaw', fx: 'cnClawAir',
       desc: 'Both claws across the air: long sideways reach, a cross-up. Double-jumps out on contact, air-dashes out on hit' },
-    jC: { name: 'Crimson Somersault', cmd: 'j.C', st: 8, ac: 5, rc: 14, dmg: 40, lv: 3, reach: 1.0, yLo: -0.5, yHi: 2.0, bigCH: true, cancel: { jc: 'contact' }, pose: 'cnAirFlip', by: 'legR',
-      desc: 'A somersault kick that covers above and in front: her best air-to-air. Double-jumps out on contact' },
+    jC: { name: 'Crimson Somersault', cmd: 'j.C', st: 8, ac: 5, rc: 14, dmg: 40, lv: 3, reach: 1.0, yLo: -0.5, yHi: 2.0, bigCH: true, onCH: { gb: true }, cancel: { jc: 'contact', dc: true }, pose: 'cnAirFlip', by: 'legR',
+      // (on contact: a double jump or an air dash out of it, the spec's aerial routes; a counter hit slams them off the floor, its "strong
+      // counter-hit reward" and the AIR COUNTER-HIT COMBO [P])
+      desc: 'A somersault kick that covers above and in front: her best air-to-air. Double-jumps or air-dashes out on contact; a counter hit slams them into the floor' },
     j6A: { name: 'Rising Fist', cmd: 'j.6A', st: 5, ac: 3, rc: 10, dmg: 22, reach: 0.85, yLo: 0.5, yHi: 2.2, rapid: 2, cancel: { jc: 'contact' }, pose: 'risingFist', by: 'armL',
       desc: 'A quick punch up: catches someone above her' },
     // (mid, not an overhead: it can be blocked crouching (spec); 1.1 m up at least, once a jump; it hits a rival on the floor)
@@ -357,8 +359,9 @@ export const CINNABAR = {
     // the white one: a flurry where it stands; gone if she's hit before it's done (keepAt null)
     albedo: { name: 'Albedo', rig: 'phAlbedo', path: 'phantom', ph: 'pale', col: 0xf0ecff, place: 1.05, farPlace: 3.4, emerge: 9, wait: 7, keepAt: null, reach: 1.05, gap: 5, life: 100, hp: 0, cmd: true,
       recall: false, box: { w: 0.35, y0: 0.3, y1: 1.7 }, hit: { dmg: 13, lv: 2, hits: 4, hitstun: 17, blockstun: 16, push: 0.04, onHit: { state: 'reel' }, lastHit: { push: 0.35 } } },
-    // the red one: crouched beside her, then a rush; it stays once 20 frames old (the spec's)
-    rubedo: { name: 'Rubedo', rig: 'phRubedo', path: 'phantom', ph: 'rush', col: 0xd02a30, place: 0.35, farPlace: 3.6, emerge: 10, keepAt: 20, wait: 24, speed: 10.5, travel: 4.6, reach: 0.7,
+    // the red one: crouched beside her a long moment (she can attack on her own meanwhile: the spec's routes 04, 05 and 07), then a rush;
+    // it stays once 20 frames old (the spec's)
+    rubedo: { name: 'Rubedo', rig: 'phRubedo', path: 'phantom', ph: 'rush', col: 0xd02a30, place: 0.35, farPlace: 3.6, emerge: 10, keepAt: 20, wait: 44, speed: 10.5, travel: 4.6, reach: 0.7,
       life: 120, hp: 0, cmd: true, recall: false, box: { w: 0.4, y0: 0.2, y1: 1.6 }, hit: { dmg: 44, lv: 3, hitstun: 26, push: 0.1, onHit: { launch: [0.8, 9.5], state: 'launch' } } },
     // the tall black one: walks, then the heavy blow; it stays once 10 frames old and is a body in the way from 25 (39 from
     // afar) (the spec's)
@@ -373,8 +376,9 @@ export const CINNABAR = {
       box: { w: 0.35, y0: 0.3, y1: 1.7 }, hit: { dmg: 12, lv: 3, hits: 5, hitstun: 20, blockstun: 16, push: 0.04, onHit: { state: 'reel' } } },
     rubedoEx: { name: 'Rubedo', rig: 'phRubedo', path: 'phantom', ph: 'rush', col: 0xd02a30, place: 0.35, behindAt: 1.4, emerge: 10, keepAt: 0, wait: 22, speed: 11.5, travel: 5, reach: 0.75, life: 120, hp: 0,
       recall: false, box: { w: 0.4, y0: 0.2, y1: 1.6 }, hit: { dmg: 48, lv: 4, hitstun: 28, push: 0.1, onHit: { launch: [0.8, 10], state: 'launch' } } },
-    // Magnum Opus's four (super hits: scaled once [P])
-    opAlbedo: { name: 'Albedo', rig: 'phAlbedo', path: 'phantom', ph: 'pale', col: 0xf0ecff, place: 1.0, emerge: 8, wait: 2, keepAt: 0, reach: 1.1, gap: 4, life: 90, hp: 0, recall: false,
+    // Magnum Opus's four (super hits: scaled once [P]); the first stands up quickly enough to carry a combo on (out of
+    // 236A: the spec's PHANTOM SUPER COMBO)
+    opAlbedo: { name: 'Albedo', rig: 'phAlbedo', path: 'phantom', ph: 'pale', col: 0xf0ecff, place: 1.0, emerge: 5, wait: 1, keepAt: 0, reach: 1.1, gap: 4, life: 90, hp: 0, recall: false,
       box: { w: 0.35, y0: 0.3, y1: 1.7 }, hit: { dmg: 14, lv: 3, hits: 5, kind: 'super', hitstun: 22, blockstun: 14, scaleOnce: true, push: 0.04, onHit: { state: 'reel' }, onAir: { float: 1.0 } } },
     opRubedo: { name: 'Rubedo', rig: 'phRubedo', path: 'phantom', ph: 'rush', col: 0xd02a30, place: 0.2, emerge: 8, keepAt: 0, wait: 2, speed: 12, travel: 5, reach: 0.8, life: 100, hp: 0, recall: false,
       box: { w: 0.4, y0: 0.2, y1: 1.7 }, hit: { dmg: 54, lv: 4, kind: 'super', hitstun: 30, scaleOnce: true, push: 0.1, onHit: { launch: [0.8, 9], state: 'launch' } } },

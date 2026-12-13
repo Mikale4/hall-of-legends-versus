@@ -9838,6 +9838,26 @@ function aiSetup(D, F, O, dist, K) {
     if (dist > 2.2 && r2 > 0.96) return go(rnd() < 0.55 ? 'sigC' : 'sigE');
     return false;
   }
+  // the hungry theorem: Boiling Point with a full bar (most on a knockdown); with a homunculus out, Catalyst on one that's
+  // waiting now and then, Dissolve on one they're standing by; with none, a call (close in: Albedo or Rubedo beside her; at
+  // range Nigredo, or one from afar; most on a knockdown), Pavo's shards from afar now and then
+  if (F.u.d.claws) {
+    if (airborne(F)) return false;
+    const P = D.ents.filter(e => e.F === F && e.path === 'phantom' && beastLive(e)), down = O.mode === 'down';
+    if (ten >= 100 && !F.form && (down || dist < 2.4) && r < (down ? 0.3 : 0.03)) return go('boil');
+    if (P.length) {
+      if (P.some(e => phWaiting(e) && !phStruck(e)) && r < 0.08) return go('cat');
+      if (P.some(e => !phStruck(e) && e.st !== 'pend' && Math.abs(e.x - O.x) < 1.0) && r < 0.06) return go('dis');
+      return false;
+    }
+    if (dist < 1.6 && !down) return false;
+    if (ten >= 25 && dist > 3 && r < 0.03) return go('pavo');
+    if (r < (down ? 0.35 : 0.07)) {
+      if (dist > 3.2) return go(['hfA', 'hfB', 'hfC'][(rnd() * 3) | 0]);
+      return go(dist > 2.4 ? 'hcC' : rnd() < 0.5 ? 'hcB' : 'hcA');
+    }
+    return false;
+  }
   if (!A || dist < 3 || airborne(F)) return false;
   if (F.res <= 1 && r < 0.6) return (F.res === 0 && ten >= 50 && rnd() < 0.5 && go('windEX')) || go('wind');
   if ((A.comp < 35 || A.depT > 0) && r < 0.5) return go('between');

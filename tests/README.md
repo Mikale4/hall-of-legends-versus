@@ -17,6 +17,7 @@ node validate-caprice.mjs
 node validate-halcyon.mjs
 node validate-crucible.mjs
 node validate-exodus.mjs
+node validate-ruckus.mjs
 node fdtable-bulwark.mjs                    # frame-data tables (markdown), as in the character docs
 node fdtable-myriad.mjs
 node fdtable-ordeal.mjs
@@ -24,6 +25,7 @@ node fdtable-caprice.mjs
 node fdtable-halcyon.mjs
 node fdtable-crucible.mjs
 node fdtable-exodus.mjs                     # one table per form
+node fdtable-ruckus.mjs
 ```
 
 ## Browser suites
@@ -56,6 +58,7 @@ regular expression that picks checks by name as its second.
 | `node "$(tests/browser/circuit/build.sh)" [url] [filter]` | Halcyon's scenarios: every move, the wall and fast fall, the Dash Charge, Streaks and resets, Still Water and Mirror Lake, cooldowns, both installs and The Last Plunge, the supers' scenes, input conflicts, both facings, the projectile rule, the spec's 22 combo routes, the CPU playing him (184 checks; assembled from its parts in `circuit/`) |
 | `F=$(MORE="sys sys2 sys3 sys4 combo norm ui ai" tests/browser/forge/build.sh) && node "$F" [url] [filter]` | Crucible's scenarios: every move and its input, the kinetic stocks, every Forge Drive strength and charge, the charge cancel and the rocket jump, Anvil Fall, its wave and its cancel, Bellows Rise, Quench Guard and the Temper, Overhealth, the wall stagger, cooldowns, every EX, super and Heaven's Anvil, both facings, the projectile rule, the spec's 26 combo routes, every normal at its distance, the HUD and training readout, the intro and victories, the CPU playing him (184 checks; assembled from its parts in `forge/`; without `MORE` only the input checks) |
 | `F=$(DBG=smoke MORE="sys sys2 sys3 sys4 combo mirror" tests/browser/exo/build.sh) && node "$F" [url] [filter]` | Exodus's scenarios: every normal of both forms and its input, throws, the Rosary beads and held volleys, the Sanctum Wall, the Sinking Mandala, the Colossus gauge, the armour, manual and forced returns, transform cancels and their limits, the Smite chain through walls, Brace and its follow-ups, every EX, super, Requiem and End of All Suffering, Reverse Beat, Roman Cancel, Shield, ownership, both facings, the spec's 30 combo routes, the mirror match (254 checks; assembled from its parts in `exo/`; `mirror` must come last: it starts a mirror match) |
+| `F=$(MORE="smoke sys sys2 sys3 combo ui mirror" tests/browser/ruck/build.sh) && node "$F" [url] [filter]` | Ruckus's scenarios: every move and its input, both energy modes and the Remix, Excitement (each gain, repeats, the cap, the decay, carried between rounds), Sugar Rush and Sugar High, the Tin Toads (placing, arming, biting, stocks, 22D, Triple Trouble, Overdrive formations, air toads), the wall jump and fast fall, Live Wire and the slow, the Piñata and Bouncing Mayhem, the leaps, every EX, super and the ultimate, the HUD and training readout, the CPU, Shield, reflection, Reverse Beat, Roman Cancel, both facings, the spec's 24 combo routes and 2 setups, the mirror match (150 checks; assembled from its parts in `ruck/`; `mirror` must come last: it starts new matches) |
 | `PA=myriad PB=bulwark LV=easy,normal,hard node tests/browser/aiproj.js [url] [matches]` | CPU against CPU: how often projectiles that reach a CPU land, and what it was doing (after any AI change) |
 | `PA=myriad PB=bulwark node tests/browser/sim.js [url] [matches]` | CPU against CPU: no page errors, every round ends, which moves come up |
 | `PA=myriad PB=bulwark node tests/browser/projsim.js [url] [matches]` | CPU against CPU: never more than one projectile move out per fighter |
@@ -68,7 +71,7 @@ regular expression that picks checks by name as its second.
 
 Tools that take pictures (written to `tests/out/`): `ctshot.js` (moves at impact), `grabshot.js` (grabs and
 holds over time), `scenefilm.js` (a move as a sheet of frames), `walkfilm.js` (gait), `showfilm.js` (intros
-and win poses; `EXTRA=name,name` for more), `bwui.js`, `myrshot.js`, `ordshot.js`, `capshot.js` and `halshot.js` (a fighter's look), `posefit.js` (searches pose variants that
+and win poses, one after another; `EXTRA=name,name` for more), `bwui.js`, `myrshot.js`, `ordshot.js`, `capshot.js`, `halshot.js` and `ruckshot.js` (a fighter's look), `posefit.js` (searches pose variants that
 touch). The usage line is at the top of each file. `myr/rt.js` adds route-debugging helpers to Myriad's suite
 (`tests/browser/myr/build.sh rt`): a frame-by-frame trace of a combo route, with data patched at run time.
 

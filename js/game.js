@@ -7002,13 +7002,18 @@ Object.assign(SHOW, {
     ]);
   },
   ruckusToad(D, F) {
-    const u = F.u, s = F.dir, x0 = F.x;
+    // (spec: she walks up to the beaten rival first; at most 1.6 m, stopping 1.1 m short of them)
+    const u = F.u, s = F.dir, O = D.f[foe(F.side)], xs = F.x;
+    const x0 = !O ? xs : s > 0 ? Math.max(xs, Math.min(O.x - 1.1, xs + 1.6)) : Math.min(xs, Math.max(O.x + 1.1, xs - 1.6));
+    const step = i => () => { u.poser.set(i & 1 ? POSE.treadR : POSE.treadL, 0.16); sfx.step(); };
     let t = null;
-    return showRun(D, F, 3.6, [
-      [0.1, () => { u.poser.set(POSE.rkPeek, 0.3); t = rkToadProp(D, F, x0 + s * 0.3, { y: 1.3, dir: -s, scale: 0.75, path: p => { p.x = x0 + s * 0.3; p.y = 1.3; p.open = p.t > 1.6 ? 0.2 + 0.6 * Math.abs(Math.sin(p.t * 12)) : 0.2; } }); }],
-      [0.6, () => floater(u, 'Who did great? You did great.', 'state st-launch', 0.2)],
-      [1.6, () => { u.poser.set(POSE.rkShow, 0.2); floater(u, '...What do you mean, you did all the work?', 'state st-reel', 0.2); }],
-      [2.6, () => { u.poser.set(POSE.rkLaugh, 0.2); rkPuff(chest(u), 10); floater(u, 'Fine. We both did.', 'state st-launch', 0.2); }],
+    return showRun(D, F, 4.1, [
+      [0, () => { tween(0.6, k => { u.g.position.x = lerp(xs, x0, k); }).then(() => { F.x = x0; }); step(0)(); }],
+      [0.2, step(1)], [0.4, step(2)],
+      [0.6, () => { u.poser.set(POSE.rkPeek, 0.3); t = rkToadProp(D, F, x0 + s * 0.3, { y: 1.3, dir: -s, scale: 0.75, path: p => { p.x = x0 + s * 0.3; p.y = 1.3; p.open = p.t > 1.6 ? 0.2 + 0.6 * Math.abs(Math.sin(p.t * 12)) : 0.2; } }); }],
+      [1.1, () => floater(u, 'Who did great? You did great.', 'state st-launch', 0.2)],
+      [2.1, () => { u.poser.set(POSE.rkShow, 0.2); floater(u, '...What do you mean, you did all the work?', 'state st-reel', 0.2); }],
+      [3.1, () => { u.poser.set(POSE.rkLaugh, 0.2); rkPuff(chest(u), 10); floater(u, 'Fine. We both did.', 'state st-launch', 0.2); }],
     ]);
   },
   ruckusFriend(D, F) {
@@ -8570,6 +8575,10 @@ function newRound(final) {
     partsShow(u.rig, u.d.hideParts, false);
     resetLook(u); placeUnit(u, s, x); rest(u, 0.1);
     D.f[s] = makeF(u, ctrl, ctrl === 'cpu' || ctrl === 'dummy' ? cpuTactic(u) : 'manual', x);
+    // Excitement carries into the next round, as Tension does (spec NEON_HAVOC section 10: it doesn't decay between
+    // rounds); a Sugar Rush running at the end of the round ends with it, and its gauge with it, as when it runs out
+    const P = prev && prev.f && prev.f[s];
+    if (P && u.d.excite && P.u === u) D.f[s].xc = rushOn(P) ? 0 : P.xc || 0;
     modeLook(D.f[s]);                                                     // her devices in the starting energy mode (Ruckus)
     D.slots[s] = a ? [{ u: a, i: 0, cd: 0, max: AST.cd }] : [];
     if (a) { a.alive = true; a.side = s; a.role = 'assist'; resetLook(a); a.g.visible = false; a.state = null; }

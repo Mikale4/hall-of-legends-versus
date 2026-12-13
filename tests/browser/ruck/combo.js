@@ -34,3 +34,24 @@
   CR('rush aerial: 2C > jc > j.A > j.B > j.C > air dash > j.A > j.B > j.214A', ['2C', 'j9', 'A', 'B', 'C', 'ad', 'w9', 'A', 'B', '214A'], 7, [-0.5, 0.5], RUSH, hit('2C', 'jC', 'jPinA') + " && __hl.filter(h => h.startsWith('jB')).length === 2");
   CR('rush toad: bite > dash > 5B > c.C > 236A > Remix > Heavy Cast > 236236C', ['252A!', 'tb', 'run3', 'B', 'C', 'P:236A', '4E!', 'E', '236236C'], 8, [-2.2, -0.95], RUSH, hit('toad~hit', 'cC', 'popA', 'castH', 'pinSuper') + has('remix'));
   CR('rush corner: j.C > 5B > c.C > 214A+C > ground bounce > dash > 3C > jc > j.B > j.C', ['j9', 'f1.5', 'C', 'wl', 'B', 'C', '214A+C', 'w30', 'run3', '3C', 'j9', 'B', 'C'], 6, [3.4, 5.6], RUSH, hit('jC', 'pinEX', '3C'));
+  // the spec's two setups (not guaranteed combos: "the trap placement portion is a setup"): the hard knockdown, a toad
+  // where they'll rise, the bite as they stand, then a combo off it; and Sugar Rush over a knockdown, then a dash in
+  // (the mid-screen toad, 22B: the sweep leaves them about 1.7 m away, past the near one)
+  add('setup trap confirm 03: 2E > 22B > they rise > the bite > dash > c.C > 3C > jc > j.B > j.C (the combo from the bite)', () => {
+    const info = route(['2E', 'P:252B', 'w60', 'tb', 'run5', 'C', '3C', 'j9', 'B', 'C'], [-0.6, 0.6]);
+    const i = __hl.findIndex(s => s.startsWith('toad~hit'));
+    const ns = __hl.slice(Math.max(0, i)).filter(s => !/:/.test(s)).map(s => +(s.split('#')[1] || 0));
+    const one = ns.every((n, k) => k === 0 || n > ns[k - 1]);
+    return { ok: hitBy('sweep') && i > 0 && hitBy('cC') && hitBy('3C') && hitBy('jC') && one && ns.length >= 5, info };
+  });
+  add('setup install activation: hard knockdown > 22E > dash > pressure as they rise (5B, then a Sugar Rush dash cancel)', () => {
+    T.reset(-0.6, 0.6, { xc: 100 }); const A = T.A(), B = T.B();
+    press('2E'); until(() => B.mode === 'down', 40); free(); press('22E'); free(60);
+    const on = X.rushOn(A), xc = A.xc;
+    T.dir(6); T.step(1); T.dir(5); T.step(1); T.dir(6); until(() => Math.abs(B.x - A.x) < 1.0, 60); T.dir(5);
+    const near = Math.abs(B.x - A.x), down = B.mode === 'down' || B.mode === 'getup';
+    // (5B's own Sugar Rush dash cancel: she is dashing within a few frames of the 66, long before 5B's 21 frames are over)
+    until(() => B.mode !== 'down' && B.mode !== 'getup', 120); press('5B'); const t0 = T.D().simT; landed();
+    T.dir(6); T.step(1); T.dir(5); T.step(1); T.dir(6); until(() => A.mode === 'dash', 6); const dc = A.mode === 'dash', f = Math.round((T.D().simT - t0) * 60); T.dir(5); T.step(60);
+    return { ok: on && down && near < 1.0 && hitBy('5B') && dc && f < 18, info: `rush ${on} (gauge ${xc.toFixed(0)}), ${near.toFixed(2)} m away while they're ${down ? 'down' : 'up'}; dash ${dc} ${f}f after 5B; ` + __hl.join('>') + ' ' + __fl.join('|') };
+  });

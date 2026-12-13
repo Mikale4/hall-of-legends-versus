@@ -103,7 +103,7 @@ export const RUCKUS = {
     /* ---------------------------------------------------------- standing (12) -- */
     // (5A 4 frames, 5B 6: the spec's. 5B's hitstun 17 [P]: the B button's own 14 ran out a frame or two before the
     // spec's "5A > 5B > 236B" reached them)
-    '5A': { name: 'Little Trouble', cmd: '5A', st: 4, ac: 2, rc: 8, dmg: 21, reach: 0.9, yLo: 0.85, yHi: 1.7, rapid: 2, hipsIn: 0.4, pose: 'swiftFist', by: 'armL',
+    '5A': { name: 'Little Trouble', cmd: '5A', st: 4, ac: 2, rc: 8, dmg: 21, reach: 0.9, yLo: 0.85, yHi: 1.7, rapid: 2, hipsIn: 0.6, pose: 'swiftFist', by: 'armL',
       rush: { lunge: 0.35 }, ai: ['poke'] },
     '5B': { name: 'Street Smarts', cmd: '5B', st: 6, ac: 3, rc: 12, dmg: 34, hitstun: 17, reach: 1.2, yLo: 0.45, yHi: 1.3, hipsIn: 0.5, wind: 'kickWind', pose: 'checkKick', by: 'legL',
       rush: { cancel: { jc: 'contact', dc: true } }, ai: ['poke', 'combo'], desc: 'A quick kick. In Sugar Rush it jump- and dash-cancels on contact' },
@@ -123,7 +123,7 @@ export const RUCKUS = {
     // her Dust (spec 6E): a hop and a big downward swing; held, Big Surprise! launches
     dust: { name: 'Surprise!', cmd: '6E', kind: 'dust', prio: 60, st: 20, ac: 4, rc: 22, dmg: 54, lv: 3, guard: 'high', reach: 1.15, yLo: 0.4, yHi: 2.3, rise: 4,
       hold: { btn: 'E', max: 24, lv2: 24 }, onCharged: { name: 'Big Surprise!', dmg: 72, st: 28, homing: true, onHit: { launch: [0, 13], untech: 60, state: 'launch' } },
-      cancel: { chain: false, sp: false, su: true }, wind: 'hammerUp', pose: 'hammerDown', by: 'armR', fx: 'rkSlam', ai: ['mixup'],
+      cancel: { chain: false, sp: false, su: true }, wind: 'hammerUp', hipsIn: 0.8, pose: 'hammerDown', by: 'armR', fx: 'rkSlam', ai: ['mixup'],
       desc: 'An overhead: a little hop and a big swing down. Hold E: Big Surprise!, it launches and she follows them up' },
 
     /* --------------------------------------------------------- crouching (13) -- */
@@ -132,7 +132,7 @@ export const RUCKUS = {
     '2C': { name: 'Going Up!', cmd: '2C', st: 9, ac: 5, rc: 22, dmg: 50, lv: 3, reach: 1.0, yLo: 0.3, yHi: 2.9, bigCH: true, onHit: { launch: [0.6, 10.5], state: 'launch' }, cancel: { jc: 'hit' },
       area: true, wind: 'crouch', pose: 'rkUpSwing', fx: 'rkArcBig', ai: ['launcher', 'antiair'], desc: 'An upward burst off the Mitt: launches; an anti-air. Jump-cancels on hit' },
     sweep: { name: 'Down You Go', cmd: '2E', kind: 'dust', st: 11, ac: 4, rc: 20, dmg: 50, lv: 3, guard: 'low', reach: 1.6, yHi: 0.55, onHit: { kd: 'hard', state: 'down' },
-      cancel: { chain: false, sp: ['toadA', 'toadB', 'toadC', 'toadEX', 'pinA', 'pinB', 'pinC', 'popA', 'popB', 'popC', 'remix'], su: true }, wind: 'crouch', hipsIn: 0.8, pose: 'reapSweep', by: 'legR',
+      cancel: { chain: false, sp: ['toadA', 'toadB', 'toadC', 'toadEX', 'pinA', 'pinB', 'pinC', 'popA', 'popB', 'popC', 'remix'], su: true }, wind: 'crouch', hipsIn: 1.2, pose: 'reapSweep', by: 'legR',
       ai: ['ender', 'poke'], desc: 'A long sweep: a hard knockdown. Cancels into a toad (setup) or a shot' },
     // (Slip ’N Slide renamed: the name is a toy's trademark)
     '3B': { name: 'Slide Rule', cmd: '3B', st: 9, ac: 6, rc: 16, dmg: 32, guard: 'low', reach: 1.3, yHi: 0.5, lunge: 1.4, lowProfile: [3, 15], cancel: { sp: true, su: true, hitOnly: true },
@@ -161,9 +161,9 @@ export const RUCKUS = {
     /* --------------------------------------------------------------- air (15) -- */
     jA: { name: 'Flying Trouble', cmd: 'j.A', st: 5, ac: 3, rc: 8, dmg: 20, reach: 0.95, yLo: -0.3, yHi: 1.5, rapid: 2, cancel: { jc: 'hit' }, hipsIn: 0.9, pose: 'airJab', by: 'armL' },
     jB: { name: 'Spinning Kick', cmd: 'j.B', st: 7, ac: 4, rc: 11, dmg: 30, reach: 1.1, yLo: -0.6, yHi: 1.0, cancel: { jc: 'hit' }, hipsIn: 0.55, pose: 'airRound', by: 'legR' },
-    jC: { name: 'Crash Landing', cmd: 'j.C', st: 9, ac: 4, rc: 14, dmg: 47, lv: 3, reach: 1.05, yLo: -1.0, yHi: 1.1, blockstun: 20, cancel: { jc: 'hit' }, pose: 'hammerDown', by: 'armR', fx: 'rkSlam' },
+    jC: { name: 'Crash Landing', cmd: 'j.C', st: 9, ac: 4, rc: 14, dmg: 47, lv: 3, reach: 1.05, yLo: -1.0, yHi: 1.1, blockstun: 20, cancel: { jc: 'hit' }, hipsIn: 0.45, pose: 'hammerDown', by: 'armR', fx: 'rkSlam' },
     j2B: { name: 'Dropkick', cmd: 'j.2B', st: 8, ac: 8, rc: 6, dmg: 34, guard: 'high', reach: 0.95, yLo: -1.3, yHi: 0.6, diving: true, dive: [5.5, -9], airOnce: true, landRc: 10,
-      cancel: { chain: false, sp: false, su: true }, ...NOFD, pose: 'diveKick', by: 'legR', ai: ['mixup'], desc: 'A diagonal dive: an overhead. Once a jump' },
+      cancel: { chain: false, sp: false, su: true }, ...NOFD, hipsIn: 0.5, pose: 'diveKick', by: 'legR', ai: ['mixup'], desc: 'A diagonal dive: an overhead. Once a jump' },
     j2C: { name: 'Falling Disaster', cmd: 'j.2C', st: 10, ac: 6, rc: 8, dmg: 48, lv: 3, guard: 'high', reach: 0.95, yLo: -1.3, yHi: 0.8, diving: true, dive: [0.6, -11.5], airOnce: true, landRc: 20,
       area: true, onHit: { gb: true, state: 'down' }, cancel: { chain: false, sp: false, su: true }, ...NOFD, pose: 'hammerDown', by: 'armR', fx: 'rkSlamBig', ai: ['ender'],
       desc: 'Straight down behind the Mitt: an overhead; they bounce. Once a jump, a long landing on a miss' },
@@ -243,9 +243,9 @@ export const RUCKUS = {
       hopOut: { v: [0.5, 12.5], landRc: 16 }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'crouch', pose: 'rkHop', fx: 'rkPop', ai: ['antiair'],
       desc: 'Straight up on a burst that hits as she leaves. One follow-up on the way down. A long landing if they saw it coming' },
     // the follow-ups (one a leap)
-    hopA: { ...HOP, name: 'Leap: Punch', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 24, reach: 0.95, yLo: -0.3, yHi: 1.5, pose: 'airJab', by: 'armL', desc: 'A quick punch out of a leap' },
+    hopA: { ...HOP, name: 'Leap: Punch', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 24, reach: 0.95, yLo: -0.3, yHi: 1.5, hipsIn: 0.6, pose: 'airJab', by: 'armL', desc: 'A quick punch out of a leap' },
     hopB: { ...HOP, name: 'Leap: Dive', cmd: 'j.B', st: 7, ac: 10, rc: 6, dmg: 40, guard: 'high', reach: 0.95, yLo: -1.3, yHi: 0.6, diving: true, dive: [6.5, -10], landRc: 12,
-      ...NOFD, pose: 'diveKick', by: 'legR', ai: ['approach'], desc: 'A diving kick out of a leap: an overhead' },
+      ...NOFD, hipsIn: 0.5, pose: 'diveKick', by: 'legR', ai: ['approach'], desc: 'A diving kick out of a leap: an overhead' },
     hopC: { ...HOP, name: 'Leap: Crash', cmd: 'j.C', st: 10, ac: 6, rc: 8, dmg: 52, lv: 3, guard: 'high', reach: 0.95, yLo: -1.3, yHi: 0.8, diving: true, dive: [0.4, -12], landRc: 18, area: true,
       onHit: { gb: true, state: 'down' }, ...NOFD, pose: 'hammerDown', by: 'armR', fx: 'rkSlamBig', desc: 'Straight down behind the Mitt out of a leap: they bounce' },
     hopE: { ...HOP, name: 'Leap: Shot', cmd: 'j.E', type: 'shot', proj: 'pop', size: 0.85, n: 3, gap: 0.05, angs: [25, 32, 39], st: 8, ac: 6, rc: 10, dmg: 11, lv: 1, speed: 17, life: 0.9,

@@ -271,6 +271,7 @@ function weapon(M, r, n, kind) {
       g.ell(ax, gy + 35, 0, 2, 2.6, 2, (x, y, z) => glow(y > gy + 35 ? 0xd8b4ff : 0x9a5cf0));
       break;
     }
+    case 'khakkhara': khakkhara(g, ax, gy, 0); break;                            // Exodus: upright, a ringed loop at the top
     case 'hammer': {
       along(-6, 20, z => z <= -5 ? GOLD : (z <= 1 ? (z & 1 ? LEATHER : LEATHER_D) : (z % 7 === 0 ? GOLD : 0xece4d4)));
       g.box(ax - 2, gy - 4, 17, ax + 2, gy + 3, 22, (x, y, z) => (y === gy - 4 ? STEEL_L : (z === 17 || z === 22) ? GOLD : STEEL));
@@ -804,6 +805,157 @@ function crucibleGear(M, r) {
   for (const [y, z] of [[r.Sh - 6, 2], [r.Sh - 8, 1]]) for (let dx = -1; dx <= 1; dx++) { const g = P.uArmL.grid, x = r.armX + dx; if (g.get(x, y, z + b.upR) >= 0) g.set(x, y, z + b.upR, skinD); }
 }
 
+/* ------------------------------------------------------------------- Exodus -- */
+// Exodus (VIOLET_SOVEREIGN; an original redesign of the spec's look): a tall mechanical monk. Graphite plating, a pale
+// face plate with narrow violet eye slits, a long segmented jaw and three lit dots on the brow; behind the head a fan of
+// segmented prayer fins and a floating ring of violet light (in place of the spec's head cables). A royal-purple kasaya
+// over his left shoulder with a gold edge, a sash, front and back robe panels; pale forearm and shin plates, black
+// joints, gold rings. He carries a khakkhara (a monk's ringed staff): a graphite shaft banded in gold, a gold loop with
+// floating rings round a violet core. Colossus Form (exodusC): the same monk risen to 2.5 m: two enormous arms of black
+// and pale temple plating with gold knuckle rings and violet seams, a massive chest plate with a violet heart, a
+// reliquary shrine on his back that the arms unfold from, his own small arms folded in prayer at the chest, the
+// khakkhara floating across his back. The spec's palette is kept (graphite, pale silver, royal purple, black, gold,
+// violet).
+const EX_GR = 0x3c3e48, EX_GR_L = 0x565a68, EX_GR_D = 0x26272e, EX_PALE = 0xdfe0e8, EX_PALE_D = 0xb6b8c4, EX_PUR = 0x4b2a7e, EX_PUR_D = 0x321a58,
+  EX_PUR_L = 0x6c44a8, EX_GOLD = 0xd8ae48, EX_GOLD_D = 0xa07a26, EX_JOINT = 0x17171d, EX_VIO = 0xb27aff, EX_VIO_L = 0xe8d4ff;
+// the khakkhara, upright: its shaft along y through (ax, gy), the loop in the plane the camera sees
+function khakkhara(g, ax, gy, oz) {
+  for (let y = -30; y <= 31; y++) g.set(ax, gy + y, oz, y <= -29 || y % 10 === 0 ? EX_GOLD : y > 26 ? EX_GOLD_D : (H(ax, y, 5) < 0.2 ? EX_GR_L : EX_GR_D));
+  g.ell(ax, gy + 32, oz, 1.2, 1, 1.2, EX_GOLD);
+  const cy = gy + 38;
+  for (let i = 0; i < 72; i++) { const t = i / 72 * TAU; g.set(ax, cy + Math.cos(t) * 6.2 + Math.max(0, Math.cos(t)) ** 2 * 1.6, oz + Math.sin(t) * 4.4, EX_GOLD); }
+  g.set(ax, cy + 9, oz, EX_GOLD); g.set(ax, cy + 10, oz, EX_GOLD_D);
+  for (const s of [1, -1]) for (const dy of [-3, 0.5, 4]) {                   // the rings, floating off the loop
+    const z = oz + s * 6.8, y = cy + dy;
+    for (let i = 0; i < 12; i++) { const t = i / 12 * TAU; g.set(ax, y + Math.cos(t) * 1.4, z + Math.sin(t) * 1.4, EX_GOLD_D); }
+  }
+  g.ell(ax, cy - 0.5, oz, 1.0, 2.0, 1.1, (x, y, z) => glow(y > cy ? EX_VIO_L : EX_VIO));                                   // the violet core
+}
+function exodusHead(M, r, spread) {
+  const P = M.parts, hd = P.head.grid, { B, W, HR, FZ, Z0 } = r;
+  unhair(M, r);
+  helm(M, r, -2, 1.5, (x, rr, z) => z > FZ - 1 && Math.abs(x) <= W - 1 && rr >= 0 && rr <= 11,
+    (x, y, z) => ((y - B) % 4 === 3 && z < FZ - 2 ? EX_GR_D : H(x, y, z) < 0.12 ? EX_GR_L : EX_GR));
+  for (const s of [1, -1]) { hd.ell(s * (W + 1.6), B + 5, FZ - 4, 0.5, 1.2, 1.2, EX_GOLD); hd.set(s * (W + 2), B + 5, FZ - 4, EX_JOINT); }   // the jaw hinges
+  // the face: a pale plate in every expression; narrow violet slits for eyes, a brow ridge, three lit dots above it
+  const face = (g, rows) => { for (let x = -W; x <= W; x++) for (const rr of rows) if (Math.abs(x) <= W - 1 || r.inSkull(x, B + rr, FZ)) g.set(x, B + rr, FZ, rr === 11 ? EX_PALE_D : EX_PALE); };
+  for (const k in P.eyes.variants) {
+    const g = M.variant('eyes', k); g.each((x, y, z) => g.del(x, y, z)); face(g, [4, 5, 6, 7, 8, 9, 10, 11]);
+    for (const s of [1, -1]) {
+      for (let i = 1; i <= 4; i++) g.set(s * i, B + 7 + (i === 4 ? 1 : 0), FZ, glow(i === 1 ? EX_VIO_L : EX_VIO));
+      for (let i = 0; i <= 4; i++) g.set(s * i, B + 9, FZ + 1, EX_PALE_D);
+    }
+    for (const x of [-2, 0, 2]) g.set(x, B + 11, FZ + 1, glow(EX_VIO));
+  }
+  // the jaw: plates in segments, down past the chin, a dark grille for a mouth
+  for (const k in P.mouth.variants) {
+    const g = M.variant('mouth', k); g.each((x, y, z) => g.del(x, y, z)); face(g, [1, 2, 3]);
+    for (let x = -2; x <= 2; x++) g.set(x, B + 2, FZ, EX_GR_D);
+    for (let rr = 0; rr >= -4; rr--) {
+      const w = Math.max(1, W - 2 + rr);
+      for (let x = -w; x <= w; x++) for (let dz = 0; dz <= 1; dz++) g.set(x, B + rr, FZ - dz, (rr & 1) ? EX_PALE_D : EX_PALE);
+    }
+  }
+  // the prayer fins: segmented blades fanned up and back from the crown (they rise on his powers; Colossus spreads them)
+  const fn = M.part('fins', 'head', [0, B + HR - 3, Z0]);
+  for (const [s, deg] of [[0, 74], [1, 52], [-1, 52], [1, 28], [-1, 28]]) {
+    const a = deg * Math.PI / 180, dx = s * 0.34 * spread, dy = Math.sin(a), dz = -Math.cos(a), n = s ? 9 : 10;
+    for (let i = 0; i < n; i++) {
+      const x = s * 2 + dx * i, y = B + HR - 3 + dy * i, z = Z0 + 1 + dz * i, c = i >= n - 2 ? EX_GOLD : i % 3 === 2 ? EX_JOINT : EX_GR_L;
+      fn.set(x, y, z, c); fn.set(x, y + Math.round(-dz), z + Math.round(dy), i >= 3 && i <= n - 3 && i % 3 !== 2 ? glow(EX_VIO) : c);
+    }
+  }
+  // the ring of light behind the head (gold beads at the quarters)
+  const hc = [0, B + HR - 1, Z0 - 5], ha = M.part('halo', 'head', hc), al = 40 * Math.PI / 180, R0 = 6.5;
+  for (let i = 0; i < 72; i++) { const t = i / 72 * TAU; ha.set(hc[0] + Math.sin(t) * Math.sin(al) * R0, hc[1] + Math.cos(t) * R0, hc[2] - Math.sin(t) * Math.cos(al) * R0, i % 18 === 0 ? EX_GOLD : glow(EX_VIO)); }
+}
+function exodusGear(M, r, big) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, cx = r.chestX;
+  exodusHead(M, r, big ? 1.7 : 1);
+  const chestY = Math.round(Wt + (top - Wt) * 0.6);
+  // the torso: graphite plating with seams, a pale chest plate with violet channels (Cantor), a gold collar; the kasaya
+  // from the left shoulder (+x) across the chest and back to the right hip, edged in gold
+  const band = (x, y) => x - (-cx + (y - Wt) / Math.max(1, top - Wt) * 2 * cx);
+  tor.paint((x, y, z) => outer(tor, x, y, z) && y >= Wt, (x, y, z) => {
+    const ax = Math.abs(x), k = Math.abs(band(x, y));
+    if (y >= top) return EX_GOLD;
+    if (k <= 2.6) return k > 1.7 ? EX_GOLD : (H(x, y, z) < 0.15 ? EX_PUR_D : EX_PUR);
+    if (!big && z >= 1 && y >= chestY - 3 && y < top - 1 && ax <= cx - 2) return ax === 2 && y > chestY - 3 ? glow(EX_VIO) : y === chestY - 3 ? EX_PALE_D : EX_PALE;
+    if ((y - Wt) % 4 === 0) return EX_GR_D;
+    if (z < 0 && ax === 0) return EX_JOINT;
+    return H(x, y, z) < 0.12 ? EX_GR_L : EX_GR;
+  });
+  // the sash: deep purple, a gold line through it; the robe panels before and behind (they swing with the legs)
+  for (let y = Wt - 3; y <= Wt - 1; y++) hips.paint((x, yy, z) => yy === y && outer(hips, x, yy, z), (x, yy, z) => (yy === Wt - 2 ? EX_GOLD : EX_PUR_D));
+  const zf = r.frontOf(hips, 0, Wt - 2) ?? b.dW, zb = r.backOf(hips, 0, Wt - 2) ?? -b.dW, bot = Math.round(r.K + 1);
+  const panel = (name, z0, sg) => {
+    const g = M.part(name, 'hips', [0, Wt - 1, z0]);
+    for (let y = bot; y <= Wt - 1; y++) {
+      const t = (Wt - 1 - y) / Math.max(1, Wt - 1 - bot), w = Math.round(2.6 + t * 1.6 + (big ? 1 : 0)), z = z0 + sg * Math.round(1 + t * 1.2);
+      for (let x = -w; x <= w; x++) g.set(x, y, z, y === bot ? EX_GOLD : Math.abs(x) === w ? EX_GOLD_D : (x === 0 && sg > 0 ? EX_PUR_L : noise(EX_PUR, x, y, z, 0.14)));
+    }
+  };
+  panel('robeF', zf, 1); panel('robeB', zb, -1);
+  // the legs: a gold knee ring, a pale shin plate with a violet line
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, lx = s * b.legX, sh = P['shin' + n].grid;
+    sh.ell(lx, r.K - 0.5, 0.8, b.knR + 1.1, 1.5, b.knR + 1, EX_GOLD);
+    sh.paint((x, y, z) => outer(sh, x, y, z) && z > 0 && y >= 4 && y < r.K - 2, (x, y, z) => (Math.abs(x - lx) === 0 && y > 6 && y < r.K - 4 ? glow(EX_VIO) : EX_PALE));
+  }
+  if (!big) {
+    // the arms: the kasaya over the left shoulder, a pale cap on the right, black elbows, pale forearm plates
+    for (const n of ['L', 'R']) {
+      const s = n === 'L' ? 1 : -1, ax = s * r.armX, ua = P['uArm' + n].grid, fa = P['fArm' + n].grid;
+      if (n === 'L') ua.ell(ax + s * 0.4, r.Sh - 0.8, 0, b.upR + 1.5, 2.4, b.upR + 1.4, (x, y, z) => (y < r.Sh - 2.6 ? EX_GOLD : H(x, y, z) < 0.15 ? EX_PUR_D : EX_PUR));
+      else ua.ell(ax + s * 0.3, r.Sh - 0.6, 0, b.upR + 1.2, 1.5, b.upR + 1.1, (x, y, z) => (y < r.Sh - 1.6 ? EX_GOLD : EX_PALE));
+      ua.disc(ax, 0, b.upR + 0.3, r.E + 0.5, r.E + 1.5, EX_JOINT);
+      fa.disc(ax, 0, b.foR + 0.6, r.Wr + 1.5, r.E - 1.5, (x, y, z) => (z > 0 && Math.abs(x - ax) === 0 && y > r.Wr + 3 && y < r.E - 3 ? glow(EX_VIO) : y === Math.round(r.E - 1.5) ? EX_GOLD_D : EX_PALE));
+      fa.disc(ax, 0, b.foR + 0.8, r.Wr + 0.5, r.Wr + 1.5, EX_GOLD);
+    }
+    weapon(M, r, 'R', 'khakkhara');
+    return;
+  }
+  // Colossus: the giant arms (black plating, pale temple plates, gold rings, violet seams) and blocky fists
+  for (const n of ['L', 'R']) {
+    const s = n === 'L' ? 1 : -1, ax = s * r.armX, ua = P['uArm' + n].grid, fa = P['fArm' + n].grid, hg = P['hand' + n].grid;
+    // the pauldron: a dome of pale plate over the shoulder, a gold rim and a violet seam round it
+    ua.ell(ax + s * 0.8, r.Sh - 0.8, 0, b.upR + 2.2, 3.4, b.upR + 1.9, (x, y, z) => (y < r.Sh - 3.2 ? null : y < r.Sh - 2.2 ? EX_GOLD : Math.round(y) === Math.round(r.Sh - 0.6) ? glow(EX_VIO) : H(x, y, z) < 0.12 ? EX_PALE_D : EX_PALE));
+    ua.disc(ax, 0, b.upR + 0.2, r.E + 0.5, r.Sh - 5, (x, y, z) => ((Math.round(y) & 3) === 0 ? EX_GOLD_D : z > 0 && Math.abs(x - ax) <= 1 ? EX_PALE : EX_JOINT));
+    for (let y = Math.round(r.Wr); y <= r.E - 0.5; y++) {
+      const t = (y - r.Wr) / (r.E - r.Wr), rr = b.foR + 1.0 + Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) * 0.6;
+      fa.disc(ax, 0, rr, y, y, (x, yy, z) => {
+        if (yy === Math.round(r.Wr) || yy === Math.round(r.E - 0.5)) return EX_GOLD;
+        if ((x - ax) * s >= rr - 0.9 && Math.abs(z) <= 1 && t > 0.12 && t < 0.88) return glow(EX_VIO);
+        return z >= 0 ? (H(x, yy, z) < 0.1 ? EX_PALE_D : EX_PALE) : EX_JOINT;
+      });
+    }
+    const w = Math.round(r.Wr - 0.5);
+    hg.box(ax - 4, w - 8, -4, ax + 4, w, 5, (x, y, z) => (y === w - 8 ? ((x - ax) % 2 === 0 && Math.abs(x - ax) < 4 ? EX_GOLD : EX_PALE_D) : z === 5 ? (Math.abs(x - ax) < 4 && y < w - 2 && (x - ax) % 2 !== 0 ? glow(EX_VIO) : EX_GR) : Math.abs(x - ax) === 4 ? EX_JOINT : y > w - 3 ? EX_GOLD_D : EX_GR));
+    hg.box(ax - s * 4, w - 5, 0, ax - s * 5, w - 1, 4, EX_PALE);
+  }
+  // the chest: a massive pale plate rimmed in gold, a violet heart; the reliquary on his back; his own small arms
+  // folded in prayer
+  const zf2 = r.frontOf(tor, 0, chestY) ?? 4, zb2 = r.backOf(tor, 0, chestY) ?? -4;
+  tor.ell(0, chestY + 1, zf2 - 1.5, cx - 0.5, 5.5, 2.6, (x, y, z) => {
+    const d = Math.hypot(x, y - chestY - 1);
+    if (z < zf2 - 1) return null;
+    return d < 2.3 ? glow(d < 1.2 ? EX_VIO_L : EX_VIO) : Math.abs(x) >= cx - 1.5 || y >= chestY + 6 ? EX_GOLD : H(x, y, z) < 0.12 ? EX_PALE_D : EX_PALE;
+  });
+  const rq0 = chestY - 5, rq1 = top + 1;
+  tor.box(-5, rq0, zb2 - 6, 5, rq1, zb2, (x, y, z) => (Math.abs(x) === 5 || y === rq0 || y === rq1 || z === zb2 - 6 && Math.abs(x) === 4 ? EX_GOLD
+    : z === zb2 - 6 && (x === -2 || x === 2) && y > rq0 + 1 && y < rq1 - 1 ? glow(EX_VIO) : H(x, y, z) < 0.12 ? EX_GR_L : EX_GR));
+  for (let k = 1; k <= 4; k++) tor.box(-5 + k, rq1 + k, zb2 - 6, 5 - k, rq1 + k, zb2, k === 4 ? EX_GOLD : EX_PUR_D);
+  tor.ell(0, rq1 + 6, zb2 - 3, 0.6, 1.2, 0.6, EX_GOLD);
+  const pr = M.part('prayer', 'torso', [0, chestY - 4, zf2]);
+  for (const s of [1, -1]) {
+    pr.line(s * (cx - 0.5), chestY - 6, zf2 - 1, s * 1.2, chestY - 5, zf2 + 3, EX_GR, 1.0);
+    pr.ell(s * 0.7, chestY - 3, zf2 + 3.5, 0.7, 2.2, 1.0, EX_JOINT);
+    pr.set(s * 1.4, chestY - 5, zf2 + 3, EX_GOLD);
+  }
+  const wb = M.part('wpnBack', 'torso', [0, chestY, zb2 - 8]);
+  khakkhara(wb, 0, chestY - 4, zb2 - 8);
+}
+
 /* ------------------------------------------------------------------ the cast -- */
 // each fighter's look: the PEOPLE description, then what goes on top
 export const LOOKS = {
@@ -837,6 +989,12 @@ export const LOOKS = {
     gear: (M, r) => halcyonGear(M, r) },
   crucible: { scale: 1.18, L: { big: true, girth: 1.18, skin: 0x5a3626, hair: 'grey', style: 'shaved', beard: true, eye: 0x3a2a20, shirt: VEST, sleeve: 0x5a3626, legs: CRU_TROU, boots: 0x18181c, tunic: false },
     gear: (M, r) => crucibleGear(M, r) },
+  exodus: { scale: 1.03, L: { big: true, h: 2, girth: 0.86, skin: EX_GR, hair: 0x1a1a1e, style: 'shaved', eye: EX_VIO, shirt: EX_GR, sleeve: EX_GR, legs: EX_GR_D, boots: EX_JOINT, gloves: EX_JOINT, tunic: false },
+    gear: (M, r) => exodusGear(M, r, false) },
+  // Colossus Form: bigger all over (not one uniform scale: longer, thicker arms set wider, a heavier frame), the head
+  // kept the size of Cantor's
+  exodusC: { scale: 1.24, L: { big: true, h: 2, girth: 1.12, ua: 13, fa: 12, armOut: 3, armGirth: 1.7, skin: EX_GR, hair: 0x1a1a1e, style: 'shaved', eye: EX_VIO, shirt: EX_GR, sleeve: EX_JOINT, legs: EX_GR_D, boots: EX_JOINT, gloves: EX_JOINT, tunic: false },
+    gear: (M, r) => exodusGear(M, r, true), post: R => { R.parts.head.scale.setScalar(0.84); R.parts.wpnBack.rotation.z = 0.32; } },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
 };
@@ -852,6 +1010,7 @@ export function buildFighter(key) {
   // a giant: the whole rig scaled, and its measurements with it
   const k = D.scale || 1;
   if (k !== 1) { R.root.scale.setScalar(k); R.info = Object.fromEntries(Object.entries(M.info).map(([a, v]) => [a, typeof v === 'number' ? v * k : v])); R.info.scale = k; }
+  if (D.post) D.post(R);                                               // after the build: a part resized or set (Colossus' head)
   return R;
 }
 

@@ -54,6 +54,9 @@ import { VX } from './vox.js';
     if (L.h) { b.K += Math.round(L.h / 2); b.Hp += L.h; b.Wt += L.h; b.Sh += L.h; }
     // L.girth: a slighter or heavier frame, every girth of the build scaled (lengths stay)
     if (L.girth && L.girth !== 1) for (const k of ['thR', 'knR', 'caR', 'anR', 'hipW', 'wW', 'wC', 'dW', 'dC', 'upR', 'foR']) b[k] = Math.round(b[k] * L.girth * 100) / 100;
+    // L.ua / L.fa: longer (or shorter) arms, in rows; L.armGirth: thicker arms only (a giant's mechanical arms)
+    if (L.ua) b.UA = L.ua; if (L.fa) b.FA = L.fa;
+    if (L.armGirth && L.armGirth !== 1) for (const k of ['upR', 'foR']) b[k] = Math.round(b[k] * L.armGirth * 100) / 100;
     const fem = kind === 'woman' || (kind === 'kid' && !!L.dress), story = !!L.story;
     const young = fem || kind === 'kid' || kind === 'teen';                // big eyes, a soft mouth
     const M = new VX.Model(S);
@@ -83,7 +86,7 @@ import { VX } from './vox.js';
     const fz = (x, p) => { if (!inRow(x, 0, p)) return null; let z = 0; while (inRow(x, z + 1, p)) z++; return z; };
     let chestX = 0;
     for (let y = Wt; y < topRow; y++) { const p = prof(y); while (inRow(chestX + 1, 0, p)) chestX++; }
-    const armX = chestX + 1 + (b.upR >= 1.8 ? 2 : 1);
+    const armX = chestX + 1 + (b.upR >= 1.8 ? 2 : 1) + (L.armOut || 0);      // L.armOut: shoulders set further out
 
     /* ================================================================ HIPS == */
     const hips = M.part('hips', null, [0, Hp, 0]);

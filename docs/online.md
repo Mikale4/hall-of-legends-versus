@@ -191,5 +191,8 @@ node tests/browser/online/det.js http://127.0.0.1:8810/ 14000 "bulwark/myriad:or
   would need the round flow rewritten as a state machine that can be saved and restored.
 - **No in-fight rematch without the room.** "Ready for another" goes back through the room's READY and countdown.
 - **The fight's ping on the strip is measured, but D is fixed for the match.**
+- **One unexplained stall.** Once, in a `fight.js` run at 40 ms lag, 30 ms jitter and 10 % loss, the player who joined
+  halfway stopped catching up (held at one frame till the fight ended). The cause wasn't found, and three later runs at
+  that setting passed; `fight.js` now prints the watcher's state if it happens again.
 - **A fight between two browsers whose maths differ in the last bit** (rare, but possible between engines) resyncs; if
   it keeps happening the fight is called off. No such difference has been seen between two Chromium pages.

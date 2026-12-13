@@ -744,6 +744,133 @@ kbd.nokey { color: var(--dim); }
   #banner.fight .b1, #banner.ko .b1 { font-size: 72px; }
 }
 
+/* ------------------------------------------------------------- online (js/online.js) */
+#online { position: fixed; inset: 0; z-index: 3; display: none; justify-content: center; padding: 14px; background: radial-gradient(ellipse at 50% 30%, rgba(66,44,30,.9), rgba(14,10,8,.97) 75%); }
+body.scr-online #online { display: flex; }
+.olpanel { width: min(880px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 4px 6px 20px; }
+.oltop { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 2; padding: 6px 0; background: linear-gradient(rgba(26,19,15,.98) 70%, rgba(26,19,15,0)); }
+.oltop h1 { margin: 0; font: 800 34px/1 var(--title); color: #fbf0d8; }
+#online h2 { margin: 0; font: 800 26px/1.1 var(--title); }
+#online h3 { margin: 0 0 6px; font: 800 18px/1.2 var(--title); color: var(--sp); }
+#online p { margin: 0; }
+#online button { min-height: 40px; padding: 6px 14px; border-radius: 9px; background: rgba(0,0,0,.3); border: 1px solid var(--line2); font-weight: 700; text-align: left; }
+#online button b { color: var(--ink); }
+#online button span { display: block; font-size: 13px; font-weight: 500; color: var(--mut); }
+#online button:hover:not(:disabled), #online button:focus { border-color: var(--sp); background: rgba(62,45,30,.94); outline: none; }
+#online button.big { min-height: 48px; padding: 8px 18px; border-left: 4px solid var(--sp); }
+#online button.big b { color: var(--sp); font-size: 18px; }
+#online button.small { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+#online button.ghost b { color: var(--mut); }
+#online button.on { border-color: var(--sp); background: rgba(242,193,78,.16); }
+#online button.on b { color: #ffe08a; }
+#online button.off { opacity: .5; }
+#online button.danger b { color: #ff8a7a; }
+#online button:disabled { opacity: .4; }
+.olnote, .olhint, .olfine { color: var(--mut); }
+.olhint { font-size: 14px; margin-bottom: 4px !important; }
+.olfine { font-size: 13px; color: var(--dim); line-height: 1.45; }
+.olstatus { padding: 10px 14px; border-radius: 9px; background: rgba(255,90,74,.14); border: 1px solid rgba(255,90,74,.5); color: #ffd0c8; }
+.olwait { font: 700 20px/1.3 var(--ui); padding: 20px 0; color: var(--sp); }
+.olfield { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.olfield > span { min-width: 120px; color: var(--mut); font-weight: 700; }
+.olfield small { flex-basis: 100%; color: var(--dim); }
+.olinput { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line2); background: rgba(0,0,0,.35); color: var(--ink); font: 600 16px var(--ui); min-width: 0; }
+.olinput:focus { outline: none; border-color: var(--sp); }
+.olinput:disabled { opacity: .5; }
+.olcode { width: 110px; text-transform: uppercase; letter-spacing: .25em; font-weight: 800; text-align: center; }
+.olquick button { width: 100%; }
+.olrow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.olbox, .olrooms, .olselect, .olset, .olchat, .olnow, .olmine { padding: 12px 14px; border-radius: 12px; background: rgba(27,21,17,.82); border: 1px solid var(--line); }
+.olbox { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.olbox p { color: var(--mut); font-size: 15px; }
+.olroomshead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.olroomshead small { color: var(--dim); }
+.ollist { display: flex; flex-direction: column; gap: 6px; }
+.olempty { color: var(--dim); font-size: 15px; }
+.olroom { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 9px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
+.olroom.off { opacity: .6; }
+.olroom img, .olroom > i { width: 40px; height: 40px; border-radius: 8px; background: #2b221c; flex: none; }
+.olroomt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.olroomt b, .olroomt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.olroomt small { color: var(--mut); }
+.olroomn { color: var(--mut); font-weight: 700; }
+.olrpass { width: 130px; }
+.olt { font: 800 11px/1 var(--ui); font-style: normal; letter-spacing: .08em; padding: 4px 6px; border-radius: 5px; background: rgba(244,236,221,.1); color: var(--mut); white-space: nowrap; }
+.olt.st-open, .olt.r { background: rgba(110,220,120,.18); color: #a8f0b0; }
+.olt.st-fight, .olt.f { background: rgba(255,90,74,.2); color: #ffb0a4; }
+.olt.st-full, .olt.st-locked, .olt.s { background: rgba(244,236,221,.08); color: var(--dim); }
+.olt.priv { background: rgba(178,140,255,.2); color: #d8c8ff; }
+.olt.h { background: rgba(242,193,78,.2); color: #ffe08a; }
+.olt.y { background: rgba(88,170,255,.22); color: #b8dcff; }
+.olt.q { background: rgba(242,193,78,.1); color: var(--sp); }
+.olt.w { background: rgba(88,170,255,.12); color: #9cc8f0; }
+.olsub { margin: 8px 0 4px; color: var(--mut); }
+.olsub b { color: var(--ink); }
+.olgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+#online .olpick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; min-height: 0; text-align: center; }
+.olpick img, .olpick i { width: 52px; height: 52px; border-radius: 8px; background: #2b221c; display: grid; place-items: center; font-style: normal; color: var(--dim); }
+.olpick small { font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.olseg { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+.olseg > span { min-width: 140px; color: var(--mut); font-weight: 700; }
+.olseg > div { display: flex; gap: 4px; flex-wrap: wrap; }
+#online .olseg button { min-height: 36px; padding: 4px 12px; text-align: center; }
+.olh { font-size: 22px !important; }
+.olbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+.olhead { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.olbadges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.olbadges em { font: 800 11px/1 var(--ui); font-style: normal; letter-spacing: .08em; padding: 4px 6px; border-radius: 5px; background: rgba(244,236,221,.1); color: var(--mut); }
+.olbadges em.pub { color: #a8f0b0; } .olbadges em.priv { color: #d8c8ff; } .olbadges em.lock { color: #ffb0a4; }
+.olbadges span { color: var(--mut); font-size: 15px; }
+.olcodebox { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.35); border: 1px solid var(--line2); }
+.olcodebox small { color: var(--dim); font-weight: 800; letter-spacing: .1em; }
+.olcodebox > b { font: 800 26px/1 var(--ui); letter-spacing: .25em; color: var(--sp); }
+.olnow { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; border-left: 4px solid var(--line2); }
+.olnow.live { border-left-color: var(--foe); }
+.olnow > b { font: 800 19px/1.2 var(--ui); }
+.olnow small { color: var(--mut); font-size: 15px; }
+.ollast { color: var(--mut); font-size: 15px; }
+.olmembers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.olmem { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background: rgba(27,21,17,.82); border: 1px solid var(--line); flex-wrap: wrap; min-height: 64px; }
+.olmem.ready { border-color: rgba(110,220,120,.5); }
+.olmem.empty { justify-content: center; border-style: dashed; color: var(--dim); }
+.olmem > img { width: 48px; height: 48px; border-radius: 8px; background: #2b221c; flex: none; }
+.olmemt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.olmemt > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.olmemt > small { color: var(--mut); font-size: 13px; }
+.oltags { display: flex; gap: 4px; flex-wrap: wrap; }
+.olmping { color: var(--dim); font-size: 13px; }
+.olmact { display: flex; gap: 4px; flex-basis: 100%; flex-wrap: wrap; }
+#online .olmact button { min-height: 30px; padding: 2px 8px; font-size: 13px; color: var(--mut); }
+.olmine { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.olcheck { display: inline-flex; align-items: center; gap: 6px; color: var(--mut); font-size: 15px; cursor: pointer; }
+.olcheck input { width: 18px; height: 18px; accent-color: var(--sp); }
+.olchat { display: flex; flex-direction: column; gap: 8px; }
+.olchatlog { height: 150px; overflow-y: auto; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.3); font-size: 15px; overflow-wrap: anywhere; }
+.olchatlog > div { padding: 1px 0; }
+.olchatlog .sys { color: var(--dim); font-style: italic; }
+.olchatlog b { color: var(--sp); }
+.olsayrow { display: flex; gap: 6px; }
+.olsay { flex: 1; }
+.olchatbtns { display: flex; gap: 4px; flex-wrap: wrap; }
+#online .olchatbtns button { min-height: 32px; padding: 2px 10px; font-size: 14px; font-weight: 600; }
+.olchatprefs { display: flex; gap: 14px; flex-wrap: wrap; }
+#olhud { position: fixed; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); left: 50%; transform: translateX(-50%); z-index: 6; display: flex; gap: 10px; align-items: center; padding: 4px 12px; border-radius: 8px; background: rgba(14,10,8,.72); border: 1px solid var(--line); font: 700 13px/1.2 var(--ui); color: var(--mut); pointer-events: none; white-space: nowrap; }
+#olhud b { display: none; color: var(--sp); }
+#olhud.wait b { display: inline; }
+#olhud.spect { color: #9cc8f0; }
+body:not(.duel) #olhud { display: none; }
+#olmenu { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(10,7,5,.62); }
+#olmenu .olnote { margin: 0 0 6px; color: var(--mut); text-align: center; }
+#oltoast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); z-index: 12; max-width: min(560px, calc(100% - 24px)); padding: 10px 16px; border-radius: 10px; background: var(--pan2); border: 1px solid var(--sp); color: var(--ink); font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s; pointer-events: none; overflow-wrap: anywhere; }
+#oltoast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (max-width: 640px) {
+  .olrow { grid-template-columns: 1fr; }
+  .oltop h1 { font-size: 26px; }
+  .olseg > span, .olfield > span { min-width: 0; flex-basis: 100%; }
+  .olmembers { grid-template-columns: 1fr; }
+  #olhud { font-size: 11px; }
+}
+
 </style>
 </head>
 <body class="menu scr-title">
@@ -775,6 +902,7 @@ kbd.nokey { color: var(--dim); }
 </div>
 <div id="title"></div>
 <div id="select" aria-label="Choose legends"></div>
+<div id="online" aria-label="Online"></div>
 <div id="vs" aria-hidden="true"></div>
 <div id="pause"></div>
 <div id="moves"></div>

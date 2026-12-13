@@ -19,11 +19,19 @@ import { fr, SIM, makeHistory, pushDir, pushBtn, noteFacing, numAt, cmdMatch, mo
 import { compileChar, LEVELS, SCALE, TENSION, UNI, STRENGTH, frameData, validate } from './engine.js';
 import { buildCreature, animCreature, buildHead, animHead, buildMouth, animMouth } from './beasts.js';
 import * as BK from './binds.js';
+import { initOnline } from './online.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
-const rnd = Math.random;
+const rnd = Math.random;                    // looks: sparks, dust, petals (never decides anything in a fight)
+// the fight's own chances (the CPU's choices, which victory scene plays): seeded in an online match, so both
+// screens draw the same numbers (mulberry32); Math.random otherwise
+let srnd = Math.random;
+function seedRnd(seed) {
+  let s = seed >>> 0;
+  srnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const V3 = () => new THREE.Vector3();
 const TAU = Math.PI * 2;
@@ -872,6 +880,7 @@ function comboUI(c, show = true) {
 // the versus bars: portrait, name, health (with the damage trail and any shield), guard, rounds won and the
 // assist along the top; the timer between; Tension, Burst, any gauge of the character's own, and the walls' gauges
 function ctrlTag(F) {
+  if (battle && battle.mode === 'online') return F.ctrl === 'p1' ? 'You' : netName(F.side);
   if (F.ctrl === 'p1') return settings.auto ? 'Auto' : battle && battle.mode === 'vs' ? 'P1' : 'You';
   if (F.ctrl === 'p2') return 'P2';
   return F.ctrl === 'dummy' ? 'Dummy' : 'CPU';
@@ -1472,7 +1481,7 @@ const CPU = {
 };
 // a CPU's tactic for a round, by the character's style
 function cpuTactic(u) {
-  const r = rnd(), st = (u.d.ai && u.d.ai.style) || 'all';
+  const r = srnd(), st = (u.d.ai && u.d.ai.style) || 'all';
   if (st === 'zone') return r < 0.7 ? 'keep' : 'setup';
   if (st === 'grapple') return r < 0.5 ? 'counter' : 'rush';
   if (st === 'rush') return r < 0.7 ? 'rush' : 'setup';
@@ -1524,7 +1533,7 @@ function makeF(u, ctrl, tac, x) {
     // the night gardener (CRIMSON_REVENANT): the Blight on this fighter (anyone can carry it), its owner's settings
     blight: null, blC: blCfg(d), blDash: -9, teleHide: false, anchN: 0,
     alt: false, cg: d.altForm && d.altForm.gauge ? d.altForm.gauge.start ?? 50 : 0, cgLock: 0, cgOut: false, armorOk: true, cantorT: 0, cgNew: 0, armBank: 0, domT: 0, fld: null,
-    ai: { t: 0.3 + rnd() * 0.3, walk: 0, blockT: 0, downT: 0, fdT: 0, hold: 0 },
+    ai: { t: 0.3 + srnd() * 0.3, walk: 0, blockT: 0, downT: 0, fdT: 0, hold: 0 },
   };
 }
 function setMode(F, m, dur = 0) {
@@ -1606,7 +1615,7 @@ function readEvent(F, e) {
 function sampleInputs() {
   const D = battle && battle.duel; if (!D || !D.f.A) return;
   for (const s of ['A', 'B']) {
-    const F = D.f[s], human = isHuman(F) && !F.dummy, I = human ? IN[F.pl] || IN[1] : null;
+    const F = D.f[s], human = isHuman(F) && !F.dummy, I = human ? (NET ? NET.in[s] : IN[F.pl] || IN[1]) : null;   // (online: the frame's button record)
     if (!D.live || D.paused || D.ending || pauseOn) { if (I) { I.q.length = 0; I.later = []; } continue; }
     if (I) {
       F.hold.x = inX(I); F.hold.up = inUp(I); F.hold.down = inDown(I) && !F.hold.up;
@@ -2188,7 +2197,7 @@ function meteorStep(D, F, O, m, dts) {
       // the CPU leads the rival a little and confirms once it's on them (or soon after it gives up)
       const want = clamp(O.x + O.vx * 0.3, -STAGE_X, STAGE_X), off = want - M.x, near = Math.abs(off) < 0.35;
       dx = near ? 0 : Math.sign(off);
-      if (!M.key && ((near && M.t > (F.lv === CPU.hard ? 0.25 : 0.5)) || M.t > 1.6)) M.key = rnd() < 0.55 ? 'C' : rnd() < 0.6 ? 'A' : 'B';
+      if (!M.key && ((near && M.t > (F.lv === CPU.hard ? 0.25 : 0.5)) || M.t > 1.6)) M.key = srnd() < 0.55 ? 'C' : srnd() < 0.6 ? 'A' : 'B';
     }
     M.x = clamp(M.x + dx * k.speed * dts, -STAGE_X, STAGE_X);
     if (M.key === 'E') { M.x = M.x0; M.key = null; floater(O.u, 'Ring back', 'miss', 0.2); sfx.ui(); }
@@ -10279,7 +10288,7 @@ function aiFits(D, F, O, m, ctx) {
 // ever came together. (An ultimate with a health condition, Ordeal's, isn't planned for.)
 function aiSave(F, ten) {
   const A = F.ai;
-  if (A.ult === undefined) { A.ult = Object.values(F.C.moves).find(m => m.ultimate && m.type === 'grab' && !m.lowHp) || null; A.save = !!A.ult && rnd() < 0.65; A.full = 0; }
+  if (A.ult === undefined) { A.ult = Object.values(F.C.moves).find(m => m.ultimate && m.type === 'grab' && !m.lowHp) || null; A.save = !!A.ult && srnd() < 0.65; A.full = 0; }
   if (!A.save) return null;
   if (ten >= 100) { if (!A.full) A.full = clock; if (clock - A.full > 8) { A.save = false; return null; } } else A.full = 0;
   return A.ult;
@@ -10325,7 +10334,7 @@ function inReach(F, O, m, extra = 0) {
 }
 function aiPick(D, F, O, list, ctx, pred) {
   const ok = list.filter(m => inReach(F, O, m) && (!pred || pred(m)) && aiFits(D, F, O, m, ctx));
-  return ok.length ? ok[Math.floor(rnd() * ok.length)] : null;
+  return ok.length ? ok[Math.floor(srnd() * ok.length)] : null;
 }
 // ask for a move (only in the context it was chosen for); a new ask replaces an old one
 function aiDo(F, id, ctx, kara) { F.pend = F.pend.filter(p => p.kind !== 'do'); addPend(F, { kind: 'do', id, t: clock, ctx, kara: !!kara }); }
@@ -10346,7 +10355,7 @@ function aiStep(D, F, O, dts) {
   if (A.t > 0 || D.paused) return;
   // mid-combo, or carrying out a movement special with follow-ups (a glide, a vault): it decides at once
   const fast = F.mode === 'atk' && F.mv && (F.mv.hit || F.mv.blk || (F.mv.type === 'move' && Array.isArray(F.mv.follow)));
-  A.t = fast ? 0.025 + rnd() * 0.03 : F.lv.react[0] + rnd() * F.lv.react[1];
+  A.t = fast ? 0.025 + srnd() * 0.03 : F.lv.react[0] + srnd() * F.lv.react[1];
   think(D, F, O);
 }
 function aiWalk(F, dx, t) { F.hold.x = dx; F.ai.walk = t; F.ai.blockT = 0; }
@@ -10437,13 +10446,13 @@ function aiAnswer(D, F, O, th, fwd, air, ten) {
   if (!th || th.t > 1.1) return false;
   A.seen = A.seen || new Map();
   let ok = A.seen.get(th.key);
-  if (ok === undefined) { if (A.seen.size > 24) A.seen.clear(); ok = rnd() < P.proj; A.seen.set(th.key, ok); }
+  if (ok === undefined) { if (A.seen.size > 24) A.seen.clear(); ok = srnd() < P.proj; A.seen.set(th.key, ok); }
   if (!ok) return false;
   if (th.t > 0.7) { if (air) return false; aiBlock(F, 0.1, th.low, th.x); return true; }   // on its way: don't dash or attack into it
   if (air) { if (!th.unblock) aiBlock(F, th.t + 0.25, false, th.x); return !th.unblock; }
   // a glide that ghosts through shots (data glide with inv.proj): through it, towards whoever sent it, timed so the
   // shot arrives while he is a shadow
-  if (!th.spot && rnd() < P.evade * 1.5) {
+  if (!th.spot && srnd() < P.evade * 1.5) {
     const g = F.C.list.find(m => m.glide && m.type === 'move' && m.invW && m.invW.proj && th.t > m.invW.proj[0] / 60 + 0.02 && th.t < m.invW.proj[1] / 60 - 0.04 && aiFits(D, F, O, m, 'neutral'));
     if (g) { aiDo(F, g.id, 'neutral'); return true; }
   }
@@ -10452,41 +10461,41 @@ function aiAnswer(D, F, O, th, fwd, air, ten) {
     if (F.mvk.dash !== 'none') { aiDash(F, -(Math.sign(th.x - F.x) || fwd)); return true; }
     aiWalk(F, -(Math.sign(th.x - F.x) || fwd), th.t + 0.2); return true;
   }
-  if (th.spot && th.t > 0.2 && F.mvk.dash !== 'none' && rnd() < P.evade * 1.5) { aiDash(F, -(Math.sign(th.x - F.x) || fwd)); return true; }
-  if (th.jump && th.t > 0.12 && th.t < 0.5 && rnd() < P.evade) { aiJump(F, 0); return true; }
+  if (th.spot && th.t > 0.2 && F.mvk.dash !== 'none' && srnd() < P.evade * 1.5) { aiDash(F, -(Math.sign(th.x - F.x) || fwd)); return true; }
+  if (th.jump && th.t > 0.12 && th.t < 0.5 && srnd() < P.evade) { aiJump(F, 0); return true; }
   aiBlock(F, Math.min(1.2, th.t + 0.3), th.low, th.x);
-  if (ten > 50 && rnd() < 0.15) aiFD(F, th.t + 0.3);
+  if (ten > 50 && srnd() < 0.15) aiFD(F, th.t + 0.3);
   return true;
 }
 function think(D, F, O) {
   const P = F.P, dist = Math.abs(O.x - F.x), fwd = Math.sign(O.x - F.x) || F.dir, K = aiKit(F.C), air = airborne(F);
   const om = O.mode === 'atk' && O.mv ? O.mv : null, ten = battle.tension[F.side], C = F.C.moves;
   if (F.aim && F.ai.eHeld && (HURT.includes(F.mode) || F.mode === 'thrown')) { aiBtn(F, 'E', true); F.ai.eHeld = 0; }   // hit: let go of E
-  if (F.mode === 'thrown') { if (F.techT > 0 && rnd() < P.tech * 0.8) addPend(F, { kind: 'do', id: '#tech', t: clock }); return; }
+  if (F.mode === 'thrown') { if (F.techT > 0 && srnd() < P.tech * 0.8) addPend(F, { kind: 'do', id: '#tech', t: clock }); return; }
   if (HURT.includes(F.mode)) {
     const oc = D.combo[O.side];
-    if (battle.burst[F.side] >= 100 && oc && oc.n >= 4 && rnd() < 0.22) return aiDo(F, '#burst');
-    if (F.mode === 'tumble' && F.untech <= 0 && rnd() < P.tech * 0.6) return addPend(F, { kind: 'tech', t: clock });
-    if (F.mode === 'down' && F.kd === 'soft' && F.mt < 0.16 && rnd() < P.tech) { aiWalk(F, rnd() < 0.5 ? -fwd : 0, 0.3); return addPend(F, { kind: 'tech', t: clock }); }
+    if (battle.burst[F.side] >= 100 && oc && oc.n >= 4 && srnd() < 0.22) return aiDo(F, '#burst');
+    if (F.mode === 'tumble' && F.untech <= 0 && srnd() < P.tech * 0.6) return addPend(F, { kind: 'tech', t: clock });
+    if (F.mode === 'down' && F.kd === 'soft' && F.mt < 0.16 && srnd() < P.tech) { aiWalk(F, srnd() < 0.5 ? -fwd : 0, 0.3); return addPend(F, { kind: 'tech', t: clock }); }
     return;
   }
   // a chase: the assist answers the state they're in
-  if (chaseReady(D, F.side) && rnd() < 0.42) return addPend(F, { kind: 'assist', t: clock });
+  if (chaseReady(D, F.side) && srnd() < 0.42) return addPend(F, { kind: 'assist', t: clock });
   if (F.mode === 'atk') return aiCombo(D, F, O, dist, fwd, K);
   if (F.mode === 'guard' && F.bs > 0) {
     // blockstun: keep guarding; Faultless Defense to push them out, a Shield or a Yellow Roman Cancel to escape
     const th = aiThreat(D, F, O);
     if (th && th.t < 0.5 && !th.unblock) aiBlock(F, 0.25, th.low, th.x); else aiBlock(F, 0.2, om ? !!om.low : F.ai.low, F.ai.bx);
-    if (ten >= 40 && rnd() < 0.3) aiFD(F, 0.35);
-    if (ten >= TENSION.rc && rnd() < 0.025 * F.lv.def && !aiSave(F, ten)) return aiDo(F, '#rc');
-    if (C.shield && ten >= TENSION.shieldBs && rnd() < 0.04 * F.lv.def) return aiDo(F, 'shield', 'guard');
+    if (ten >= 40 && srnd() < 0.3) aiFD(F, 0.35);
+    if (ten >= TENSION.rc && srnd() < 0.025 * F.lv.def && !aiSave(F, ten)) return aiDo(F, '#rc');
+    if (C.shield && ten >= TENSION.shieldBs && srnd() < 0.04 * F.lv.def) return aiDo(F, 'shield', 'guard');
     return;
   }
   if (!['idle', 'walk', 'crouch', 'guard', 'air', 'dash'].includes(F.mode)) { if (F.aim && F.ai.eHeld) aiAim(D, F, O, dist, null, air, ten); return; }
   // a targeting fighter: the Spotlight first (it can't guard while it's up)
   if (F.aim && aiAim(D, F, O, dist, aiThreat(D, F, O), air, ten)) return;
   // a Shield that caught something: the counter
-  if (F.shOk > 0 && C.shieldCounter && rnd() < P.punish) return aiDo(F, 'shieldCounter');
+  if (F.shOk > 0 && C.shieldCounter && srnd() < P.punish) return aiDo(F, 'shieldCounter');
   // something coming: guard it, Shield it, beat it with an invincible move, or get away
   const incoming = om && om.phase !== 'rc' && om.kind !== 'shield' && dist < (om.reach || 1.2) + (om.lunge || 0) + 0.9;
   const refl = !air && F.C.list.find(x => x.type === 'reflect' && !x.only && aiFits(D, F, O, x, 'neutral'));
@@ -10494,24 +10503,24 @@ function think(D, F, O) {
     const sh = D.projs.find(p => p.F === O && !p.ground && p.kind !== 'barrier' && p.m.kind !== 'super' && Math.sign(F.x - p.x) === Math.sign(p.vx) && Math.abs(p.vx) > 0.5);
     if (sh) {
       const tArr = (Math.abs(sh.x - F.x) - 0.7) / Math.abs(sh.vx);
-      if (tArr > refl.st && tArr < refl.st + refl.ac * 0.9 && rnd() < 0.75 * F.lv.def) return aiDo(F, refl.id, 'neutral');
+      if (tArr > refl.st && tArr < refl.st + refl.ac * 0.9 && srnd() < 0.75 * F.lv.def) return aiDo(F, refl.id, 'neutral');
     }
   }
   // an absorb stance (Quench Guard): into a strike still winding up, or a shot on its way, timed so the stance is up when
   // it lands (then aiCombo's follow-up: Retaliation)
   const abs = !air && F.C.list.find(x => x.type === 'absorb' && !x.only && x.kind !== 'ex' && aiFits(D, F, O, x, 'neutral'));
-  if (abs && rnd() < 0.45 * F.lv.def) {
+  if (abs && srnd() < 0.45 * F.lv.def) {
     const th = aiThreat(D, F, O), near = om && om.phase === 'st' && dist < (om.reach || 1.2) + (om.lunge || 0) + 0.6 && absorbable(null, om, O, F);
     const tHit = near ? om.st - om.t : th && !th.unblock && !th.spot && !th.ground ? th.t : null;
     if (tHit != null && tHit > abs.st - 0.01 && tHit < abs.st + abs.ac * 0.8) return aiDo(F, abs.id, 'neutral');
   }
   // Palimpsest: a shot on its way, taken in (Projectile Assimilation) or met with the Meniscus Ward from afar; a strike
   // winding up close, taken in (Physical Assimilation), each timed so the stance is up when it lands
-  if (!air && F.u.d.analysis && rnd() < 0.4 * F.lv.def) {
+  if (!air && F.u.d.analysis && srnd() < 0.4 * F.lv.def) {
     const th = aiThreat(D, F, O), pa = C.assimA, pb = C.assimB;
     if (th && !th.unblock && !th.spot && !th.ground && th.t != null) {
       if (pa && th.t > pa.st - 0.01 && th.t < pa.st + pa.ac * 0.8 && aiFits(D, F, O, pa, 'neutral')) return aiDo(F, 'assimA', 'neutral');
-      if (C.ward && !F.ward && dist > 2.6 && th.t > C.ward.st + 0.05 && rnd() < 0.3 && aiFits(D, F, O, C.ward, 'neutral')) return aiDo(F, 'ward', 'neutral');
+      if (C.ward && !F.ward && dist > 2.6 && th.t > C.ward.st + 0.05 && srnd() < 0.3 && aiFits(D, F, O, C.ward, 'neutral')) return aiDo(F, 'ward', 'neutral');
     }
     if (pb && om && om.phase === 'st' && om.kind !== 'throw' && om.type !== 'grab' && om.kind !== 'super' && dist < (om.reach || 1.2) + (om.lunge || 0) + 0.6) {
       const t = om.st - om.t;
@@ -10521,36 +10530,36 @@ function think(D, F, O) {
   // a projectile on its way: guard it, jump it or get out of its way
   if (aiAnswer(D, F, O, aiThreat(D, F, O), fwd, air, ten)) return;
   if (incoming && !air) {
-    const r = rnd();
-    if (r < P.guard) { aiBlock(F, 0.4, incoming && om.low); if (ten > 50 && rnd() < 0.2) aiFD(F, 0.4); return; }
+    const r = srnd();
+    if (r < P.guard) { aiBlock(F, 0.4, incoming && om.low); if (ten > 50 && srnd() < 0.2) aiFD(F, 0.4); return; }
     if (r < P.guard + P.evade) {
       const rev = incoming && om.phase === 'st' && aiPick(D, F, O, K.reversal, 'neutral');
-      if (rev && rnd() < 0.5) return aiDo(F, rev.id, 'neutral');
-      if (C.shield && incoming && om.phase === 'st' && rnd() < 0.4) return aiDo(F, 'shield', 'neutral');
-      return rnd() < 0.5 ? aiJump(F, -fwd) : aiDash(F, -fwd);
+      if (rev && srnd() < 0.5) return aiDo(F, rev.id, 'neutral');
+      if (C.shield && incoming && om.phase === 'st' && srnd() < 0.4) return aiDo(F, 'shield', 'neutral');
+      return srnd() < 0.5 ? aiJump(F, -fwd) : aiDash(F, -fwd);
     }
   }
   // jumped at: an anti-air
-  if (airborne(O) && O.mode !== 'tumble' && O.y > 0.6 && dist < 2.4 && !air && rnd() < P.punish * 0.7) {
+  if (airborne(O) && O.mode !== 'tumble' && O.y > 0.6 && dist < 2.4 && !air && srnd() < P.punish * 0.7) {
     const aa = aiPick(D, F, O, K.antiair.concat(K.reversal), 'neutral');
     if (aa) return aiDo(F, aa.id, 'neutral');
-    if (rnd() < 0.5) return aiBlock(F, 0.35, false);
+    if (srnd() < 0.5) return aiBlock(F, 0.35, false);
   }
   // a whiffed or blocked move still recovering: punish it
-  if (om && om.phase === 'rc' && !om.hit && !air && rnd() < P.punish) {
+  if (om && om.phase === 'rc' && !om.hit && !air && srnd() < P.punish) {
     const left = om.st + om.ac + om.rc - om.t;
     const fast = m => m.st <= left + 0.02;
-    const m = (ten >= TENSION.super && rnd() < 0.3 && aiPick(D, F, O, K.super, 'neutral', fast)) || aiPick(D, F, O, K.launcher.concat(K.ender), 'neutral', fast) || aiPick(D, F, O, K.all, 'neutral', fast);
+    const m = (ten >= TENSION.super && srnd() < 0.3 && aiPick(D, F, O, K.super, 'neutral', fast)) || aiPick(D, F, O, K.launcher.concat(K.ender), 'neutral', fast) || aiPick(D, F, O, K.all, 'neutral', fast);
     if (m) return aiDo(F, m.id, 'neutral');
     if (dist > 1.6 && F.mvk.dash !== 'none') return aiDash(F, fwd);
   }
   // still reeling mid-combo (after a Roman Cancel, a chase or a wall bounce): keep it going
-  if (D.combo[F.side] && (O.mode === 'stun' || O.mode === 'tumble') && !air && dist < 2.2 && rnd() < 0.85) {
+  if (D.combo[F.side] && (O.mode === 'stun' || O.mode === 'tumble') && !air && dist < 2.2 && srnd() < 0.85) {
     const m = aiPick(D, F, O, K.launcher.concat(K.ender, K.all), 'neutral', x => (NORMALS.includes(x.kind) || x.special) && (x.type !== 'grab' || x.comboGrab));
     if (m) return aiDo(F, m.id, 'neutral');
   }
   // they're on the floor: something that hits them there
-  if (O.mode === 'down' && D.combo[F.side] && rnd() < 0.5) { const m = aiPick(D, F, O, K.otg, 'neutral'); if (m) return aiDo(F, m.id, 'neutral'); }
+  if (O.mode === 'down' && D.combo[F.side] && srnd() < 0.5) { const m = aiPick(D, F, O, K.otg, 'neutral'); if (m) return aiDo(F, m.id, 'neutral'); }
   return aiNeutral(D, F, O, dist, fwd, K);
 }
 // the combo: after contact, the next normal up the chain, a jump cancel after a launcher, a special or an
@@ -10560,71 +10569,71 @@ function aiCombo(D, F, O, dist, fwd, K) {
   // a charging rush with a brake: stop short in front of them (and grab them from there)
   if (m.phase === 'st' && Array.isArray(m.follow) && !m.hit && !m.blk) {
     const b = m.follow.map(id => F.C.moves[id]).find(x => x && x.type === 'brake');
-    if (b && dist < 2.2 && dist > 0.9 && rnd() < 0.4 && aiFits(D, F, O, b, 'cancel')) return aiDo(F, b.id, 'cancel');
+    if (b && dist < 2.2 && dist > 0.9 && srnd() < 0.4 && aiFits(D, F, O, b, 'cancel')) return aiDo(F, b.id, 'cancel');
   }
   // a movement special with follow-ups (a glide, a vault): one of them, once it would reach from where he is
   if (m.type === 'move' && Array.isArray(m.follow) && !m.hit && !m.blk) {
-    if (m.aiGo == null) m.aiGo = rnd() < 0.7;                                     // decided once: most end in one
+    if (m.aiGo == null) m.aiGo = srnd() < 0.7;                                     // decided once: most end in one
     const opts = m.aiGo ? m.follow.map(id => F.C.moves[id]).filter(x => x && folReach(F, O, x) && aiFits(D, F, O, x, 'cancel')) : [];
-    if (opts.length) return aiDo(F, opts[Math.floor(rnd() * opts.length)].id, 'cancel');
+    if (opts.length) return aiDo(F, opts[Math.floor(srnd() * opts.length)].id, 'cancel');
     return;
   }
   // an absorb stance that took something: its follow-up (Retaliation) when it would reach, decided once
   if (m.type === 'absorb' && m.absorbed && Array.isArray(m.follow)) {
-    if (m.aiGo == null) m.aiGo = rnd() < 0.5 + 0.4 * Math.min(1, F.lv.def || 1);
+    if (m.aiGo == null) m.aiGo = srnd() < 0.5 + 0.4 * Math.min(1, F.lv.def || 1);
     const f = m.aiGo && m.follow.map(id => F.C.moves[id]).find(x => x && inReach(F, O, x) && aiFits(D, F, O, x, 'cancel'));
     if (f) return aiDo(F, f.id, 'cancel');
     return;
   }
   if (!(m.hit || m.blk) || m.phase === 'st') return;
   const c = D.combo[F.side], n = c ? c.n : 0, ten = battle.tension[F.side], air = airborne(F);
-  if (m.hit && rnd() < F.lv.drop * 0.3) return;                                  // a dropped combo
+  if (m.hit && srnd() < F.lv.drop * 0.3) return;                                  // a dropped combo
   if (m.homing && m.hit && F.homing > 0) return aiJump(F, fwd);                 // a Dust hit: the homing jump
   if (m.blk && !m.hit) {
     const fd = frameData(m);
-    if (fd.onBlock != null && fd.onBlock < -9 && ten >= TENSION.rc + 20 && rnd() < 0.12 && !aiSave(F, ten)) return aiDo(F, '#rc');
-    if (rnd() < 0.55) return;
+    if (fd.onBlock != null && fd.onBlock < -9 && ten >= TENSION.rc + 20 && srnd() < 0.12 && !aiSave(F, ten)) return aiDo(F, '#rc');
+    if (srnd() < 0.55) return;
     const nx = aiPick(D, F, O, air ? K.air : K.all, 'cancel', x => NORMALS.includes(x.kind) && (STRENGTH[x.btn] || 1) > (STRENGTH[m.btn] || 1));
     if (nx) aiDo(F, nx.id, 'cancel');
     return;
   }
-  if (m.cancel.jc && m.hit && m.onHit && m.onHit.launch && (air ? F.jumps > 0 : true) && rnd() < 0.85) return aiJump(F, fwd);
+  if (m.cancel.jc && m.hit && m.onHit && m.onHit.launch && (air ? F.jumps > 0 : true) && srnd() < 0.85) return aiJump(F, fwd);
   const strikes = x => x.type !== 'grab' || x.comboGrab;
-  if (!air && ten >= TENSION.super && n >= 4 && rnd() < 0.45) { const s = aiPick(D, F, O, K.super, 'cancel', strikes); if (s) return aiDo(F, s.id, 'cancel'); }
+  if (!air && ten >= TENSION.super && n >= 4 && srnd() < 0.45) { const s = aiPick(D, F, O, K.super, 'cancel', strikes); if (s) return aiDo(F, s.id, 'cancel'); }
   // the dual-form fighter: a transform cancel (once a combo) off a move that allows it, into the other body's combo
-  if (F.u.d.altForm && m.tc && m.hit && !air && F.C.moves.xform && rnd() < 0.3 && aiFits(D, F, O, F.C.moves.xform, 'cancel')) return aiDo(F, 'xform', 'cancel');
+  if (F.u.d.altForm && m.tc && m.hit && !air && F.C.moves.xform && srnd() < 0.3 && aiFits(D, F, O, F.C.moves.xform, 'cancel')) return aiDo(F, 'xform', 'cancel');
   // a follow-up of this move (a rekka)
-  if (m.follow && Array.isArray(m.follow)) { const f = m.follow.map(id => F.C.moves[id]).find(x => x && aiFits(D, F, O, x, 'cancel')); if (f && rnd() < 0.85) return aiDo(F, f.id, 'cancel'); }
+  if (m.follow && Array.isArray(m.follow)) { const f = m.follow.map(id => F.C.moves[id]).find(x => x && aiFits(D, F, O, x, 'cancel')); if (f && srnd() < 0.85) return aiDo(F, f.id, 'cancel'); }
   const up = x => NORMALS.includes(x.kind) && x.kind !== 'dust' && (STRENGTH[x.btn] || 1) >= (STRENGTH[m.btn] || 1);
   const chain = aiPick(D, F, O, air ? K.air : K.all, 'cancel', up);
-  if (chain && (n < 6 || rnd() < 0.4)) return aiDo(F, chain.id, 'cancel');
+  if (chain && (n < 6 || srnd() < 0.4)) return aiDo(F, chain.id, 'cancel');
   const S = D.slots[F.side].map(s => s.u);
   const chasey = x => x.onHit && x.onHit.state && S.some(u => chaseOf(D, F.side, u, x.onHit.state));
-  const sp = air ? aiPick(D, F, O, K.airEnd, 'cancel') : aiPick(D, F, O, K.ender.concat(K.launcher), 'cancel', x => x.special && strikes(x) && (rnd() < 0.5 || chasey(x))) || aiPick(D, F, O, K.all, 'cancel', x => x.special && strikes(x));
+  const sp = air ? aiPick(D, F, O, K.airEnd, 'cancel') : aiPick(D, F, O, K.ender.concat(K.launcher), 'cancel', x => x.special && strikes(x) && (srnd() < 0.5 || chasey(x))) || aiPick(D, F, O, K.all, 'cancel', x => x.special && strikes(x));
   if (sp) return aiDo(F, sp.id, 'cancel');
-  if (air && m.cancel.jc && F.jumps > 0 && rnd() < 0.6) return aiJump(F, fwd);
+  if (air && m.cancel.jc && F.jumps > 0 && srnd() < 0.6) return aiJump(F, fwd);
   // nothing left to cancel into: a Red Roman Cancel keeps the combo going (think() picks it up from there)
-  if (!air && m.hit && n >= 3 && (m.phase === 'rc' || m.special) && ten >= TENSION.rc + 10 && !aiSave(F, ten) && !(m.onHit && (m.onHit.kd || m.onHit.launch)) && rnd() < 0.07 * (F.lv.def || 1)) return aiDo(F, '#rc');
+  if (!air && m.hit && n >= 3 && (m.phase === 'rc' || m.special) && ten >= TENSION.rc + 10 && !aiSave(F, ten) && !(m.onHit && (m.onHit.kd || m.onHit.launch)) && srnd() < 0.07 * (F.lv.def || 1)) return aiDo(F, '#rc');
 }
 // footsies: keep the tactic's distance, poke, zone, mix up, throw, jump in
 function aiNeutral(D, F, O, dist, fwd, K) {
-  const P = F.P, T = F.tac, air = airborne(F), C = F.C.moves, r = rnd();
+  const P = F.P, T = F.tac, air = airborne(F), C = F.C.moves, r = srnd();
   if (air) {
     // in the air: an air normal at them (a juggle, or a jump-in), an air dash in
     if (dist < 1.8 && (O.mode === 'tumble' || F.vy < 2)) {
       const m = aiPick(D, F, O, K.air, 'neutral', x => !F.astr.get(x.id)) || aiPick(D, F, O, K.airEnd, 'neutral');
       if (m) return aiDo(F, m.id, 'neutral');
     }
-    if (C.airThrow && airborne(O) && dist < 1 && rnd() < 0.3) return aiDo(F, 'airThrow', 'neutral');
-    if (F.adash > 0 && dist > 2.6 && F.vy < 3 && rnd() < 0.08) return aiDash(F, fwd);
+    if (C.airThrow && airborne(O) && dist < 1 && srnd() < 0.3) return aiDo(F, 'airThrow', 'neutral');
+    if (F.adash > 0 && dist > 2.6 && F.vy < 3 && srnd() < 0.08) return aiDash(F, fwd);
     return;
   }
   const want = T === 'keep' ? 4.2 : T === 'counter' ? 2.4 : 1.4;
-  if (K.command.length && D.ents.length && D.ents.some(e => e.F === F && e.def.cmd && !e.committed && !e.go && Math.abs(e.x - O.x) < 1.1 && !airborne(O)) && rnd() < 0.7) {
+  if (K.command.length && D.ents.length && D.ents.some(e => e.F === F && e.def.cmd && !e.committed && !e.go && Math.abs(e.x - O.x) < 1.1 && !airborne(O)) && srnd() < 0.7) {
     const c = aiPick(D, F, O, K.command, 'neutral'); if (c) return aiDo(F, c.id, 'neutral');
   }
   if (K.setup.length && aiSetup(D, F, O, dist, K)) return;
-  if (K.buff.length && dist > 3 && rnd() < (F.u.d.resource && F.res <= 2 ? 0.35 : 0.06)) { const b = aiPick(D, F, O, K.buff, 'neutral'); if (b) return aiDo(F, b.id, 'neutral'); }
+  if (K.buff.length && dist > 3 && srnd() < (F.u.d.resource && F.res <= 2 ? 0.35 : 0.06)) { const b = aiPick(D, F, O, K.buff, 'neutral'); if (b) return aiDo(F, b.id, 'neutral'); }
   if (dist > 3 && K.zoning.length && (T === 'keep' ? r < 0.6 : r < 0.18)) { const z = aiPick(D, F, O, K.zoning, 'neutral'); if (z) return aiDo(F, z.id, 'neutral'); }
   const grappler = (F.u.d.ai || {}).style === 'grapple';
   // building to a grab ultimate (aiSave), with the bar full: take it when they're in reach, else close in
@@ -10635,18 +10644,18 @@ function aiNeutral(D, F, O, dist, fwd, K) {
     return aiWalk(F, dist > (ug.reach || 1.15) - 0.15 ? fwd : 0, 0.1);
   }
   if (ug && ten >= 100 && !HURT.includes(O.mode) && O.mode !== 'getup' && O.mode !== 'down' && !airborne(O)) {
-    if (inReach(F, O, ug) && aiFits(D, F, O, ug, 'neutral') && rnd() < 0.8) return aiDo(F, ug.id, 'neutral');
-    if (!inReach(F, O, ug) && rnd() < 0.6) return dist > 2.2 && F.mvk.dash !== 'none' ? aiDash(F, fwd) : aiWalk(F, fwd, 0.25);
+    if (inReach(F, O, ug) && aiFits(D, F, O, ug, 'neutral') && srnd() < 0.8) return aiDo(F, ug.id, 'neutral');
+    if (!inReach(F, O, ug) && srnd() < 0.6) return dist > 2.2 && F.mvk.dash !== 'none' ? aiDash(F, fwd) : aiWalk(F, fwd, 0.25);
   }
   if (r < (grappler ? 0.3 : 0.14) * P.aggr && !HURT.includes(O.mode) && O.mode !== 'getup') {
     // a full bar and a grounded rival in reach: sometimes the ultimate grab (aiPick checks reach, meter and legality)
-    const ult = rnd() < 0.35 * P.aggr && aiPick(D, F, O, K.mixup, 'neutral', x => x.ultimate && x.type === 'grab');
+    const ult = srnd() < 0.35 * P.aggr && aiPick(D, F, O, K.mixup, 'neutral', x => x.ultimate && x.type === 'grab');
     if (ult) return aiDo(F, ult.id, 'neutral');
     const t = aiPick(D, F, O, K.mixup, 'neutral', x => (x.kind === 'throw' || x.type === 'grab') && !x.ultimate);
     if (t) return aiDo(F, t.id, 'neutral');
     // just out of reach: a kara cancel carries the grab in
     const KM = F.C.kara;
-    if (KM && rnd() < 0.5) {
+    if (KM && srnd() < 0.5) {
       const kt = KM.karaInto.map(id => C[id]).find(x => x && x.type === 'grab' && !inReach(F, O, x) && inReach(F, O, x, (KM.karaPush || 4) * x.st) && aiFits(D, F, O, x, 'neutral'));
       if (kt) return aiDo(F, kt.id, 'neutral', true);
     }
@@ -10654,19 +10663,19 @@ function aiNeutral(D, F, O, dist, fwd, K) {
   if (dist < (F.kit.reach || 1.15) + 0.6) {
     if (r < P.aggr * 0.55) { const m = aiPick(D, F, O, K.poke.concat(K.launcher), 'neutral'); if (m) return aiDo(F, m.id, 'neutral'); }
     if (r < P.aggr * 0.75) { const m = aiPick(D, F, O, K.mixup.concat(K.ender), 'neutral', x => x.kind !== 'super'); if (m) return aiDo(F, m.id, 'neutral'); }
-    if (T === 'counter' && r < 0.85) return aiBlock(F, 0.3, rnd() < 0.4);
-    if (F.mvk.backdash !== 'none' && rnd() < 0.25) return aiDash(F, -fwd);
+    if (T === 'counter' && r < 0.85) return aiBlock(F, 0.3, srnd() < 0.4);
+    if (F.mvk.backdash !== 'none' && srnd() < 0.25) return aiDash(F, -fwd);
     return aiWalk(F, -fwd, 0.2);
   }
   if (dist > want + 0.6) {
-    if (r < 0.12 * P.aggr && dist < 4.5) return aiJump(F, fwd, rnd() < 0.2);
+    if (r < 0.12 * P.aggr && dist < 4.5) return aiJump(F, fwd, srnd() < 0.2);
     if (dist > 2.6 && F.mvk.dash !== 'none' && r < 0.5) return aiDash(F, fwd);
     if (r < 0.2) { const m = aiPick(D, F, O, K.approach, 'neutral'); if (m) return aiDo(F, m.id, 'neutral'); }
     return aiWalk(F, fwd, 0.3);
   }
   if (dist < want - 0.8) { if (T === 'keep' && F.mvk.backdash !== 'none' && r < 0.5) return aiDash(F, -fwd); return aiWalk(F, -fwd, 0.25); }
-  if (T === 'counter' && r < 0.5) return aiBlock(F, 0.35, rnd() < 0.35);
-  return aiWalk(F, rnd() < 0.6 ? fwd : -fwd, 0.2);
+  if (T === 'counter' && r < 0.5) return aiBlock(F, 0.35, srnd() < 0.35);
+  return aiWalk(F, srnd() < 0.6 ? fwd : -fwd, 0.2);
 }
 // Caprice's Spotlight, as a player plays it: E held brings it up, let go when it has settled (a better CPU waits for
 // a steadier one), one cue a press; 2E puts it down when they come close or something is coming (it can't guard),
@@ -10683,16 +10692,16 @@ function aiAim(D, F, O, dist, th, air, ten) {
   if (F.mode !== 'idle' && F.mode !== 'walk' && F.mode !== 'crouch' && F.mode !== 'air') return false;
   // a cue landed and they're reeling: the house rises
   const C = F.C.moves, stun = (O.mode === 'stun' || O.mode === 'tumble') && D.combo[F.side];
-  if (stun && C.applause && ten >= C.applause.cost && rnd() < 0.45 && aiFits(D, F, O, C.applause, 'neutral')) return aiDo(F, 'applause', 'neutral'), true;
+  if (stun && C.applause && ten >= C.applause.cost && srnd() < 0.45 && aiFits(D, F, O, C.applause, 'neutral')) return aiDo(F, 'applause', 'neutral'), true;
   if (on && ((th && th.t < 0.6) || dist < 1.5 || (O.mode === 'atk' && O.mv && O.mv.phase === 'st' && dist < 2.6) || F.res <= 0 || A.comp < 10)) { if (!air) { press(true); return true; } }
   const far = dist > 2.2 || stun;
-  if (F.res > 0 && A.depT <= 0 && A.comp >= (on ? 8 : 30) && A.rc <= 0 && far && !(th && th.t < 0.8) && rnd() < (on || stun ? 0.8 : 0.45)) { press(false); AI.eHeld = clock; return true; }
+  if (F.res > 0 && A.depT <= 0 && A.comp >= (on ? 8 : 30) && A.rc <= 0 && far && !(th && th.t < 0.8) && srnd() < (on || stun ? 0.8 : 0.45)) { press(false); AI.eHeld = clock; return true; }
   return false;
 }
 // his set-ups, from a distance: the watch when the cues run low (all six at once with Tension to spare), a rest when
 // Composure runs low, now and then a show, his understudy, a mark in their path
 function aiSetup(D, F, O, dist, K) {
-  const A = F.aim, C = F.C.moves, ten = battle.tension[F.side], r = rnd();
+  const A = F.aim, C = F.C.moves, ten = battle.tension[F.side], r = srnd();
   const go = id => C[id] && aiFits(D, F, O, C[id], 'neutral') ? (aiDo(F, id, 'neutral'), true) : false;
   // the cyber-ninja: the ultimate's install from a safe distance, the other install now and then, a sit (or Overclock)
   // to bring the Dash Charge back when it's spent and there's room
@@ -10724,7 +10733,7 @@ function aiSetup(D, F, O, dist, K) {
     if (!tide && F.res >= 100 - 1e-9 && (down || dist < 2.8) && r < (down ? 0.4 : 0.05)) return go('tide');
     if (tide && dist > 2.6 && r < 0.05) return go('well');
     if (tide && dist < 3 && !down && r < 0.04) return go('revision');
-    if ((F.ana || 0) >= mx) { const id = repId(F, O, ten >= 25 && rnd() < 0.3); if (C[id] && inReach(F, O, C[id]) && r < 0.3 && go(id)) return true; }
+    if ((F.ana || 0) >= mx) { const id = repId(F, O, ten >= 25 && srnd() < 0.3); if (C[id] && inReach(F, O, C[id]) && r < 0.3 && go(id)) return true; }
     const fam = famOf(D, F), liq = D.ents.some(e => e.F === F && beastLive(e) && e.def.budget);
     if (fam && fam.st === 'wait' && dist < 4 && r < 0.12) return go('famAtk');
     if (!liq && !F.alt && dist > 2 && r < (down ? 0.3 : 0.04)) return go('fam');
@@ -10783,18 +10792,18 @@ function aiSetup(D, F, O, dist, K) {
     const L = anchorsOf(D, F).filter(e => !e.busy), near = L.find(e => Math.abs(e.x - O.x) < 1.3), bl = !!(O.blight && O.blight.F === F), down = O.mode === 'down';
     if (ten >= 50 && !twiOn(F) && (down || dist > 3.2) && r < 0.03) return go('twilight');
     if (ten >= 50 && dist > 3.4 && r < 0.012) return go('rest');
-    if (near && !down && r < (bl ? 0.08 : 0.04)) return go(bl || rnd() < 0.3 ? 'bloom' : 'pulse');
+    if (near && !down && r < (bl ? 0.08 : 0.04)) return go(bl || srnd() < 0.3 ? 'bloom' : 'pulse');
     if (dist < 1.8 && !down) return false;
-    if (!L.length && r < (down ? 0.4 : 0.14)) return go(dist > 4 ? 'lnA' : rnd() < 0.5 ? 'lnB' : 'lnA');
+    if (!L.length && r < (down ? 0.4 : 0.14)) return go(dist > 4 ? 'lnA' : srnd() < 0.5 ? 'lnB' : 'lnA');
     if (L.length && dist > 2.4 && r < 0.07) return go('owlA');
     if (near && dist > 2.6 && r < 0.06) return go('pass');
     // (a draw of their own: the gardens and the sigils would otherwise only come up when nothing above did)
-    const r2 = rnd();
+    const r2 = srnd();
     if (r2 < (down ? 0.3 : 0.05)) {
       const to = Math.max(0.6, dist - (down ? 0 : 0.4)), ids = ['gdA', 'gdB', 'gdC'].filter(k => C[k]);
       if (ids.length) return go(ids.reduce((b, k) => (Math.abs(C[k].place - to) < Math.abs(C[b].place - to) ? k : b)));
     }
-    if (dist > 2.2 && r2 > 0.96) return go(rnd() < 0.55 ? 'sigC' : 'sigE');
+    if (dist > 2.2 && r2 > 0.96) return go(srnd() < 0.55 ? 'sigC' : 'sigE');
     return false;
   }
   // the hungry theorem: Boiling Point with a full bar (most on a knockdown); with a homunculus out, Catalyst on one that's
@@ -10812,16 +10821,16 @@ function aiSetup(D, F, O, dist, K) {
     if (dist < 1.6 && !down) return false;
     if (ten >= 25 && dist > 3 && r < 0.03) return go('pavo');
     if (r < (down ? 0.35 : 0.07)) {
-      if (dist > 3.2) return go(['hfA', 'hfB', 'hfC'][(rnd() * 3) | 0]);
-      return go(dist > 2.4 ? 'hcC' : rnd() < 0.5 ? 'hcB' : 'hcA');
+      if (dist > 3.2) return go(['hfA', 'hfB', 'hfC'][(srnd() * 3) | 0]);
+      return go(dist > 2.4 ? 'hcC' : srnd() < 0.5 ? 'hcB' : 'hcA');
     }
     return false;
   }
   if (!A || dist < 3 || airborne(F)) return false;
-  if (F.res <= 1 && r < 0.6) return (F.res === 0 && ten >= 50 && rnd() < 0.5 && go('windEX')) || go('wind');
+  if (F.res <= 1 && r < 0.6) return (F.res === 0 && ten >= 50 && srnd() < 0.5 && go('windEX')) || go('wind');
   if ((A.comp < 35 || A.depT > 0) && r < 0.5) return go('between');
   if (F.res <= 3 && r < 0.1) return go('wind');                               // topping up only once half are gone
-  if (ten >= 50 && !(F.inst > 0) && r < 0.04) return go(rnd() < 0.5 ? 'method' : 'stage');
+  if (ten >= 50 && !(F.inst > 0) && r < 0.04) return go(srnd() < 0.5 ? 'method' : 'stage');
   if (r < 0.03 && F.u.hp > F.u.max * 0.5) return go('understudy');
   if (r < 0.05 && !A.mark) return go('marker');
   return false;
@@ -10835,7 +10844,7 @@ function dummyStep(D, F, O, dts) {
   const om = O.mode === 'atk' ? O.mv : null, th = threat(D, F, O) || F.bs > 0 || (om && om.throwing);
   if (mode === 'guard' || mode === 'fd') { if (th) F.hold.x = -fwd; F.hold.down = om ? !!om.low : F.lowG; if (mode === 'fd' && th) F.hold.btn.D = clock; }
   else if (mode === 'crouch') { if (th) F.hold.x = -fwd; F.hold.down = true; }
-  if (mode === 'jump' && F.mode === 'idle' && rnd() < dts * 2) addPend(F, { kind: 'jump', t: clock });
+  if (mode === 'jump' && F.mode === 'idle' && srnd() < dts * 2) addPend(F, { kind: 'jump', t: clock });
   if (settings.dummyTech) {
     if (F.mode === 'tumble' && F.untech <= 0) addPend(F, { kind: 'tech', t: clock });
     if (F.mode === 'down' && F.kd === 'soft' && F.mt < 0.1) addPend(F, { kind: 'tech', t: clock });
@@ -11148,6 +11157,7 @@ function setManual() {
   const D = battle && battle.duel;
   document.body.classList.toggle('manual', !!(D && D.f.A && Object.values(D.f).some(F => F.pl === 1 && isHuman(F))));
   document.body.classList.toggle('watch', !!(battle && battle.mode === 'watch'));
+  document.body.classList.toggle('online', !!(battle && battle.mode === 'online'));
 }
 async function playRound(id) {
   const need = settings.rounds, final = !battle.training && need > 1 && battle.wins.A === need - 1 && battle.wins.B === need - 1;
@@ -11197,7 +11207,7 @@ async function runMatch(id) {
       const F = D.f[win], ws = w.d.wins && w.d.wins.filter(n => SHOW[n]), wf = F && F.form && w.d.winForm && w.d.winForm[F.form.kind];
       if (!fin && wf && SHOW[wf] && w.alive) fin = wf;                        // won inside an install that has its own victory (data winForm)
       if (fin && SHOW[fin] && F && w.alive) show = SHOW[fin](D, F);
-      else if (ws && ws.length && F && w.alive) show = SHOW[ws[Math.floor(rnd() * ws.length)]](D, F); else w.poser.set(POSE.victory, 0.4);
+      else if (ws && ws.length && F && w.alive) show = SHOW[ws[Math.floor(srnd() * ws.length)]](D, F); else w.poser.set(POSE.victory, 0.4);
       if (!fin) setFace(w, 'happy', 'smile');
     }
     if (fin) { await wait(1.2); if (!battle || battle.id !== id) return; }
@@ -11214,6 +11224,7 @@ function endMatch(id) {
   const W = battle.wins, win = W.A > W.B ? 'A' : W.B > W.A ? 'B' : null;
   battle.over = win || 'draw';
   document.body.classList.remove('manual'); cue(null);
+  if (battle.mode === 'online' && NET && NET.onOver) NET.onOver(win, { wins: { ...battle.wins }, round: battle.round });
   showResult(win);
 }
 
@@ -11283,8 +11294,8 @@ function navKeys(e, root, back) {
 function setScreen(name) {
   screen = name;
   const b = document.body.classList;
-  b.toggle('menu', name === 'title' || name === 'select');
-  b.toggle('scr-title', name === 'title'); b.toggle('scr-select', name === 'select');
+  b.toggle('menu', name === 'title' || name === 'select' || name === 'online');
+  b.toggle('scr-title', name === 'title'); b.toggle('scr-select', name === 'select'); b.toggle('scr-online', name === 'online');
   b.toggle('training', name === 'training');
   screenKeys = null;
 }
@@ -11294,7 +11305,7 @@ function quitBattle() {
   if (D) { clearShots(D); aimClear(D); for (const t of D.traps) scene.remove(t.obj); D.traps.length = 0; D.live = false; }
   battle = null; matchTok++; tasks.length = 0; hitstop = 0; slowT = 0; pauseOn = false; keyStack.length = 0;
   for (const id of ['#pause', '#moves', '#controls', '#vs', '#result']) $(id).classList.remove('show');
-  document.body.classList.remove('cine', 'duel', 'manual', 'paused', 'watch');
+  document.body.classList.remove('cine', 'duel', 'manual', 'paused', 'watch', 'online');
   $('#duel').innerHTML = ''; $('#top').innerHTML = ''; $('#banner').className = ''; comboUI(null); cue(null);
   cam.cine = null; cam.cineO = null; cam.extra = [];
   clearInput();
@@ -11330,6 +11341,7 @@ function openTitle() {
       <button type="button" data-go="vs"><b>Versus 2P</b><span>Two players: one keyboard, or a pad each</span></button>
       <button type="button" data-go="training"><b>Training</b><span>A dummy, no clock, input display and frame advantage</span></button>
       <button type="button" data-go="watch"><b>Watch</b><span>CPU against CPU</span></button>
+      <button type="button" data-go="online"><b>Online</b><span>Rooms of up to six: fight your friends, watch, chat</span></button>
       <button type="button" data-go="moves"><b>Move List</b><span>Every legend’s normals, specials, Overdrives, assist and chase</span></button>
       <button type="button" data-go="how"><b>How to Play</b><span>Controls, combos, OTGs, assists and chases</span></button>
       <button type="button" data-go="keys"><b>Controls</b><span>Change your keys and pad buttons</span></button>
@@ -11338,13 +11350,14 @@ function openTitle() {
     <p class="tf"><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> confirm</p>`;
   el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sfx.unlock(); sfx.ui(); titleGo(b.dataset.go); });
   // the fights and the move list need at least one legend on the roster
-  if (!KEYS.length) for (const b of el.querySelectorAll('[data-go="cpu"], [data-go="vs"], [data-go="training"], [data-go="watch"], [data-go="moves"]')) { b.disabled = true; b.querySelector('span').textContent = 'No legends on the roster yet'; }
+  if (!KEYS.length) for (const b of el.querySelectorAll('[data-go="cpu"], [data-go="vs"], [data-go="training"], [data-go="watch"], [data-go="online"], [data-go="moves"]')) { b.disabled = true; b.querySelector('span').textContent = 'No legends on the roster yet'; }
   screenKeys = e => navKeys(e, el);
   el.querySelector('button:not(:disabled)').focus();
 }
 function titleGo(g) {
   if (!KEYS.length && g !== 'how' && g !== 'options' && g !== 'keys') return;
   if (['cpu', 'vs', 'training', 'watch'].includes(g)) openSelect(g);
+  else if (g === 'online') { if (ONLINE) ONLINE.open(); }
   else if (g === 'moves') openMoves(KEYS[0]);
   else if (g === 'how') openControls();
   else if (g === 'options') openOptions();
@@ -11364,6 +11377,7 @@ const selDone = () => sel.p.A.ph === 'done' && sel.p.B.ph === 'done';
 const hasAssist = s => !(sel.mode === 'training' && s === 'B');
 const selLive = s => sel.p[s].ph !== 'done' && (sel.mode === 'vs' || selActive() === s);
 function whoOf(mode, s) {
+  if (mode === 'online') return NET && NET.local === s ? 'You' : netName(s);
   if (mode === 'vs') return s === 'A' ? 'Player 1' : 'Player 2';
   if (mode === 'watch') return s === 'A' ? 'CPU 1' : 'CPU 2';
   if (mode === 'training') return s === 'A' ? 'You' : 'Dummy';
@@ -11557,6 +11571,7 @@ function vsSplash(cfg) {
 /* --------------------------------------------------------------- pause -- */
 const DUMMY = { stand: 'Stand', guard: 'Guard all', fd: 'Faultless Defense', crouch: 'Crouch guard', jump: 'Jump', cpu: 'Fight back' };
 function togglePause(on = !pauseOn) {
+  if (battle && battle.mode === 'online') { if (on && NET && NET.menu) NET.menu(); return; }   // an online fight can't be paused
   if (!battle || battle.over || on === pauseOn) return;
   pauseOn = on; document.body.classList.toggle('paused', on);
   clearInput();
@@ -12005,7 +12020,7 @@ let lastCfg = null;
 async function startMatch(cfg) {
   quitBattle(); setScreen(cfg.mode === 'training' ? 'training' : 'fight');
   const tok = matchTok;
-  lastCfg = cfg; save();
+  if (cfg.mode !== 'online') { lastCfg = cfg; save(); }
   for (const x of Object.values(units)) { x.g.visible = false; x.role = null; x.side = null; }
   const used = [];
   const u = { A: getUnit(cfg.A.pt, used), B: getUnit(cfg.B.pt, used) };
@@ -12014,7 +12029,8 @@ async function startMatch(cfg) {
   camSnap();
   if (cfg.mode !== 'training') await vsSplash(cfg);
   if (tok !== matchTok) return;
-  const ctrl = cfg.mode === 'vs' ? { A: 'p1', B: 'p2' } : cfg.mode === 'watch' ? { A: 'cpu', B: 'cpu' } : cfg.mode === 'training' ? { A: 'p1', B: 'dummy' } : { A: 'p1', B: 'cpu' };
+  if (cfg.mode === 'online') netReset(cfg.seed);
+  const ctrl = cfg.mode === 'online' ? { A: NET.local === 'A' ? 'p1' : 'p2', B: NET.local === 'B' ? 'p1' : 'p2' } : cfg.mode === 'vs' ? { A: 'p1', B: 'p2' } : cfg.mode === 'watch' ? { A: 'cpu', B: 'cpu' } : cfg.mode === 'training' ? { A: 'p1', B: 'dummy' } : { A: 'p1', B: 'cpu' };
   const sp = cfg.mode === 'training' ? 100 : 0;
   const id = Math.random();
   battle = { id, mode: cfg.mode, training: cfg.mode === 'training', cfg, u, as, ctrl, tension: { A: sp, B: sp }, pos: { A: 0, B: 0 }, burst: { A: 100, B: 100 }, wins: { A: 0, B: 0 }, round: 0, best: { A: 0, B: 0 }, dealt: { A: 0, B: 0 }, duel: null, over: null };
@@ -12023,17 +12039,20 @@ async function startMatch(cfg) {
 }
 function showResult(win) {
   const r = $('#result'), b = battle, W = b.wins, u = win && b.u[win];
-  const lose = b.mode === 'cpu' && win === 'B';
-  const head = !win ? 'Draw' : b.mode === 'cpu' ? (win === 'A' ? 'You win' : 'You lose') : `${whoOf(b.mode, win)} wins`;
+  const me = b.mode === 'online' && NET ? NET.local : b.mode === 'cpu' ? 'A' : null;   // (an online match: your side; watching: none)
+  const lose = !!me && !!win && win !== me;
+  const head = !win ? 'Draw' : me ? (win === me ? 'You win' : 'You lose') : `${b.mode === 'online' ? netName(win) : whoOf(b.mode, win)} wins`;
+  const ol = b.mode === 'online' && NET && NET.resultBtns ? NET.resultBtns(win) : null;   // [[label, ghost, fn]]: the room's buttons
   const stat = (v, lab) => `<div><b><span class="ally">${v.A}</span><i>·</i><span class="foe">${v.B}</span></b><span>${lab}</span></div>`;
   r.innerHTML = `<div class="card ${lose ? 'lose' : 'win'} ${win === 'B' ? 'foe' : 'ally'}">
     ${u ? `<div class="rimg"><img alt="" src="${bodies[u.key] || portraits[u.key]}"></div>` : ''}
     <div class="rtx"><div class="r1">${esc(head)}</div>
       ${u ? `<div class="rn">${esc(u.d.name)} <span>${esc(u.d.title)}</span></div><blockquote>“${esc(u.d.quote || '')}”</blockquote>` : '<div class="r2">Neither legend stands taller.</div>'}
       <div class="stats"><div><b><span class="ally">${W.A}</span><i>–</i><span class="foe">${W.B}</span></b><span>Rounds</span></div>${stat(b.best, 'Longest combo')}${stat(b.dealt, 'Damage dealt')}</div>
-      <div class="rb"><button type="button" id="again">Rematch</button><button type="button" id="toSelect" class="ghost">Character select</button><button type="button" id="toTitle" class="ghost">Main menu</button></div></div></div>`;
+      <div class="rb">${ol ? ol.map(([t, g], i) => `<button type="button" data-ol="${i}"${g ? ' class="ghost"' : ''}>${esc(t)}</button>`).join('') : '<button type="button" id="again">Rematch</button><button type="button" id="toSelect" class="ghost">Character select</button><button type="button" id="toTitle" class="ghost">Main menu</button>'}</div></div></div>`;
   r.classList.add('show');
   pushKeys(e => navKeys(e, r));
+  if (ol) { r.querySelectorAll('[data-ol]').forEach(x => { x.onclick = () => { sfx.ui(); ol[+x.dataset.ol][2](); }; }); focusIn(r.querySelector('[data-ol]')); return; }
   $('#again').onclick = () => { sfx.ui(); startMatch(b.cfg); };
   $('#toSelect').onclick = () => { sfx.ui(); openSelect(b.mode, true); };
   $('#toTitle').onclick = () => { sfx.ui(); openTitle(); };
@@ -12057,7 +12076,7 @@ $('#pad .pz').onclick = () => togglePause(true);
 addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 
 const SAVE_KEY = 'hall-of-legends-vs';
-function snapshot() { return { settings: { ...settings }, last: lastCfg, binds: BIND }; }
+function snapshot() { return { settings: { ...settings, ...(NET ? NET.saved : {}) }, last: lastCfg, binds: BIND }; }   // (a room's rules aren't kept)
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { } }
 function load(data) {
   let d = data && data.settings ? data : null;
@@ -12108,9 +12127,12 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   resize(); pollPad();
   if (window.__hold) { camUpdate(dt); hudUpdate(0); if (!window.__noRender) renderer.render(scene, camera); requestAnimationFrame(frame); return; }   // tests: hold the picture still
-  const sp = pauseOn ? 0 : battle && battle.mode === 'watch' ? speed : 1;
-  if (!pauseOn) slowT = Math.max(0, slowT - dt);
-  tick(dt * sp * (slowT > 0 ? 0.35 : 1));
+  if (NET) { if (NET.frame) NET.frame(dt); }                            // an online match: js/online.js steps it, in fixed frames
+  else {
+    const sp = pauseOn ? 0 : battle && battle.mode === 'watch' ? speed : 1;
+    if (!pauseOn) slowT = Math.max(0, slowT - dt);
+    tick(dt * sp * (slowT > 0 ? 0.35 : 1));
+  }
   for (const [i, L] of torches.entries()) L.intensity = 8 + Math.sin(now * 0.013 + i * 2) * 1.2 + Math.sin(now * 0.031 + i) * 0.8;
   camUpdate(dt);
   hudUpdate(dt);
@@ -12143,6 +12165,129 @@ function tick(gdt) {
   fx.update(gdt);
 }
 
+/* ================================================================ online == */
+// An online match (js/online.js): both fighters play from button records, a frame each, and the fight steps a fixed
+// 1/60 s at a time when online.js says (never by the screen's frame rate). Everything that decides the fight then plays
+// out the same on every screen in the room: the same start (the clock and the counters from zero, one seed for srnd),
+// the same buttons on the same frames, and a scene's next step (scenes are async) taken before the next frame (online.js
+// waits a task between frames, so every await that a frame finished has run). Looks (sparks, the camera's shake, the
+// idle sway) use rnd and real time: they never feed back into the fight.
+let NET = null, ONLINE = null;
+const NSTEP = 1 / 60;
+const netName = s => (NET && NET.names && NET.names[s]) || (s === 'A' ? 'Player 1' : 'Player 2');
+function netReset(seed) {
+  clock = 0; hitstop = 0; slowT = 0; blN = 0; useN = 0; entN = 0;
+  tasks.length = 0; contacts.length = 0; beastContacts.length = 0;
+  seedRnd(seed);
+}
+// a frame of one player's buttons: [the directions held (1 left, 2 right, 4 up, 8 down), the presses and releases
+// in order ('A' pressed, 'a' let go; A B C D E and S, the assist; the shortcuts already split)]; [0] when idle
+function netCapture() {
+  const I = IN[1]; karaLater(I);
+  const x = inX(I), up = !!inUp(I), down = !!inDown(I) && !up;
+  const d = (x < 0 ? 1 : 0) | (x > 0 ? 2 : 0) | (up ? 4 : 0) | (down ? 8 : 0);
+  let ev = '';
+  while (I.q.length) { const q = I.q.shift(); if (/^[A-ES]$/.test(q.b)) ev += q.up ? q.b.toLowerCase() : q.b; }
+  return ev ? [d, ev] : [d];
+}
+function netApply(s, x) {
+  const I = NET.in[s], d = (x && x[0]) | 0, ev = (x && typeof x[1] === 'string') ? x[1] : '';
+  I.k.L = !!(d & 1); I.k.R = !!(d & 2); I.k.U = !!(d & 4); I.k.D = !!(d & 8);
+  I.q.length = 0; I.later = [];
+  for (const c of ev) { const b = c.toUpperCase(); if (/^[A-ES]$/.test(b)) I.q.push({ b, up: c !== b }); }
+}
+// one fight frame with both players' buttons (online.js then waits a task before the next)
+function netStep(xA, xB) {
+  if (!NET) return;
+  netApply('A', xA); netApply('B', xB);
+  slowT = Math.max(0, slowT - NSTEP);
+  tick(NSTEP * (slowT > 0 ? 0.35 : 1));
+}
+// the fight as a string: the match, the round, each fighter's every plain field, the projectiles and creatures;
+// prec: decimals (null: exact). Two screens playing the same fight give the same string.
+function netState(prec = null) {
+  const b = battle, D = b && b.duel;
+  if (!b || !D || !D.f.A) return 'none';
+  const v = x => (typeof x === 'number' ? (prec == null || !isFinite(x) ? String(x) : x.toFixed(prec)) : typeof x === 'boolean' ? (x ? 1 : 0) : typeof x === 'string' ? x : x == null ? '' : '?');
+  const plain = o => Object.keys(o).sort().filter(k => !NET_LOCAL.has(k)).filter(k => o[k] == null || typeof o[k] !== 'object' && typeof o[k] !== 'function').map(k => k + '=' + v(o[k])).join(',');
+  let s = [b.round, b.wins.A, b.wins.B, b.over || '', b.tension.A, b.tension.B, b.burst.A, b.burst.B, v(clock), v(slowT), v(hitstop)].map(v).join(',') + '#' + plain(D);
+  for (const k of ['A', 'B']) {
+    const F = D.f[k];
+    s += '|' + k + ':' + plain(F) + ';mv=' + (F.mv ? F.mv.id + '/' + v(F.mv.t) + '/' + (F.mv.phase || '') : '') + ';u=' + v(F.u.hp) + '/' + v(F.u.shield) + '/' + (F.u.alive ? 1 : 0);
+  }
+  for (const L of ['projs', 'drops', 'traps', 'ents', 'imps', 'decoys', 'bars', 'fields']) {
+    const a = D[L] || [];
+    s += '|' + L + a.length + ':' + a.map(o => [o.x, o.y, o.vx, o.vy, o.t, o.hp].map(v).join('/')).join(';');
+  }
+  return s;
+}
+// fields that are each screen's own: whose fighter it is (ctrl, pl) and what the bars show (vsHud, by real time)
+const NET_LOCAL = new Set(['ctrl', 'pl', 'trail', 'hpShow', 'ohSeen', 'blHud']);
+function netHash(prec = 3) { const s = netState(prec); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; }
+// the same numbers as values, to copy one screen's fight onto another's (online.js: the resync, when two screens'
+// maths ever drift apart). netRestore writes back every plain field that is still plain on this screen, and a list's
+// positions where both screens have as many; what can't be copied (a move or a creature only one screen has) stays,
+// and the next fingerprints say whether it worked.
+const NET_LISTS = ['projs', 'drops', 'traps', 'ents', 'imps', 'decoys', 'bars', 'fields'], NET_LF = ['x', 'y', 'vx', 'vy', 't', 'hp'];
+const netEnc = x => (typeof x === 'number' && !isFinite(x) ? { nf: String(x) } : x);
+const netDec = x => (x && typeof x === 'object' && 'nf' in x ? Number(x.nf) : x);
+function netValue() {
+  const b = battle, D = b && b.duel;
+  if (!b || !D || !D.f.A) return null;
+  const plain = o => { const r = {}; for (const k of Object.keys(o)) if (!NET_LOCAL.has(k) && (o[k] == null || (typeof o[k] !== 'object' && typeof o[k] !== 'function'))) r[k] = netEnc(o[k]); return r; };
+  const out = { b: { round: b.round, wins: { ...b.wins }, over: b.over || null, tension: { ...b.tension }, burst: { ...b.burst } }, g: [clock, slowT, hitstop, blN, useN, entN].map(netEnc), D: plain(D), F: {}, L: {} };
+  for (const k of ['A', 'B']) { const F = D.f[k]; out.F[k] = { p: plain(F), mv: F.mv ? [F.mv.id, netEnc(F.mv.t)] : null, u: [F.u.hp, F.u.shield, !!F.u.alive].map(netEnc) }; }
+  for (const L of NET_LISTS) out.L[L] = (D[L] || []).map(o => NET_LF.map(f => netEnc(o[f])));
+  return out;
+}
+function netRestore(s) {
+  const b = battle, D = b && b.duel;
+  if (!s || !b || !D || !D.f.A) return false;
+  const put = (o, p) => { for (const k of Object.keys(p || {})) if (!NET_LOCAL.has(k) && (o[k] == null || (typeof o[k] !== 'object' && typeof o[k] !== 'function'))) o[k] = netDec(p[k]); };
+  const B = s.b || {};
+  if (B.round != null) b.round = B.round;
+  for (const k of ['A', 'B']) { if (B.wins && k in B.wins) b.wins[k] = B.wins[k]; if (B.tension && k in B.tension) b.tension[k] = B.tension[k]; if (B.burst && k in B.burst) b.burst[k] = B.burst[k]; }
+  const g = (s.g || []).map(netDec);
+  if (g.length === 6) [clock, slowT, hitstop, blN, useN, entN] = g;
+  put(D, s.D);
+  for (const k of ['A', 'B']) {
+    const F = D.f[k], v = s.F && s.F[k]; if (!v) continue;
+    put(F, v.p);
+    if (v.mv && F.mv && F.mv.id === v.mv[0]) F.mv.t = netDec(v.mv[1]);
+    if (Array.isArray(v.u)) { F.u.hp = netDec(v.u[0]); F.u.shield = netDec(v.u[1]); }
+  }
+  for (const L of NET_LISTS) {
+    const a = D[L] || [], w = (s.L && s.L[L]) || [];
+    if (a.length === w.length) a.forEach((o, i) => NET_LF.forEach((f, j) => { if (typeof o[f] === 'number') o[f] = netDec(w[i][j]); }));
+  }
+  return true;
+}
+// start an online match. o: { A: { pt, as }, B: { pt, as }, names: { A, B }, local: 'A' | 'B' | null (watching), seed,
+// rules: { rounds, timer, secrets, intros } }, and online.js's hooks: frame(dt) (every screen frame), menu() (Esc),
+// onOver(win, info), resultBtns(win). Resolves once the first round is set up: frame 0 is next.
+async function netBegin(o) {
+  netEnd(true);
+  const R = o.rules || {};
+  NET = { in: { A: mkIn(), B: mkIn() }, local: o.local || null, names: o.names || {}, frame: null, menu: o.menu || null, onOver: o.onOver || null, resultBtns: o.resultBtns || null,
+    saved: { auto: settings.auto, rounds: settings.rounds, timer: settings.timer, secrets: settings.secrets, intros: settings.intros } };
+  settings.auto = false;
+  settings.rounds = [1, 2, 3].includes(R.rounds) ? R.rounds : 2;
+  settings.timer = TIMERS.includes(R.timer) ? R.timer : 99;
+  settings.secrets = R.secrets !== false; settings.intros = R.intros !== false;
+  const N = NET;
+  await startMatch({ mode: 'online', A: { pt: o.A.pt, as: o.A.as || null }, B: { pt: o.B.pt, as: o.B.as || null }, seed: o.seed >>> 0 });
+  if (NET !== N || !battle || battle.mode !== 'online') return false;
+  N.frame = o.frame || null;
+  return true;
+}
+// the end of an online match (or leaving it): the player's own settings back; quiet: no screen change
+function netEnd(quiet) {
+  if (!NET) return;
+  const S = NET.saved; NET = null;
+  Object.assign(settings, S);
+  if (battle && battle.mode === 'online') { quitBattle(); if (!quiet) openTitle(); }
+}
+
 /* ================================================================= boot == */
 async function start(data) {
   load(data);
@@ -12156,10 +12301,19 @@ async function start(data) {
   openTitle(); camSnap();
   $('#loading').remove();
   requestAnimationFrame(frame);
+  // online play (js/online.js): the rooms, the room list and the fights over the network, on this engine
+  initOnline({
+    net: { begin: netBegin, end: netEnd, step: netStep, capture: netCapture, hash: netHash, value: netValue, restore: netRestore },
+    KEYS, ROSTER, sfx, portrait: k => portraits[k] || '',
+    openTitle, pushKeys, popKeys, navKeys, focusIn,
+    lobby: () => { if (battle) quitBattle(); if (screen !== 'online') { setScreen('online'); stageTitle(); camSnap(); } else screenKeys = null; },
+    setKeys: fn => { screenKeys = fn; },
+    quiet: on => { sfx.on = on ? false : settings.sound; },
+  }).then(o => { ONLINE = o; }, e => console.error(e));
   window.claude?.hot?.snapshot?.(() => snapshot());
   window.__ready = true;
 }
-window.__game = { units, beastPending, get battle() { return battle; }, get screen() { return screen; }, sel, settings, openTitle, openSelect, startMatch, togglePause, syncControls, IN, inPress, inBtn, KEYS, simulate, getUnit, CPU, aiDo, addPend, aiBtn, frameData, validate, get clock() { return clock; }, get hitstop() { return hitstop; },
+window.__game = { net: { begin: netBegin, end: netEnd, step: netStep, capture: netCapture, state: netState, hash: netHash, value: netValue, restore: netRestore, get on() { return NET; } }, get online() { return ONLINE; }, units, beastPending, get battle() { return battle; }, get screen() { return screen; }, sel, settings, openTitle, openSelect, startMatch, togglePause, syncControls, IN, inPress, inBtn, KEYS, simulate, getUnit, CPU, aiDo, addPend, aiBtn, frameData, validate, get clock() { return clock; }, get hitstop() { return hitstop; },
   show: (n, sd) => SHOW[n] ? SHOW[n](battle.duel, battle.duel.f[sd]) : null,
   gap: () => { const D = battle && battle.duel; return D && D.f.A ? bodyGap(D.f.A.u, D.f.B.u) : null; }, palmOf, gripOf, bodyGap, applyStretch, BY,
   get camera() { return camera; }, get cam() { return cam; }, ents: () => (battle && battle.duel && battle.duel.ents) || [], clearBeasts: () => { const D = battle && battle.duel; if (D && D.ents) { for (const e of D.ents) beastGo(e, 'cleared'); D.ents.length = 0; } }, beastsFor, gateWhy,

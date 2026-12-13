@@ -5,7 +5,7 @@
 set -e
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${VTEST:-$REPO/tests/.vtest}"
-rm -rf "$OUT" && mkdir -p "$OUT" && cp -r "$REPO/index.html" "$REPO/js" "$OUT/"
+rm -rf "$OUT" && mkdir -p "$OUT" && cp -r "$REPO/index.html" "$REPO/js" "$REPO/vendor" "$OUT/"
 python3 - "$OUT/js/roster.js" <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()

@@ -39,6 +39,10 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
 - **Originality:** characters must be original. If an owner spec recreates an existing game's character
   (name, signature moves, look), keep the gameplay but give an original name, look and move names, and tell
   the owner what changed and why (Bulwark was renamed from a Potemkin-like spec).
+- **Online determinism (every fighter):** online fights are lockstep: every screen runs the same fight from the same
+  buttons (`docs/online.md`). Anything that decides a fight must come from the fight's own state: chances from `srnd`
+  (seeded per match), never `Math.random` (`rnd` is for looks only), `performance.now`, real-time timers or a drawn pose.
+  A new fighter or engine change reruns `tests/browser/online/det.js` (every fighter, two pages, whole fights compared).
 - **Replication profile (every fighter):** each fighter carries a `replica`: the one technique Palimpsest can copy from them
   (80-90 % of its reward, an EX; `js/palimpsest.js` `addReplicas`, `docs/characters/palimpsest.md`). A new character needs
   one (else Palimpsest gets the generic copy against them).
@@ -68,6 +72,9 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
   `ruckus.md`, `elegy.md`, `cinnabar.md` and `palimpsest.md`.
 - `docs/characters/spec-*.txt`: the owner's character specs, verbatim.
 - `js/binds.js`: key and pad bindings (pure logic; the Controls screen in game.js uses it).
+- `js/online.js` (rooms, the lobby, chat, the lockstep fight and watchers) and `js/net.js` (PeerJS links, the MQTT room
+  list, the local test network); `vendor/peerjs`, `vendor/mqtt` (MIT). The engine side is the `NET` block in game.js
+  (`netBegin`, `netStep`, `netCapture`, `netHash`, `netValue`, `netRestore`). How it all works: `docs/online.md`.
 - `js/testbed.js`: a dev-only fighter that exercises every engine feature. Not in the roster; the test
   copy loads it.
 - `js/bench.js`: the ten benched tester legends (legacy L/H/S format, retired). Not loaded.
@@ -76,8 +83,9 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
 ## Publishing
 
 Artifact "Hall of Legends: Versus": slug `5380f43a-499c-4a50-b9e0-0c77f1cc2b93`, read mode `owner`.
-Republish with `publish_files` from this folder (get the live version first). Do not publish
-`testbed.js` into the roster.
+Republish with `publish_files` from this folder (get the live version first), including `vendor/`. Do not publish
+`testbed.js` into the roster. Online play in the artifact depends on the viewer allowing WebRTC and the outside services
+(PeerJS, the MQTT brokers); GitHub Pages is the dependable home for it.
 
 GitHub: the repository is public (the owner's friends play it), and GitHub Pages serves `main` from the root at
 https://mikale4.github.io/hall-of-legends-versus/ (`.nojekyll`: the files as they are). Every push to `main` redeploys the
@@ -97,7 +105,9 @@ built with `DBG=smoke MORE="sys sys2 sys3 sys4 combo mirror"`, mirror last; Ruck
 `MORE="smoke sys sys2 sys3 combo combo2 setup setplay ui mirror"`, mirror last; Cinnabar: `alch/`, 125, built with
 `MORE="smoke sys sys2 combo ui mirror"`, mirror last; Palimpsest: `arch/`, 96, built with `MORE="smoke sys sys2 combo ui
 mirror"`, mirror last); rerun those too. After an AI
-change: `aiproj.js` (CPU against CPU, how projectiles are answered). After adding a character, or any change to the select screen:
+change: `aiproj.js` (CPU against CPU, how projectiles are answered). After any engine change or a new fighter: the online
+checks (`tests/browser/online/`: `det.js` for determinism, then `room.js` and `fight.js` over the local test network, also
+with lag and loss; they need nothing from the internet). After adding a character, or any change to the select screen:
 `select.js` against the real roster (port 8810: every mode, every legend's info panel, picks by mouse).
 
 ## Character queue

@@ -20,6 +20,8 @@ engine, and what isn't done. It follows the owner's other online games (Knock//B
   - Chat.
   - Your name and fighter: change them any time you aren't fighting; a change takes your READY off.
   - The rules: rounds to win, the round timer, hidden techniques, intros, rotation, auto-start.
+  - Leave the room (Close the room, for the host). Esc, Backspace or the pad's B asks first: press it again within 2.5
+    seconds to go.
 - **Host controls:**
   - Rules, rotation (winner stays, both rotate, host picks), auto-start.
   - Name, private and password, listed, locked, chat (typed and quick, or quick only), room size.

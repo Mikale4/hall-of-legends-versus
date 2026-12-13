@@ -922,7 +922,18 @@ Online.open = keep => {
   Net.Dir.onChange = () => fillList();
   if (N.stage === 'menu' || N.stage === 'quick') Net.Dir.browse(); else if (!N.host && !N.quick) Net.Dir.stopBrowse();
   el.oninput = e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (k && N && N.vals && !['code', 'say', 'rname', 'rpass'].includes(k)) N.vals[k] = e.target.value; };
-  A.setKeys(e => A.navKeys(e, el, () => (N && N.stage === 'create' ? (N.stage = 'menu', render()) : Online.leave())));
+  // Esc / Backspace / your B key: back a step; in a room only when pressed twice (one stray key shouldn't close a room)
+  const back = () => {
+    if (!N) return;
+    if (N.stage === 'create') { N.stage = 'menu'; N.status = ''; render(); return; }
+    if (N.stage === 'room') {
+      const now = performance.now();
+      if (now - (N.backAt || 0) < 2500) { Online.leave(); return; }
+      N.backAt = now; toast(N.host ? 'Press again to close the room.' : 'Press again to leave the room.'); return;
+    }
+    Online.leave();
+  };
+  A.setKeys(e => A.navKeys(e, el, back));
   render();
 };
 

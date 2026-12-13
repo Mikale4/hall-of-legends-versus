@@ -49,8 +49,8 @@ export const STANCE = {
   // forward, the left hand up loose by her chin (she bounces on it: the unit's idle bob)
   ruckus: P({ drop: 0.06, torso: d(10, -18, -4), head: d(-8, 14, 6), uArmR: d(-36, 0, -16), fArmR: d(-70), uArmL: d(-24, 0, 26), fArmL: d(-118, -20), handL: d(0, 0, 20),
     thighL: d(-26, 0, 8), shinL: d(30), thighR: d(16, 0, -8), shinR: d(22), hips: d(0, 10, 4) }),
-  // Elegy (docs/characters/elegy.md): upright and composed, turned a little side-on, the closed parasol resting on her
-  // right shoulder (its angle is uArm + fArm + hand: 0 points it straight ahead, -90 up), the left hand at her waist
+  // Elegy (docs/characters/elegy.md): upright and composed, turned a little side-on, the closed parasol resting on their
+  // right shoulder (its angle is uArm + fArm + hand: 0 points it straight ahead, -90 up), the left hand at their waist
   elegy: P({ drop: 0.02, torso: d(2, -12), head: d(-2, 10), uArmR: d(-18, 0, -8), fArmR: d(-112), handR: d(-22), uArmL: d(-12, 0, 14), fArmL: d(-74, 0, 10), handL: d(0, 0, 10),
     thighL: d(-8, 0, 4), shinL: d(8), thighR: d(6, 0, -4), shinR: d(4) }),
 };
@@ -311,8 +311,8 @@ export const POSE = {
   rkPeek: P({ drop: 0.04, torso: d(12), head: d(14), uArmR: d(-40, 0, 12), fArmR: d(-112, -30), uArmL: d(-40, 0, -12), fArmL: d(-112, 30), thighL: d(-10, 0, -4), shinL: d(10), thighR: d(-10, 0, 4), shinR: d(10) }),
   rkSit: P({ drop: 0.42, torso: d(-14), head: d(-16, 10), uArmL: d(20, 0, 30), fArmL: d(-20), uArmR: d(20, 0, -30), fArmR: d(-20), thighL: d(-80, 0, 30), shinL: d(120), thighR: d(-80, 0, -30), shinR: d(120) }),
   // Elegy: the parasol pointed (a cast, a sigil, a plant), swept (level, low, rising, diagonal, down), raised; a wing over
-  // the raised left arm; gliding forward and back; coming apart into feathers; kneeling; spreading her arms for the
-  // cathedral; a hand at her hat's brim; a bow; a rose. Her crescents bloom from the parasol's tip (the drawn crescent is
+  // the raised left arm; gliding forward and back; coming apart into feathers; kneeling; spreading their arms for the
+  // cathedral; a hand at the hat's brim; a bow; a rose. Their crescents bloom from the parasol's tip (the drawn crescent is
   // the hitbox: area)
   elGuard: P({ drop: 0.06, torso: d(8, 16), head: d(-6, -12), uArmR: d(-58, 0, 10), fArmR: d(-74), handR: d(-50), uArmL: d(-44, 0, 4), fArmL: d(-104), thighL: d(-20, 0, 8), shinL: d(22), thighR: d(12, 0, -8), shinR: d(14) }),
   elCastWind: P({ drop: 0.04, torso: d(2, -26), head: d(-4, 22), uArmR: d(-130, 0, -12), fArmR: d(-40), handR: d(10), uArmL: d(-40, 0, 20), fArmL: d(-60), thighL: d(-14), shinL: d(14), thighR: d(10), shinR: d(8) }),

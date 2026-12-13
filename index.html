@@ -120,6 +120,29 @@ body.duel #top { display: grid; }
 @media (prefers-reduced-motion: reduce) { .sp .rs.xc.on i { animation: none; } }
 .sp .rs.md em { font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid #4af0ff; color: #4af0ff; background: rgba(74,240,255,.12); }
 .sp .rs.md[data-m="heavy"] em { border-color: #ff4ad8; color: #ff86e8; background: rgba(255,74,216,.14); }
+/* Elegy: the lantern moths (a ring of life left each, gold from an Overdrive lantern, dim while an owl flies to it), the
+   Eternal Twilight bar, and the Blight by the rival's name (a ring that empties; pops in, flashes on its burst, fades) */
+.sp .rs.elm em { position: relative; width: 12px; height: 12px; border-radius: 50%; background: rgba(0,0,0,.55); border: 1px solid #6a2a4a; }
+.sp .rs.elm em.on { background: conic-gradient(#ff4a6a var(--k, 100%), rgba(0,0,0,.6) var(--k, 100%)); border-color: #ffc0d0; box-shadow: 0 0 5px rgba(255,74,106,.7); }
+.sp .rs.elm em.ex { border-color: #ffd070; box-shadow: 0 0 6px rgba(255,208,112,.85); }
+.sp .rs.elm em.busy { opacity: .5; }
+.sp .rs.elm em.off { display: none; }
+.sp .rs.elm u { display: none; position: relative; width: 70px; height: 5px; border-radius: 2px; background: rgba(0,0,0,.55); overflow: hidden; }
+.sp .rs.elm u.on { display: block; }
+.sp .rs.elm u i { background: linear-gradient(90deg, #8a3ad0, #ff4a6a); }
+.sp.foe .rs.elm u i { background: linear-gradient(270deg, #8a3ad0, #ff4a6a); }
+.dp .dn span.blt { display: none; align-items: center; gap: 4px; color: #ff6a8a; text-transform: none; }
+.dp .dn span.blt.on, .dp .dn span.blt.out { display: inline-flex; }
+.dp .dn span.blt i { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(#c0204a var(--k, 100%), rgba(0,0,0,.6) var(--k, 100%)); border: 1px solid #ff8aa8; box-shadow: 0 0 6px rgba(192,32,74,.8); animation: blpulse 1s ease-in-out infinite; }
+.dp .dn span.blt em { font-style: normal; font-size: 12px; }
+.dp .dn span.blt.low i { animation-duration: .3s; }
+.dp .dn span.blt.pop i { animation: blpop .45s ease-out, blpulse 1s ease-in-out .45s infinite; }
+.dp .dn span.blt.out { animation: blout .6s ease-out forwards; }
+.dp .dn span.blt.burst i { background: #fff; box-shadow: 0 0 14px 4px rgba(255,80,120,.95); }
+@keyframes blpulse { 50% { box-shadow: 0 0 12px rgba(255,60,100,1); } }
+@keyframes blpop { 0% { transform: scale(1.9); } 100% { transform: scale(1); } }
+@keyframes blout { to { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .dp .dn span.blt i, .dp .dn span.blt.pop i, .dp .dn span.blt.out { animation: none; } }
 .sp .rs.cgs b { width: 120px; height: 8px; }
 .sp .rs.cgs i { background: linear-gradient(90deg, #5a2a9a, #b27aff); transition: width .1s linear; }
 .sp.foe .rs.cgs i { background: linear-gradient(270deg, #5a2a9a, #b27aff); }

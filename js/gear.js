@@ -1103,7 +1103,7 @@ function ruckusGear(M, r) {
 // in crimson, crimson clasps down the front, a rose brooch at the throat, the skirt cut long behind and longer on the
 // left (its tails are their own part: they swing), long black gloves with crimson cuffs, black stockings, heeled boots.
 // A closed black lace parasol (wpnR): a silver crook, crimson ribs, a crimson ribbon, a silver tip with a crimson stone
-// where her crescents bloom. In Eternal Twilight, two great moth wings of crimson light on her back (twiWings)
+// where their crescents bloom. In Eternal Twilight, two great moth wings of crimson light on their back (twiWings)
 const EL_BLK = 0x18121a, EL_BLK_D = 0x0e0a10, EL_BLK_L = 0x2a2030, EL_CR = 0xc0204a, EL_CR_D = 0x8a1430, EL_CR_L = 0xe0406a, EL_VIO = 0x4a2a6a,
   EL_SKIN = 0xf0e4e8, EL_SILV = 0xc8c0d0, EL_HAIR = 0x1c1622;
 function elegyGear(M, r) {
@@ -1185,9 +1185,9 @@ function elegyGear(M, r) {
     for (let a = 0; a < 12; a++) { const th = a / 12 * TAU; g.set(ax + Math.round(Math.cos(th) * 1.8), gy + Math.round(Math.sin(th) * 1.8), 21, EL_CR); }   // the ribbon tie
     g.set(ax + 2, gy - 2, 22, EL_CR); g.set(ax + 2, gy - 3, 23, EL_CR_D);
     g.ell(ax, gy, 43, 1.1, 1.1, 1.3, glow(EL_CR)); }
-  // Eternal Twilight: two great moth wings of crimson light, swept up and back from her shoulder blades
+  // Eternal Twilight: two great moth wings of crimson light, swept up and back from the shoulder blades
   { const chestY = Math.round(Wt + (top - Wt) * 0.6), zb2 = (r.backOf(tor, 0, chestY) ?? -(b.dC + 1)) - 1, g = M.part('twiWings', 'torso', [0, chestY, zb2]);
-    // a forewing up and out past her shoulders, a smaller hindwing below it; a gold eye on each forewing
+    // a forewing up and out past the shoulders, a smaller hindwing below it; a gold eye on each forewing
     const lobes = [[14, 9, 12, 9, -0.45], [9, -7, 8, 7, 0.35]];
     for (const sd of [1, -1]) for (let sx = 1; sx <= 27; sx++) for (let ty = -15; ty <= 19; ty++) {
       let best = 9;

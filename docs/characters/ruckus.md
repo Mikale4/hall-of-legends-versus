@@ -446,7 +446,7 @@ a string, the rush air dash, `lastHit` on every multi-hit, compiled bounce and p
 
 ## Validation (combat-spec section 12 and specification section 47)
 
-All automated, in the repository's `tests/`: `tests/browser/ruck/`, 150 scenarios, and `tests/browser/mech.js`, 55
+All automated, in the repository's `tests/`: `tests/browser/ruck/`, 151 scenarios, and `tests/browser/mech.js`, 55
 universal ones. Bulwark's 137, Myriad's 137, Ordeal's 132, Caprice's 161, Halcyon's 184, Crucible's 184 and Exodus's 254
 are rerun after every engine change.
 
@@ -471,6 +471,7 @@ are rerun after every engine change.
 | No unintended input conflicts (22E, 236B+E, 4E, j.22, the leaps' follow-ups) | Pass |
 | Both facings | Pass |
 | Mirror match (each one's toads, stocks, Excitement and mode her own; the CPU against itself) | Pass |
+| Across rounds and matches: what she leaves (waiting toads, the toad that sits with her when beaten) is gone by the next round and the next match (`ruck/rounds.js`) | Pass |
 | Every other fighter (`sim.js`: CPU against Bulwark, Myriad, Caprice, Halcyon, Crucible and herself, one match each; Exodus and Ordeal, two each) | Clean, no page errors |
 | CPU against projectiles (`aiproj.js`: her shots against Caprice, Halcyon's against her) | No errors |
 | The HUD (mode tag, Excitement gauge, toad pips) and the training readout | Pass |
@@ -512,3 +513,12 @@ the supers (28-35 %, 25-31 %) and the ultimate (43-50 %), 25 / 50 / 100 Tension.
 - **Projectile rule**: a toad counts only until it is armed; shots wait for each other; Popcorn waits for its pellets
   before a Piñata (above). The owner may want waiting toads to count too (the open question in CLAUDE.md).
 - **Sound**: synthesised effects only; no voice.
+
+## Fixed after release
+
+- **A toad stayed on the stage after she had gone** (owner report). Beaten in a round that wasn't the last, she has a
+  toad hop over and sit with her (her defeat scene). It lives 3.5 s, but the next round starts 2 s later; the new round
+  built a fresh duel, the toad's own update stopped (it ran only while its duel was the current one) and nothing ever
+  freed it, so it stayed on the stage for the rest of the session, through every later match. A new round now clears
+  whatever the last round still has on the stage (props, creatures, shots and traps), for every fighter (game.js
+  `newRound`). Checked by `ruck/rounds.js` (it fails without the fix).

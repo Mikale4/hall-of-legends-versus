@@ -46,7 +46,8 @@
      oh: { max, delay, decay, combo } Overhealth; gauge: { name, max, restore, word } the Gauntlet gauge (game.js).
      blight: { dur, burst, delay: { light, medium, heavy, special } } the Blight status and its burst (a sub-move);
      anchors: { beast, model2, max, life, exLife, yMin, yMax, airY, body } the lantern moths (game.js "the night gardener").
-     Moves: blightApply (true or { dur }), blightLast, blight: false, blightScene, anchor (true or { ex }; a shot),
+     Moves: blightApply (true or { dur }), blightLast, blight: false, blightScene, blPop (what the burst it sets off does:
+     its onHit and onAir, e.g. { launch: [0.3, 8.5], state: 'lift' }), anchor (true or { ex }; a shot),
      travel (metres a shot goes before it ends), tapHold: { at, set, name }, type 'tele' (feint, endAir), at: 'anchor'
      (anchorUse: 'consume' | { age }) or 'sigil' (sigil: { min, max, y, top }), impFx, twi: {...} (the install's
      version), owlStraight, pair: { gap }, grp, place (a pit's metres ahead), sceneClear: 'ents'. Beasts: path 'anchor'
@@ -81,7 +82,7 @@
      push (pushback), pro (initial proration), fpro (forced proration, each use),
        wallDmg.
      cancel: { chain, sp, su, jc, dc } (chain, sp, su: true | false | [ids]; jc: 'hit' |
-       'contact'), chainIn: false (nothing chains into it), rapid: n (repeats itself).
+       'contact'), chainIn: false (nothing chains into it; or a list: only those normals chain into it), rapid: n (repeats itself).
      cost, gain (Tension), ultimate (100 Tension, outranks every other command),
        fallback: id (an EX pressed without the Tension does this instead, never a
        throw), type: 'hit' | 'shot' | 'drop' | 'trap' | 'blink' | 'counter' | 'buff' |
@@ -119,7 +120,7 @@
        ghostW: [from, to] lasts; stops at the wall; stop: on contact; drag: a hit carries them on in front to the end
        of the travel, and at the wall the move ends with wallRc frames of recovery), fall: [vx, vy] (an air move that drops: fallTo 'behind' lands just behind the
        rival), onLand (its start-up waits for the floor; then it's a ground attack), float (gravity × through its
-       start-up and active frames), minY (an air move that needs that much height), lowHp (only at or below that
+       start-up and active frames), rcFloat (gravity × through its recovery, in the air), minY (an air move that needs that much height), lowHp (only at or below that
        share of health), awake (only once awakened), prio (added to its priority: one of two moves on a command),
        seqCancel (a button sequence like A>4A>6>B>C cancels the normals it was typed through), hitY: [[lo, hi], ...]
        (each hit's own height band), grabStates: ['crumple', ...] (a grab that takes them out of those states),

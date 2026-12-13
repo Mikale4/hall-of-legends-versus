@@ -1,0 +1,4 @@
+  // a frame trace of a route (debug only)
+  await p.evaluate(() => {
+    window.trace = (parts, x, o) => { const st1 = T.step, tr = []; let f = 0; T.step = (n = 1) => { for (let i = 0; i < n; i++) { st1(1); f++; const s = T.st(), B = T.B(); tr.push(f + ' ' + s.A + ' yA ' + T.A().y.toFixed(2) + ' | ' + s.B + (B.st ? '/' + B.st : '') + ' x ' + s.xA + ',' + s.xB + ' y ' + s.yB + ' hs ' + (T.g.hitstop || 0) + ' pr ' + T.D().projs.filter(q => q.life > 0 && q.F === T.A()).map(q => q.x.toFixed(1) + '/' + q.y.toFixed(1)).join(';')); } }; let r; try { r = route(parts, x, o); } finally { T.step = st1; } const out = []; let last = ''; for (const l of tr) { const k = l.replace(/^\d+ /, ''); if (k !== last) out.push(l); last = k; } return { ok: false, info: r + '\n' + out.slice(0, +(window.__TRN || 2400)).join('\n') }; };
+  });

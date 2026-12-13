@@ -615,7 +615,7 @@ function trainUI() {
   const cb = c ? `<div class="cmb">${c.n} hits · ${c.dmg} dmg · scale ${Math.round(100 * (c.scale || 1))}%</div>` : '';
   // a summoner: creatures out, stocks, the install, guard protections given, and why the last press was refused
   const FA = D.f.A, BS = FA.C && FA.C.beasts && Object.keys(FA.C.beasts).length;
-  const sm = BS ? `<div class="cmb">Creatures out ${beastsPending(D, FA)} · ${esc((FA.u.d.resource || {}).name || 'Stocks')} ${FA.res}/${(FA.u.d.resource || {}).max}${FA.inst > 0 ? ` · Install ${FA.inst.toFixed(1)}s` : ''}${T.gprot ? ` · Guard protection ×${T.gprot}` : ''}${T.gate && D.simT - T.gate.t < 1.5 ? ` · ${esc(T.gate.why)}` : ''}</div>` : '';
+  const sm = BS && !FA.blC ? `<div class="cmb">Creatures out ${beastsPending(D, FA)} · ${esc((FA.u.d.resource || {}).name || 'Stocks')} ${FA.res}/${(FA.u.d.resource || {}).max}${FA.inst > 0 ? ` · Install ${FA.inst.toFixed(1)}s` : ''}${T.gprot ? ` · Guard protection ×${T.gprot}` : ''}${T.gate && D.simT - T.gate.t < 1.5 ? ` · ${esc(T.gate.why)}` : ''}</div>` : '';
   // a targeting fighter (spec AZURE_HERETIC section 39): the state, Composure, the Spotlight's instability, the wait to
   // the next cue, cues, a curse on the rival, the understudy, a show, why the last press was refused; then E's history
   const AM = FA.aim, RA = FA.u.d.resource || {};
@@ -715,6 +715,25 @@ function trainUI() {
     if (T.gate && D.simT - T.gate.t < 1.5) ev.push(T.gate.why);
     ex = `<div class="cmb">${p1.map(esc).join(' · ')}</div><div class="cmb">${p2.map(esc).join(' · ')}</div>${ev.length ? `<div class="cmb">${ev.map(esc).join(' · ')}</div>` : ''}`;
   }
+  // the night gardener (spec CRIMSON_REVENANT section 39): the Blight on the rival (frames left, the move that put it
+  // there), a burst on its way, Eternal Twilight's time; the moths (each one's life left, an Overdrive one, one an owl is
+  // flying to), owls and gardens out; the last Blight events in order, the last moth, owl, passage and sigil
+  if (FA.blC) {
+    const O = D.f.B, B = O.blight, nm = id => (FA.C.moves[id] && FA.C.moves[id].name) || id, p1 = [], p2 = [];
+    p1.push(B && B.F === FA ? `Blight ${Math.ceil(B.t * 60 - 1e-6)}f (${nm(B.by)})` : 'No Blight');
+    const pend = D.blEv.filter(e => e.F === FA); if (pend.length) p1.push(`Burst in ${pend.map(e => Math.max(0, Math.ceil((e.at - D.simT) * 60 - 1e-6)) + 'f').join(', ')}`);
+    if (twiOn(FA)) p1.push(`${FA.form.name} ${Math.ceil(FA.inst * 60 - 1e-6)}f`);
+    const L = anchorsOf(D, FA).sort((a, b) => a.id - b.id);
+    p2.push(L.length ? `Moths: ${L.map(e => `${Math.max(0, Math.ceil(((e.lifeT || 0) - e.age) * 60 - 1e-6))}f${e.ex ? ' OD' : ''}${e.busy ? ' (owl)' : ''}`).join(', ')}` : 'No moth');
+    const owls = D.ents.filter(e => e.F === FA && e.path === 'owl' && beastLive(e)).length, gds = D.ents.filter(e => e.F === FA && e.def.field && beastLive(e)).length;
+    if (owls) p2.push(`${owls} owl${owls > 1 ? 's' : ''} out`); if (gds) p2.push(`${gds} garden${gds > 1 ? 's' : ''}`);
+    const ev = (T.blLog || []).filter(e => D.simT - e.t < 2.5).slice(-4).map(e => `Blight ${e.ev}${e.by ? ' by ' + nm(e.by) : ''}${e.ev === 'triggered' ? ` (${e.delay}f)` : ''}${e.ev === 'resolved' ? ` (${e.r})` : ''}`);
+    for (const [k, f] of [['anchor', e => `Moth ${e.n}${e.ex ? ' (Overdrive)' : ''}`], ['owl', e => `Owl to ${e.to === 'moth' ? 'the moth' : 'straight'}`], ['owlEnd', e => `Owl ${e.why}`],
+      ['tele', e => (e.to === 'moth' ? `Passage to the moth${e.sel ? ` (${e.sel})` : ''}` : 'Passage feint')], ['sigil', e => `${nm(e.id)} at ${(e.x - FA.x >= 0 ? '+' : '') + (e.x - FA.x).toFixed(1)} m`]])
+      if (T[k] && D.simT - T[k].t < 2) ev.push(f(T[k]));
+    if (T.gate && D.simT - T.gate.t < 1.5) ev.push(T.gate.why);
+    ex = `<div class="cmb">${p1.map(esc).join(' · ')}</div><div class="cmb">${p2.map(esc).join(' · ')}</div>${ev.length ? `<div class="cmb">${ev.map(esc).join(' · ')}</div>` : ''}`;
+  }
   // an ultimate held back for low health, and a hidden ritual: whether they can be done now
   const ux = [];
   for (const m of (FA.C && FA.C.list) || []) {
@@ -769,7 +788,7 @@ function hudOpen(D) {
     const key = F.pl ? (F.pl === 1 && document.body.classList.contains('touch') ? 'Assist' : akey(F.pl)) : null;
     const as = sl ? `<span class="as" title="${esc(nameOf(sl.u))}: ${esc(sl.u.d.assist.name)}"><img alt="" src="${portraits[sl.u.key] || ''}"><i class="cdw"></i>${key != null ? `<b class="ak">${esc(key)}</b>` : ''}</span><span class="an"><b>${esc(nameOf(sl.u))}</b> ${esc(sl.u.d.assist.name)}</span>` : '<span class="an">No assist</span>';
     return `<div class="dp ${s === 'A' ? 'ally' : 'foe'}${u.d.altForm ? ' exo' : ''}"><img class="pt" alt="" src="${portraits[u.key] || ''}">
-      <div class="dm"><div class="dn"><b>${esc(nameOf(u))}</b><span class="tac">${ctrlTag(F)}</span><span class="stt"></span></div>
+      <div class="dm"><div class="dn"><b>${esc(nameOf(u))}</b><span class="tac">${ctrlTag(F)}</span><span class="stt"></span>${D.f[foe(s)].blC ? '<span class="blt" title="Blight: her next hit or block bursts on you"><i></i><em></em></span>' : ''}</div>
       <div class="dh"><i class="trail"></i><i class="fill"></i><i class="sh"></i>${u.d.oh ? '<i class="oh"></i>' : ''}</div>
       <div class="dg" title="Guard"><i></i></div>
       <div class="dc">${pips}${as}</div></div></div>`;
@@ -779,7 +798,7 @@ function hudOpen(D) {
   // and the two walls' gauges between
   // a gauge that makes the next ability stronger (Crucible's Temper) and lamps for the abilities on cooldowns
   // (the dual-form fighter's Colossus gauge: segmented, a mark where 22E opens, violet lamps)
-  const gl = d => !d.gauge && !d.lamps && !d.altForm && !d.excite && !d.modes ? '' : `<div class="row">${d.modes ? `<div class="rs md" title="Energy mode (4E: the other one)"><em></em></div>` : ''}${d.excite ? `<div class="rs xc" title="Excitement: 22E at 100 is Sugar Rush; it fills with varied offence and drains when she goes quiet"><span>Excitement</span><b><i></i></b></div>` : ''}${d.gauge ? `<div class="rs tmp" title="${esc(d.gauge.tip || d.gauge.name)}"><span>${esc(d.gauge.name)}</span><b><i></i></b></div>` : ''}${d.altForm
+  const gl = d => !d.gauge && !d.lamps && !d.altForm && !d.excite && !d.modes && !d.anchors ? '' : `<div class="row">${d.anchors ? `<div class="rs elm" title="Lantern moths: one where each lantern ends (two in Eternal Twilight); Moth Passage, Silent Wing and the gardens use them"><span>Moths</span><em></em><em></em><u title="Eternal Twilight"><i></i></u></div>` : ''}${d.modes ? `<div class="rs md" title="Energy mode (4E: the other one)"><em></em></div>` : ''}${d.excite ? `<div class="rs xc" title="Excitement: 22E at 100 is Sugar Rush; it fills with varied offence and drains when she goes quiet"><span>Excitement</span><b><i></i></b></div>` : ''}${d.gauge ? `<div class="rs tmp" title="${esc(d.gauge.tip || d.gauge.name)}"><span>${esc(d.gauge.name)}</span><b><i></i></b></div>` : ''}${d.altForm
     ? `<div class="rs cgs" title="${esc(d.altForm.name)} gauge: 22E at ${d.altForm.gauge.min ?? 40} or more; it drains in the ${esc(d.altForm.name)}" style="--m:${d.altForm.gauge.min ?? 40}%"><span>${esc(d.altForm.name)}</span><b><i></i><s></s></b></div>` : ''}${d.lamps
     ? `<div class="rs cdl${d.altForm ? ' exo' : ''}">${d.lamps.map(l => `<em data-k="${esc(l.key)}" title="${esc(l.name)}"><span>${esc(l.s)}</span></em>`).join('')}</div>` : ''}</div>`;
   const meter = s => {
@@ -868,6 +887,17 @@ function meterUI() {
         const tip = `${l.name}: ${act ? 'in use' : left > 0 ? `${Math.ceil(left * 60 - 1e-6)}f` : 'ready'}`; if (e.title !== tip) e.title = tip;
       }
     }
+    // the lantern moths: a pip each (the second only in Eternal Twilight), its life left as a ring, gold from an Overdrive
+    // lantern, dim while an owl has it; the install's time under them
+    const em = F.u.d.anchors && el.querySelector('.rs.elm');
+    if (em) {
+      const L = anchorsOf(D, F).sort((a, b) => a.id - b.id), max = twiOn(F) ? F.form.anchors || 2 : F.u.d.anchors.max || 1;
+      em.querySelectorAll('em').forEach((q, i) => {
+        const e = L[i]; q.classList.toggle('off', i >= Math.max(max, L.length)); q.classList.toggle('on', !!e); q.classList.toggle('ex', !!(e && e.ex)); q.classList.toggle('busy', !!(e && e.busy));
+        q.style.setProperty('--k', e ? (100 * clamp(1 - e.age / Math.max(e.lifeT || 1, 1e-3), 0, 1)).toFixed(0) + '%' : '0%');
+      });
+      const ib = em.querySelector('u'); ib.classList.toggle('on', twiOn(F)); if (twiOn(F)) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 8)).toFixed(1) + '%';
+    }
     // Composure: grey while it waits to come back, gold while the Spotlight is up, slower drain shown by a glow
     const cm = F.aim && el.querySelector('.rs.cmp');
     if (cm) {
@@ -917,6 +947,21 @@ function vsHud(dt) {
       e.classList.toggle('chase', sl.cd <= 0 && !!D.combo[s] && !!chaseOf(D, s, sl.u, stateOf(D.f[foe(s)])));
     }
     const tc = p.querySelector('.tac'), want = ctrlTag(F); if (tc.textContent !== want) tc.textContent = want;
+    // the Blight on them: a crimson ring that empties as it runs out (faster pulse in its last second), popping in when
+    // applied or refreshed, flashing white when consumed (its burst on the way), fading when it expires
+    const bt = p.querySelector('.blt');
+    if (bt) {
+      const B = F.blight, sh = F.blHud || (F.blHud = { id: 0, t: 0, out: 0 });
+      if (B) {
+        bt.classList.add('on'); bt.classList.remove('out', 'burst'); bt.style.setProperty('--k', (100 * clamp(B.t / Math.max(B.max, 1e-3), 0, 1)).toFixed(0) + '%');
+        const tx = Math.ceil(B.t * 10 - 1e-6) / 10 + 's'; if (bt.lastChild.textContent !== tx) bt.lastChild.textContent = tx;
+        bt.classList.toggle('low', B.t < fr(60));
+        if (B.id !== sh.id || B.t > sh.t + 0.1) { bt.classList.remove('pop'); void bt.offsetWidth; bt.classList.add('pop'); }
+        sh.id = B.id; sh.t = B.t; sh.out = 0;
+      } else if (sh.id && !sh.out) {
+        sh.out = clock; bt.classList.remove('on', 'pop', 'low'); bt.classList.add('out'); bt.classList.toggle('burst', D.blEv.some(e => e.id === sh.id));
+      } else if (sh.out && clock - sh.out > 0.6) { bt.classList.remove('out', 'burst'); sh.id = 0; sh.out = 0; }
+    }
     // a fighter's own state by the name: a ritual counting down, then what it gave (the Vigil, Awakened)
     const st = p.querySelector('.stt'), vm = F.mode === 'atk' && F.mv && F.mv.type === 'vigil' && F.mv.phase === 'ac' ? F.mv : null;
     const sv = vm ? `${vm.name.split(' ')[0]} ${Math.max(0, Math.ceil(vm.st + vm.ac - vm.t))}s` : F.awake ? (u.d.awakeName || 'Awakened') : hudState(F);
@@ -2878,14 +2923,14 @@ function sceneAfterDo(D, F, O, m) {
 }
 
 /* ------------------------------------------- the night gardener (CRIMSON_REVENANT) -- */
-// Elegy (spec CRIMSON_REVENANT; docs/characters/elegy.md). Her systems, each a data key any fighter can use:
+// Elegy (spec CRIMSON_REVENANT; docs/characters/elegy.md). Their systems, each a data key any fighter can use:
 //   blight: { dur, burst, delay: { light, medium, heavy, special } }  the Blight status (spec "Stain State"): a move with
 //     blightApply (true, or { dur }) that hits or is conventionally blocked puts it on the rival (O.blight: id, owner, time
 //     left) or refreshes it; Shield, invulnerability and armour stop it (they never reach the hook). blightLast: only a
 //     multi-hit move's last hit applies it. The owner's next eligible hit or block (dmg > 0; not a throw, an applying move,
 //     the burst itself, an assist's, or a move with blight: false) consumes it: D.blEv schedules the Blight Burst (the move
 //     named by burst, a mid) delay frames later (by the trigger's class), resolved like any hit at the rival's place: combo
-//     scaling, hitstun decay, guard. One burst a use of a move (a multi-hit move triggers once). On hit, the move she is in
+//     scaling, hitstun decay, guard. One burst a use of a move (a multi-hit move triggers once). On hit, the move its owner is in
 //     (or the next) may dash- or jump-cancel (F.blDash). Each event (applied, refreshed, triggered, consumed, expired,
 //     resolved) goes to D.train.blLog. Not a projectile: the rule doesn't count it
 //   anchors: { beast, max, life, exLife, yMin, yMax, airY, body }  the lantern moths (spec "familiar anchors"): a shot with
@@ -2897,16 +2942,16 @@ function sceneAfterDo(D, F, O, m) {
 //     its flight is over; a destroyed owl lets it go), or straight ahead (move owlStraight: 214[A], or no moth); its own
 //     hit applies Blight. pair: { gap }: a second owl after the first (the Overdrive: straight, then to the moth)
 //   tapHold: { at, set }: at that start-up frame, the button that started it still held: set is laid over it (lvSet)
-//   type 'tele' (Moth Passage): to the newest moth (consumed), or a feint in place (feint: true, held, or no moth). She is
-//     gone (hidden, untouchable) for the active frames and appears at the end of them; a moth higher than airY puts her in
+//   type 'tele' (Moth Passage): to the newest moth (consumed), or a feint in place (feint: true, held, or no moth). Elegy is
+//     gone (hidden, untouchable) for the active frames and appears at the end of them; a moth higher than airY puts them in
 //     the air (body m under it; from the ground, no jumps or air dashes; one teleport a jump). In an install with two
 //     moths: a fresh forward after the button picks the farther, neutral then back the nearer
 //   impacts at: 'anchor' (the newest free moth's place; anchorUse: 'consume' or { age }: frames of its life spent) and at:
-//     'sigil' (sigil: { min, max, y }: where the rival stood at activation, kept within min..max m of her); impFx: a look
+//     'sigil' (sigil: { min, max, y }: where the rival stood at activation, kept within min..max m of the caster); impFx: a look
 //   field: a creature that is a projectile only while it grows (a garden: pending in 'wait'); grp: one of a group at a time
 //   twi: {...} a move's version in the install kind 'twilight' (Eternal Twilight; form.anchors, anchorK, blightK)
 //   blightScene: the scene's damage when it starts on a Blighted rival (the Blight is consumed; no burst)
-//   sceneClear: 'ents' (all her creatures go as the scene starts)
+//   sceneClear: 'ents' (all the caster's creatures go as the scene starts)
 const BL_DEF = { dur: 360, burst: 'blBurst', delay: { light: 8, medium: 10, heavy: 12, special: 10 } };
 const BL_COL = [0xc0204a, 0x8a3ad0, 0x1a0a14, 0xff6a8a];
 const blCfg = d => (d.blight ? { ...BL_DEF, ...d.blight, delay: { ...BL_DEF.delay, ...(d.blight.delay || {}) } } : null);
@@ -2949,7 +2994,7 @@ function blightTrigger(D, F, O, m, r) {
   const U = D.blUsed || (D.blUsed = new Set()); if (U.has(m.uid)) return;
   U.add(m.uid); O.blight = null;
   const C = F.blC, d = C.delay[blCat(m)] ?? 10;
-  D.blEv.push({ id: B.id, F, O, at: D.simT + fr(d), src: m.id, uid: ++useN, how: r, fxT: 0 });
+  D.blEv.push({ id: B.id, F, O, at: D.simT + fr(d), src: m.id, uid: ++useN, how: r, fxT: 0, pop: m.blPop || null });   // (blPop: this trigger's own launch)
   blLog(D, 'triggered', { id: B.id, by: m.id, how: r, delay: d });
   blLog(D, 'consumed', { id: B.id });
 }
@@ -2971,7 +3016,7 @@ function blightStep(D, dt) {
     const c = chest(O.u);
     if (fxLevel() > 0) { fx.burst(c, BL_COL.concat(0xffffff), 34, 4, 0.09, 0.5, 0); fx.ring(c, BL_COL[0], 2.0, 0.3); fx.ring(c, BL_COL[1], 1.2, 0.25); }
     sfx.boom(); shake(0.12);
-    const r = resolve(D, F, O, { ...bm, uid: e.uid, ox: F.x, blBurst: true, from: F.u, tick: 0, hits: 1 });
+    const r = resolve(D, F, O, { ...bm, ...(e.pop ? { onHit: e.pop, onAir: e.pop } : {}), uid: e.uid, ox: F.x, blBurst: true, from: F.u, tick: 0, hits: 1 });
     if (r === 'hit') { F.blDash = D.simT; if (F.mode === 'atk' && F.mv) F.mv.blDash = true; }
     blLog(D, 'resolved', { id: e.id, r });
   }
@@ -3107,7 +3152,7 @@ function teleArrive(D, F, O, m) {
 }
 function blDashUse(D, F, how) { floater(F.u, 'Blight ' + how, 'state st-launch', 0.1); if (D.train) D.train.blDash = { t: D.simT, how }; }
 function teleShow(F) { if (F.teleHide && !(F.mode === 'atk' && F.mv && F.mv.type === 'tele' && F.mv.phase === 'ac')) { F.teleHide = false; F.u.g.visible = true; } }
-// her own every frame
+// its own every frame
 function elegyTick(D, F, O, dts) { teleShow(F); }
 // the scene that starts on a Blighted rival: the status is consumed for more damage (no burst)
 function blightScene(D, F, O, m) {
@@ -3244,6 +3289,7 @@ function followOk(F, m) {
 // gatlings: any normal not yet used in this string (Reverse Beat included), unless the data says otherwise
 function chainOk(F, cur, m) {
   const cn = cur.cancel; if (!cn.chain || m.chainIn === false) return false;
+  if (Array.isArray(m.chainIn) && !m.chainIn.includes(cur.id)) return false;   // (only from the normals it names: Elegy's 3B > 4C)
   if (Array.isArray(cn.chain) && !cn.chain.includes(m.id)) return false;
   const S = airborne(F) ? F.astr : F.str, n = S.get(m.id) || 0;
   return n < (m.rapid || 1);
@@ -3436,7 +3482,7 @@ function tryCancel(D, F, O) {
   }
   // (a dash it can't make, no air dash left, leaves the move as it was)
   if (cn.dc && con && hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (!dashStart(F, p.dx)) F.mv = m0; else return; }
-  // a Blight Burst that hit: the move she is in (in its recovery) can dash or jump out (Elegy, spec Mechanic 01)
+  // a Blight Burst that hit: the move its owner is in (in its recovery) can dash or jump out (Elegy, spec Mechanic 01)
   if (m.blDash && m.phase === 'rc') {
     if (hasP(F, 'dash')) { const p = takeP(F, 'dash'), m0 = F.mv; F.mv = null; if (dashStart(F, p.dx)) { blDashUse(D, F, 'dash'); return; } F.mv = m0; }
     if (hasP(F, 'jump') && (!airborne(F) || F.jumps > 0)) { takeP(F, 'jump'); jumpCancel(F, O); blDashUse(D, F, 'jump'); return; }
@@ -4282,7 +4328,7 @@ function sceneStart(D, F, O, m) {
   // where they were caught and the keys' ox/oy are offsets from there; a key's cam.on 'O' puts the camera on them
   m.sc = { t: 0, k: -1, x0: F.x, y0: F.y, held: true, K, low, remote: !!K.remote, ox0: O.x, oy0: O.y };
   if (m.sceneClear === 'traps') for (const e of D.ents) if (e.F === F && e.def.trap && beastLive(e)) beastGo(e, 'cleared');   // the ultimate clears her traps
-  if (m.sceneClear === 'ents') { for (const e of D.ents) if (e.F === F && beastLive(e)) beastGo(e, 'cleared'); D.drops = D.drops.filter(d => d.F !== F); }   // ... or all her creatures (Elegy)
+  if (m.sceneClear === 'ents') { for (const e of D.ents) if (e.F === F && beastLive(e)) beastGo(e, 'cleared'); D.drops = D.drops.filter(d => d.F !== F); }   // ... or all the caster's creatures (Elegy)
   if (m.blightScene) blightScene(D, F, O, m);                              // a Blighted rival: the status spent on the scene
   if (low && D.train) D.train.sceneLow = { t: D.simT, id: m.id };
   D.cine = true; F.inv = 99; O.vx = O.vy = 0;
@@ -5282,7 +5328,9 @@ function physics(D, F, O, dts) {
   if (F.mode === 'adash' || F.mode === 'splat' || F.mode === 'thrown' || (F.mv && F.mv.sc) || F.met) F.vy = 0;
   else if (F.mode === 'wall') { F.y += F.vy * dts; F.vx = 0; }
   else if (airborne(F) || (F.y > 0 && F.vy < 0)) {        // (a fall that ends a hair above the floor still lands)
-    const fl = F.mode === 'atk' && F.mv && F.mv.gliding && F.mv.glide.dy ? 0 : F.mode === 'atk' && F.mv && F.mv.float != null && F.mv.phase !== 'rc' ? F.mv.float : 1;   // a move that hangs in the air
+    // (a move that hangs in the air: float, through its start-up and active frames; rcFloat, through its recovery)
+    const mv = F.mode === 'atk' ? F.mv : null;
+    const fl = mv && mv.gliding && mv.glide.dy ? 0 : mv && mv.phase === 'rc' ? mv.rcFloat ?? 1 : mv && mv.float != null ? mv.float : 1;
     F.vy -= (F.mvk.grav || 22) * fldK(F, 'air') * dts * (F.mode === 'tumble' ? 0.92 * F.gs : fl);   // (a gravity field pulls harder: fldK)
     F.y += F.vy * dts;
     if (F.y <= 0) land(D, F, O);
@@ -7802,9 +7850,9 @@ Object.assign(PFX, {
   rkConfettiRain(D, F, O) { rkRain(V3().set(F.x, 3.5, 0), 70, 3.5); fx.burst(worldOf(F.u, 'head'), RK_PARTY, 14, 1.2, 0.05, 0.6, -0.5); sfx.ui(); },
 });
 /* --------------------------------------------- Elegy's visuals (CRIMSON_REVENANT) -- */
-// Elegy (docs/characters/elegy.md). Her crescents: a filled wake of crimson light fitted to the move's hitbox (an ellipse
+// Elegy (docs/characters/elegy.md). Their crescents: a filled wake of crimson light fitted to the move's hitbox (an ellipse
 // sector from the parasol out over the reach, yLo..yHi), with a bright band at its edge (the blade) that sweeps into
-// place, then fades, petals and violet motes over it. Drawn at every effects level: it is how her hitbox is seen (the
+// place, then fades, petals and violet motes over it. Drawn at every effects level: it is how the hitbox is seen (the
 // contact rule: area moves show their field). Thorns: crimson spikes up from the floor across the reach, as tall as the
 // box. Lanterns: a crimson flame in a little black cage. Crimson Funeral's wave: a tall crescent of light rolling out.
 const EL_COLS = [0xc0204a, 0x8a3ad0, 0xff6a8a, 0x1a0a14], EL_PETAL = [0xc0204a, 0xff6a8a, 0x8a1430, 0xffd0a0];
@@ -7817,7 +7865,7 @@ function elSector(at, rx, ry, a0, a1, o = {}) {
 }
 const deg = a => a * Math.PI / 180;
 // kind: rise (up out of the floor in front), down (over and down), low (along the floor), line (straight out), spiral (all
-// round her), diag (up and out). k: a size for the band and particles; col: the blade's colour
+// round Elegy), diag (up and out). k: a size for the band and particles; col: the blade's colour
 function elCrescent(F, m, kind, o = {}) {
   const r = m.reach || 1.1, y0 = F.y + (m.yLo ?? 0.2), y1 = F.y + (m.yHi ?? 2.2), dir = F.dir, life = Math.max(0.22, (m.ac || 0.07) + 0.14), z = DUEL_Z + 0.2;
   const col = o.col ?? 0xc0204a, k = o.k ?? 1, op = o.op ?? 0.32;
@@ -7840,7 +7888,7 @@ function elCrescent(F, m, kind, o = {}) {
   }
   if (o.motes) for (let i = 0; i < 8; i++) fx.spawn(V3().set(F.x + dir * rnd() * r, lerp(y0, y1, rnd()), z), { v: V3().set(0, 0.6, 0), col: 0x8a3ad0, size: 0.04, life: 0.6, g: -0.4, drag: 1 });
 }
-// thorns: crimson spikes up out of the floor across [x0, x1] (in front of her: from, to along her facing), as tall as h
+// thorns: crimson spikes up out of the floor across [x0, x1] (in front of Elegy: from, to along their facing), as tall as h
 function elThornsFx(F, x0, x1, h, o = {}) {
   const n = Math.max(3, Math.round(Math.abs(x1 - x0) / 0.22) + 1), life = o.life ?? 0.4, dir = F.dir;
   for (let i = 0; i < n; i++) {
@@ -7884,7 +7932,7 @@ Object.assign(MFX, {
   elFeathers(D, F, O, m) { elFeathers(chest(F.u), 22, 2.4); sfx.whoosh(); },
   elRibbons(D, F, O, m) { if (fxLevel() > 0) for (let i = 0; i < 3; i++) later(i * 0.05, () => { if (F.u.alive) elPetals(chest(F.u), 8, 1.4); }); sfx.whoosh(); },
   elEcho(D, F, O, m) { echoShow(F, m, { x: F.x, pose: 'elVanish', t: 0.45 }); elFeathers(chest(F.u), 20, 2.2); sfx.whoosh(); },
-  // Briar Cathedral: briars and wings round her, both sides, as tall as the box
+  // Briar Cathedral: briars and wings round Elegy, both sides, as tall as the box
   elCathedral(D, F, O, m) {
     const r = m.reach || 2, h = m.yHi || 4.2, life = Math.max(0.5, (m.ac || 0.4) + 0.2);
     elThornsFx(F, -r, r, h, { life });
@@ -7894,8 +7942,8 @@ Object.assign(MFX, {
   },
   elTwilight(D, F, O, m) { const c = chest(F.u); elFeathers(c, 26, 2.6); elPetals(c, 20, 2.4); if (fxLevel() > 0) { fx.ring(c, 0xc0204a, 2.4, 0.5); fx.ring(c, 0x8a3ad0, 1.6, 0.4); } sfx.art(); sfx.magic(); },
 });
-// her shots: the lantern (a crimson flame in a black cage) and the Funeral's wave (a crescent of light, bulging the way
-// it goes; obj.lookAt turns its +z along its flight); the moon, a bench, a teacup, a bouquet, a book for her scenes
+// Elegy's shots: the lantern (a crimson flame in a black cage) and the Funeral's wave (a crescent of light, bulging the way
+// it goes; obj.lookAt turns its +z along its flight); the moon, a bench, a teacup, a bouquet, a book for the scenes
 const EL_LANTERN = () => voxObj('elLantern', g => {
   g.ell(0, 0, 0, 3, 3.6, 3, VX.glow(0xff3a5a)); g.ell(0, 0.4, 0, 1.6, 2, 1.6, VX.glow(0xffd0a0));
   for (const [x, z] of [[4, 4], [-4, 4], [4, -4], [-4, -4]]) for (let y = -4; y <= 4; y++) g.set(x, y, z, 0x1a141c);
@@ -7955,8 +8003,8 @@ function elRestFx(d, base) {
   elPetals(V3().set(d.x, 1.2, DUEL_Z), 22, 3); sfx.boom(); shake(0.12);
 }
 // Requiem of the Crimson Moon (spec 28; the scene is ours). The crescent catches them; the world goes dark; a crimson
-// moon rises behind them; a garden of crimson roses opens round them; thorns go through them again and again while her
-// moths gather; she lowers her hat's brim; under the moon one great flower opens beneath them and bursts
+// moon rises behind them; a garden of crimson roses opens round them; thorns go through them again and again while Elegy's
+// moths gather; they lower their hat's brim; under the moon one great flower opens beneath them and bursts
 SCENE.elRequiem = Object.assign([
   { t: 0, y: 0, dx: 0, ox: 0, oy: 0, rot: 0, pose: 'elSweep', free: true, fx: 'elReqDark', cam: { on: 'O', w: 7, y0: 1.4, yk: 1 } },
   { t: 0.45, ox: 0, oy: 0.1, rot: 0, pose: 'elRaise', free: true, fx: 'elReqMoon', cam: { on: 'O', w: 11.5, y0: 2.4, yk: 1, pitch: 0.12 } },
@@ -8004,13 +8052,13 @@ Object.assign(PFX, {
   },
   elReqEnd(D, F, O) { for (const p of propsTagged(D, 'elReq')) p.life = Math.min(p.life, p.t + 0.6); elFeathers(chest(F.u), 12, 1.4); },
 });
-// Elegy's intro and victories (spec 40, adapted: her owl for the raven, her moths for the familiars). The intro: lantern
-// moths drift over an empty stage; a crimson rose grows out of the floor in a circle of light; she comes together out of
-// black feathers, takes her hat out of the air and puts it on; her owl lands on her shoulder; a polite smile; a crescent
-// from the parasol; stance. Victories: tea (a moth beside her, offered a little something); the owl on her hand, stroked,
-// gone in motes, the hat settled, she turns away; her two moths bring her a bouquet of crimson roses; she sits on an iron
-// garden bench with a book while her moths settle beside her. By the ultimate: the moon stays up over the roses, the
-// owl lands on her shoulder and she walks slowly away through the garden as feathers drift down
+// Elegy's intro and victories (spec 40, adapted: the owl for the raven, the moths for the familiars). The intro: lantern
+// moths drift over an empty stage; a crimson rose grows out of the floor in a circle of light; Elegy comes together out of
+// black feathers, takes the hat out of the air and puts it on; the owl lands on their shoulder; a polite smile; a crescent
+// from the parasol; stance. Victories: tea (a moth beside them, offered a little something); the owl on their hand, stroked,
+// gone in motes, the hat settled, they turn away; the two moths bring them a bouquet of crimson roses; they sit on an iron
+// garden bench with a book while the moths settle beside them. By the ultimate: the moon stays up over the roses, the
+// owl lands on their shoulder and they walk slowly away through the garden as feathers drift down
 function elMothProp(D, F, model, x, y, o = {}) {
   return showProp(D, F, model, { x, y, dir: o.dir ?? -F.dir, scale: o.scale ?? 1 }, o.path || (p => { p.y = y + Math.sin(p.t * 2.4) * 0.12; }));
 }
@@ -8887,6 +8935,29 @@ function aiSetup(D, F, O, dist, K) {
     if (ten >= 25 && F.res === 0 && dist > 2.4 && r < 0.03) return go('toadEX');
     return false;
   }
+  // the night gardener: Eternal Twilight with the bar (on a knockdown or far off), the Garden of Eternal Rest from afar;
+  // a moth near them: Pulse it (Bloom on a Blighted rival); a lantern to leave a moth when there's none (most while
+  // they're down), an owl at range once there is one, Moth Passage to a moth by them; a garden where they'll stand (most
+  // on a knockdown), a sigil now and then
+  if (F.blC) {
+    if (airborne(F)) return false;
+    const L = anchorsOf(D, F).filter(e => !e.busy), near = L.find(e => Math.abs(e.x - O.x) < 1.3), bl = !!(O.blight && O.blight.F === F), down = O.mode === 'down';
+    if (ten >= 50 && !twiOn(F) && (down || dist > 3.2) && r < 0.03) return go('twilight');
+    if (ten >= 50 && dist > 3.4 && r < 0.012) return go('rest');
+    if (near && !down && r < (bl ? 0.08 : 0.04)) return go(bl || rnd() < 0.3 ? 'bloom' : 'pulse');
+    if (dist < 1.8 && !down) return false;
+    if (!L.length && r < (down ? 0.4 : 0.14)) return go(dist > 4 ? 'lnA' : rnd() < 0.5 ? 'lnB' : 'lnA');
+    if (L.length && dist > 2.4 && r < 0.07) return go('owlA');
+    if (near && dist > 2.6 && r < 0.06) return go('pass');
+    // (a draw of their own: the gardens and the sigils would otherwise only come up when nothing above did)
+    const r2 = rnd();
+    if (r2 < (down ? 0.3 : 0.05)) {
+      const to = Math.max(0.6, dist - (down ? 0 : 0.4)), ids = ['gdA', 'gdB', 'gdC'].filter(k => C[k]);
+      if (ids.length) return go(ids.reduce((b, k) => (Math.abs(C[k].place - to) < Math.abs(C[b].place - to) ? k : b)));
+    }
+    if (dist > 2.2 && r2 > 0.96) return go(rnd() < 0.55 ? 'sigC' : 'sigE');
+    return false;
+  }
   if (!A || dist < 3 || airborne(F)) return false;
   if (F.res <= 1 && r < 0.6) return (F.res === 0 && ten >= 50 && rnd() < 0.5 && go('windEX')) || go('wind');
   if ((A.comp < 35 || A.depT > 0) && r < 0.5) return go('between');
@@ -9188,6 +9259,9 @@ function newRound(final) {
   if (prev && prev.f) for (const F of Object.values(prev.f)) if (F && F.vst && F.vst.mesh) { for (const o of F.vst.mesh) scene.remove(o); F.vst = null; }
   if (prev && prev.f) aimClear(prev);
   if (prev && prev.f) for (const F of Object.values(prev.f)) if (F && F.met) meteorClear(F);   // a ring left on the floor
+  // whatever else the last round still has on the stage goes now: what came after the round was cleared (a beaten
+  // Ruckus's toad that sits with her outlives the gap between rounds, and nothing else would ever free it)
+  if (prev && prev.f) { clearShots(prev); for (const t of prev.traps) scene.remove(t.obj); prev.traps.length = 0; }
   const D = { time: battle.training || !settings.timer ? Infinity : settings.timer, live: false, paused: true, ending: null, endT: 0, final, f: {}, projs: [], drops: [], traps: [], acts: [], ents: [], imps: [], decoys: [],
     bars: [], fields: [], blEv: [],
     combo: { A: null, B: null }, used: { A: {}, B: {} }, count: { A: {}, B: {} }, end: null, quiet: 0, slots: {}, simT: 0, wallG: { '-1': 0, 1: 0 },
@@ -10229,7 +10303,7 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
   forge: { ohCap, empOn: (F, why) => empOn(battle.duel, F, why), gaugeAdd: (F, n) => gaugeAdd(battle.duel, F, n), meteorClear,
     reset(F) { if (F.met) meteorClear(F); F.u.shield = 0; F.ohT = 0; F.emp = false; F.gauge = 0; F.cd = {}; F.cdMax = {}; F.empShown = null; } },
   // Exodus's systems: the two forms, the Colossus gauge, the wall and the fields, Requiem (tests/browser/exo)
-  // Elegy (tests/browser/elegy): a clean slate (no moths, owls, gardens, Blight, bursts, install), and her state set
+  // Elegy (tests/browser/elegy): a clean slate (no moths, owls, gardens, Blight, bursts, install), and their state set
   el: { BL_DEF, twiOn, anchorsOf: F => anchorsOf(battle.duel, F), pick: (F, sel) => anchorPick(battle.duel, F, sel), add: (F, x, y, o) => anchorAdd(battle.duel, F, x, y, o || {}),
     apply: (F, O, dur) => blightApply(battle.duel, F, O, { id: 'test', blightApply: dur ? { dur } : true }, 'test'),
     twilight: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], F.C.moves.twilight),
@@ -10239,7 +10313,7 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
       F.inst = 0; F.instKind = null; F.form = null; F.blDash = -9; F.teleHide = false; F.u.g.visible = true; F.cd = {}; F.cdMax = {}; F.aonce.clear();
       for (const G of Object.values(D.f)) G.blight = null;
       D.blEv.length = 0; if (D.blUsed) D.blUsed.clear(); if (D.imps) { for (const ip of D.imps.filter(q => q.F === F)) impFree(ip); D.imps = D.imps.filter(q => q.F !== F); }
-      if (D.train) { D.train.blLog = []; D.train.bl = null; }
+      if (D.train) { D.train.blLog = []; D.train.bl = null; for (const k of ['anchor', 'owl', 'owlEnd', 'tele', 'sigil', 'blDash']) D.train[k] = null; }
     } },
   // Ruckus (tests): a clean slate (no toads, Rapid mode, no Excitement, no Sugar Rush, nobody slowed), and her state set
   ruck: { rush: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], { ...F.C.moves.rush, xcNeed: 0 }), emodeSet: (F, to) => emodeSet(battle.duel, F, to, 'test'), xcAdd: (F, n) => xcAdd(battle.duel, F, n, 'test', null), xcAddC: (F, n, c) => xcAdd(battle.duel, F, n, 'test', c), strike: (e, n) => beastStruck(battle.duel, e, n, 't' + battle.duel.simT), rushOn, slowK, XC_DEF,

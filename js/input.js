@@ -19,7 +19,8 @@
                                            sequential-input ultimate): each step a button (with the direction
                                            held at that press, if written) or a direction alone
 
-   Leniency: a motion's steps need not be adjacent; the button may come a few
+   Leniency: a motion's steps need not be adjacent (but at most STEP frames apart:
+   a 4 held for a 4C, a pause, then 236C is not a 41236C); the button may come a few
    frames after the last direction; each motion has a whole-motion window.
    Cross-up protection: for a few frames after the sides switch, a motion also
    reads under the old facing.
@@ -29,6 +30,7 @@ export const fr = n => n / FPS;                 // frames to seconds
 export const BUTTONS = ['A', 'B', 'C', 'D', 'E'];
 export const SIM = fr(3);                       // presses this close together are one chord
 export const GAP = fr(8);                       // the button may come this long after the motion's last step
+export const STEP = fr(10);                      // a motion's steps at most this far apart (from one leaving to the next)
 export const WALK = fr(8);                      // a forward held this long before a 623 is a walk (see MOTIONS[623])
 export const CROSS = fr(8);                     // cross-up protection after the sides switch
 export const KEEP = 2.5;                        // seconds of history kept
@@ -103,8 +105,10 @@ function seqMatch(h, sets, f, tEnd, win, gap = GAP, fresh = false, walk = false)
   for (; i >= 0; i--) { if (endOf(D, i, tEnd) < tEnd - gap) return false; if (sets[k].has(numOf(D[i], f))) break; }
   if (i < 0) return false;
   for (k--, i--; k >= 0; k--, i--) {
+    const j = i + 1;                                                       // (the next step's entry)
     for (; i >= 0; i--) { if (endOf(D, i, tEnd) < t0) return false; if (sets[k].has(numOf(D[i], f))) break; }
     if (i < 0) return false;
+    if (j > i + 1 && D[j].t - D[i + 1].t > STEP + 1e-9) return false;    // too long between two steps
   }
   if (fresh) {
     const a = D[i + 1].t, b = endOf(D, i + 1, tEnd);

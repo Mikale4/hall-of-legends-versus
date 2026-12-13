@@ -1329,6 +1329,8 @@ function readEvent(F, e) {
   for (const m of SYS.concat(F.C.list)) {
     let best = -1, cm = null;
     for (const c of m.cmds) {
+      // the dual-form fighter: the 22 that made a 22E is spent; the next button (5B straight after a transformation) isn't a 22B
+      if (F.xUsedT != null && c.motion && c.motion.name === '22' && e.t > F.xUsedT && e.t - F.xUsedT <= fr(12)) continue;
       if (!cmdMatch(h, c, e, f)) continue;
       // a motion read only in the facing from before a side switch (cross-up protection) loses ties to one read now
       const fit = dirFit(c, num) - (c.motion && !motionMatch(h, c.motion, f, e.t) ? 0.5 : 0);
@@ -1500,6 +1502,9 @@ function threat(D, F, O) {
   if (D.ents.some(e => e.F === O && (e.act || e.st === 'aim' || e.st === 'wait' || e.under) && e.st !== 'gone' && Math.abs(e.x - F.x) < 3.2)) return true;
   // an impact gathering on them (or bursting): the ring is warning enough to guard
   if ((D.imps || []).some(ip => ip && ip.F === O && !ip.done && Math.abs(ip.x - F.x) < ip.r + 1.4)) return true;
+  // a gravity field of theirs on the way, or under them (Sinking Mandala, Event Horizon), or the ring of Requiem round them
+  if (O.form && O.inst > 0 && O.form.kind === 'req' && Math.abs(O.x - F.x) <= O.form.r + 0.4) return true;
+  if ((D.fields || []).some(f => f.F === O && Math.abs((f.st === 'fly' ? f.tx : f.x) - F.x) < (f.k.r || 1) + 0.6)) return true;
   return D.drops.some(d => d.F === O && Math.abs(d.x - F.x) < 1.6);
 }
 function tryStart(D, F, O) {
@@ -2132,15 +2137,15 @@ function cgHit(D, F, m) {
 function xformWhy(D, F, O, m, ctx) {
   const G = F.u.d.altForm.gauge;
   if (ctx === 'guard' || ctx === 'pre') return 'Not now';
-  if (F.form && F.inst > 0 && F.form.kind === 'req') return 'Not now';     // Requiem holds the Colossus
+  if (F.form && F.inst > 0 && F.form.kind === 'req') return 'Not in Requiem';   // Requiem holds the Colossus
   if (!F.alt) {
     if (F.cgLock > 0) return 'Not ready';
     if (F.cg < (G.min ?? 40) - 1e-9) return 'Gauge ' + (G.min ?? 40);
   }
   if (ctx === 'cancel') {
     const cur = F.mv;
-    if (!cur || !cur.v2 || !cur.tc || cur.phase === 'st' || cur.kind === 'land') return 'Not now';
-    if (cur.tc === 'hit' ? !cur.hit : !(cur.hit || cur.blk)) return 'Not now';
+    if (!cur || !cur.v2 || !cur.tc || cur.phase === 'st' || cur.kind === 'land') return '#wait';
+    if (cur.tc === 'hit' ? !cur.hit : !(cur.hit || cur.blk)) return '#wait';
     const c = liveCombo(D, F, O); if (c && (c.tcN || 0) >= (G.tcMax ?? 1)) return 'Combo limit';
   }
   return null;
@@ -2247,7 +2252,7 @@ function barStops(D, p, x0) {
     const at = V3().set(b.x + (x0 < b.x ? -BAR_HW : BAR_HW), p.y, DUEL_Z);
     if (fxLevel() > 0) { fx.burst(at, [EXO_COL, EXO_PALE, 0xffffff], 14, 2.4, 0.05, 0.3); fx.ring(at, EXO_PALE, 0.8, 0.2); }
     sfx.clank();
-    if (!b.F.alt) cgGain(D, b.F, b.F.u.d.altForm.gauge.barrier ?? 3, 'barrier');
+    if (b.F.u.d.altForm && !b.F.alt) cgGain(D, b.F, b.F.u.d.altForm.gauge.barrier ?? 3, 'barrier');
     if (D.train) D.train.barHit = { t: D.simT, hp: Math.max(0, b.hp), wear };
     if (b.hp <= 0) barGo(D, b, 'broken');
     return true;
@@ -2464,10 +2469,11 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (m.inst && F.inst > 0) return false;                                       // an install does not stack with itself
   if (m.aimInst && F.inst > 0) return false;                                    // Caprice's two installs: neither stacks
   if (m.type === 'form' && F.inst > 0 && !(m.formStart.over && F.form && F.form.kind !== m.formStart.kind && F.form.kind !== 'req')) return false;   // nor do the cyber-ninja's (or any install; an `over` one replaces another)
-  if (m.form && !(F.form && F.inst > 0 && F.form.kind === m.form)) return false;   // a move of an install's own table
+  if (m.form && !(F.form && F.inst > 0 && F.form.kind === m.form)) { if (m.swallow) F.gate = m.formWhy || 'Not now'; return false; }   // a move of an install's own table (swallow: its press is used up, formWhy says why)
   if (F.form && F.inst > 0 && F.form.off && F.form.off.includes(m.id)) return false;   // ... and the move it replaces
   if (m.wallOnly && F.mode !== 'wall' && !(F.mode === 'air' && F.wallLeft != null && D.simT - F.wallLeft < fr(WALL_GRACE) + EPS)) return false;   // only from the wall (Wall Rebound)
   if (m.res && m.res.cost && F.res < m.res.cost && !swallows(m)) return false;
+  // (a 22E that can't cancel the move under way waits for him to be free: '#wait'; it is never read as 2E)
   if (m.type === 'xform') { const w = xformWhy(D, F, O, m, ctx); if (w) { if (w !== 'Not now') F.gate = w; return false; } if (ctx === 'cancel') return true; }
   if (m.type === 'dom') { const w = domWhy(D, F); if (w) { F.gate = w; return false; } }
   const ok = ctx === 'neutral' ? true : ctx === 'pre' ? m.special || m.type === 'grab'
@@ -2552,6 +2558,7 @@ function tryCmd(D, F, O, ctx) {
       F.gate = null;
       const ok = k.m.sys === 'dash' ? dashOk(F, p) && (ctx === 'neutral' || (ctx === 'cancel' && cancelOk(D, F, O, F.mv, k.m, p))) : canDo(D, F, O, k.m, k.c, ctx, p);
       if (ok) { best = { p, k, sc: k.m.score }; break; }
+      if (F.gate === '#wait') { F.gate = null; break; }                // (kept for later: nothing else reads this press now)
       // a summon with no stock or no room is used up with a word why, never read as something else
       if (F.gate && swallows(k.m)) { best = { p, k, sc: k.m.score, why: F.gate }; break; }
       if (p.kind === 'cmd' && broke(k)) {
@@ -2566,6 +2573,7 @@ function tryCmd(D, F, O, ctx) {
   F.pend = F.pend.filter(p => p !== best.p && !(p.kind === 'cmd' && p.t >= best.p.t - SIM - 1e-9 && p.t <= best.p.t + 1e-9 && used.includes(p.e.b)));
   // a command made with E (236236E, 236B+E, 214B+E, their fallbacks) takes the press from targeting: no impact
   if (F.aim && best.p.e && best.k.c && best.k.c.btns && best.k.c.btns.includes('E')) aimTake(F, best.p);
+  if (best.k.m.type === 'xform') F.xUsedT = best.p.t;                     // (its 22 is spent: see readEvent)
   if (best.why) { gateNote(D, F, best.why); return true; }
   if (best.k.m.sys === 'dash') {
     const back = best.p.num ? [1, 4, 7].includes(best.p.num) : F.hold.x * F.dir < 0;
@@ -4305,6 +4313,7 @@ function landHitV2(D, F, O, m, from, ch) {
   if (m.streak && F.form && F.inst > 0 && F.form.streakDmg) sc *= F.form.streakDmg;   // Jade Wings: Streaks hit harder
   if (m.formLeft != null && m.formScale) sc *= m.formScale[0] + (m.formScale[1] - m.formScale[0]) * m.formLeft;   // more install left, more damage
   if (F.form && F.inst > 0 && F.form.boost && F.form.boost.ids.includes(m.id)) sc *= F.form.boost.dmg;   // Unbreakable Will: the heavy gauntlet normals
+  if (m.domK && F.domT > 0) sc *= m.domK;                                   // Perpetual Dominion: the Smite (and Colossus Unbound) hit harder
   const dmg = blow(from, O.u, (m.dmg || 0) * sc, c, 'pts', { heavy: m.heavy, noArc: !!m.type && m.type !== 'hit', arcCol: m.arcCol, n: m.kind === 'super' ? 20 : 12 });
   if (c.n === 1 && m.pro) c.scale *= m.pro;
   if (m.fpro && first) c.scale *= m.fpro;
@@ -4761,6 +4770,7 @@ function projStep(D, dt) {
     if (p.ground) hit = O.u.alive && Math.abs(p.x - O.x) < reachX && !airborne(O) && !['down', 'getup', 'roll', 'thrown'].includes(O.mode);
     else if (p.kind === 'barrier') hit = O.u.alive && Math.abs(p.x - O.x) < reachX && O.y < 3.3 && p.cd <= 0;
     else hit = O.u.alive && Math.abs(p.x - O.x) < reachX && p.y > O.y - 0.3 && p.y < O.y + hurtTop(O) && (p.kind !== 'wave' || O.y < 0.45) && (!p.multi || p.cd <= 0);
+    if (hit && p.passed === O) hit = false;                                // (it went through them while they couldn't be hit: it's past them)
     let gone = p.life <= 0 || Math.abs(p.x) > WALL_X || p.y < -0.1;
     if (p.boom && p.y < -0.1) shotBoom(p);
     const sa = !hit && !p.ground && D.acts.find(A => A.side !== p.F.side && A.phase !== 'in' && !A.struck && Math.abs(p.x - A.x) < 0.45 + wideB && p.y > A.y - (wideB ? 2 : 0.3) && p.y < A.y + 1.9);
@@ -4769,6 +4779,7 @@ function projStep(D, dt) {
       // a shot weaker the farther it went (data falloff: [from, to, share] in metres)
       const fo = p.m.falloff, fk = fo ? 1 - (1 - fo[2]) * clamp((Math.abs(p.x - p.x0) - fo[0]) / (fo[1] - fo[0]), 0, 1) : 1;
       const r = resolve(D, p.F, O, { ...p.m, dmg: (p.m.dmg || 0) * fk, ox: p.x - Math.sign(p.vx), tick: p.n, hits: p.multi ? p.multi.hits : p.m.hits });
+      if (r === 'miss' && (invNow(O, 'proj') || invNow(O, 'strike') || O.inv > 0)) p.passed = O;
       if (r !== 'miss') {
         if (p.multi) { p.n++; p.cd = fr(p.multi.gap || 10); if (p.n >= p.multi.hits) gone = true; else if (p.multi.stick) p.vx = Math.sign(p.vx) * Math.min(Math.abs(p.vx), p.multi.stick); } else gone = true;
         if (p.F.mv === p.m && r === 'hit') { p.m.hit = true; p.m.hitT = p.m.t; }

@@ -39,7 +39,7 @@ const only = process.argv[3];
         if (o.alt) g.exo.altSet(A, true, 'round');
         if (o.cg != null) A.cg = o.cg; if (o.armorOk != null) A.armorOk = o.armorOk;
         window.__fl.length = 0;
-        if (D.train) { D.train.reset = null; D.train.reflLast = null; D.train.parry = null; D.train.gate = null; }
+        if (D.train) { D.train.reset = null; D.train.reflLast = null; D.train.parry = null; D.train.gate = null; for (const k of ['tc', 'cg', 'form', 'armG', 'bar', 'barHit', 'barEnd', 'field', 'fieldEnd', 'req', 'dom', 'stream', 'absorb', 'decoyHit']) D.train[k] = null; }
       },
       dir(n) { const I = g.IN[1], f = T.A().dir; const x = NX[n] * f, y = NY(n); I.k.L = x < 0; I.k.R = x > 0; I.k.U = y > 0; I.k.D = y < 0; },
       down(b) { g.inBtn(1, 'T' + b, b, true); }, up(b) { g.inBtn(1, 'T' + b, b, false); },

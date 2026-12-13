@@ -36,10 +36,11 @@ const C = { altForm: true };                      // a Colossus move
 const SMITE = ['smite1', 'smite2', 'smite3', 'smite4', 'smiteB', 'smiteC', 'smiteEX'];
 
 // Rosary Volley (spec S01: Void Accelerator; renamed): beads of light off the staff's loop, a stock a bead. Held, it keeps
-// firing (a bead a stock every 6 frames, up to 8 more) until it's let go or the stocks run out. One volley is one
+// firing (a bead a stock every 6 frames, up to 8 more: 48 frames held, the sequence's longest [P]) until it's let go or the
+// stocks run out. One volley is one
 // projectile move (the projectile rule)
 const BEAD = { type: 'shot', proj: 'orb', size: 0.5, speed: 15, life: 0.9, lv: 1, oyAt: 1.45, push: 0.1, hitstop: 4, tc: 'hit', cancel: { chain: false, sp: false, su: true },
-  holdAc: { max: 54, rcK: 0 }, stream: { gap: 6, max: 8 }, wind: 'palmsTogether', pose: 'exVolley', ai: ['zoning', 'poke'] };
+  stream: { gap: 6, max: 8 }, wind: 'palmsTogether', pose: 'exVolley', ai: ['zoning', 'poke'] };
 // Sanctum Wall (spec S02: Void Barrier; renamed): A near, B mid, C far
 const WALL = { type: 'bar', st: 12, ac: 2, rc: 16, cool: 240, coolKey: 'bar', coolAt: 'commit', cancel: { chain: false, sp: false, su: true }, ...NOFD, wind: 'cast', pose: 'exWall', ai: ['setup'] };
 // Sinking Mandala (spec S03 / NS05: Ravenous Vortex; renamed): A near, B mid, C far; a shared cooldown in both forms
@@ -160,10 +161,10 @@ export const EXODUS = {
       onHit: { launch: [3, 6.5], state: 'lift' }, cancel: { chain: false, sp: true, su: true, jc: 'hit' } },
 
     /* ------------------------------------------------- Cantor specials (20) -- */
-    volA: { name: 'Rosary Volley (3)', cmd: '236A', ...BEAD, res: { cost: 3 }, n: 3, gap: 0.05, st: 12, ac: 9, rc: 14, dmg: 11, hitstun: 16,
+    volA: { name: 'Rosary Volley (3)', cmd: '236A', ...BEAD, res: { cost: 3 }, n: 3, gap: 0.05, holdAc: { max: 57, rcK: 0 }, st: 12, ac: 9, rc: 14, dmg: 11, hitstun: 16,
       desc: 'Three beads of light off the staff: quick, a combo ender. Hold A: it keeps firing, a bead a bead, until you let go. Three beads' },
-    volB: { name: 'Rosary Volley (5)', cmd: '236B', ...BEAD, res: { cost: 5 }, n: 5, gap: 0.05, st: 15, ac: 15, rc: 18, dmg: 10, hitstun: 16, desc: 'Five beads. Hold B to keep firing' },
-    volC: { name: 'Rosary Volley (7)', cmd: '236C', ...BEAD, res: { cost: 7 }, n: 7, gap: 0.05, st: 18, ac: 21, rc: 24, dmg: 9, hitstun: 18, blockstun: 16,
+    volB: { name: 'Rosary Volley (5)', cmd: '236B', ...BEAD, res: { cost: 5 }, n: 5, gap: 0.05, holdAc: { max: 63, rcK: 0 }, st: 15, ac: 15, rc: 18, dmg: 10, hitstun: 16, desc: 'Five beads. Hold B to keep firing' },
+    volC: { name: 'Rosary Volley (7)', cmd: '236C', ...BEAD, res: { cost: 7 }, n: 7, gap: 0.05, holdAc: { max: 69, rcK: 0 }, st: 18, ac: 21, rc: 24, dmg: 9, hitstun: 18, blockstun: 16,
       desc: 'Seven beads: block pressure; a long recovery. Hold C to keep firing' },
     barA: { name: 'Sanctum Wall (near)', cmd: '214A', ...WALL, bar: { at: [1.3], hp: 150, dur: 180, h: 2.6 },
       desc: 'A wall of violet panels close in front: the rival’s shots stop at it (it wears down by their damage), his go through, and bodies, strikes and throws pass. 3 s, or until worn through. One at a time; 4 s cooldown' },
@@ -179,10 +180,10 @@ export const EXODUS = {
       desc: 'A bigger column: launches. Jump-cancels on hit' },
     ascC: { name: 'Void Ascension (heavy)', cmd: '623C', ...ASC, st: 10, ac: 14, rc: 30, hits: 3, carry: true, dmg: 33, reach: 1.6, yLo: 0.2, yHi: 3.2, inv: { upper: [4, 14] },
       onHit: { launch: [2.4, 10.5], state: 'launch' }, fx: 'exColumnFwd', desc: 'Forward and up, three hits: high damage, a long recovery' },
-    disp: { name: 'Gravitational Displacement', cmd: '421A', type: 'move', st: 3, ac: 12, rc: 14, glide: { dx: -2.0, from: 3, to: 14 }, inv: { proj: [1, 12] },
+    disp: { name: 'Gravitational Displacement', cmd: '421A', type: 'move', st: 3, ac: 12, rc: 14, glide: { dx: -2.0, from: 6, to: 15 }, inv: { proj: [1, 12] },
       cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'crouch', pose: 'exDrift', fx: 'exDrift', ai: ['retreat'],
-      desc: 'A fixed slide backward through bent light: shots pass through him for a moment (strikes don’t). No hitbox' },
-    adv: { name: 'Gravitational Advance', cmd: '421B', type: 'move', st: 4, ac: 14, rc: 12, glide: { dx: 2.6, from: 4, to: 17, ghostW: [4, 17] },
+      desc: 'Held a moment in bent light (shots pass through him; strikes don’t), then a fixed slide backward. No hitbox' },
+    adv: { name: 'Gravitational Advance', cmd: '421B', type: 'move', st: 4, ac: 14, rc: 12, glide: { dx: 2.6, from: 4, to: 17 }, ghostW: [4, 17],
       cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'crouch', pose: 'exDrift', fx: 'exDrift', ai: ['approach'],
       desc: 'A glide forward through the distortion: passes behind a rival close by. Not invulnerable; nothing out of it until it ends' },
     comp: { name: 'Void Compression', cmd: '41236C', type: 'shot', proj: 'orb', size: 2.4, res: { cost: 6 }, st: 22, ac: 2, rc: 30, dmg: 95, lv: 4, speed: 7.5, life: 1.6, oyAt: 1.3, dur: 3,
@@ -199,7 +200,7 @@ export const EXODUS = {
       field: { ...FIELD, at: [2.0], r: 1.4, dur: 210, tick: 24, air: 1.6, drift: 0.2 }, desc: 'Both forms: a bigger field, stronger gravity, more hitstun, longer. Works through the cooldown' },
     ascEX: { name: 'Void Eruption', cmd: '623A+C', kind: 'ex', fallback: 'ascA', ...ASC, st: 5, ac: 16, rc: 32, hits: 4, carry: true, dmg: 30, reach: 1.25, yLo: 0, yHi: 3.4, inv: 9,
       onHit: { launch: [1.2, 11], state: 'launch' }, fx: 'exColumnBig', ai: ['reversal', 'antiair'], desc: 'Invulnerable as it starts, four hits rising: his reversal. Very punishable' },
-    phase: { name: 'Phase Transition', cmd: '421A+C', kind: 'ex', fallback: 'adv', type: 'move', st: 2, ac: 12, rc: 14, glide: { dx: 3.2, from: 2, to: 13, ghostW: [2, 13] }, inv: { strike: [1, 12], throw: [1, 12], proj: [1, 12] },
+    phase: { name: 'Phase Transition', cmd: '421A+C', kind: 'ex', fallback: 'adv', type: 'move', st: 2, ac: 12, rc: 14, glide: { dx: 3.2, from: 2, to: 13 }, ghostW: [2, 13], inv: { strike: [1, 12], throw: [1, 12], proj: [1, 12] },
       cancel: { chain: false, sp: false, su: true }, ...NOFD, wind: 'crouch', pose: 'exDrift', fx: 'exPhase', ai: ['approach', 'retreat'],
       desc: 'Gone and back on the other side of them, invulnerable through it; punishable if they wait' },
 
@@ -355,7 +356,7 @@ export const EXODUS = {
         finOut: true, col: VIO, endWord: 'Requiem ends' },
       wind: 'introClench', pose: 'exHorizon', fx: 'exRequiem', ai: ['setup'],
       desc: 'The Colossus, a ring of violet round him and a tether to them while they’re inside: they lose a little health every third of a second (less blocking, less again with Faultless Defense; no hitstun, no meter). 3 s, draining only a third as fast while they’re in it; 10 s at most. Mandala ready again' },
-    endAll: { name: 'End of All Suffering', cmd: '236236E', kind: 'super', ...C, form: 'req', formEnd: true, cost: 0, st: 10, ac: 6, rc: 40, dmg: 40, lv: 4, reach: 2.0, yLo: 0.2, yHi: 2.6, area: true,
+    endAll: { name: 'End of All Suffering', cmd: '236236E', kind: 'super', ...C, form: 'req', swallow: true, formWhy: 'Only in Requiem', formEnd: true, cost: 0, st: 10, ac: 6, rc: 40, dmg: 40, lv: 4, reach: 2.0, yLo: 0.2, yHi: 2.6, area: true,
       noRC: true, scene: 'exSuffering', sceneDmg: 350, formScale: [200 / 350, 1], sceneRc: 30, sceneEndPose: 'cantor', scaleOnce: true, wallDmg: 40, finWin: true,
       sceneOnHit: { kd: 'hard', state: 'down' }, ...NOFD, wind: 'exGather', pose: 'exHorizon', fx: 'exWave', ai: ['ender'],
       desc: 'Only in Requiem, and it spends what is left of it: the field folds into a wave round him; if it catches them, they hang in a vast geometric field until it collapses to a point. More damage with more Requiem left. Ends the Colossus' },

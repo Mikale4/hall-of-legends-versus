@@ -46,12 +46,13 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
 - `js/roster.js`: the roster. Characters use the v2 move format documented at the top of `js/engine.js`.
 - `js/bulwark.js`: Bulwark, the owner's first fighter (spec ID ARMORED_TITAN). Its decisions and validation
   are in `docs/characters/bulwark.md`; keep one such doc per character.
-- `js/myriad.js` (+ `js/beasts.js`, his creatures), `js/ordeal.js`, `js/caprice.js`, `js/halcyon.js`, `js/crucible.js`:
+- `js/myriad.js` (+ `js/beasts.js`, his creatures), `js/ordeal.js`, `js/caprice.js`, `js/halcyon.js`, `js/crucible.js`, `js/exodus.js`:
   Myriad (BLACK_MENAGERIE), Ordeal (WRATHFUL_ASCETIC), Caprice (AZURE_HERETIC; his targeting system is in game.js),
-  Halcyon (EMERALD_CIRCUIT; the wall, Streaks and resets, the reflect stance and form installs are in game.js) and
+  Halcyon (EMERALD_CIRCUIT; the wall, Streaks and resets, the reflect stance and form installs are in game.js),
   Crucible (IRON_DOMINION; Overhealth, the Temper gauge, the absorb stance, commit cooldowns, the rocket jump and the
-  aimed landing ultimate are in game.js, "the cyber bruiser"), with `docs/characters/myriad.md`, `ordeal.md`,
-  `caprice.md`, `halcyon.md` and `crucible.md`.
+  aimed landing ultimate are in game.js, "the cyber bruiser") and Exodus (VIOLET_SOVEREIGN; the two bodies, the Colossus
+  gauge and armour, the transform cancel, the Sanctum Wall, the gravity fields and Requiem are in game.js, "the dual-form
+  stance fighter"), with `docs/characters/myriad.md`, `ordeal.md`, `caprice.md`, `halcyon.md`, `crucible.md` and `exodus.md`.
 - `docs/characters/spec-*.txt`: the owner's character specs, verbatim.
 - `js/binds.js`: key and pad bindings (pure logic; the Controls screen in game.js uses it).
 - `js/testbed.js`: a dev-only fighter that exercises every engine feature. Not in the roster; the test
@@ -73,15 +74,15 @@ testbed. `window.__game` exposes the internals, `simulate(sec)` runs the clock w
 `window.__onFloat` reports every pop-up text and `window.__onResolve` every hit's outcome. After any engine change: input unit tests, `mech.js` (all must pass, frame advantage
 must equal the data), a few `sim.js` matches with no page errors. Each owner character also gets its
 own scenario file (Bulwark: `titan.js`, 137 checks; Myriad: `myr/`, 137; Ordeal: `ordeal/`, 132; Caprice: `heretic/`, 161;
-Halcyon: `circuit/`, 184; Crucible: `forge/`, 184, built with `MORE="sys sys2 sys3 sys4 combo norm ui ai"`); rerun those
-too. After an AI
+Halcyon: `circuit/`, 184; Crucible: `forge/`, 184, built with `MORE="sys sys2 sys3 sys4 combo norm ui ai"`; Exodus: `exo/`, 254,
+built with `DBG=smoke MORE="sys sys2 sys3 sys4 combo mirror"`, mirror last); rerun those too. After an AI
 change: `aiproj.js` (CPU against CPU, how projectiles are answered). After adding a character, or any change to the select screen:
 `select.js` against the real roster (port 8810: every mode, every legend's info panel, picks by mouse).
 
 ## Character queue
 
 Build in order, one at a time, each through the full checklist, contact audit and a scenario test file:
-(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice, 4 as Halcyon, 5 as Crucible)
+(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice, 4 as Halcyon, 5 as Crucible, 6 as Exodus)
 1. BLACK_MENAGERIE (summoner; spec-black_menagerie.txt). Recreates Melty Blood's Nrvnqsr Chaos: rename.
    Needs a reusable summon/entity system (spec section 20).
 2. WRATHFUL_ASCETIC (glass-cannon shoto; spec-wrathful_ascetic.txt). Recreates Street Fighter's Akuma:

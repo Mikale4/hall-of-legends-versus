@@ -1,5 +1,5 @@
 // Film a fighter walking: frames every N sim frames, cropped on them, plus gait numbers.
-// Usage: node walkfilm.js fighter [dir: f|b|dash] [frames] [every] [out] [url]
+// Usage: node walkfilm.js fighter [dir: f|b|dash] [frames] [every] [out] [url]; ALT=1 films Exodus's Colossus
 const { chromium } = require('playwright');
 const OUTDIR = d => { const p = require('path').join(__dirname, '..', 'out', d); require('fs').mkdirSync(p, { recursive: true }); return p; };
 const who = process.argv[2], how = process.argv[3] || 'f', total = +(process.argv[4] || 60), every = +(process.argv[5] || 4);
@@ -12,13 +12,14 @@ const out = process.argv[6] || OUTDIR('walk'), url = process.argv[7] || 'http://
   await p.goto(url); await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
   await p.evaluate(([w]) => { window.__game.startMatch({ mode: 'training', A: { pt: w, as: null }, B: { pt: 'testbed2', as: null } }); }, [who]);
   await p.waitForFunction(() => { const B = window.__game.battle; return B && B.duel && B.duel.live; }, null, { timeout: 20000 });
-  await p.evaluate(([how]) => {
+  await p.evaluate(([how, ALT]) => {
     window.__hold = true; const g = window.__game, D = g.battle.duel;
     g.settings.dummy = 'stand';
     for (let i = 0; i < 30; i++) g.simulate(1 / 60);
-    const A = D.f.A, B = D.f.B; if (how === 'fl') { A.x = 5; B.x = -6.5; A.dir = -1; B.dir = 1; } else { A.x = how === 'b' ? 0 : -5; B.x = 6.5; A.dir = 1; B.dir = -1; }
+    const A = D.f.A, B = D.f.B; if (ALT && g.exo) { g.exo.altSet(A, true, 'round'); A.cg = 100; A.cgLock = 0; }   // ALT=1: Exodus's Colossus
+    if (how === 'fl') { A.x = 5; B.x = -6.5; A.dir = -1; B.dir = 1; } else { A.x = how === 'b' ? 0 : -5; B.x = 6.5; A.dir = 1; B.dir = -1; }
     for (let i = 0; i < 10; i++) g.simulate(1 / 60);
-  }, [how]);
+  }, [how, !!process.env.ALT]);
   const key = how === 'b' || how === 'fl' ? 'KeyA' : 'KeyD';
   if (how === 'dash') { await p.keyboard.down('KeyD'); await p.evaluate(() => window.__game.simulate(1 / 60)); await p.keyboard.up('KeyD'); await p.evaluate(() => window.__game.simulate(1 / 60)); }
   await p.keyboard.down(key);

@@ -72,6 +72,18 @@
     req(1.0); T.step(60); const r = hpLostA();
     return { ok: m === 0 && !fA && h === 0 && r === 0, info: `Mandala ${m} (in its pull ${!!fA}), Horizon ${h}, Requiem ${r}` };
   });
+  // ---- Reverse Beat (spec 34): going back down a strength chains, prorated; 4C and 6C take no chain in (limited access)
+  add('Reverse Beat: 5B > 5A chains in both forms (Reverse Beat); nothing chains into 4C or 6C (the C is his close C)', () => {
+    const r = [];
+    for (const o of [{}, { alt: true, cg: 100 }]) { T.reset(-0.6, 0.6, o); press('B'); landed(); press('A'); T.step(40); r.push(T.log.join() + (__fl.includes('Reverse Beat') ? ' RB' : '')); }
+    const rb = r[0] === 'A:5B,A:5A RB' && r[1] === 'A:c5B,A:c5A RB';
+    const lim = [];
+    for (const [o, b, k] of [[{}, '5B', '4C'], [{}, '5B', '6C'], [{ alt: true, cg: 100 }, 'c5B', '4C'], [{ alt: true, cg: 100 }, 'c5B', '6C']]) {
+      T.reset(-0.6, 0.6, o); press('B'); landed(); press(k); const m = T.A().mv; lim.push(m ? m.id : '-');
+    }
+    // (the 4C or 6C pressed during the 5B isn't the command normal: the C chains as his close C, an ordinary gatling)
+    return { ok: rb && lim.every(x => !/^c?[46]C$/.test(x)), info: r.join(' | ') + ' ; 4C / 6C pressed in the 5B gives: ' + lim.join(',') };
+  });
   add('Facing left: the wall and the Mandala go his way, the Smite and the beads hit', () => {
     T.reset(1.5, -1.5); press('214B'); T.step(30); const w = bars()[0]; press('22A'); T.step(50); const f = flds()[0];
     T.reset(1.5, -1.5); press('236A'); T.step(70); const beads = hpLost();

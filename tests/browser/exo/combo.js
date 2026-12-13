@@ -17,7 +17,7 @@
   CR('Cantor anti-air: CH 6A > 623B > jc > j.B > j.C > air throw', ['6A!', 'w2', 'B:c5C', 'L', '623B', 'j9', 'B', 'C', 'B+C'], 4, [-0.6, 0.6], null, hit('6A', 'ascB', 'jC') + has('airThrow') + " && __fl.includes('Throw') && __fl.some(t => /COUNTER/i.test(t))");
   // After the EX volley the rival is past close range, so the C after the dash comes out as far C (spec: c.C).
   CR('Cantor projectile extension: 5B > f.C > 236A+C > dash > C > 2C > aerial', ['B', 'C', '236A+C', 'rb', 'run8', 'C', '2C', 'j9', 'A', 'B', 'C'], 12, [-0.65, 0.65], null, hit('fC', 'volEX', '2C', 'jC'));
-  CR('Cantor super: 5A > 5B > c.C > 236B > 236236A', ['A', 'B', 'C', '236B', '236236A'], 5, null, null, hit('volB', 'horizon'));
+  CR('Cantor super: 5A > 5B > c.C > 236B > 236236A', ['A', 'B', 'C', '236B', '236236A'], 5, [-0.45, 0.45], null, hit('cC', 'volB', 'horizon'));
   // section 37: the Colossus
   CR('Colossus light: 5A > 5B > E > E', ['A', 'B', 'E', 'E'], 4, [-0.7, 0.7], COL, hit('smite2'));
   CR('Colossus low: 2A > 2B > 2E', ['2A', '2B', 'P:2E'], 3, [-0.7, 0.7], COL, hit('c2E'));

@@ -81,6 +81,10 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 - Target combos below motions [S] (WRATHFUL_ASCETIC section 34: target combos rank 13th, after every motion): a
   target combo continuation carries `prio: -650`, so a motion special typed during the hitstop of a target combo's
   first hit (5C, then 41236C) is the special; the plain button after it is still the target combo.
+- Motions over plain follow-ups [S] (VIOLET_SOVEREIGN section 50): during a move with button follow-ups, a motion
+  typed whole while the move runs (22E, 236236E during the Smite chain) beats the plain-button follow-up; a lone E is
+  still the next Smite. A 22-motion press during a move that can't be cancelled waits for the fighter to be free,
+  and the 22 that made it is spent (the 5B straight after a 22E is not a 22B).
 
 ## 4. Universal mechanics
 
@@ -179,6 +183,14 @@ Touch: stick + A B C D E, Assist, RC, Burst. [A]
 | Kara shortcut | An assignable Kara action (Controls; no default key or button): held, A, B or C plays as B and then that button a frame later, the kara input 6B~X. Only for a fighter with a kara move | [S] (ARMORED_TITAN: "an optional dedicated kara shortcut") |
 | CPU and a grab ultimate | A CPU with a grab ultimate (Bulwark's) builds to it in about two rounds in three: no Tension on anything else, at a full bar it closes in or times it to land as a knocked-down rival stands; 8 s at full without it and it spends freely again (`aiSave`) | [P] |
 | Intros option | Options → Intros: On / Off (saved). Off, round one starts straight away | [S] |
+| Two bodies (`altForm`) | One fighter, two rigs: `altForm: { look, stance, size, move, stretchLook, guardPose, gauge, armor }`. Health, Tension, Burst, the combo, position, stocks, cooldowns and what is placed are shared; the move table (`altForm: true` / `anyForm: true` on a move), movement, size and look are the form's. The move list splits by form (VIOLET_SOVEREIGN) | [S] |
+| Form gauge, armour, form change | `altForm.gauge`: fills by class in one form (a hit once a use, a Shield, passive), drains in the other; a threshold and a cost; a lockout after a manual return; a forced return that waits until the fighter is free. `altForm.armor`: temporary health on entering, drawn violet, a recovery cycle so it can't be farmed. `type: 'xform'` changes form; `tc` / `tcF` on a move: a transform cancel on hit, once a combo; `type: 'dom'`: a super that fills the gauge, changes form and slows the drain (`domK` moves stronger) | [S], [P] numbers |
+| Held volleys, barriers, fields | `stream: { gap, max }`: a held volley, a shot a stock while the button is down, one projectile move. `type: 'bar'`: a wall that stops the rival's shots and wears down by their damage, one at a time; `pierce` strikes go through it and through a decoy. `type: 'field'`: slower walking, stronger gravity, less air control, no double jump or air dash, periodic hits, a pull and eruptions; a projectile under the rule; it holds a rival in the air at its sphere | [S], [P] numbers |
+| Proximity aura ultimate | `formStart.kind: 'req'`: ticks on a rival inside a ring (less blocking, less with FD, no hitstun, no Tension), a tether, an extension while they stay, a hard maximum; a finisher only in it (`form`, `formEnd`, `formScale`: more damage with more of it left) | [S], [P] numbers |
+| A shot through an invulnerable body | A shot that passed through an invulnerable body never hits it later in its flight; before, it could turn round and hit once the invulnerability ended | Bug fix |
+| Guarding fields and auras | The training dummy and the CPU guard against a gravity field or an aura that will hit them (`threat()`) | Bug fix |
+| Pushbox height | Two bodies only push each other apart while their heights overlap, the limit scaled by the lower body's height: a lunge no longer passes under a big rival in the air (Bulwark, Crucible and the Colossus are tall) | Bug fix |
+| Air float on every hit | `onAir.float` (how high a hit on a rival in the air sends them) applies on every hit of a multi-hit move, not only its last | Bug fix |
 
 ### Contact
 
@@ -256,9 +268,9 @@ the command list are computed from the same data, so the move list always matche
 | Dev fighter (`js/testbed.js`) | Done: exercises every feature; not in the roster |
 | First owner character: Bulwark (spec ID ARMORED_TITAN), `docs/characters/bulwark.md` | Done: 137/137 character checks, 55/55 universal checks, CPU matches clean (the CPU now builds to and lands his ultimate) |
 | Dedicated kara macro (optional in the Bulwark spec) | Done: the Kara action on the Controls screen (unbound by default) |
-| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal, Caprice, Halcyon, Crucible and the universal moves: contact audits clean (worst shown gap 0.04 m; Myriad's creatures 0.011 m; Caprice 0.020 m, raw far gaps up to 0.29 m; Halcyon 0.044 m, raw far gaps up to 0.34 m; Crucible 0.027 m, raw far gaps up to 0.35 m; Ordeal's raw far gaps up to 0.39 m, shown ~0, his spinning kicks at most 0.017 m), every grab, throw and catch checked on screenshots |
+| Visible contact (owner rule, every fighter) | Done for Bulwark, Myriad, Ordeal, Caprice, Halcyon, Crucible, Exodus and the universal moves: contact audits clean (worst shown gap 0.04 m; Exodus 0.024 m as the Cantor and 0.034 m as the Colossus, raw far gaps up to 0.34 m; Myriad's creatures 0.011 m; Caprice 0.020 m, raw far gaps up to 0.29 m; Halcyon 0.044 m, raw far gaps up to 0.34 m; Crucible 0.027 m, raw far gaps up to 0.35 m; Ordeal's raw far gaps up to 0.39 m, shown ~0, his spinning kicks at most 0.017 m), every grab, throw and catch checked on screenshots |
 | Key binder (Controls screen, `js/binds.js`) | Done and published: 84/84 unit checks, 33/33 in-browser checks (`bind2.js`) |
-| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); Caprice saunters (0.8 m steps at 3.25 m/s, about 4 a second; a run at 6.88 m/s); Halcyon prowls low (0.95 m steps at 3.88 m/s, about 4.1 a second; a sprint at 8.91 m/s, 7.2 steps a second); Crucible marches (1.2 m steps at 2.91 m/s, about 2.4 a second; a run at 7.2 m/s, 4.8 steps a second, kicking up dust); filmed forward, backward and facing left or running |
+| Gait (owner rule, every fighter) | Done: distance-driven feet with leg IK; Bulwark stomps (1.4 m steps, about 1.5 steps a second forward, 1 back); Myriad strides (1.15 m steps, 2.3 a second forward, 1.8 back, a 4.8-a-second run); Ordeal prowls (0.95 m steps at 3.72 m/s, about 3.9 a second; a leaning run at 7.88 m/s); Caprice saunters (0.8 m steps at 3.25 m/s, about 4 a second; a run at 6.88 m/s); Halcyon prowls low (0.95 m steps at 3.88 m/s, about 4.1 a second; a sprint at 8.91 m/s, 7.2 steps a second); Crucible marches (1.2 m steps at 2.91 m/s, about 2.4 a second; a run at 7.2 m/s, 4.8 steps a second, kicking up dust); filmed forward, backward and facing left or running; Exodus walks as the Cantor (0.95 m steps at 3.08 m/s, about 3.25 a second; a run at 6.54 m/s) and stomps as the Colossus (1.35 m steps at 3.41 m/s, about 2.5 a second; a heavy charge at 6.2 m/s) |
 | CPU against projectiles (owner report) | Done: CPU-vs-CPU (`tests/browser/aiproj.js`): projectiles that reached a CPU landed 88-97 % of the time at every difficulty before; after, Hard 26 %, Normal 30 %, Easy 72 % (most of what still lands is mid-combo or a guard crush); Bulwark's shockwave lands 2-5 times a match (was 5-14). Myriad's suite: a Hard CPU takes at most 1 of 10 stags, serpents or crows |
 | Projectile rule (owner, every fighter) | Done: 7 engine checks (`mech.js`: a second shot waits, hit/blocked/expired shots resolve, supers wait with Tension unspent, a volley is one move, assists don't count), Bulwark's Earthshaker waits on his Rampart Wave (`titan.js`), Myriad's creature checks (`myr.js`), CPU matches never have two out (`projsim.js`) |
 | Creature system, character resource, install, scene props | Done (Myriad): 126/126 character checks cover every creature, one at a time, command, recall, held summons, guard protection, expiry, no infinites, shields and RC against summons |
@@ -267,10 +279,12 @@ the command list are computed from the same data, so the move list always matche
 | Fourth owner character: Caprice (spec ID AZURE_HERETIC), `docs/characters/caprice.md` | Done: 161/161 character checks (every move, the targeting system and its input rules, both resources, the curse, the understudy, the shows, the supers' scenes, input conflicts, both facings, the projectile rule, all 13 of the spec's combo routes); validator clean; CPU matches clean |
 | Fifth owner character: Halcyon (spec ID EMERALD_CIRCUIT), `docs/characters/halcyon.md` | Done: 184/184 character checks (every move, the wall and fast fall, the Dash Charge and resets, Still Water, both installs and the finisher, the supers' scenes, input conflicts, both facings, the projectile rule, all 22 of the spec's combo routes, in full since the fixes, the CPU); validator clean; CPU matches clean |
 | Sixth owner character: Crucible (spec ID IRON_DOMINION), `docs/characters/crucible.md` | Done: 184/184 character checks (every move, the stocks, every Forge Drive strength and charge, the cancels and the rocket jump, Anvil Fall and its wave, Quench Guard and the Temper, Overhealth, the wall stagger, cooldowns, every EX, super and Heaven's Anvil, the HUD and training readout, both facings, the projectile rule, the spec's 26 combo routes, all in full since the fixes, the CPU); validator clean; CPU matches clean |
+| Seventh owner character: Exodus (spec ID VIOLET_SOVEREIGN), `docs/characters/exodus.md` | Done: 254/254 character checks (every normal of both forms, throws, the beads and held volleys, the Sanctum Wall, the Sinking Mandala, the Colossus gauge, the armour, manual and forced returns, transform cancels, the Smite chain, Brace, every EX and super, Requiem and its finisher, Reverse Beat, Roman Cancel, Shield, ownership, both facings, the mirror, the projectile rule, all 30 of the spec's combo routes); validator clean; CPU matches against every fighter clean |
+| Dual-form fighter, form gauge, temporary armour, transform cancel, barrier entity, gravity fields, proximity aura ultimate | Done (Exodus): a second body with its own move table, movement, size and look; a gauge that fills in one form and drains in the other, with manual and forced returns; armour health that can't be farmed; form changes out of moves on hit (once a combo); a wall that stops the rival's shots; fields that slow, pull and change gravity; an aura that ticks on a rival inside, extends while they stay and has a hard maximum, with a finisher only in it |
 | Overhealth, the Temper gauge, commit cooldowns, rocket jump and leap cancel, absorb stance, wall stagger, aimed landing ultimate | Done (Crucible): temporary health from his offence, an absorb that fills a gauge for an empowered punch, cooldowns from the commit with HUD lamps, charge levels and a charge cancel, momentum kept out of a punch or a leap, a once-a-combo wall stagger, a steered landing with damage zones |
 | Wall, cooldowns, Streaks and resets, reflect stance, form installs | Done (Halcyon): wall climb, cling and jump, fast fall, per-move cooldowns, a one-charge Streak with earned resets and per-combo limits, a held reflect with a perfect window and follow-ups, installs with their own move table and a finisher |
 | Targeting system, impacts, decoy, mark, curse status | Done (Caprice): a second state machine beside the body's, negative-edge E, two resources (cues, Composure), impacts as projectiles, a decoy entity, a placed mark, a tracking curse, two installs that change the targeting |
-| Intros and victories | Done for Myriad, Ordeal, Caprice, Halcyon and Crucible (an intro and three victories each, four for Caprice; Ordeal's Last Ordeal, Caprice's Perfect Punchline, Halcyon's Jade Wings and Crucible's Heaven's Anvil have their own); other characters keep the standard victory pose until they get their own |
+| Intros and victories | Done for Myriad, Ordeal, Caprice, Halcyon, Crucible and Exodus (an intro and three victories each, four for Caprice; Ordeal's Last Ordeal, Caprice's Perfect Punchline, Halcyon's Jade Wings Crucible's Heaven's Anvil and Exodus's Requiem have their own); other characters keep the standard victory pose until they get their own |
 
 ## 7. Testing
 
@@ -327,6 +341,13 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
   super jump); reset options give him a Temper (`gauge`, `emp`), Overhealth (`oh`) and wall damage (`wall`).
   `metUp` / `metEnd` work Heaven's Anvil; `cpuRun(n, xa, xb, each, done)` runs the CPU playing him.
 - `ut/validate-crucible.mjs`, `ut/fdtable-crucible.mjs` (Node): his validator run and his frame table (markdown).
+- `exo/`: Exodus's checks (254; A = Exodus, B = the second testbed), assembled by `exo/build.sh` from `head`,
+  `scen`, `moves` and `tail`, plus `DBG=smoke` and the parts named in `MORE` (`sys`, `sys2`, `sys3`, `sys4`, `combo`,
+  `mirror`; `mirror` last: it starts an Exodus mirror match). Reset options put him in the Colossus (`alt`), set the
+  gauge (`cg`), the beads (`res`) and the armour's eligibility (`armorOk`). A route's parts add `rb` (wait until the
+  last frames of his recovery, so the next press is buffered into his first free frame) and `252E!` / `252B` (a 22
+  motion with the neutral between).
+- `ut/validate-exodus.mjs`, `ut/fdtable-exodus.mjs` (Node): his validator run and his frame tables (markdown), one per form.
 - `capshot.js`: Caprice's look and poses at chosen moments (front and back, targeting, his normals and specials, the
   understudy, the shows).
 - `ut/validate-caprice.mjs`, `ut/fdtable-caprice.mjs` (Node): his validator run and his frame table (markdown).
@@ -337,7 +358,8 @@ goes to `tests/out/`. The list below gives the scripts by their names there:
 - `showfilm.js`: films a character's intro (frame by frame, with `__hold`) and each victory (`__game.show(name, side)`);
   `EXTRA=name,name` films more shows (an install's own victory).
 - `contact.js` options: `ONLY=<regex>` audits only matching moves; `BAIR=<height>` puts the dummy in the air (for
-  anti-airs and catches); `AWAKE=1` awakens the fighter (moves only an awakened fighter has). `ROWS=1` prints every
+  anti-airs and catches); `AWAKE=1` awakens the fighter (moves only an awakened fighter has); `ALT=1` audits Exodus's
+  Colossus (also in `grabshot.js` and `walkfilm.js`). `ROWS=1` prints every
   distance. Air moves start
   above their `minY`; each run waits for the last one's knockdown to end; `area` hits are listed, not measured.
 - `walkfilm.js <fighter> [f|b|fl|dash]`: films a fighter walking (forward, backward, facing left) or dashing,

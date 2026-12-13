@@ -81,7 +81,7 @@ export const CINNABAR = {
     // (5A 4 frames, 5B 6, 5C 9: the spec's)
     '5A': { name: 'Analytical Jab', cmd: '5A', st: 4, ac: 2, rc: 8, dmg: 19, reach: 0.88, yLo: 0.85, yHi: 1.7, rapid: 2, hipsIn: 0.6, pose: 'swiftFist', by: 'armL', fx: 'cnFlick', ai: ['poke'] },
     // (+2 on block; a counter hit holds them long enough for another 5B (onCH hitstun [P])
-    '5B': { name: 'Predatory Knee', cmd: '5B', st: 6, ac: 3, rc: 10, dmg: 30, hitstun: 17, blockstun: 15, reach: 0.98, yLo: 0.6, yHi: 1.5, lunge: 0.35, hipsIn: 0.5, onCH: { hitstun: 26 },
+    '5B': { name: 'Predatory Knee', cmd: '5B', st: 6, ac: 3, rc: 10, dmg: 30, hitstun: 17, blockstun: 15, reach: 0.98, yLo: 0.6, yHi: 1.5, lunge: 0.35, hipsIn: 1.0, onCH: { hitstun: 26 },
       cancel: { jc: 'hit' }, wind: 'kneeUp', pose: 'knee', by: 'legL', ai: ['poke', 'combo'],
       tapHold: { at: 5, name: 'Charged Predatory Knee', set: { st: 13, dmg: 40, reach: 1.15, yHi: 2.2, lunge: 0.7, blockstun: 13, onHit: { launch: [0.6, 6.8], state: 'lift' }, lv: 3 } },
       desc: 'A stepping knee: +2 on block, jump-cancels on hit, a counter hit links into itself. Hold B: a higher, longer knee that lifts them (combo filler, catches jumps)' },
@@ -138,15 +138,15 @@ export const CINNABAR = {
     jA: { name: 'Descending Kick', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 18, reach: 0.9, yLo: -0.6, yHi: 1.2, rapid: 2, cancel: { jc: 'contact' }, hipsIn: 0.8, pose: 'airCheck', by: 'legL' },
     jB: { name: 'Twin Claw', claw: 'LR', cmd: 'j.B', st: 7, ac: 4, rc: 12, dmg: 29, reach: 1.25, yLo: -0.4, yHi: 1.4, area: true, cancel: { jc: 'contact', dc: 'hit' }, pose: 'cnAirClaw', fx: 'cnClawAir',
       desc: 'Both claws across the air: long sideways reach, a cross-up. Double-jumps out on contact, air-dashes out on hit' },
-    jC: { name: 'Crimson Somersault', cmd: 'j.C', st: 8, ac: 5, rc: 14, dmg: 40, lv: 3, reach: 1.0, yLo: -0.5, yHi: 2.0, bigCH: true, onCH: { gb: true }, cancel: { jc: 'contact', dc: true }, pose: 'cnAirFlip', by: 'legR',
+    jC: { name: 'Crimson Somersault', cmd: 'j.C', st: 8, ac: 5, rc: 14, dmg: 40, lv: 3, reach: 1.0, yLo: -0.5, yHi: 2.0, bigCH: true, onCH: { gb: true }, cancel: { jc: 'contact', dc: true }, hipsIn: 0.9, pose: 'cnAirFlip', by: 'legR',
       // (on contact: a double jump or an air dash out of it, the spec's aerial routes; a counter hit slams them off the floor, its "strong
       // counter-hit reward" and the AIR COUNTER-HIT COMBO [P])
       desc: 'A somersault kick that covers above and in front: her best air-to-air. Double-jumps or air-dashes out on contact; a counter hit slams them into the floor' },
-    j6A: { name: 'Rising Fist', cmd: 'j.6A', st: 5, ac: 3, rc: 10, dmg: 22, reach: 0.85, yLo: 0.5, yHi: 2.2, rapid: 2, cancel: { jc: 'contact' }, pose: 'risingFist', by: 'armL',
+    j6A: { name: 'Rising Fist', cmd: 'j.6A', st: 5, ac: 3, rc: 10, dmg: 22, reach: 0.85, yLo: 0.5, yHi: 2.2, rapid: 2, cancel: { jc: 'contact' }, hipsIn: 1.4, pose: 'risingFist', by: 'armL',
       desc: 'A quick punch up: catches someone above her' },
     // (mid, not an overhead: it can be blocked crouching (spec); 1.1 m up at least, once a jump; it hits a rival on the floor)
     j2B: { name: 'Predatory Dive', cmd: 'j.2B', st: 6, ac: 30, rc: 10, dmg: 30, lv: 2, mid: true, reach: 0.85, yLo: -0.8, yHi: 0.6, minY: 1.1, airOnce: 'dive', diving: true, dive: [6.5, -11],
-      otg: true, otgPop: [0.5, 3.2], landRc: 6, onHit: { state: 'reel' }, cancel: { chain: false, sp: false, su: true }, pose: 'diveKick', by: 'legL', fx: 'cnStreak',
+      otg: true, otgPop: [0.5, 3.2], landRc: 6, onHit: { state: 'reel' }, cancel: { chain: false, sp: false, su: true }, hipsIn: 0.7, pose: 'diveKick', by: 'legL', fx: 'cnStreak',
       ai: ['approach'], desc: 'A dive kick straight down at an angle: a mid (crouch-blockable), plus if it lands low on them, punishable high. Hits them on the floor. Once a jump; not too low' },
     j2C: { name: 'Nightmare Descent', claw: 'R', cmd: 'j.2C', st: 12, ac: 5, rc: 14, dmg: 46, lv: 3, guard: 'high', reach: 1.0, yLo: -1.3, yHi: 0.5, area: true, airOnce: 'j2C', landRc: 10,
       onAir: { gb: true, state: 'down' }, pose: 'cnAirDown', fx: 'cnClawDown', ai: ['approach'], desc: 'A great claw brought down beneath her: an overhead; a rival in the air bounces off the floor. A long landing' },
@@ -158,8 +158,12 @@ export const CINNABAR = {
     // (the forward throw pops them up a little: a homunculus that comes in after can catch them, the spec's throw conversion)
     throw: { name: 'Forced Experiment', cmd: ['B+C', '6B+C'], kind: 'throw', st: 2, ac: 2, rc: 22, dmg: 70, lv: 3, wind: 'collar', pose: 'collar', onHit: { kd: 'soft', launch: [2, 5.5], state: 'reel' }, ai: ['mixup'] },
     backThrow: { name: 'Reversed Equation', cmd: '4B+C', kind: 'throw', st: 2, ac: 2, rc: 22, dmg: 70, lv: 3, behind: true, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [4, 4.5], state: 'reel' } },
-    airThrow: { name: 'Falling Nightmare', cmd: ['j.B+C', 'j.6B+C', 'j.4B+C'], kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 78, lv: 3, airThrow: true, comboGrab: true, wind: 'leap', pose: 'airStraight',
-      onHit: { kd: 'hard', launch: [1.5, -10] } },
+    // (4 or 6 picks the way she throws them, the spec's; they recover as from any air knockdown (soft), the spec's "recover
+    // normally")
+    airThrow: { name: 'Falling Nightmare', cmd: ['j.B+C', 'j.6B+C'], kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 78, lv: 3, airThrow: true, comboGrab: true, wind: 'leap', pose: 'airStraight',
+      onHit: { kd: 'soft', launch: [1.5, -10] } },
+    airBackThrow: { name: 'Falling Nightmare (back)', cmd: 'j.4B+C', kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 78, lv: 3, airThrow: true, comboGrab: true, behind: true, wind: 'leap', pose: 'airStraight',
+      onHit: { kd: 'soft', launch: [1.5, -10] } },
 
     /* --------------------------------------------- Solve (21, Terror News: Lie) -- */
     // (renamed: "solve", to dissolve, the alchemists' first half of "solve et coagula")

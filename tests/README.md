@@ -19,6 +19,7 @@ node validate-crucible.mjs
 node validate-exodus.mjs
 node validate-ruckus.mjs
 node validate-elegy.mjs
+node validate-cinnabar.mjs
 node fdtable-bulwark.mjs                    # frame-data tables (markdown), as in the character docs
 node fdtable-myriad.mjs
 node fdtable-ordeal.mjs
@@ -28,6 +29,7 @@ node fdtable-crucible.mjs
 node fdtable-exodus.mjs                     # one table per form
 node fdtable-ruckus.mjs
 node fdtable-elegy.mjs
+node fdtable-cinnabar.mjs
 ```
 
 ## Browser suites
@@ -62,6 +64,7 @@ regular expression that picks checks by name as its second.
 | `F=$(DBG=smoke MORE="sys sys2 sys3 sys4 combo mirror" tests/browser/exo/build.sh) && node "$F" [url] [filter]` | Exodus's scenarios: every normal of both forms and its input, throws, the Rosary beads and held volleys, the Sanctum Wall, the Sinking Mandala, the Colossus gauge, the armour, manual and forced returns, transform cancels and their limits, the Smite chain through walls, Brace and its follow-ups, every EX, super, Requiem and End of All Suffering, Reverse Beat, Roman Cancel, Shield, ownership, both facings, the spec's 30 combo routes, the mirror match (254 checks; assembled from its parts in `exo/`; `mirror` must come last: it starts a mirror match) |
 | `F=$(MORE="smoke sys sys2 sys3 combo ui mirror rounds" tests/browser/ruck/build.sh) && node "$F" [url] [filter]` | Ruckus's scenarios: every move and its input, both energy modes and the Remix, Excitement (each gain, repeats, the cap, the decay, carried between rounds), Sugar Rush and Sugar High, the Tin Toads (placing, arming, biting, stocks, 22D, Triple Trouble, Overdrive formations, air toads), the wall jump and fast fall, Live Wire and the slow, the Piñata and Bouncing Mayhem, the leaps, every EX, super and the ultimate, the HUD and training readout, the CPU, Shield, reflection, Reverse Beat, Roman Cancel, both facings, the spec's 24 combo routes and 2 setups, the mirror match, nothing of hers left on the stage after a round or a match (151 checks; assembled from its parts in `ruck/`; `mirror` and `rounds` must come last: they start new matches) |
 | `F=$(MORE="smoke sys sys2 sys3 combo combo2 setup setplay ui mirror" tests/browser/night/build.sh) && node "$F" [url] [filter]` | Elegy's scenarios: every move and its input, the Blight (each event, the burst's timing by class, once a use, never by itself, kept by a throw), the lantern moths (placement, replacement, expiry, recall, the pulse, the bloom), the owl, Moth Passage and False Passage (on the floor and in the air), the sigils high and low, the gardens, every EX and super, Eternal Twilight (two moths, near and far), the ultimate and its Blighted version, the HUD and training readout, the CPU, Shield, Burst, Reverse Beat, Roman Cancel, reflection, both facings, a new round, the spec's 28 combo routes, 8 setups and 14 setplays, the mirror match (141 checks; assembled from its parts in `night/`; `mirror` must come last; `DBG=dbg` adds a route trace) |
+| `F=$(MORE="smoke sys sys2 combo ui mirror" tests/browser/alch/build.sh) && node "$F" [url] [filter]` | Cinnabar's scenarios: every move and its input, the held versions, the command dash, the homunculi (placement near, far and behind, persistence, Nigredo's body, Catalyst, Dissolve, one at a time, the Overclock calls, Magnum Opus, Boiling Point's factors), OTG and relaunch limits, the dives, healing and its cap, Boiling Point, the Perfect Shield and Q.E.D., costs and damage, the HUD and training readout, the CPU, Shield, Burst, Reverse Beat, Roman Cancel, reflection, both facings, a new round, the spec's 36 combo routes and the back air throw, the mirror match (125 checks; assembled from its parts in `alch/`; `mirror` must come last) |
 | `PA=myriad PB=bulwark LV=easy,normal,hard node tests/browser/aiproj.js [url] [matches]` | CPU against CPU: how often projectiles that reach a CPU land, and what it was doing (after any AI change) |
 | `PA=myriad PB=bulwark node tests/browser/sim.js [url] [matches]` | CPU against CPU: no page errors, every round ends, which moves come up |
 | `PA=myriad PB=bulwark node tests/browser/projsim.js [url] [matches]` | CPU against CPU: never more than one projectile move out per fighter |

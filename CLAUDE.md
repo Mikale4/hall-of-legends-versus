@@ -48,17 +48,19 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
 - `js/roster.js`: the roster. Characters use the v2 move format documented at the top of `js/engine.js`.
 - `js/bulwark.js`: Bulwark, the owner's first fighter (spec ID ARMORED_TITAN). Its decisions and validation
   are in `docs/characters/bulwark.md`; keep one such doc per character.
-- `js/myriad.js` (+ `js/beasts.js`, his creatures), `js/ordeal.js`, `js/caprice.js`, `js/halcyon.js`, `js/crucible.js`, `js/exodus.js`, `js/ruckus.js`, `js/elegy.js`:
+- `js/myriad.js` (+ `js/beasts.js`, his creatures), `js/ordeal.js`, `js/caprice.js`, `js/halcyon.js`, `js/crucible.js`, `js/exodus.js`, `js/ruckus.js`, `js/elegy.js`, `js/cinnabar.js`:
   Myriad (BLACK_MENAGERIE), Ordeal (WRATHFUL_ASCETIC), Caprice (AZURE_HERETIC; his targeting system is in game.js),
   Halcyon (EMERALD_CIRCUIT; the wall, Streaks and resets, the reflect stance and form installs are in game.js),
   Crucible (IRON_DOMINION; Overhealth, the Temper gauge, the absorb stance, commit cooldowns, the rocket jump and the
   aimed landing ultimate are in game.js, "the cyber bruiser"), Exodus (VIOLET_SOVEREIGN; the two bodies, the Colossus
   gauge and armour, the transform cancel, the Sanctum Wall, the gravity fields and Requiem are in game.js, "the dual-form
   stance fighter"), Ruckus (NEON_HAVOC; the energy modes, Excitement, Sugar Rush, the Tin Toads, the bursting, bouncing and
-  beam shots, the movement slow and the leaps are in game.js, "the trap zoner") and Elegy (CRIMSON_REVENANT, they/them; the
+  beam shots, the movement slow and the leaps are in game.js, "the trap zoner"), Elegy (CRIMSON_REVENANT, they/them; the
   Blight and its scheduled burst, the lantern moths, the owl, Moth Passage, the sigils, the gardens and Eternal Twilight are
-  in game.js, "the night gardener"), with `docs/characters/myriad.md`, `ordeal.md`, `caprice.md`, `halcyon.md`,
-  `crucible.md`, `exodus.md`, `ruckus.md` and `elegy.md`.
+  in game.js, "the night gardener") and Cinnabar (VIOLET_APOCRYPHA, she/her; the homunculi, the command dash, the OTG
+  relaunches, the capped healing, Boiling Point, the Perfect Shield and Q.E.D. are in game.js, "the hungry theorem"), with
+  `docs/characters/myriad.md`, `ordeal.md`, `caprice.md`, `halcyon.md`, `crucible.md`, `exodus.md`, `ruckus.md`, `elegy.md`
+  and `cinnabar.md`.
 - `docs/characters/spec-*.txt`: the owner's character specs, verbatim.
 - `js/binds.js`: key and pad bindings (pure logic; the Controls screen in game.js uses it).
 - `js/testbed.js`: a dev-only fighter that exercises every engine feature. Not in the roster; the test
@@ -83,15 +85,16 @@ own scenario file (Bulwark: `titan.js`, 137 checks; Myriad: `myr/`, 137; Ordeal:
 Halcyon: `circuit/`, 184; Crucible: `forge/`, 184, built with `MORE="sys sys2 sys3 sys4 combo norm ui ai"`; Exodus: `exo/`, 254,
 built with `DBG=smoke MORE="sys sys2 sys3 sys4 combo mirror"`, mirror last; Ruckus: `ruck/`, 151, built with
 `MORE="smoke sys sys2 sys3 combo ui mirror rounds"`, mirror and rounds last; Elegy: `night/`, 141, built with
-`MORE="smoke sys sys2 sys3 combo combo2 setup setplay ui mirror"`, mirror last); rerun those too. After an AI
+`MORE="smoke sys sys2 sys3 combo combo2 setup setplay ui mirror"`, mirror last; Cinnabar: `alch/`, 125, built with
+`MORE="smoke sys sys2 combo ui mirror"`, mirror last); rerun those too. After an AI
 change: `aiproj.js` (CPU against CPU, how projectiles are answered). After adding a character, or any change to the select screen:
 `select.js` against the real roster (port 8810: every mode, every legend's info panel, picks by mouse).
 
 ## Character queue
 
 Build in order, one at a time, each through the full checklist, contact audit and a scenario test file:
-(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice, 4 as Halcyon, 5 as Crucible, 6 as Exodus, 7 as Ruckus, 8 as Elegy;
-in progress: 9 as Cinnabar)
+(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice, 4 as Halcyon, 5 as Crucible, 6 as Exodus, 7 as Ruckus, 8 as Elegy,
+9 as Cinnabar)
 1. BLACK_MENAGERIE (summoner; spec-black_menagerie.txt). Recreates Melty Blood's Nrvnqsr Chaos: rename.
    Needs a reusable summon/entity system (spec section 20).
 2. WRATHFUL_ASCETIC (glass-cannon shoto; spec-wrathful_ascetic.txt). Recreates Street Fighter's Akuma:

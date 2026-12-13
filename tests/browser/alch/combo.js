@@ -13,6 +13,8 @@
   CR('hard knockdown: 2A > 2B > 5C > 236E', ['2A', '2B', 'C', 'P:236E'], 4, null, null, hit('caE'));
   CR('launcher: 2A > 5B > 5C > 2C > 3C', ['2A', 'B', 'C', '2C', '3C'], 5, null, null, hit('3C'));
   CR('aerial: 3C > jc > j.B > j.C > dj > j.B > j.C > air throw', ['3C', ...AIR], 5, [-0.5, 0.5], null, hit('3C', 'jC') + has('airThrow'));
+  // (section 20: 4 or 6 with B+C in the air picks the way the air throw goes)
+  CR('aerial, thrown back: 3C > jc > j.B > j.C > j.4B+C (they land behind her)', ['3C', 'j9', 'B', 'C', '4B+C', 'wl'], 4, [-0.5, 0.5], null, hit('3C', 'jC') + has('airBackThrow') + " && T.B().x < T.A().x");
   CR('grounded to air: 2A > 2B > 5C > 2C > 3C > jc > j.B > j.C > dj > j.B > j.C > air throw', ['2A', '2B', 'C', '2C', '3C', ...AIR], 9, null, null, hit('3C', 'jC') + has('airThrow'));
   CR('jump-in: j.B > 5B > 5C > 2C > 3C > aerial', ['j9', 'f1.4', 'B', 'wl', 'B', 'C', '2C', '3C', ...AIR], 9, [-2.4, 0.1], null, hit('jB', '3C') + " && __hl[0].startsWith('jB')");
   CR('overhead confirm: 6C > 5A > 5B > 5C > 2C > 3C > aerial', ['6C', 'A', 'B', 'C', '2C', '3C', ...AIR], 8, null, null, hit('6C', '3C'));

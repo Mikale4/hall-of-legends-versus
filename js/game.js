@@ -546,6 +546,7 @@ function unitUpdate(u, dt) {
     if (u.rig.parts.robeF) { const sw = (u.gw || 0) * Math.sin(u.gp || 0) * 0.22; add.robeF = [-0.04 + sw + Math.sin(clock * 1.9 + u.phase) * 0.02, 0, 0]; add.robeB = [0.06 + (u.gw || 0) * 0.18 - sw * 0.6, 0, 0]; }
     if (u.rig.parts.fins) add.fins = [Math.sin(clock * 1.3 + u.phase) * 0.05, 0, Math.sin(clock * 0.9 + u.phase) * 0.03];
     if (u.rig.parts.halo) add.halo = [0, 0, Math.sin(clock * 1.1 + u.phase) * 0.06];
+    if (u.rig.parts.twiWings) add.twiWings = [Math.sin(clock * 2.4 + u.phase) * 0.06, 0, 0];
     // pom-pom pigtails bounce with her step and sway when she's still (Ruckus)
     if (u.rig.parts.pomL) { const b = Math.sin(clock * 3.4 + u.phase), st = (u.gw || 0) * Math.sin((u.gp || 0) * 2); add.pomL = [b * 0.04 + st * 0.14, 0, b * 0.05 + st * 0.06]; add.pomR = [-b * 0.04 + st * 0.14, 0, -b * 0.05 - st * 0.06]; }
   } else if (u.alive && !u.busy) {
@@ -10228,6 +10229,18 @@ window.__game = { units, get battle() { return battle; }, get screen() { return 
   forge: { ohCap, empOn: (F, why) => empOn(battle.duel, F, why), gaugeAdd: (F, n) => gaugeAdd(battle.duel, F, n), meteorClear,
     reset(F) { if (F.met) meteorClear(F); F.u.shield = 0; F.ohT = 0; F.emp = false; F.gauge = 0; F.cd = {}; F.cdMax = {}; F.empShown = null; } },
   // Exodus's systems: the two forms, the Colossus gauge, the wall and the fields, Requiem (tests/browser/exo)
+  // Elegy (tests/browser/elegy): a clean slate (no moths, owls, gardens, Blight, bursts, install), and her state set
+  el: { BL_DEF, twiOn, anchorsOf: F => anchorsOf(battle.duel, F), pick: (F, sel) => anchorPick(battle.duel, F, sel), add: (F, x, y, o) => anchorAdd(battle.duel, F, x, y, o || {}),
+    apply: (F, O, dur) => blightApply(battle.duel, F, O, { id: 'test', blightApply: dur ? { dur } : true }, 'test'),
+    twilight: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], F.C.moves.twilight),
+    reset(F) {
+      const D = battle.duel; if (F.form) formEnd(D, F, false, true);
+      for (const e of D.ents.slice()) if (e.F === F && beastLive(e)) beastGo(e, 'cleared');
+      F.inst = 0; F.instKind = null; F.form = null; F.blDash = -9; F.teleHide = false; F.u.g.visible = true; F.cd = {}; F.cdMax = {}; F.aonce.clear();
+      for (const G of Object.values(D.f)) G.blight = null;
+      D.blEv.length = 0; if (D.blUsed) D.blUsed.clear(); if (D.imps) { for (const ip of D.imps.filter(q => q.F === F)) impFree(ip); D.imps = D.imps.filter(q => q.F !== F); }
+      if (D.train) { D.train.blLog = []; D.train.bl = null; }
+    } },
   // Ruckus (tests): a clean slate (no toads, Rapid mode, no Excitement, no Sugar Rush, nobody slowed), and her state set
   ruck: { rush: F => formStart(battle.duel, F, battle.duel.f[foe(F.side)], { ...F.C.moves.rush, xcNeed: 0 }), emodeSet: (F, to) => emodeSet(battle.duel, F, to, 'test'), xcAdd: (F, n) => xcAdd(battle.duel, F, n, 'test', null), xcAddC: (F, n, c) => xcAdd(battle.duel, F, n, 'test', c), strike: (e, n) => beastStruck(battle.duel, e, n, 't' + battle.duel.simT), rushOn, slowK, XC_DEF,
     traps: F => battle.duel.ents.filter(e => e.F === F && e.path === 'trap' && beastLive(e)),

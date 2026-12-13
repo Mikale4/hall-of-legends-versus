@@ -295,7 +295,7 @@ export const ELEGY = {
     ult: { name: 'Requiem of the Crimson Moon', cmd: '214214C', kind: 'super', ultimate: true, type: 'shot', st: 18, ac: 10, rc: 42, dmg: 20, lv: 4, hitstun: 30, noRC: true,
       beam: { ang: 0, len: 7, w: 0.95, t: 10, tele: 0, col: CRIM, oy: 1.1 }, blight: false, scene: 'elRequiem', sceneDmg: 430, blightScene: 480, sceneRc: 30, sceneEndPose: 'elegy', scaleOnce: true,
       wallDmg: 50, finWin: true, sceneClear: 'ents', sceneOnHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, ...NOFD, wind: 'elHat', pose: 'elSweep',
-      ai: ['ender'], desc: 'Eyes closed, hat in hand: a vast crescent of crimson reaches across the stage. If it catches them: a garden under a crimson moon. More damage if they are Blighted (the Blight is spent on it). Her moths and gardens go' },
+      ai: ['ender'], desc: 'Hat brim lowered: a vast crescent of crimson reaches across the stage. If it catches them: a garden under a crimson moon. More damage if they are Blighted (the Blight is spent on it). Her moths and gardens go' },
 
     /* --------------------------------------------- the Blight Burst (13, Stain Pop) -- */
     // (a sub-move: what the burst does, resolved at the rival 8-12 frames after it is set off; a mid; 32 damage [P])

@@ -1187,11 +1187,17 @@ function elegyGear(M, r) {
     g.ell(ax, gy, 43, 1.1, 1.1, 1.3, glow(EL_CR)); }
   // Eternal Twilight: two great moth wings of crimson light, swept up and back from her shoulder blades
   { const chestY = Math.round(Wt + (top - Wt) * 0.6), zb2 = (r.backOf(tor, 0, chestY) ?? -(b.dC + 1)) - 1, g = M.part('twiWings', 'torso', [0, chestY, zb2]);
-    for (const sd of [1, -1]) for (let i = 0; i <= 18; i++) for (let j = 0; j <= 14; j++) {
-      const u = i / 18, v = j / 14; if (v > Math.sin(u * Math.PI) * 1.05 + 0.15) continue;
-      const x = sd * Math.round(2 + u * 9), y = chestY + Math.round(u * 15 - v * 5 * (1 - u)), z = zb2 - Math.round(u * 9 + v * 6);
-      const rim = v > Math.sin(u * Math.PI) * 1.05 + 0.15 - 0.12 || u > 0.94, spot = Math.hypot(u - 0.62, v - 0.35) < 0.12;
-      g.set(x, y, z, glow(spot ? 0xffd0a0 : rim ? EL_CR_L : (i + j) % 3 ? EL_CR : 0x8a3ad0));
+    // a forewing up and out past her shoulders, a smaller hindwing below it; a gold eye on each forewing
+    const lobes = [[14, 9, 12, 9, -0.45], [9, -7, 8, 7, 0.35]];
+    for (const sd of [1, -1]) for (let sx = 1; sx <= 27; sx++) for (let ty = -15; ty <= 19; ty++) {
+      let best = 9;
+      for (const [cx, cy, rx, ry, rot] of lobes) {
+        const dx = sx - cx, dy = ty - cy, c = Math.cos(rot), sn = Math.sin(rot), qx = (dx * c + dy * sn) / rx, qy = (-dx * sn + dy * c) / ry;
+        best = Math.min(best, Math.hypot(qx, qy));
+      }
+      if (best > 1 || sx < 3) continue;
+      const eye = Math.hypot(sx - 16, ty - 10) < 2.6, eyeR = Math.hypot(sx - 16, ty - 10) < 3.6, vein = (sx + ty * 2) % 7 === 0;
+      g.set(sd * sx, chestY + ty, zb2 - Math.round(sx * 0.32), glow(eye ? 0xffd0a0 : eyeR ? EL_CR_D : best > 0.84 ? EL_CR_L : vein ? 0x8a3ad0 : EL_CR));
     }
   }
 }

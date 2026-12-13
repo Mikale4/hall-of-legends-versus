@@ -55,7 +55,8 @@ engine, and what isn't done. It follows the owner's other online games (Knock//B
   - The topic is `hlversus/<version>/rooms/<CODE>`; the broker removes it when the host goes (its last will).
   - Notes older than 45 s are ignored.
 - **The libraries come with the game** (`vendor/peerjs` 1.5.4, `vendor/mqtt` 5.10.1, both MIT), with unpkg and
-  jsDelivr as fallbacks.
+  jsDelivr as fallbacks. The GitHub Pages site serves them from the repo; the claude.ai artifact doesn't carry them and
+  loads them from unpkg or jsDelivr.
 - **The version:** a fingerprint of every script the page loaded from `js/` (`hlv1-…`).
   - The room list is per version; a room refuses a player on another version ("Reload the page").
   - Every push changes it, so friends need the same deploy (a reload).

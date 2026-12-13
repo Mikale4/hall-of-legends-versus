@@ -83,9 +83,10 @@ artifact. Open `index.html` through any static server (`python3 -m http.server`)
 ## Publishing
 
 Artifact "Hall of Legends: Versus": slug `5380f43a-499c-4a50-b9e0-0c77f1cc2b93`, read mode `owner`.
-Republish with `publish_files` from this folder (get the live version first), including `vendor/`. Do not publish
-`testbed.js` into the roster. Online play in the artifact depends on the viewer allowing WebRTC and the outside services
-(PeerJS, the MQTT brokers); GitHub Pages is the dependable home for it.
+Republish with `publish_files` from this folder (get the live version first). Do not publish `testbed.js` or `bench.js`.
+`vendor/` (minified third-party PeerJS and MQTT) is not in the artifact: `js/net.js` then loads the same versions from
+unpkg or jsDelivr. Online play in the artifact depends on the viewer allowing WebRTC, those scripts and the outside
+services (PeerJS, the MQTT brokers); GitHub Pages (which serves `vendor/` from the repo) is the dependable home for it.
 
 GitHub: the repository is public (the owner's friends play it), and GitHub Pages serves `main` from the root at
 https://mikale4.github.io/hall-of-legends-versus/ (`.nojekyll`: the files as they are). Every push to `main` redeploys the

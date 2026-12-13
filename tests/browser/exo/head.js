@@ -96,6 +96,8 @@ const only = process.argv[3];
         if (/^bf[\d.]+$/.test(k)) { const y = +k.slice(2); until(() => T.B().vy < 0 && T.B().y < y, 60); continue; }
         if (/^h\d$/.test(k)) { hold = +k[1]; T.dir(hold); continue; }
         if (k === 'r') { ready(); continue; }
+        // 'rb': late in his recovery, so the next part is typed as a player buffers it (into the first free frame)
+        if (k === 'rb') { let n = 0; while (T.A().mv && !(T.A().mv.phase === 'rc' && T.A().mv.t >= T.A().mv.st + T.A().mv.ac + T.A().mv.rc - 7 / 60) && n < 240) { T.step(1); n++; } continue; }
         // 'L': wait until his move has touched them
         if (k === 'L') { landed(); continue; }
         if (/^f[\d.]+$/.test(k)) { let n = 0; while (!(T.A().vy < 0 && T.A().y < +k.slice(1)) && n < 60) { T.step(1); n++; } continue; }

@@ -1320,12 +1320,18 @@ function dirFit(c, num) {
   const cl = DCLASS[c.dir];
   return cl && cl.includes(num) ? (c.dir === 5 ? 0 : 1) : -1;
 }
+// was this command's motion (a sequence or a spin) typed whole after t0?
+function typedIn(h, c, f, t, t0) {
+  const mo = c.motion; if (!mo || (mo.type !== 'seq' && mo.type !== 'spin') || t <= t0) return false;
+  return motionMatch(h, { ...mo, win: Math.min(mo.win, (t - t0) * 60) }, f, t);
+}
 // a button event becomes a waiting command: every move whose command it completes, most specific first
 function readEvent(F, e) {
   if (F.met && F.met.st === 'aim') { if (!e.up && 'ABCE'.includes(e.b)) F.met.key = e.b; return; }   // Meteor Strike's targeting
   if (e.b === 'S') { if (!e.up) addPend(F, { kind: 'assist', t: e.t }); return; }
   if (F.aim && e.b === 'E') aimEvent(F, e);                 // targeting reads E by its own rules (and commands still may)
   const h = F.ih, f = F.dir, num = numAt(h, e.t, f), cands = [];
+  const fol = F.mv && Array.isArray(F.mv.follow) && F.mv.inT != null;
   for (const m of SYS.concat(F.C.list)) {
     let best = -1, cm = null;
     for (const c of m.cmds) {
@@ -1336,6 +1342,9 @@ function readEvent(F, e) {
       const fit = dirFit(c, num) - (c.motion && !motionMatch(h, c.motion, f, e.t) ? 0.5 : 0);
       if (fit > best) { best = fit; cm = c; }
     }
+    // a motion typed whole during a move with follow-ups (22E or 236236E in the Smite chain) beats the follow-up
+    // its button would otherwise be; a motion left over from before the move (the 236 of the 236A that began it) doesn't
+    if (cm && fol && m.only !== 'follow' && typedIn(h, cm, f, e.t, F.mv.inT)) best += 150;
     if (cm) cands.push({ m, c: cm, s: m.score + best });
   }
   if (!e.up) addPend(F, { kind: 'tech', t: e.t });          // any press gets up off the floor
@@ -2363,7 +2372,7 @@ function fieldStep(D, dt) {
     const E = k.erupt;
     if (!f.erN && O.u.alive && fieldHas(f, O) && k.pull && !['down', 'getup', 'thrown'].includes(O.mode) && O.inv <= 0) {
       const dx = f.x - O.x; if (Math.abs(dx) > 0.1) O.x = clamp(O.x + Math.sign(dx) * Math.min(Math.abs(dx), k.pull * dt), -STAGE_X, STAGE_X);
-      if (airborne(O)) O.vy = Math.min(O.vy, 0) + (f.y - O.y) * dt * 2;
+      if (airborne(O)) O.vy = (f.y - O.y) * 3;                        // (in the air it holds them at its heart: it catches a falling rival)
     }
     const due = fr(E.at) + f.erN * fr(E.gap);
     if (f.erN < E.n && f.t >= due - EPS) {
@@ -2719,7 +2728,7 @@ function sysStep(D, F, O) {
 
 /* --------------------------------------------------------------- moves -- */
 function begin(F, m) {
-  m.t = 0; m.phase = 'st'; m.hit = false; m.blk = false; m.tick = 0; m.got = -1;
+  m.t = 0; m.phase = 'st'; m.hit = false; m.blk = false; m.tick = 0; m.got = -1; m.inT = clock;
   F.mv = m; setMode(F, 'atk');
   if (m.inv && !m.v2) F.inv = Math.max(F.inv, m.inv);
   if (m.v2 && m.toStance !== undefined && m.type !== 'buff') { F.stance = m.toStance; F.stanceT = 3; }
@@ -4338,7 +4347,9 @@ function landHitV2(D, F, O, m, from, ch) {
   const last = !(m.hits > 1) || m.tick >= m.hits - 1;
   // (onAir: on a rival in the air; onWall: a combo hit, not the first, that sends them toward a wall within onWall.within m)
   const nearW = m.onWall && c.n >= 2 && Math.sign(O.x) === away && Math.abs(O.x) > STAGE_X - (m.onWall.within ?? 2);
-  const R = last ? { ...(m.onHit || {}), ...((m.onAir && airborne(O) && m.onAir) || {}), ...(nearW ? m.onWall : {}), ...((ch && m.onCH) || {}) } : {};
+  // (a hit before the last of a multi-hit takes only onAir's float: how far each hit lifts a rival in the air)
+  const R = last ? { ...(m.onHit || {}), ...((m.onAir && airborne(O) && m.onAir) || {}), ...(nearW ? m.onWall : {}), ...((ch && m.onCH) || {}) }
+    : m.onAir && m.onAir.float != null && airborne(O) ? { float: m.onAir.float } : {};
   if (last) c.wstNext = R.wst && !c.wst ? fr(R.wst) : 0;                     // a wall stagger waits for the wall this sends them to
   if (F.mv && F.mv.id === m.id && airborne(F) && m.air && !F.mv.diving && airborne(O)) F.vy = Math.max(F.vy, 2.2);   // air-to-air hits hold you up with them; a jump-in keeps falling (and a dive keeps diving)
   if (m.homing && last) F.homing = fr(UNI.homing);
@@ -4620,7 +4631,8 @@ function separate(D) {
   if (ghosting(A) || ghosting(B)) { for (const F of [A, B]) F.x = clamp(F.x, -STAGE_X, STAGE_X); return; }   // a glide passes through
   const gap = ((A.hw || HW) + (B.hw || HW)) * 0.92, dx = B.x - A.x;
   for (const F of [A, B]) F.x = clamp(F.x, -STAGE_X, STAGE_X);
-  if (Math.abs(dx) >= gap || Math.abs(A.y - B.y) > 1.3 || A.mode === 'down' || B.mode === 'down') return;
+  // (they overlap while the higher one is below the lower one's shoulders: a giant's chest stops a rival hanging there)
+  if (Math.abs(dx) >= gap || Math.abs(A.y - B.y) > 1.3 * ((A.y <= B.y ? A : B).hh || 1) || A.mode === 'down' || B.mode === 'down') return;
   const s = dx === 0 ? (A.dir || 1) : Math.sign(dx);
   const mid = clamp((A.x + B.x) / 2, -STAGE_X + gap / 2, STAGE_X - gap / 2);
   A.x = mid - s * gap / 2; B.x = mid + s * gap / 2;

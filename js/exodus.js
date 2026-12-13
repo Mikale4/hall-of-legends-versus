@@ -51,7 +51,9 @@ const MAND = { type: 'field', lv: 1, dmg: 8, hitstun: 14, chip: 0.2, push: 0.05,
 const ASC = { lv: 3, area: true, tc: 'hit', cancel: { chain: false, sp: false, su: true, jc: 'hit' }, wind: 'crouch', pose: 'exRise', fx: 'exColumn', ai: ['antiair', 'launcher'] };
 // Smite (spec NS01-NS03: Pummel; renamed): a giant fist and a violet wave beyond it (the fist slides out along a ghost of
 // the arm: stretch; contact is the wave). Through a Sanctum Wall or a decoy (pierce), wears down creatures in its path
-const SM = { ...C, kind: 'special', lv: 3, pierce: true, domK: 1.2, yLo: 0.5, yHi: 2.1, push: 0.35, fx: 'exSmite', cancel: { chain: false, sp: true, su: true }, ai: ['poke', 'combo'] };
+// (onAir float: a Smite on a rival in the air holds them at fist height instead of the usual float up, so the chain of
+// four connects after a launcher: spec 37, 5B > c.C > E > E > E > E [P])
+const SM = { ...C, kind: 'special', lv: 3, pierce: true, domK: 1.2, yLo: 0.5, yHi: 2.1, push: 0.35, fx: 'exSmite', onAir: { float: 2.2 }, cancel: { chain: false, sp: true, su: true }, ai: ['poke', 'combo'] };
 // the Colossus's giant arms
 const GA = (s) => ({ ...C, ...s });
 
@@ -137,13 +139,16 @@ export const EXODUS = {
     '4C': { name: 'Final Decree', cmd: '4C', st: 22, ac: 4, rc: 30, dmg: 95, lv: 4, reach: 1.35, yLo: 0.4, yHi: 2.4, hitstop: 15, wallDmg: 24, bigCH: true, chainIn: false,
       onCH: { launch: [6, 4], wb: true, state: 'reel' }, cancel: { chain: false, sp: false, su: true }, wind: 'axeUp', pose: 'axeDown', by: 'baton', fx: 'exSlam', shake: 0.25, ai: ['poke'],
       desc: 'Slow, heavy: the staff brought down with everything. A counter hit bounces them off a wall' },
-    '3C': { name: 'Gravitational Rise', cmd: '3C', st: 12, ac: 5, rc: 22, dmg: 53, lv: 3, reach: 1.25, yLo: 0.2, yHi: 2.6, area: true, tc: 'hit', onHit: { launch: [3.2, 9], state: 'launch' },
+    // (launch [1.0, 9] [P]: close and high, so the jump-cancelled j.A > j.B > j.C and the double jump of spec 36's
+    // extended aerial combo stay in reach)
+    '3C': { name: 'Gravitational Rise', cmd: '3C', st: 12, ac: 5, rc: 22, dmg: 53, lv: 3, reach: 1.25, yLo: 0.2, yHi: 2.6, area: true, tc: 'hit', onHit: { launch: [1.0, 9], state: 'launch' },
       cancel: { sp: true, su: true, jc: 'hit' }, wind: 'crouch', pose: 'exRise', fx: 'exArc', ai: ['launcher', 'antiair'], desc: 'Gravity turned upward: launches them forward. Transform-cancels on hit' },
 
     /* --------------------------------------------------------------- air -- */
     jA: { name: 'Airborne Palm', cmd: 'j.A', st: 5, ac: 3, rc: 9, dmg: 21, reach: 1.0, yLo: -0.3, yHi: 1.6, rapid: 2, cancel: { jc: 'hit' }, hipsIn: 0.9, pose: 'airJab', by: 'armL' },
     jB: { name: 'Floating Kick', cmd: 'j.B', st: 7, ac: 4, rc: 11, dmg: 30, reach: 1.1, yLo: -0.6, yHi: 1.0, cancel: { jc: 'hit' }, hipsIn: 0.55, pose: 'airRound', by: 'legR' },
-    jC: { name: 'Descending Authority', cmd: 'j.C', st: 10, ac: 4, rc: 15, dmg: 49, lv: 3, reach: 1.15, yLo: -1.0, yHi: 1.2, blockstun: 20, area: true, pose: 'exAirDown', fx: 'exArcDown' },
+    // (jump-cancels on hit: spec 36's extended aerial, j.A > j.B > j.C > double jump > j.B > j.C > j.2C)
+    jC: { name: 'Descending Authority', cmd: 'j.C', st: 10, ac: 4, rc: 15, dmg: 49, lv: 3, reach: 1.15, yLo: -1.0, yHi: 1.2, blockstun: 20, area: true, cancel: { jc: 'hit' }, pose: 'exAirDown', fx: 'exArcDown' },
     j2C: { name: 'Falling Decree', cmd: 'j.2C', st: 10, ac: 6, rc: 8, dmg: 50, lv: 3, guard: 'high', reach: 0.95, yLo: -1.3, yHi: 0.8, diving: true, dive: [0.6, -11], airOnce: true, landRc: 22,
       area: true, onHit: { gb: true, state: 'down' }, cancel: { chain: false, sp: false, su: true }, ...NOFD, pose: 'exAirDown', fx: 'exArcDown', ai: ['ender'],
       desc: 'Straight down behind the staff: an overhead; they bounce. Once a jump, a long landing on a miss' },
@@ -155,7 +160,7 @@ export const EXODUS = {
     /* ------------------------------------------------------------ throws -- */
     throw: { name: 'Expulsion', cmd: ['B+C', '6B+C'], kind: 'throw', st: 2, ac: 2, rc: 25, dmg: 78, lv: 3, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [7.5, 4.5], state: 'reel' }, ai: ['mixup'] },
     backThrow: { name: 'Reversal of Order', cmd: '4B+C', kind: 'throw', st: 2, ac: 2, rc: 25, dmg: 78, lv: 3, behind: true, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [5, 4.5], state: 'reel' } },
-    airThrow: { name: 'Gravitational Fall', cmd: ['j.B+C', 'j.6B+C', 'j.4B+C'], kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 74, lv: 3, airThrow: true, wind: 'leap', pose: 'airStraight',
+    airThrow: { name: 'Gravitational Fall', cmd: ['j.B+C', 'j.6B+C', 'j.4B+C'], kind: 'throw', st: 2, ac: 2, rc: 20, dmg: 74, lv: 3, airThrow: true, comboGrab: true, wind: 'leap', pose: 'airStraight',
       onHit: { kd: 'hard', launch: [1.5, -10] } },
     shieldCounter: { name: 'Palm of Release', cmd: 'D', kind: 'special', only: 'shield', st: 6, ac: 4, rc: 20, dmg: 48, lv: 3, inv: 8, reach: 1.2, wind: 'charge', pose: 'palmUp', by: 'armL',
       onHit: { launch: [3, 6.5], state: 'lift' }, cancel: { chain: false, sp: true, su: true, jc: 'hit' } },
@@ -191,8 +196,9 @@ export const EXODUS = {
       desc: 'A big sphere squeezed between his hands and pushed out: slow, hard to put out, bounces them off a wall. A long recovery. Six beads' },
 
     /* --------------------------------------------- Cantor EX (spec 29) -- */
+    // (hitstun 40 [P]: 'high hitstun', spec 26; spec 36's projectile extension dashes in for c.C after it)
     volEX: { name: 'Void Tempest', cmd: '236A+C', kind: 'ex', fallback: 'volA', type: 'shot', proj: 'orb', size: 0.75, n: 9, gap: 0.035, st: 12, ac: 18, rc: 22, dmg: 13, lv: 2, speed: 16, life: 1.0,
-      oyAt: 1.4, dur: 2, hitstun: 22, push: 0.25, tc: 'hit', cg: 4, cancel: { chain: false, sp: false, su: true }, wind: 'palmsTogether', pose: 'exVolley', ai: ['combo', 'zoning'],
+      oyAt: 1.4, dur: 2, hitstun: 40, push: 0.25, tc: 'hit', cg: 4, cancel: { chain: false, sp: false, su: true }, wind: 'palmsTogether', pose: 'exVolley', ai: ['combo', 'zoning'],
       desc: 'Nine fast, sturdy beads in a broad stream: more hitstun, carries them. No beads needed; some gauge' },
     barEX: { name: 'Absolute Barrier', cmd: '214A+C', kind: 'ex', fallback: 'barB', ...WALL, st: 6, coolFree: true, bar: { at: [2.0], hp: 250, dur: 300, h: 2.9, ex: true },
       desc: 'Faster, sturdier (250) and longer (5 s); replaces the wall up. Works through the cooldown (and starts it again)' },
@@ -205,7 +211,8 @@ export const EXODUS = {
       desc: 'Gone and back on the other side of them, invulnerable through it; punishable if they wait' },
 
     /* --------------------------------------------- Cantor supers (spec 30) -- */
-    horizon: { name: 'Event Horizon', cmd: '236236A', kind: 'super', type: 'field', st: 14, ac: 2, rc: 36, dmg: 50, lv: 4, scaleOnce: true, wallDmg: 30, cg: 10, push: 0,
+    // (wallDmg is per eruption: 12 each, 72 for the six: strong, short of breaking a fresh wall on its own)
+    horizon: { name: 'Event Horizon', cmd: '236236A', kind: 'super', type: 'field', st: 14, ac: 2, rc: 36, dmg: 50, lv: 4, scaleOnce: true, wallDmg: 12, cg: 10, push: 0,
       field: { kind: 'horizon', at: 'rival', y: 1.5, r: 1.7, dur: 80, pull: 3.5, erupt: { at: 32, n: 6, gap: 5 } },
       onHit: { launch: [0.4, 3], state: 'lift' }, sceneOnHit: null, lastHit: { launch: [2, 11], state: 'launch', kd: 'hard' },
       ...NOFD, cancel: { chain: false, sp: false, su: false }, wind: 'introClench', pose: 'exHorizon', fx: 'exGrey', ai: ['ender', 'antiair'],
@@ -220,8 +227,9 @@ export const EXODUS = {
     c5A: GA({ name: 'Iron Rebuke', cmd: '5A', st: 6, ac: 3, rc: 11, dmg: 26, reach: 1.35, yLo: 0.9, yHi: 2.2, rapid: 2, hipsIn: 0.4, pose: 'exJab', by: 'armL', cancel: { chain: ['c5B', 'c2B'] }, ai: ['poke'] }),
     c5B: GA({ name: 'Oppressive Step', cmd: '5B', st: 9, ac: 4, rc: 15, dmg: 43, reach: 1.25, yLo: 0.5, yHi: 2.0, lunge: 0.7, tc: true, hipsIn: 0.8, pose: 'shoulder', by: 'body',
       cancel: { chain: ['ccC', 'cfC', 'c2C', 'c5A'] }, ai: ['poke', 'combo', 'approach'] }),
+    // (chains into 3C: spec 38, transformation combo 04, Colossus c.C > 3C > ground bounce > Smite)
     ccC: GA({ name: 'Unrelenting Fury', cmd: 'c.5C', st: 10, ac: 4, rc: 18, dmg: 79, lv: 4, reach: 1.15, yLo: 0.3, yHi: 2.8, blockstun: 26, bigCH: true, tc: true, onHit: { launch: [1, 9], state: 'launch' },
-      cancel: { chain: ['c5B', 'c2C'], jc: 'hit' }, wind: 'crouch', hipsIn: 0.6, pose: 'uppercut', by: 'armR', fx: 'exHeavy', ai: ['combo'] }),
+      cancel: { chain: ['c5B', 'c2C', 'c3C'], jc: 'hit' }, wind: 'crouch', hipsIn: 0.6, pose: 'uppercut', by: 'armR', fx: 'exHeavy', ai: ['combo'] }),
     cfC: GA({ name: 'Extended Wrath', cmd: 'f.5C', st: 14, ac: 4, rc: 28, dmg: 74, lv: 3, reach: 2.2, yLo: 0.7, yHi: 2.0, bigCH: true, stretch: { len: 0.6, max: 1.0, limb: 'R' },
       wind: 'straightWind', hipsIn: 0.7, pose: 'straight', by: 'armR', fx: 'exHeavy', ai: ['poke'] }),
     // (prio: his 6E reads as the Dust, never the Smite: the Smite's 5E is a special, and a held 6 also reads as 5)
@@ -249,7 +257,8 @@ export const EXODUS = {
       onHit: { launch: [7, 3.5], wb: true, state: 'reel' }, cancel: { chain: false, sp: true, su: true }, wind: 'breakerWind', hipsIn: 0.7, pose: 'breakerFist', by: 'armR', fx: 'exHeavy', shake: 0.2,
       ai: ['poke'], desc: 'A huge advancing punch: off the wall they come. A long recovery' }),
     c4B: GA({ name: 'Retaliating Force', cmd: '4B', st: 9, ac: 3, rc: 15, dmg: 38, reach: 1.2, yLo: 0.7, yHi: 2.0, lunge: -0.6, cancel: { sp: ['brace', 'braceEX'], su: true }, hipsIn: 0.6, pose: 'exSmiteL', by: 'armL', ai: ['poke'] }),
-    c4C: GA({ name: 'Crushing Authority', cmd: '4C', st: 26, ac: 4, rc: 34, dmg: 132, lv: 4, reach: 1.5, yLo: 0.6, yHi: 2.4, hitstop: 18, wallDmg: 32, guardCrush: true, bigCH: true, chainIn: false,
+    // (onCH crumple: spec 37's ground bounce combo starts CH 4C > 3C, a link; frames [P])
+    c4C: GA({ name: 'Crushing Authority', cmd: '4C', st: 26, ac: 4, rc: 34, dmg: 132, lv: 4, reach: 1.5, yLo: 0.6, yHi: 2.4, hitstop: 18, wallDmg: 32, guardCrush: true, bigCH: true, chainIn: false, onCH: { crumple: 60 },
       armor: { hits: 1, from: 6, to: 29 }, cancel: { chain: false, sp: false, su: true }, wind: 'breakerWind', hipsIn: 0.7, pose: 'breakerFist', by: 'armR', fx: 'exSlamBig', shake: 0.3, ai: ['poke'],
       desc: 'Slow and enormous: crushes the guard and takes one hit through its start-up' }),
     c3C: GA({ name: 'Ground of Suffering', cmd: '3C', st: 14, ac: 4, rc: 24, dmg: 72, lv: 3, reach: 1.4, yLo: 0, yHi: 1.6, lunge: 0.4, onHit: { gb: true, state: 'down' }, cancel: { sp: true, su: true, hitOnly: true },
@@ -257,7 +266,8 @@ export const EXODUS = {
 
     /* --------------------------------------------------------------- air -- */
     cjA: GA({ name: 'Airborne Rebuke', cmd: 'j.A', st: 6, ac: 3, rc: 10, dmg: 26, reach: 1.15, yLo: -0.3, yHi: 1.8, rapid: 2, cancel: { jc: 'hit' }, hipsIn: 0.9, pose: 'airJab', by: 'armL' }),
-    cjB: GA({ name: 'Flying Mass', cmd: 'j.B', st: 8, ac: 5, rc: 12, dmg: 38, reach: 1.05, yLo: -0.6, yHi: 1.6, blockstun: 20, hipsIn: 0.9, pose: 'shoulder', by: 'body' }),
+    // (onAir float 1.6 [P]: a heavy body strike that doesn't pop them up, so j.C follows: spec 39's EX combo)
+    cjB: GA({ name: 'Flying Mass', cmd: 'j.B', st: 8, ac: 5, rc: 12, dmg: 38, reach: 1.05, yLo: -0.6, yHi: 1.6, blockstun: 20, onAir: { float: 1.6 }, hipsIn: 0.9, pose: 'shoulder', by: 'body' }),
     cjC: GA({ name: 'Descending Tyrant', cmd: 'j.C', st: 11, ac: 4, rc: 16, dmg: 70, lv: 3, reach: 1.3, yLo: -1.1, yHi: 1.3, blockstun: 20, bigCH: true, hipsIn: 0.6, pose: 'hammerDown', by: 'armR', fx: 'exHeavy' }),
     cj2C: GA({ name: 'Violet Cataclysm', cmd: 'j.2C', st: 11, ac: 6, rc: 8, dmg: 64, lv: 3, guard: 'high', reach: 1.1, yLo: -1.4, yHi: 0.8, diving: true, dive: [0.6, -12.5], airOnce: true, landRc: 24,
       onHit: { gb: true, state: 'down' }, cancel: { chain: false, sp: false, su: true }, ...NOFD, wind: 'hammerUp', hipsIn: 0.6, pose: 'hammerDown', by: 'armR', fx: 'exSlamBig', ai: ['ender'],
@@ -271,7 +281,7 @@ export const EXODUS = {
     // (range: "above average": 1.1 m against the standard 0.95 [P])
     cThrow: GA({ name: 'Subjugation', cmd: ['B+C', '6B+C'], kind: 'throw', range: 1.15, st: 2, ac: 2, rc: 26, dmg: 108, lv: 3, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [8, 4.5], state: 'reel' }, ai: ['mixup'] }),
     cBackThrow: GA({ name: 'Rejection', cmd: '4B+C', kind: 'throw', range: 1.15, st: 2, ac: 2, rc: 26, dmg: 100, lv: 3, behind: true, wind: 'collar', pose: 'collar', onHit: { kd: 'hard', launch: [5, 6], state: 'reel' } }),
-    cAirThrow: GA({ name: 'Forced Descent', cmd: ['j.B+C', 'j.6B+C', 'j.4B+C'], kind: 'throw', st: 2, ac: 2, rc: 22, dmg: 108, lv: 3, airThrow: true, wind: 'leap', pose: 'hammerDown', onHit: { kd: 'hard', launch: [1.5, -12] } }),
+    cAirThrow: GA({ name: 'Forced Descent', cmd: ['j.B+C', 'j.6B+C', 'j.4B+C'], kind: 'throw', st: 2, ac: 2, rc: 22, dmg: 108, lv: 3, airThrow: true, comboGrab: true, wind: 'leap', pose: 'hammerDown', onHit: { kd: 'hard', launch: [1.5, -12] } }),
     cShieldCounter: GA({ name: 'Colossal Retaliation', cmd: 'D', kind: 'special', only: 'shield', st: 7, ac: 4, rc: 22, dmg: 60, lv: 3, inv: 9, reach: 1.4, wind: 'straightWind', pose: 'straight', by: 'armR',
       onHit: { launch: [7, 4], state: 'reel' }, cancel: { chain: false, sp: true, su: true } }),
 
@@ -286,12 +296,16 @@ export const EXODUS = {
       onHit: { kd: 'hard', launch: [7, 4.5], state: 'reel' }, cancel: { chain: false, sp: false, su: true }, wind: 'breakerWind', pose: 'exSmiteBig', by: 'armR', fx: 'exSmiteBig', shake: 0.25,
       desc: 'Both arms behind the last one: knocks them across the stage. Punishable on block' },
     smiteB: { ...SM, name: 'Advancing Smite', cmd: '236B', st: 13, ac: 10, rc: 22, hits: 2, dmg: 40, reach: 1.9, lunge: 1.8, alt: 'exSmiteL', follow: ['smite3'], stretch: { len: 0.7, max: 2.4, limb: 'RL', aim: 30 },
-      cancel: { chain: false, sp: false, su: true }, pose: 'exSmiteR', by: 'armR', ai: ['approach', 'combo'], desc: 'He drives forward behind two big punches: carries them. E: the chain’s advancing Smite' },
-    smiteC: { ...SM, name: 'Devastating Smite', cmd: '236C', st: 20, ac: 5, rc: 30, dmg: 130, lv: 4, reach: 2.3, wallDmg: 30, guardCrush: true, stretch: { len: 1.2, max: 1.5, limb: 'R' },
+      // (into the Devastating Smite: spec 37's heavy punch combo, c.C > 236B > 236C, and 38's Advancing > Heavy Pummel)
+      cancel: { chain: false, sp: ['smiteC'], su: true }, pose: 'exSmiteR', by: 'armR', ai: ['approach', 'combo'], desc: 'He drives forward behind two big punches: carries them. E: the chain’s advancing Smite; 236C: the Devastating Smite' },
+    // (rc 27 [P]: 'significant recovery'; spec 37's corner combo 236C > wall bounce > 5B
+    // and the Requiem corner route's 236C > wall bounce > 623C link with it)
+    smiteC: { ...SM, name: 'Devastating Smite', cmd: '236C', st: 20, ac: 5, rc: 27, dmg: 130, lv: 4, reach: 2.3, wallDmg: 30, guardCrush: true, stretch: { len: 1.2, max: 1.5, limb: 'R' },
       onHit: { launch: [8, 4], wb: true, state: 'reel' }, hold: { btn: 'C', max: 30, lv2: 30 }, onCharged: { dmg: 160, reach: 2.5, rc: 38, wallDmg: 40, guardDmg: 30, stretch: { len: 1.4, max: 1.7, limb: 'R' } },
       cancel: { chain: false, sp: false, su: true }, wind: 'breakerWind', pose: 'exSmiteBig', by: 'armR', fx: 'exSmiteBig', shake: 0.3, ai: ['ender'],
       desc: 'An enormous projection off the fist: bounces them off a wall; crushes the guard on block. Hold C: more damage, reach and wall damage, more recovery' },
-    smiteEX: { ...SM, name: 'Unrelenting Smite', cmd: '236A+C', kind: 'ex', fallback: 'smite1', st: 10, ac: 24, rc: 26, hits: 6, dmg: 30, reach: 1.9, lunge: 2.0, alt: 'exSmiteL', wallDmg: 24, scaleOnce: true,
+    // (wallDmg is per hit: 4 each, 24 for the six)
+    smiteEX: { ...SM, onAir: { float: 1.2 }, name: 'Unrelenting Smite', cmd: '236A+C', kind: 'ex', fallback: 'smite1', st: 10, ac: 24, rc: 26, hits: 6, dmg: 30, reach: 1.9, lunge: 2.0, alt: 'exSmiteL', wallDmg: 4, scaleOnce: true,
       stretch: { len: 0.7, max: 2.9, limb: 'RL', aim: 30 }, onHit: { launch: [6, 4], wb: true, state: 'reel' }, cancel: { chain: false, sp: false, su: true }, pose: 'exSmiteR', by: 'armR', fx: 'exSmiteBig',
       ai: ['combo'], desc: 'Six fists in a rush that carries them: the last bounces them off a wall' },
 
@@ -316,7 +330,9 @@ export const EXODUS = {
     cMandC: { ...MAND, ...C, name: 'Sinking Mandala (far)', cmd: '22C', st: 12, hitstun: 20, field: { ...FIELD, at: [2.6] }, pose: 'exJab', desc: 'Far' },
     upA: GA({ name: 'Colossus Uppercut (light)', cmd: '623A', st: 5, ac: 6, rc: 18, dmg: 70, lv: 3, reach: 1.05, yLo: 0.4, yHi: 2.9, inv: { upper: [3, 9] }, onHit: { launch: [1.2, 8], state: 'launch' },
       cancel: { chain: false, sp: false, su: true }, wind: 'crouch', hipsIn: 0.7, pose: 'uppercut', by: 'armR', fx: 'exHeavy', ai: ['antiair'], desc: 'Fast and short: an anti-air' }),
-    upB: GA({ name: 'Colossus Uppercut', cmd: '623B', st: 8, ac: 8, rc: 22, dmg: 86, lv: 3, reach: 1.1, yLo: 0.4, yHi: 3.3, inv: { upper: [3, 13] }, onHit: { launch: [1.4, 10.5], state: 'launch' },
+    // (onAir: a rival already in the air goes up less, so his jump-cancel reaches them: spec 38, Cantor 2B > 2C >
+    // transform cancel > Colossus 623B > aerial combo [P])
+    upB: GA({ name: 'Colossus Uppercut', cmd: '623B', st: 8, ac: 8, rc: 22, dmg: 86, lv: 3, reach: 1.1, yLo: 0.4, yHi: 3.3, inv: { upper: [3, 13] }, onHit: { launch: [1.4, 10.5], state: 'launch' }, onAir: { launch: [1.4, 6] },
       cancel: { chain: false, sp: false, su: true, jc: 'hit' }, wind: 'crouch', hipsIn: 0.7, pose: 'summit', by: 'armR', fx: 'exHeavy', ai: ['antiair', 'launcher'], desc: 'Big and vertical: launches' }),
     upC: GA({ name: 'Colossus Uppercut (heavy)', cmd: '623C', st: 11, ac: 15, rc: 32, hits: 3, carry: true, dmg: 46, lv: 4, reach: 1.2, yLo: 0.3, yHi: 3.4, alt: 'risingFist', inv: { upper: [4, 16] },
       onHit: { launch: [1.6, 11], state: 'launch' }, cancel: { chain: false, sp: false, su: true }, wind: 'crouch', hipsIn: 0.7, pose: 'uppercut', by: 'armR', fx: 'exHeavy', ai: ['ender'],
@@ -346,7 +362,8 @@ export const EXODUS = {
       noRC: true, scene: 'exUnbound', sceneDmg: 375, sceneRc: 22, sceneEndPose: 'colossus', scaleOnce: true, wallDmg: 50, domK: 1.2,
       sceneOnHit: { kd: 'hard', state: 'down' }, ...NOFD, wind: 'exGather', pose: 'exSmiteBig', by: 'armR', fx: 'exSmiteBig', ai: ['ender'],
       desc: 'Fists together, a sphere charged between them: if it lands, up they go, fist after fist, held in violet waves, then both fists down into the floor. The gauge doesn’t drain through it' }),
-    dom: { name: 'Perpetual Dominion', cmd: '214214B', kind: 'super', anyForm: true, type: 'dom', st: 8, ac: 2, rc: 14, swallow: true, dom: { add: 45, domT: 300 }, ...NOFD,
+    // (recovery 6 [P]: spec 38's metered transformation combo, c.C > Dominion > Colossus 5B, has to connect)
+    dom: { name: 'Perpetual Dominion', cmd: '214214B', kind: 'super', anyForm: true, type: 'dom', st: 8, ac: 2, rc: 6, swallow: true, dom: { add: 45, domT: 300 }, ...NOFD,
       cancel: { chain: false, sp: false, su: false }, wind: 'introClench', pose: 'willRaise', fx: 'exDom', ai: ['setup'],
       desc: 'Cantor: the gauge fills and he becomes the Colossus (armour if he’s owed it). Colossus: 45 more gauge, half the drain for 5 s, Smite 20% stronger. Not again while it lasts; not in Requiem' },
 

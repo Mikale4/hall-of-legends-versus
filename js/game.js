@@ -617,7 +617,7 @@ function trainUI() {
   const cb = c ? `<div class="cmb">${c.n} hits · ${c.dmg} dmg · scale ${Math.round(100 * (c.scale || 1))}%</div>` : '';
   // a summoner: creatures out, stocks, the install, guard protections given, and why the last press was refused
   const FA = D.f.A, BS = FA.C && FA.C.beasts && Object.keys(FA.C.beasts).length;
-  const sm = BS && !FA.blC ? `<div class="cmb">Creatures out ${beastsPending(D, FA)} · ${esc((FA.u.d.resource || {}).name || 'Stocks')} ${FA.res}/${(FA.u.d.resource || {}).max}${FA.inst > 0 ? ` · Install ${FA.inst.toFixed(1)}s` : ''}${T.gprot ? ` · Guard protection ×${T.gprot}` : ''}${T.gate && D.simT - T.gate.t < 1.5 ? ` · ${esc(T.gate.why)}` : ''}</div>` : '';
+  const sm = BS && !FA.blC && !FA.u.d.phHud ? `<div class="cmb">Creatures out ${beastsPending(D, FA)} · ${esc((FA.u.d.resource || {}).name || 'Stocks')} ${FA.res}/${(FA.u.d.resource || {}).max}${FA.inst > 0 ? ` · Install ${FA.inst.toFixed(1)}s` : ''}${T.gprot ? ` · Guard protection ×${T.gprot}` : ''}${T.gate && D.simT - T.gate.t < 1.5 ? ` · ${esc(T.gate.why)}` : ''}</div>` : '';
   // a targeting fighter (spec AZURE_HERETIC section 39): the state, Composure, the Spotlight's instability, the wait to
   // the next cue, cues, a curse on the rival, the understudy, a show, why the last press was refused; then E's history
   const AM = FA.aim, RA = FA.u.d.resource || {};
@@ -736,6 +736,48 @@ function trainUI() {
     if (T.gate && D.simT - T.gate.t < 1.5) ev.push(T.gate.why);
     ex = `<div class="cmb">${p1.map(esc).join(' · ')}</div><div class="cmb">${p2.map(esc).join(' · ')}</div>${ev.length ? `<div class="cmb">${ev.map(esc).join(' · ')}</div>` : ''}`;
   }
+  // the hungry theorem (spec VIOLET_APOCRYPHA 58): the homunculus out (kind, where, its start-up or wait, its body, the life
+  // left, whether a hit on her sends it away); OTG hits and relaunches this combo, air actions left, the command dash's
+  // window, the healing left this round; Boiling Point's time and Q.E.D.; the cancels open now; the last events
+  if (FA.u.d.phHud) {
+    const O = D.f.B, c = D.combo.A, p1 = [], p2 = [], p3 = [], H = FA.u.d.phHud, fN = t => Math.max(0, Math.ceil(t * 60 - 1e-6)) + 'f';
+    const P = D.ents.filter(e => e.F === FA && e.path === 'phantom' && beastLive(e));
+    for (const e of P) {
+      const d = e.def, dx = e.x - FA.x, q = [`${d.name}: ${phStateName(e)}`, `at ${(dx * FA.dir >= 0 ? '+' : '') + (dx * FA.dir).toFixed(1)} m`];
+      if (e.st === 'pend') q.push(`in ${fN(e.pend)}`);
+      else if (e.st === 'emerge') q.push(`up in ${fN(fr(d.emerge || 8) * e.kE - e.t)}`);
+      else if (e.st === 'wait') q.push(`acts in ${fN(fr(d.wait || 0) * e.kW - e.t)}`);
+      if (d.push) { const at = fr(e.far ? d.farPushAt ?? d.pushAt : d.pushAt); q.push(e.age >= at - EPS ? 'body: solid' : `body in ${fN(at - e.age)}`); } else q.push('no body');
+      q.push(`life ${fN((e.lifeT || 0) - e.age)}`);
+      q.push(e.committed ? 'stays if she is hit' : d.keepAt == null ? 'goes if she is hit' : `stays in ${fN(fr(d.keepAt) * e.kE - e.age)}`);
+      p1.push(q.join(', '));
+    }
+    if (!P.length) p1.push('No homunculus');
+    const live = c && (HURT.includes(O.mode) || O.mode === 'down' || O.u.state);
+    p2.push(`OTG ${live ? c.otg || 0 : 0}/3 · relaunch ${live && c.rel ? `used ${c.rel}` : 'ready'}`);
+    p2.push(airborne(FA) ? `Air: ${Math.max(0, FA.jumps)} jump${FA.jumps === 1 ? '' : 's'}, ${Math.max(0, FA.adash || 0)} dash` : `Air: ${FA.mvk.jumps - 1} jump, ${FA.mvk.airdash || 0} dash`);
+    const cd = FA.C.moves.cdash;
+    if (cd && cd.fromDash) p2.push(dashWin(FA, cd.fromDash) ? 'Command dash: NOW' : FA.mode === 'dash' && !airborne(FA) ? `Command dash: dash frame ${Math.round(FA.mt * 60) + 1} (${cd.fromDash[0]}-${cd.fromDash[1]})` : 'Command dash: from a dash');
+    const cap = FA.u.d.healCap != null ? Math.round(FA.u.max * FA.u.d.healCap) : 0;
+    if (cap) p2.push(`Healing left ${Math.max(0, cap - Math.round(FA.healed || 0))}/${cap}`);
+    const on = !!(FA.form && FA.inst > 0 && FA.form.kind === H.form);
+    p3.push(on ? `${FA.form.name} ${fN(FA.inst)}` : `${(FA.C.moves[H.form] || {}).name || 'Install'}: ${battle.tension.A >= 100 - 1e-6 ? 'ready' : '100 Tension'}`);
+    p3.push(`${(FA.C.moves[H.last] || {}).name || 'Last'}: ${!on ? 'in Boiling Point' : (FA.pShOk || 0) > 0 ? `OPEN ${fN(FA.pShOk)}` : 'after a Perfect Shield'}`);
+    const cur = FA.mode === 'atk' && FA.mv && FA.mv.v2 && !FA.mv.sysMove ? FA.mv : null;
+    if (cur) {
+      const cn = cur.cancel || {}, con = cn.hitOnly ? !!cur.hit : !!(cur.hit || cur.blk), w = [];
+      if (con && cn.chain) w.push('chain'); if (cn.sp && (con || cn.sp === 'always')) w.push('special'); if (cn.su && (con || cn.su === 'always')) w.push('super');
+      if (Array.isArray(cur.follow) && cur.follow.length && cur.phase !== 'st') w.push('follow-up');
+      p3.push(`${cur.name}: ${w.length ? 'cancel into ' + w.join(', ') : 'no cancel'}`);
+    }
+    const nm = id => (FA.C.moves[id] && FA.C.moves[id].name) || id, ev = [];
+    for (const [k, f] of [['phGo', e => `Homunculus ${e.st === 'advance' ? 'advances' : 'strikes'}`], ['phKeep', () => 'Homunculus stays now'], ['phPush', () => 'Nigredo blocks the way'],
+      ['relaunch', e => `Relaunch (${nm(e.id)})`], ['otgPop', e => `OTG bounce (${nm(e.id)})`], ['heal', e => (e.got > 0 ? `Healed ${Math.round(e.got)} (${nm(e.id)})` : 'Sated: no healing left')],
+      ['landSide', e => `Landing ${e.h > 0 ? 'across them' : e.h < 0 ? 'on her side' : 'where she is'}`], ['sClash', e => `Clash by ${nm(e.by)} (frame ${e.frame})`], ['pShield', () => 'Perfect Shield'], ['dissolve', () => 'Dissolved']])
+      if (T[k] && D.simT - T[k].t < 2) ev.push(f(T[k]));
+    if (T.gate && D.simT - T.gate.t < 1.5) ev.push(T.gate.why);
+    ex = `<div class="cmb">${p1.map(esc).join(' · ')}</div><div class="cmb">${p2.map(esc).join(' · ')}</div><div class="cmb">${p3.map(esc).join(' · ')}</div>${ev.length ? `<div class="cmb">${ev.map(esc).join(' · ')}</div>` : ''}`;
+  }
   // an ultimate held back for low health, and a hidden ritual: whether they can be done now
   const ux = [];
   for (const m of (FA.C && FA.C.list) || []) {
@@ -800,7 +842,7 @@ function hudOpen(D) {
   // and the two walls' gauges between
   // a gauge that makes the next ability stronger (Crucible's Temper) and lamps for the abilities on cooldowns
   // (the dual-form fighter's Colossus gauge: segmented, a mark where 22E opens, violet lamps)
-  const gl = d => !d.gauge && !d.lamps && !d.altForm && !d.excite && !d.modes && !d.anchors ? '' : `<div class="row">${d.anchors ? `<div class="rs elm" title="Lantern moths: one where each lantern ends (two in Eternal Twilight); Moth Passage, Silent Wing and the gardens use them"><span>Moths</span><em></em><em></em><u title="Eternal Twilight"><i></i></u></div>` : ''}${d.modes ? `<div class="rs md" title="Energy mode (4E: the other one)"><em></em></div>` : ''}${d.excite ? `<div class="rs xc" title="Excitement: 22E at 100 is Sugar Rush; it fills with varied offence and drains when she goes quiet"><span>Excitement</span><b><i></i></b></div>` : ''}${d.gauge ? `<div class="rs tmp" title="${esc(d.gauge.tip || d.gauge.name)}"><span>${esc(d.gauge.name)}</span><b><i></i></b></div>` : ''}${d.altForm
+  const gl = d => !d.gauge && !d.lamps && !d.altForm && !d.excite && !d.modes && !d.anchors && !d.phHud ? '' : `<div class="row">${d.phHud ? `<div class="rs cnp" title="Homunculus: the one out (white Albedo, red Rubedo, violet Nigredo, blue Pavo), what it is doing and the life it has left; Boiling Point's time beside it, with Total Transfusion and Q.E.D."><span>Homunculus</span><em></em><b class="ps">None</b><u title="Boiling Point"><i></i></u><s class="lm" data-k="tt" title="Total Transfusion (632146C in Boiling Point)">TT</s><s class="lm" data-k="qed" title="Q.E.D. (E after a Perfect Shield in Boiling Point)">QED</s></div>` : ''}${d.anchors ? `<div class="rs elm" title="Lantern moths: one where each lantern ends (two in Eternal Twilight); Moth Passage, Silent Wing and the gardens use them"><span>Moths</span><em></em><em></em><u title="Eternal Twilight"><i></i></u></div>` : ''}${d.modes ? `<div class="rs md" title="Energy mode (4E: the other one)"><em></em></div>` : ''}${d.excite ? `<div class="rs xc" title="Excitement: 22E at 100 is Sugar Rush; it fills with varied offence and drains when she goes quiet"><span>Excitement</span><b><i></i></b></div>` : ''}${d.gauge ? `<div class="rs tmp" title="${esc(d.gauge.tip || d.gauge.name)}"><span>${esc(d.gauge.name)}</span><b><i></i></b></div>` : ''}${d.altForm
     ? `<div class="rs cgs" title="${esc(d.altForm.name)} gauge: 22E at ${d.altForm.gauge.min ?? 40} or more; it drains in the ${esc(d.altForm.name)}" style="--m:${d.altForm.gauge.min ?? 40}%"><span>${esc(d.altForm.name)}</span><b><i></i><s></s></b></div>` : ''}${d.lamps
     ? `<div class="rs cdl${d.altForm ? ' exo' : ''}">${d.lamps.map(l => `<em data-k="${esc(l.key)}" title="${esc(l.name)}"><span>${esc(l.s)}</span></em>`).join('')}</div>` : ''}</div>`;
   const meter = s => {
@@ -900,6 +942,23 @@ function meterUI() {
       });
       const ib = em.querySelector('u'); ib.classList.toggle('on', twiOn(F)); if (twiOn(F)) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 8)).toFixed(1) + '%';
     }
+    // the homunculus out (spec VIOLET_APOCRYPHA 58): a symbol in its colour with a ring of its life left, its state by it;
+    // Boiling Point's crimson bar (pulsing in its last two seconds) with Total Transfusion's lamp and Q.E.D.'s (bright
+    // while a Perfect Shield has it open)
+    const cnp = F.u.d.phHud && el.querySelector('.rs.cnp');
+    if (cnp) {
+      const P = D.ents.filter(e => e.F === F && e.path === 'phantom' && beastLive(e)), e = P.find(x => x.st !== 'pend') || P[0] || null;
+      const q = cnp.querySelector('em'), ps = cnp.querySelector('.ps'), kd = e ? (e.def.rig || '').replace(/^ph/, '').toLowerCase() : '';
+      if (q.dataset.k !== kd) q.dataset.k = kd;
+      q.classList.toggle('on', !!e); q.style.setProperty('--k', e ? (100 * clamp(1 - e.age / Math.max(e.lifeT || 1, 1e-3), 0, 1)).toFixed(0) + '%' : '0%');
+      const tx = e ? phStateName(e) + (P.length > 1 ? ` +${P.length - 1}` : '') : 'None'; if (ps.textContent !== tx) ps.textContent = tx;
+      const on = !!(F.form && F.inst > 0 && F.form.kind === F.u.d.phHud.form), ib = cnp.querySelector('u');
+      cnp.classList.toggle('boil', on); ib.classList.toggle('low', on && F.inst < 2);
+      if (on) ib.firstChild.style.width = (100 * F.inst / (F.instMax || 10)).toFixed(1) + '%';
+      cnp.querySelector('.lm[data-k="tt"]').classList.toggle('ok', on);
+      cnp.querySelector('.lm[data-k="qed"]').classList.toggle('ok', on);
+      cnp.querySelector('.lm[data-k="qed"]').classList.toggle('hot', on && (F.pShOk || 0) > 0);
+    }
     // Composure: grey while it waits to come back, gold while the Spotlight is up, slower drain shown by a glow
     const cm = F.aim && el.querySelector('.rs.cmp');
     if (cm) {
@@ -929,7 +988,15 @@ function vsHud(dt) {
   for (const s of ['A', 'B']) {
     const F = D.f[s], u = F.u, p = el.querySelector(`.dp.${s === 'A' ? 'ally' : 'foe'}`); if (!p) continue;
     const k = hpOf(u); F.trail = Math.max(k, F.trail - dt * 0.35 * (D.paused ? 0.4 : 1));
-    p.querySelector('.fill').style.width = (k * 100).toFixed(1) + '%';
+    // health she takes back (Cinnabar's healCap, spec VIOLET_APOCRYPHA 58): the bar fills back smoothly, glowing crimson
+    // as it does; in Boiling Point her portrait burns crimson
+    let kS = k;
+    if (u.d.healCap != null) {
+      F.hpShow = F.hpShow == null || k < F.hpShow ? k : Math.min(k, F.hpShow + dt * 0.45);
+      kS = F.hpShow; p.querySelector('.dh').classList.toggle('heal', k - kS > 1e-4);
+      if (u.d.phHud) p.classList.toggle('boil', !!(F.form && F.inst > 0 && F.form.kind === u.d.phHud.form));
+    }
+    p.querySelector('.fill').style.width = (kS * 100).toFixed(1) + '%';
     p.querySelector('.trail').style.width = (F.trail * 100).toFixed(1) + '%';
     // Overhealth (spec IRON_DOMINION 39): a cyan extension of the bar, from the end of his health (back over it when
     // the bar is too full to hold it), pulsing when earned; other shields are the white strip under the bar
@@ -8356,6 +8423,14 @@ const phK = F => (F.form && F.inst > 0 && F.form.phK) || {};
 const phStruck = e => e.hitN > 0 || e.act || e.st === 'attack' || e.st === 'recover' || (e.fired && e.fired.size > 0);
 const phWaiting = e => e.st === 'emerge' || e.st === 'wait' || (e.def.ph === 'walk' && e.st === 'advance');
 const phantomPick = (D, F) => D.ents.find(e => e.F === F && e.path === 'phantom' && beastLive(e) && e.st !== 'pend' && !phStruck(e)) || null;
+// its state as the HUD names it (spec 58): materialising, waiting, advancing, attacking, expiring (its last half second)
+function phStateName(e) {
+  if (e.st === 'pend' || e.st === 'emerge') return 'Forming';
+  if (e.st === 'recover' || (e.lifeT && e.lifeT - e.age < fr(30) && !e.act)) return 'Fading';
+  if (e.st === 'wait') return 'Waiting';
+  if (e.st === 'advance' && !e.act) return 'Advancing';
+  return 'Attacking';
+}
 // a move that calls several (Magnum Opus, the EX calls): one after another, each at its own frame
 function groupOut(D, F, O, m) {
   let first = null;

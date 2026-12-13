@@ -58,7 +58,8 @@ export const CINNABAR = {
   size: { h: 0.95, w: 0.88 },
   // spec 44: her healing never takes more than 20% of her health back in a round
   healCap: 0.2,
-  hideParts: ['cnClawR', 'cnClawL', 'cnBoil'], claws: { R: 'cnClawR', L: 'cnClawL' },   // (her hands become claws on her clawing moves (a move's claw) and in her scenes)
+  hideParts: ['cnClawR', 'cnClawL', 'cnBoil'], claws: { R: 'cnClawR', L: 'cnClawL' },
+  phHud: { form: 'boil', tt: 'tfX', last: 'qed' },   // (game.js HUD, spec 58: the homunculus out and its state; Boiling Point's bar with Total Transfusion's and Q.E.D.'s lamps)   // (her hands become claws on her clawing moves (a move's claw) and in her scenes)
   // spec 10 and 13: walk 110% (3.63), back walk 105% (2.73), dash 130% (run 9.1, step 15.6), backdash 115%, air dash 120%
   // (10.2), a fast jump start-up, gravity a little below average, high air acceleration; double jump, air dash, super jump,
   // a fast fall (j.22, once a jump), no wall jump. A low, predatory prowl of a walk (gait 'stalk')

@@ -1,6 +1,7 @@
 // Contact audit: every melee move of a fighter, swept over distance, against a standing (or airborne) dummy.
 // For each hit: the gap between the two bodies on the impact frame before the correction (raw) and after
-// (shown). Usage: node contact.js [fighter] [dummy] [url]; ONLY=regex limits the moves, ROWS=1 prints every distance
+// (shown). Usage: node contact.js [fighter] [dummy] [url]; ONLY=regex limits the moves, ROWS=1 prints every distance,
+// ALT=1 the dual-form fighter's other body (Exodus's Colossus) and its moves
 const { chromium } = require('playwright');
 const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2', url = process.argv[4] || 'http://127.0.0.1:8811/index.html';
 (async () => {
@@ -13,7 +14,7 @@ const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2',
   await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
   await p.evaluate(([w, d]) => { window.__noRender = true; window.__game.startMatch({ mode: 'training', A: { pt: w, as: null }, B: { pt: d, as: null } }); }, [who, dummy]);
   await p.waitForFunction(() => { const B = window.__game.battle; return B && B.duel && B.duel.live; }, null, { timeout: 20000 });
-  const res = await p.evaluate(([ONLY, BAIR, AWAKE]) => {
+  const res = await p.evaluate(([ONLY, BAIR, AWAKE, ALT]) => {
     const g = window.__game, D = () => g.battle.duel, A = () => D().f.A, B = () => D().f.B;
     let ev = null; window.__onContact = e => { if (!ev && e.who !== 'beast') ev = e; };
     const step = n => { for (let i = 0; i < n; i++) g.simulate(1 / 60); };
@@ -29,12 +30,14 @@ const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2',
       if (air) { const F = A(); F.mode = 'air'; F.y = air; F.vy = 0; F.jumps = 0; }
       if (bAir) { const F = B(); F.mode = 'air'; F.y = bAir; F.vy = 2; }
       if (AWAKE) { A().awake = true; A().u.awake = true; }   // AWAKE=1: moves only an awakened fighter has (Ordeal's)
+      if (A().u.d.altForm) { if (!!A().alt !== ALT) g.exo.altSet(A(), ALT, 'round'); A().cg = 100; A().cgOut = false; A().cgLock = 0; }   // ALT=1: the other body
       ev = null;
     };
     const out = [];
     for (const m of A().u.C.list) {
       const ty = m.type || 'hit'; if (!['hit', 'blink', 'reflect'].includes(ty) || (ty !== 'hit' && !m.dmg) || m.kind === 'throw' || m.only === 'follow' || m.kind === 'system' || !m.cmds.length) continue;   // (no command of its own: a part of another move)
       if (ONLY && !new RegExp(ONLY).test(m.id)) continue;
+      if (A().u.d.altForm && !m.anyForm && !m.uni && !!m.altForm !== ALT) continue;   // (the dual-form fighter: this body's table)
       const air = m.air ? Math.max(1.1, (m.minY || 0) + 0.3) : 0, bAir = m.airOnly ? 1.6 : BAIR;
       const rows = []; let hitAny = false, miss = 0;
       for (let d = 0.9; d <= 4.2 && miss < 2; d += 0.15) {
@@ -51,7 +54,7 @@ const who = process.argv[2] || 'bulwark', dummy = process.argv[3] || 'testbed2',
       out.push({ id: m.id, name: m.name, rows, area: !!m.area });
     }
     return out;
-  }, [process.env.ONLY || '', +process.env.BAIR || 0, !!process.env.AWAKE]);
+  }, [process.env.ONLY || '', +process.env.BAIR || 0, !!process.env.AWAKE, !!process.env.ALT]);
   let worst = 0, flagged = [];
   for (const r of res) {
     if (r.area) { console.log(r.id.padEnd(14), 'area hit: its drawn field covers the hitbox (no limb)'); continue; }

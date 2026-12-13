@@ -1,5 +1,6 @@
 // Screenshots of a move over time (grabs, holds, scenes): node grabshot.js fighter dummy id dist f1,f2,... [bAir] [aAir]
-// Prints, per frame, the hold: hands-to-grip distance (both palms) while the victim is held.
+// Prints, per frame, the hold: hands-to-grip distance (both palms) while the victim is held. ALT=1: the dual-form
+// fighter's other body (Exodus's Colossus)
 const { chromium } = require('playwright');
 const OUTDIR = d => { const p = require('path').join(__dirname, '..', 'out', d); require('fs').mkdirSync(p, { recursive: true }); return p; };
 const [who, dummy, id, dist, frames, bAir, aAir] = process.argv.slice(2);
@@ -11,17 +12,18 @@ const out = OUTDIR('ct');
   await p.goto('http://127.0.0.1:8811/index.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
   await p.evaluate(([w, d]) => { window.__game.startMatch({ mode: 'training', A: { pt: w, as: null }, B: { pt: d, as: null } }); }, [who, dummy]);
   await p.waitForFunction(() => { const B = window.__game.battle; return B && B.duel && B.duel.live; }, null, { timeout: 20000 });
-  await p.evaluate(([id, d, bAir, aAir]) => {
+  await p.evaluate(([id, d, bAir, aAir, alt]) => {
     window.__hold = true;
     const g = window.__game, D = () => g.battle.duel, A = () => D().f.A, B = () => D().f.B;
     const step = n => { for (let i = 0; i < n; i++) g.simulate(1 / 60); };
     g.settings.dummy = 'stand'; g.settings.tensionFill = true; step(30);
     for (const [F, x, dr] of [[A(), -d / 2, 1], [B(), d / 2, -1]]) { F.x = x; F.y = 0; F.vx = F.vy = 0; F.mv = null; F.mode = 'idle'; F.dir = dr; F.pend = []; F.u.vis = null; F.inv = 0; F.tprot = 0; }
     D().combo.A = D().combo.B = null; g.battle.tension.A = 100; step(2);
+    if (alt && A().u.d.altForm) { g.exo.altSet(A(), true, 'round'); A().cg = 100; step(1); }
     if (aAir) { A().mode = 'air'; A().y = aAir; A().vy = 0; A().jumps = 0; }
     if (bAir) { B().mode = 'air'; B().y = bAir; B().vy = 1; }
     g.aiDo(A(), id, 'neutral'); window.__fr = 0;
-  }, [id, +dist, bAir ? +bAir : 0, aAir ? +aAir : 0]);
+  }, [id, +dist, bAir ? +bAir : 0, aAir ? +aAir : 0, !!process.env.ALT]);
   const shots = [];
   for (const f of frames.split(',').map(Number)) {
     const r = await p.evaluate(f => {

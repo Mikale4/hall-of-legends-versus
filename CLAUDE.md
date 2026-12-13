@@ -90,7 +90,8 @@ change: `aiproj.js` (CPU against CPU, how projectiles are answered). After addin
 ## Character queue
 
 Build in order, one at a time, each through the full checklist, contact audit and a scenario test file:
-(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice, 4 as Halcyon, 5 as Crucible, 6 as Exodus, 7 as Ruckus, 8 as Elegy)
+(done: 1 as Myriad, 2 as Ordeal, 3 as Caprice, 4 as Halcyon, 5 as Crucible, 6 as Exodus, 7 as Ruckus, 8 as Elegy;
+in progress: 9 as Cinnabar)
 1. BLACK_MENAGERIE (summoner; spec-black_menagerie.txt). Recreates Melty Blood's Nrvnqsr Chaos: rename.
    Needs a reusable summon/entity system (spec section 20).
 2. WRATHFUL_ASCETIC (glass-cannon shoto; spec-wrathful_ascetic.txt). Recreates Street Fighter's Akuma:
@@ -128,14 +129,37 @@ Build in order, one at a time, each through the full checklist, contact audit an
    OTG relaunch limits, charged normals and specials, per-round capped healing, a meter install with
    install-only supers, a Perfect Shield counter ultimate, direction-chosen landing.
 
-10. PURE_HEAVYWEIGHT (no spec ID given; spec-pure_heavyweight.txt): the pure heavyweight grappler. Its stats
+10. SHAPESHIFTER (no spec ID or name given; spec-shapeshifter.txt; the owner moved it ahead of the rest of the queue,
+    after Cinnabar): the liquid-bodied shapeshifter, they/them (androgynous). Two full forms (Humanoid, Primordial: an
+    amorphous liquid mass round a diamond core), elements (water, fire, lightning, wind, gravity, space), absorption and
+    copying of a designated technique per opponent. The kit and its framing follow "That Time I Got Reincarnated as a
+    Slime"'s Rimuru (a slime's true form that absorbs and analyses what it takes in, a calm analytical inner voice that
+    announces each result, copied skills, "Multilayer Barrier" (that character's skill name), an evolution with wings):
+    give them an original name, rename Multilayer Barrier, keep the Oracle's voice and wording its own (no "Notice:" /
+    "Answer:" style), and keep the Primordial Form clear of a round blue slime with dot eyes (the spec's violet starry mass,
+    crescent eyes and diamond core already are). Needs a form system with two move tables and two movement sets (Exodus's
+    altForm), a transform cancel costing Essence with a per-combo limit, an Essence resource (0-100, starts 25, per-combo gain
+    limits), a three-segment Analysis gauge, absorb stances by category (projectile, physical counter, a greater vortex, an
+    EX both), a replication profile on every roster fighter (data on each character: one copied technique, 80-90% of its
+    reward, a generic fallback, never recursive), a barrier that absorbs projectile hits, gravity fields with pulls, a
+    position-targeted lightning (hold 4/6), teleports (back, forward, behind, air, an EX strike), a familiar with tap/hold
+    commands, liquid copies sharing its budget, recoverable health (a band on the health bar) and a regeneration that
+    restores only it (twice a round), a 15 s install at 100 Essence (4+A+E) with two exclusive specials that spend install
+    time, a counter super, a command-grab super that completes Analysis, an ultimate with a low-health install version.
+    Health 10,000 on the 10,000 scale (1,000 here). Projectile rule: Tidal Formula, Violet Inferno (the EX pair is one
+    volley), Celestial Lightning (the EX three in sequence are one volley), the domains, the familiar's attacks, the liquid
+    copies and Elemental Convergence are projectiles. Section 23 names roster fighters that aren't built yet (Iron
+    Avalanche, Golden Huntsman, Concrete Outlaw, Solar Ascendant, The Absolute, Celestial Disciple, Heartbreak Headliner):
+    ask the owner whether those are their names for the queued heavyweight, wrestlers, energy fighter, counter
+    powerhouse, martial artist and vocalist.
+11. PURE_HEAVYWEIGHT (no spec ID given; spec-pure_heavyweight.txt): the pure heavyweight grappler. Its stats
    and kit follow Street Fighter's Zangief closely (7 ft / 400 lb, scars, a 360 spinning grab whose A/B/C trade
    range for damage, a spinning double lariat, a running grab named "Iron Express", a counter named "Glacial
    Reversal", a drawing-in spin super, a 720 ultimate with a low-health version): give him an original name and
    look, and rename the moves that echo Zangief's. Needs 360/720 motions with a pre-jump window, a three-segment
    Resolve gauge with an install (22E), counters by height, armored steps that cancel on absorb, distance-
    dependent grab presentation, an anti-air grab super, a tap/hold super, a low-health ultimate variant.
-11. TECHNICAL_WRESTLER (no spec ID given; spec-technical_wrestler.txt): recreates Tekken's King (chain throws
+12. TECHNICAL_WRESTLER (no spec ID given; spec-technical_wrestler.txt): recreates Tekken's King (chain throws
    broken by guessing the button, Giant Swing-style spinning throw on 632146, Jaguar Step-style stance, an
    orphanage-hero backstory) mixed with Garou's Griffon Mask (eagle mask, blue and gold): rename and redesign
    (mask, colours, backstory specifics). Needs a branching chain-throw system with break inputs (15-frame
@@ -143,13 +167,13 @@ Build in order, one at a time, each through the full checklist, contact audit an
    counterthrows by height, grounded wrestling on eligible knockdowns (2B+C / 3B+C), a Crowd Favor resource
    with diminishing returns and Showtime (4+A+E), wall-impact damage the victim can reduce, target combos,
    chain-throw training (both sides) and a route diagram.
-12. STREET_WRESTLER (no spec ID given; spec-street_wrestler.txt): recreates Street Fighter III's Alex (chops on
+13. STREET_WRESTLER (no spec ID given; spec-street_wrestler.txt): recreates Street Fighter III's Alex (chops on
     236, a lifting command grab on 63214, a [4]6 charge elbow, a 623 anti-air knee capture, a [2]8 stomp, a
     hanging-straps look with hand wraps and an arm band): rename and redesign the look. Needs charge motions
     (40 f, stored through normals), an opponent Off-Balance capture state with authorised follow-ups, a Pressure
     (stun) gauge on the opponent with one crumple per round, direction-chosen leap distance, [2]8+A+E as an EX
     exception, target combos, a hold-to-end-early super.
-13. ENERGY_MARTIAL_ARTIST (no spec ID given; spec-energy_martial_artist.txt): the all-rounder. His kit follows Dragon
+14. ENERGY_MARTIAL_ARTIST (no spec ID given; spec-energy_martial_artist.txt): the all-rounder. His kit follows Dragon
     Ball's hero as played in its fighting games (a chargeable beam on 236 with an upward version, a homing super dash,
     a 22 teleport behind the opponent, a charge-up for meter, a power state that lights up the hair, a giant
     artificial sun). The spec's look and move names are mostly original already: give him an original name, keep the
@@ -160,7 +184,7 @@ Build in order, one at a time, each through the full checklist, contact audit an
     install (an install-only special, two pursuits a combo, two air dashes), two air actions per jump, target combos,
     a reflect, a rush cinematic super, a directional teleport super, an ultimate with a low-health version, and
     projectile priority levels. Projectile rule: his beam can follow his bolts only once they have resolved.
-14. COUNTER_POWERHOUSE (no spec ID given; spec-counter_powerhouse.txt): the counter-based powerhouse. His look is
+15. COUNTER_POWERHOUSE (no spec ID given; spec-counter_powerhouse.txt): the counter-based powerhouse. His look is
     original already (bronze skin, silver hair, amber eyes), but his kit and manner follow Dragon Ball Super's Jiren
     (arms folded, stoic "strength through mastery", a shockwave fired by a glare, near-invisible rapid punches, a
     giant crimson energy sphere super, composure breaking at low health): give him an original name, and keep the
@@ -173,7 +197,7 @@ Build in order, one at a time, each through the full checklist, contact audit an
     12-second install that time-costs its exclusive specials, one extra air action (double jump or air dash), target
     combos, cinematic supers, a low-health empowered ultimate. Projectile rule: Silent Verdict, the retaliation
     shockwaves and the Crimson Cataclysm sphere are projectiles (the enhanced Verdict's three waves are one volley).
-15. TECHNICAL_MARTIAL_ARTIST (no spec ID given; spec-technical_martial_artist.txt): the self-sacrificing martial artist
+16. TECHNICAL_MARTIAL_ARTIST (no spec ID given; spec-technical_martial_artist.txt): the self-sacrificing martial artist
     with the companion MOTE. His kit follows Dragon Ball's Tien with Chiaotzu as played in its fighting games: a third
     eye (here an eye-shaped forehead crystal), a triangle hand sign for a health-costing beam super and a repeated
     ultimate that spends more health with each press and ends with him on one knee, four spectral arms, multi-form
@@ -192,7 +216,7 @@ Build in order, one at a time, each through the full checklist, contact audit an
     directional and charged beams, a homing pursuit once per combo, target combos, enhanced chords on B+E and C+E.
     Projectile rule: Piercing Star (the enhanced three beams are one volley), Spirit Bolt, Psychic Bind's field,
     the duplicates, Celestial Array and the sacrifice beams are projectiles.
-16. ROCK_VOCALIST (no spec ID or name given; spec-rock_vocalist.txt): the female rushdown rock vocalist with the
+17. ROCK_VOCALIST (no spec ID or name given; spec-rock_vocalist.txt): the female rushdown rock vocalist with the
     guitar-amplifier HEARTBREAKER. Her look and kit don't recreate one existing character, but the spec gives her no
     name: give her an original one. The guitar-as-weapon musician has a genre precedent (Guilty Gear's I-No): keep her
     look clear of that (no witch hat, no red leather). High Note and Encore are generic music words (also two of League
@@ -209,7 +233,7 @@ Build in order, one at a time, each through the full checklist, contact audit an
     volley), Blow a Kiss, the Stage Dive capsule, the speakers (the enhanced pair is one volley) and Heart Attack are
     projectiles; the spec lets a capsule, a speaker and a melody be out together: the rule wins (tell the owner).
 
-The three wrestler specs and the energy martial artist's, counter powerhouse's, technical martial artist's and rock
+The shapeshifter's, the three wrestler specs and the energy martial artist's, counter powerhouse's, technical martial artist's and rock
 vocalist's give health and damage on a 10,000 scale; the game's is 1,000 (divide by 10: a control adaptation).
 
 **No balance changes (owner, standing):** don't retune any fighter's numbers for fairness (is a fighter or a move too

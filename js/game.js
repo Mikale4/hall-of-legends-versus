@@ -457,6 +457,8 @@ const GAIT = {
   bounce: { step: 0.62, lift: 0.22, late: 0.4, bob: 1.9, dip: 0, sway: 0.03, twist: 0.08, arms: 0.5, lean: 0.06 },
   // composed and unhurried: long gliding steps, the feet barely lifting, almost no bob, upright, the arms still (Elegy)
   glide: { step: 0.9, lift: 0.07, late: 0.5, bob: 0.35, dip: 0, sway: 0.03, twist: 0.05, arms: 0.08, lean: -0.02 },
+  // low and predatory: quick, light steps, the body leaning in and kept down, the hands loose and ready (Cinnabar)
+  stalk: { step: 0.8, lift: 0.09, late: 0.48, bob: 0.45, dip: 0.02, sway: 0.02, twist: 0.06, arms: 0.1, lean: 0.14 },
   run:   { step: 1.4, lift: 0.32, late: 0.45, bob: 0.5, dip: 0, sway: 0.025, twist: 0.12, arms: 0.85, lean: 0.12 },
 };
 function gait(u, dt, add) {
@@ -1494,7 +1496,7 @@ function fighterStep(D, F, O, dt) {
   const bs0 = F.bs;
   F.mt += dts; F.inv = Math.max(0, F.inv - dts); F.bs = Math.max(0, F.bs - dts);
   if (bs0 > 0 && F.bs <= EPS) { F.bs = 0; if (F.mode === 'guard') freed(F); }
-  F.tprot = Math.max(0, F.tprot - dts); F.shOk = Math.max(0, F.shOk - dts); F.homing = Math.max(0, F.homing - dts);
+  F.tprot = Math.max(0, F.tprot - dts); F.shOk = Math.max(0, F.shOk - dts); F.pShOk = Math.max(0, (F.pShOk || 0) - dts); F.homing = Math.max(0, F.homing - dts);
   if (F.mode === 'tumble') F.untech -= dts;
   if (F.mode === 'thrown') F.techT -= dts;
   F.medK = medNow(F);
@@ -1611,7 +1613,7 @@ function threat(D, F, O) {
   if (D.projs.some(p => p.F === O && Math.abs(p.x - F.x) < 3.5 && Math.sign(F.x - p.x) === Math.sign(p.vx))) return true;
   if (D.acts.some(A => A.side === O.side && A.phase !== 'rc' && Math.abs(A.x - F.x) < 3)) return true;
   // a creature striking, aiming, or waiting to (over them, under the floor): a guard goes up for it
-  if (D.ents.some(e => e.F === O && (e.act || e.st === 'aim' || e.st === 'wait' || e.under) && e.st !== 'gone' && Math.abs(e.x - F.x) < 3.2)) return true;
+  if (D.ents.some(e => e.F === O && (e.act || e.st === 'aim' || e.st === 'wait' || e.st === 'advance' || e.st === 'wind' || e.under) && e.st !== 'gone' && Math.abs(e.x - F.x) < 3.2)) return true;
   // an impact gathering on them (or bursting): the ring is warning enough to guard
   if ((D.imps || []).some(ip => ip && ip.F === O && !ip.done && Math.abs(ip.x - F.x) < ip.r + 1.4)) return true;
   // a gravity field of theirs on the way, or under them (Sinking Mandala, Event Horizon), or the ring of Requiem round them
@@ -3182,6 +3184,12 @@ const IMPFX = {
 };
 // where an impact of hers goes (impMove): a moth's place, or the sigil's (the rival's, recorded now, kept in range)
 function impWhere(D, F, O, m) {
+  if (m.at === 'phantom') {                                                 // Dissolve: the homunculus bursts where it stands
+    const e = phantomPick(D, F); if (!e) return null;
+    const p = [e.x, e.y + 1.0]; e.under = true; beastGo(e, 'dissolved');
+    if (D.train) D.train.dissolve = { t: D.simT, k: e.k, x: e.x };
+    return p;
+  }
   if (m.at === 'anchor') {
     const a = anchorPick(D, F); if (!a) return null;
     const p = [a.x, a.y];
@@ -3215,7 +3223,9 @@ function canDo(D, F, O, m, c, ctx, p) {
   const air = airborne(F) && ctx !== 'pre' && !riseSuper(F, m, ctx);
   if (m.only === 'follow' && !(ctx === 'cancel' && followOk(F, m))) return false;
   if (m.only === 'shield' && !(F.shOk > 0)) return false;
-  if (m.only !== 'follow' && m.only !== 'shield' && m.only) return false;
+  if (m.only === 'pshield' && !(F.pShOk > 0)) return false;                       // after a Perfect Shield (Q.E.D.)
+  if (m.only !== 'follow' && m.only !== 'shield' && m.only !== 'pshield' && m.only) return false;
+  if (m.fromDash && !dashWin(F, m.fromDash)) return false;                      // only in those frames of a forward dash
   if (m.stance && m.stance !== F.stance) return false;
   if (m.mode && m.mode !== F.emode) return false;                                // a move of the other energy mode (Ruckus)
   if (F.u.d.altForm && !m.uni && !m.anyForm && !!m.altForm !== !!F.alt) return false;   // the dual-form fighter: the body's own table
@@ -3246,7 +3256,7 @@ function canDo(D, F, O, m, c, ctx, p) {
   if (!ok) return false;
   // what would come out but has a projectile still out, no stock or nothing to act on: F.gate says why, and the press
   // is used up with that word (a refused super never comes out as the special its motion also spells)
-  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' || m.cool || m.streak || m.refill || m.xcNeed || m.at === 'anchor' ? gateWhy(D, F, m) : null;
+  const why = (m.res && m.res.cost) || projMove(m) || m.need || m.hpCost || m.aimCost || m.toAim || m.type === 'recharge' || m.cool || m.streak || m.refill || m.xcNeed || m.at === 'anchor' || m.at === 'phantom' ? gateWhy(D, F, m) : null;
   if (why) { F.gate = why; return false; }
   return true;
 }
@@ -3255,6 +3265,7 @@ function canDo(D, F, O, m, c, ctx, p) {
 function cancelOk(D, F, O, cur, m, p) {
   if (!cur || !cur.v2 || cur.sysMove) return false;
   if (cur.shielded) return false;
+  if (m.noSelf && cur.id === m.id) return false;                                   // not into itself
   const cn = cur.cancel || {}, con = cn.hitOnly ? !!cur.hit : (cur.hit || cur.blk);   // hitOnly: a Streak cancels only once it hit
   if (Array.isArray(cn.free) && cn.free.includes(m.id) && cur.phase !== 'st') return true;   // a summon's recovery into a command
   if (m.type === 'emode' && rushMvOk(D, F, O, cur)) return true;                 // Sugar Rush: a Remix out of a move that made contact (once)
@@ -3440,12 +3451,17 @@ function doMove(D, F, O, m, p, ctx) {
     if (m.type === 'summon') x.rc = m.rc * INST.summonRc;
     if (m.need === 'command') x.st = Math.max(fr(2), m.st * INST.commandSt);
   }
+  if (F.form && F.inst > 0 && F.form.rcK && (m.kind === 'special' || m.kind === 'ex')) x.rc = x.rc * F.form.rcK;   // Boiling Point: specials recover sooner
+  if (m.halt && airborne(F)) { F.vx = 0; F.vy = 0; x.float = 0; }          // she stops dead in the air for it (Sublimation)
+  if (m.drift && airborne(F)) { F.vx = F.dir * m.drift[0]; F.vy = m.drift[1]; }   // ... or drifts that way through it
+  if (m.cue) cnCue(F);                                                    // a warning at its start (the dive grab: spec 30)
   if (m.air && airborne(F)) x.air = true; else if (m.kind === 'shield') x.air = airborne(F);
   if (m.airOnce && airborne(F)) F.aonce.add(m.airOnce === true ? m.id : m.airOnce);
   if (m.airMax && airborne(F)) { F.airN = F.airN || {}; const k = m.airKey || m.id; F.airN[k] = (F.airN[k] || 0) + 1; }
   if (m.kind === 'shield') { x.crouch = F.hold.down && !airborne(F); x.wind = x.crouch ? 'crouch' : (F.u.forms && F.u.forms[F.u.formI].guard) || F.u.d.guardPose || 'bash'; x.pose = x.wind; }
   if (ctx === 'guard' && m.kind === 'shield') battle.tension[F.side] -= TENSION.shieldBs;
   if (m.only === 'shield') F.shOk = 0;
+  if (m.only === 'pshield') { F.pShOk = 0; F.shOk = 0; }
   if (F.mode === 'walk' && !airborne(F)) F.vx = 0;                      // a walk stops dead; a dash's momentum carries
   x.fromRun = !airborne(F) && (F.mode === 'dash' || (F.mode === 'idle' && Math.abs(F.vx) > 0.5));   // (all of it, into a move started from the run or its skid)
   if (F.aim) aimMoveStart(D, F, O, x);                                   // a move that ends targeting, or a Shield out of it
@@ -3886,6 +3902,7 @@ function activate(D, F, O, m) {
   if (m.burst) { burstWave(D, F, O, m); return; }
   if (m.kind === 'shield') { fx.ring(chest(u), 0x9ad8ff, 0.9, m.ac); sfx.block(); return; }
   if (m.kind === 'throw' || (m.v2 && t === 'grab')) { m.throwing = true; sfx.whoosh(); throwTry(D, F, O, m); return; }
+  if (m.remote && m.scene && SCENE[m.scene]) { remoteStrike(D, F, O, m); return; }   // Q.E.D.: it reaches them wherever they are
   if (t === 'shot') { if (m.beam) beamOut(D, F, m); else shoot(D, F, m); }
   else if (t === 'drop') dropAt(D, F, O, m);
   else if (t === 'emode') emodeSet(D, F, null, 'switch');                    // Remix: the other energy mode
@@ -4355,6 +4372,7 @@ function sceneStep(D, F, O, m, dts) {
       sceneEnd(D, F, O, m);
       F.y = 0; F.vy = 0; F.vx = 0; m.phase = 'rc'; m.t = m.st + m.ac; m.rc = fr(m.sceneRc ?? 16);
       F.u.poser.set(P_(m.sceneEndPose) || POSE.rise, 0.12); if (F.u.d.steam) { steamAt(F.u, 16); sfx.steam(); }
+      if (m.landSide && O.u.alive) landSide(D, F, O, m);                     // EX Distillation: held 6 across them, 4 on her side
       if (m.sceneAfter && O.u.alive) sceneAfterDo(D, F, O, m);                // stocks, Sugar Rush (Ruckus's ultimate)
       return;
     }
@@ -4392,6 +4410,7 @@ function sceneHit(D, F, O, m, k) {
   // a scene plays out whole: only its last blow can knock them out
   O.u.keep1 = !last; landHitV2(D, F, O, x, F.u, false); O.u.keep1 = false;
   if (last && m.finWin && !O.u.alive) D.finisher = { side: F.side, id: m.id };   // a finishing scene: its own victory (data finShow)
+  if (last && m.heal) healCapped(D, F, m.heal, m.id);                        // her healing: once, on the last blow (capped a round)
   if (!last && O.u.alive) { setMode(O, 'thrown'); O.vx = O.vy = 0; }
   if (last && O.u.alive && Math.abs(O.x) > STAGE_X - 1.2) {
     // in the corner the slam leaves a gap: they don't wake up in his arms
@@ -4434,7 +4453,7 @@ function throwTech(D, A, B) {
 
 /* -------------------------------------------------------------- shield -- */
 // an overhead, or an attack from the air (both source games make jump-ins standing-block only)
-const hitsHigh = (F, m) => !!(m.oh || (m.air && F && airborne(F) && m.type !== 'shot'));
+const hitsHigh = (F, m) => !!(m.oh || (m.air && !m.mid && F && airborne(F) && m.type !== 'shot'));   // (mid: an air attack that hits mid, j.2B)
 // what a shield covers: standing, highs and mids; crouching, lows and mids; in the air, everything
 function shieldCovers(O, m, F) {
   const sh = O.mv;
@@ -4443,11 +4462,13 @@ function shieldCovers(O, m, F) {
   return sh.crouch ? !hitsHigh(F, m) : !m.low;
 }
 function shieldHit(D, F, O, m) {
+  const sh = O.mv, perf = !!sh && !sh.air && sh.t - sh.st < fr(UNI.pShield ?? 4) - EPS && O.C.list.some(x => x.only === 'pshield');   // a Perfect Shield (Cinnabar)
   O.mv = null; setMode(O, airborne(O) ? 'air' : O.hold.down ? 'crouch' : 'idle'); O.shOk = fr(UNI.shieldWin);
   if (F.mv === m || (m.id && F.mv && F.mv.id === m.id)) { (F.mv || m).shielded = true; F.frz = Math.max(F.frz, fr(8)); }
   hitstop = Math.max(hitstop, fr(12));
   fx.ring(chest(O.u), 0x9ad8ff, 1.5, 0.35); fx.burst(chest(O.u), [0x9ad8ff, 0xffffff], 18, 3);
-  floater(O.u, 'Shield!', 'state st-lift', 0.35); sfx.block(); sfx.magic();
+  floater(O.u, perf ? 'Perfect Shield!' : 'Shield!', perf ? 'state st-launch' : 'state st-lift', 0.35); sfx.block(); sfx.magic();
+  if (perf) { O.pShOk = fr(UNI.shieldWin); fx.ring(chest(O.u), 0xffffff, 2.1, 0.3); if (D.train) D.train.pShield = { t: D.simT }; }
   gain(O.side, 4);
   if (O.u.d.altForm) cgGain(D, O, O.u.d.altForm.gauge.shield ?? 8, 'shield');   // a Shield fills the Colossus gauge
 }
@@ -4957,6 +4978,9 @@ function resolveHit(D, F, O, m, from) {
   if (invNow(O, 'strike') || ((m.type === 'shot' || m.type === 'impact') && invNow(O, 'proj')) || (m.air && invNow(O, 'air'))) return 'miss';
   if (invNow(O, 'upper') && (m.air || (!m.beast && F && airborne(F) && F.y > 0.4) || (m.yLo ?? 0.15) >= 0.9) && m.type !== 'grab') return 'miss';
   if (invNow(O, 'low') && m.low && m.type !== 'grab' && m.kind !== 'super') return 'miss';     // a move that steps over lows (Crucible's 6B; not a super's)
+  if (m.gndOnly && airborne(O)) return 'miss';                                   // a dive grab: only someone on the ground
+  if (m.noStun && (HURT.includes(O.mode) || (O.mode === 'guard' && O.bs > 0))) return 'miss';   // ... not in hit- or blockstun
+  if (clashes(O, m)) return clashHit(D, F, O, m);                                // a strike into a clash window (Solve 236B)
   D.quiet = 0;
   const cm = O.mode === 'atk' && O.mv && O.mv.type === 'counter' && O.ctr > 0 ? O.mv : null;
   if (cm && m.kind !== 'cover' && m.kind !== 'assist' && (!(m.type === 'shot' || m.type === 'drop' || m.type === 'quake' || m.type === 'impact') || cm.proj)) { counterHit(D, O, F, m); return 'countered'; }
@@ -5004,7 +5028,7 @@ function guards(D, O, F, m) {
   let back = !!hx && hx === -from;
   if (!back && hx && clock - O.ih.flipT <= fr(4)) back = true;
   if (!back) return false;
-  if (airborne(O)) return m.airOK !== false || fdWanted(O, F);
+  if (airborne(O)) return !m.airUnblock && (m.airOK !== false || fdWanted(O, F));   // (airUnblock: no blocking it in the air)
   if (m.low && !O.hold.down) { floater(O.u, 'Low!', 'state st-down', 0.5); return false; }
   if (hitsHigh(F, m) && O.hold.down) { floater(O.u, 'Overhead!', 'state st-launch', 0.5); return false; }
   return true;
@@ -5169,7 +5193,8 @@ function landHitV2(D, F, O, m, from, ch) {
     if (was >= 100 && m.kind === 'super' && last) return wallBreak(D, O, F);
     if (was < 100 && D.wallG[ws] >= 100) O.wallHold = ws;
   }
-  if (otg) {
+  if (otg && (m.relaunch || m.otgPop)) otgCn(D, F, O, m, R, c, away, decay, L);   // OTG with a limit: one relaunch a combo, else a small bounce (Cinnabar)
+  else if (otg) {
     floater(O.u, 'OTG', 'state st-down', 0.15); fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xc18cff, 1.2, 0.3);
     if (R.launch) tumble(O, R.launch[1] * Math.max(0.5, decay), away * R.launch[0], 'hard', fr(R.untech ?? L.ut + 10) * decay);
     else tumble(O, 6.6 * (1 - 0.15 * (c.otg - 1)), away * 1.2, 'hard', 0.4);
@@ -5203,7 +5228,7 @@ function landHitV2(D, F, O, m, from, ch) {
   } else if (O.mode === 'crumple') {
     O.vx = away * 0.6;
   } else {
-    setMode(O, 'stun', fr(m.hitstunF + (ch ? L.chHt : 0)) * decay);
+    setMode(O, 'stun', fr((R.hitstun ?? m.hitstunF) + (ch ? L.chHt : 0)) * decay);   // (onCH.hitstun: a counter hit's own)
     O.vx = away * (m.push || 0.2) * 7;
   }
   if (R.pull) O.vx = -away * R.pull;
@@ -5447,6 +5472,10 @@ function settleScene(D) {
 }
 function separate(D) {
   if (D.cine) return;
+  sepBodies(D);
+  if (D.ents.length) phantomPush(D);                    // Nigredo's body in the way (Cinnabar)
+}
+function sepBodies(D) {
   if (D.decoys.length) decoyPush(D);                     // an Understudy's pushbox: the rival on the ground stops at it
   const A = D.f.A, B = D.f.B;
   if (ghosting(A) || ghosting(B)) { for (const F of [A, B]) F.x = clamp(F.x, -STAGE_X, STAGE_X); return; }   // a glide passes through
@@ -5851,6 +5880,7 @@ function beastModel(def) {
 function beastFree(e) {
   const v = e.vis; if (!v) return;
   scene.remove(v.obj);
+  if (v.ph) (phRigPool[v.ph.key] || (phRigPool[v.ph.key] = [])).push(v.ph);   // a homunculus' figure, kept for the next
   for (const c of v.cs) { if (c.root.parent) c.root.parent.remove(c.root); (beastPool[c.kind] || (beastPool[c.kind] = [])).push(c); }
   e.vis = null;
 }
@@ -5862,25 +5892,31 @@ const beastHittable = e => beastLive(e) && !e.under && (e.def.hp ?? 1) > 0;
 const beastPending = e => beastLive(e) && !e.def.free && (e.path === 'trap' ? ['emerge', 'move', 'arm'].includes(e.st)   // (a trap: till it waits)
   : e.def.field ? e.st === 'wait'                                                                                      // (a garden: while it grows)
   : e.st !== 'recover' && e.hitN < ((e.def.m && e.def.m.hits) || 1));
-const beastsPending = (D, F) => D.ents.reduce((n, e) => n + (e.F === F && beastPending(e) ? 1 : 0), 0);
+const beastsPending = (D, F, ex) => D.ents.reduce((n, e) => n + (e.F === F && e !== ex && beastPending(e) ? 1 : 0), 0);
 // THE PROJECTILE RULE (owner, every fighter): a projectile move (a shot, a creature, a ground shockwave, a drop; an
 // EX or a super that sends one too) waits until every projectile of the fighter's own has resolved: landed all its
 // hits, been blocked, clashed, been destroyed, recalled or reflected away, or left the screen or run out. One move's
 // volley is one move. An assist's shots are the assist's, not the point fighter's; a reflected shot is the reflector's.
 const projMove = m => m.type === 'shot' || m.type === 'summon' || m.type === 'drop' || m.type === 'impact' || m.type === 'field' || !!m.quake;
-const projsOut = (D, F) => D.projs.some(p => p.F === F && !p.m.asst && !p.done) || D.drops.some(d => d.F === F && !d.m.asst) || beastsPending(D, F) > 0
+const projsOut = (D, F, ex) => D.projs.some(p => p.F === F && !p.m.asst && !p.done) || D.drops.some(d => d.F === F && !d.m.asst) || beastsPending(D, F, ex) > 0
   || (D.imps || []).some(ip => ip.F === F && !ip.m.asst) || (D.fields || []).some(f => f.F === F && !f.m.asst);   // (a gravity field is out until it runs out)
-function beastBox(e) { const b = e.def.box || { w: 0.3, y0: -0.3, y1: 0.3 }; return [e.x - b.w, e.x + b.w, e.y + b.y0, e.y + b.y1]; }
+function beastBox(e) {
+  const b = e.def.box || { w: 0.3, y0: -0.3, y1: 0.3 };
+  if (e.path === 'phantom' && e.act) { const r = e.def.reach || 1; return e.dir > 0 ? [e.x - 0.1, e.x + r, e.y + b.y0, e.y + b.y1] : [e.x - r, e.x + 0.1, e.y + b.y0, e.y + b.y1]; }   // a homunculus' blow: ahead of it
+  return [e.x - b.w, e.x + b.w, e.y + b.y0, e.y + b.y1];
+}
 // the creatures a command can act on: 6E sends those waiting that answer it; 4E takes back those that haven't struck
 function beastsFor(D, F, need) {
-  return D.ents.filter(e => e.F === F && beastLive(e) && (need === 'recall' ? !e.hitN && e.def.recall !== false && !e.busy : !!e.def.cmd && !e.committed && !e.go && (e.path !== 'trap' || e.st === 'wait')));
+  return D.ents.filter(e => e.F === F && beastLive(e) && (need === 'recall' ? !e.hitN && e.def.recall !== false && !e.busy : !!e.def.cmd && !e.go && (e.path === 'phantom' ? phWaiting(e) : !e.committed && (e.path !== 'trap' || e.st === 'wait'))));
 }
 // a move that can't be done: a projectile of theirs still out, no stock, or no creature to act on
 function gateWhy(D, F, m) {
-  if (projMove(m) && projsOut(D, F)) return 'Still out';
+  const ph = m.at === 'phantom' ? phantomPick(D, F) : null;
+  if (m.at === 'phantom' && !ph) return m.noPhantomWhy || 'No homunculus';     // Dissolve: a homunculus that hasn't struck
+  if (projMove(m) && projsOut(D, F, ph)) return 'Still out';                  // (the one it spends is not "out")
   const R = F.u.d.resource;
   if (m.res && m.res.cost && F.res < m.res.cost - 1e-9) return 'No ' + ((R && R.name) || 'gauge').toLowerCase();
-  if (m.type === 'summon' && !(F.C.beasts && F.C.beasts[m.beast])) return 'No such creature';
+  if (m.type === 'summon' && !(m.group ? m.group.map(g => g.beast) : [m.beast]).every(k => F.C.beasts && F.C.beasts[k])) return 'No such creature';
   if (m.need && !beastsFor(D, F, m.need).length) return m.need === 'recall' ? 'Nothing to recall' : 'Nothing to command';
   // Caprice: Composure, his own health, cues already full (targeting: docs/characters/caprice.md)
   const A = F.aim;
@@ -5897,7 +5933,7 @@ function gateWhy(D, F, m) {
   if (m.at === 'anchor' && !anchorPick(D, F)) return m.noAnchorWhy || 'No moth';        // Elegy: a move at a moth needs one
   return null;
 }
-const swallows = m => m.swallow ?? (m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge' || !!m.cool || !!m.streak || !!m.refill || !!m.xcNeed || m.at === 'anchor');   // never read as another move
+const swallows = m => m.swallow ?? (m.at === 'phantom' || m.type === 'summon' || !!m.need || projMove(m) || !!m.aimCost || !!m.hpCost || !!m.toAim || m.type === 'recharge' || !!m.cool || !!m.streak || !!m.refill || !!m.xcNeed || m.at === 'anchor');   // never read as another move
 function gateNote(D, F, why) {
   if (D.simT - (F.gateT ?? -9) > 0.35 || F.gateW !== why) { floater(F.u, why, 'miss', 0.2); F.gateT = D.simT; F.gateW = why; }
   if (D.train) D.train.gate = { t: D.simT, why };
@@ -5925,7 +5961,7 @@ function summonOut(D, F, O, m) {
   spendRes(F, (m.res && m.res.cost) || 0);
   if (m.absorb) beastsAbsorb(D, F);
   if (m.grp) for (const q of D.ents) if (q.F === F && q.grp === m.grp && beastLive(q)) beastGo(q, 'replaced');   // one of a group at a time (a garden)
-  const e = F.C.beasts[m.beast].path === 'owl' ? owlOut(D, F, O, m) : spawnEnt(D, F, O, m);
+  const e = m.group ? groupOut(D, F, O, m) : F.C.beasts[m.beast].path === 'owl' ? owlOut(D, F, O, m) : spawnEnt(D, F, O, m);
   const at = chest(F.u); at.x += F.dir * 0.25;
   if (fxLevel() > 0) { fx.burst(at, [0x141219, 0x2c2838, 0x6e0c16, 0x1e1a26], 14, 2.4, 0.07, 0.45, 0); fx.spawn(at, { col: 0xffb020, size: 0.05, life: 0.3, g: 0 }); }
   sfx.whoosh();
@@ -5945,10 +5981,11 @@ function spawnEnt(D, F, O, m) {
   if (p === 'pit') { e.x = clamp(pl != null ? F.x + dir * pl : O.x, -STAGE_X, STAGE_X); e.y = 0; e.st = 'wait'; e.under = true; e.rise = 0; }
   if (p === 'anchor') { e.x = clamp(m.anchorXY[0], -STAGE_X, STAGE_X); e.y = m.anchorXY[1]; e.st = 'wait'; e.dir = Math.sign(O.x - e.x) || dir; }   // a moth (Elegy)
   if (m.grp) e.grp = m.grp;
+  if (p === 'phantom') phantomPlace(D, F, O, m, e);                         // a homunculus (Cinnabar)
   // a trap: thrown from her hand (or dropped from the air) to its spot, armed there (faster in Sugar Rush: form.armK)
   if (p === 'trap') { e.y = Math.max(0, F.y + (at[1] ?? 0.9)); e.tx = clamp(F.x + dir * (m.place ?? d.place ?? 1.2), -STAGE_X + 0.25, STAGE_X - 0.25);
     e.armT = fr(m.arm ?? d.arm ?? 25) * (rushOn(F) ? F.form.armK || 1 : 1); e.grp = m.grp || null; }
-  e.vis = beastModel(m.model ? { ...d, model: m.model } : d);
+  e.vis = p === 'phantom' ? phantomVis(d) : beastModel(m.model ? { ...d, model: m.model } : d);
   if (p === 'pit' && !d.show) e.vis.obj.visible = false;                   // (a garden's flower shows while it grows)
   D.ents.push(e);
   if (D.train) D.train.summons = (D.train.summons || 0) + 1;
@@ -6069,12 +6106,13 @@ function beastMove(D, e, dt) {
   e.t += dt; e.age += dt; e.cd -= dt; e.open = Math.max(0, e.open - dt * 4);
   // a held summon: letting go of its button sends it (so does holding it past its limit, below)
   if (e.held && F.hold.btn[d.hold.btn] !== e.pressT) { e.held = false; e.go = true; }
-  if (e.age >= (e.lifeT ?? fr(d.life || 600)) - EPS && !e.act) return beastGo(e, 'expired');
+  if (e.st !== 'pend' && e.age >= (e.lifeT ?? fr(d.life || 600)) - EPS && !e.act) return beastGo(e, 'expired');
   const run = (vx, vy = 0) => { e.vx = vx; e.vy = vy; if (vx) e.mdir = Math.sign(vx); };
   switch (e.path) {
     case 'trap': trapMove(D, e, dt, O); break;
     case 'anchor': anchorMove(D, e, dt, O); break;                         // a lantern moth (Elegy)
     case 'owl': owlMove(D, e, dt, O); break;
+    case 'phantom': phantomMove(D, e, dt, O, F); if (e.st === 'pend' || e.st === 'gone') return; break;   // a homunculus (Cinnabar)
     case 'line': case 'crawl':
       if (e.st === 'emerge') { if (T(d.emerge || 6)) { beastCommit(e); e.st = 'move'; e.t = 0; run(e.dir * (d.speed || 7), d.vy || 0); e.act = true; } }
       else if (e.st === 'move') {
@@ -6139,7 +6177,7 @@ function beastMove(D, e, dt) {
   }
   if (e.st === 'recover' && e.path !== 'burrow' && e.path !== 'pit') {
     e.x += e.vx * 0.5 * dt; e.y += Math.max(e.vy, 0) * 0.3 * dt;
-    if (T(d.fade || 6)) return beastGo(e, 'done');
+    if (T(d.fade || (e.path === 'phantom' ? 10 : 6))) return beastGo(e, 'done');
   }
   // the ground shows where something waits under it
   if (e.under && beastLive(e) && fxLevel() > 0 && (e.ripT -= dt) <= 0) {
@@ -6166,6 +6204,7 @@ function beastErupt(e) {
 }
 function beastAnim(e, dt) {
   const v = e.vis; if (!v) return;
+  if (e.path === 'phantom') return phantomAnim(e, dt);
   const d = e.def;
   const L = e.lean;
   if (L && dt > 0) { L.x *= CONTACT.decay; L.y *= CONTACT.decay; if (Math.abs(L.x) + Math.abs(L.y) < 0.004) e.lean = null; }
@@ -6473,6 +6512,10 @@ function impMove(D, F, O, m) {
   if (w === null) return;                                                  // (the moth it needed is gone)
   let [x, y] = w || aimTarget(O);
   if (m.at === 'aim' && A) { A.cx = x; A.cy = y; A.i = 0; if (A.st !== 'off') aimLog(F, 'snap'); }
+  if (m.seq) {                                                             // eruptions one after another (EX Precipitate)
+    for (const q of m.seq) impAdd(D, F, { ...m, phase: 'ac', st: fr((m.impSt ?? 6) + (q.at || 0)), ac: fr(m.impAc ?? 4), r: m.r || 0.5, gap: m.gap, prec: false, stab: true }, clamp(F.x + F.dir * q.dx, -STAGE_X, STAGE_X), y);
+    return;
+  }
   impAdd(D, F, { ...m, phase: 'ac', st: fr(m.impSt ?? 6), ac: fr(m.impAc ?? 4), r: m.r || 0.5, gap: m.gap, prec: !w, stab: true }, x, y);
 }
 
@@ -8270,6 +8313,263 @@ function parryHit(D, C, A, m) {
   if (!airborne(A)) A.vx = (Math.sign(A.x - C.x) || -C.dir) * 3.2;
   return 'parried';
 }
+/* ------------------------------------------- the hungry theorem (VIOLET_APOCRYPHA) -- */
+// Cinnabar (docs/characters/cinnabar.md). Her homunculi are creatures on path 'phantom': humanoid figures (a rig from
+// gear.js LOOKS, drawn see-through in their own colour) that stand up out of quicksilver where she calls them and act on
+// their own (spec 14-15, 42-43). Placement: place (metres ahead), far (farPlace: further out, beyond the rival if they're
+// nearer), behind (behindAt: just beyond the rival); each faces the rival. States (spec 15): pend (a group's later one,
+// not yet there) -> emerge (materialising) -> wait -> advance (Nigredo walks, Rubedo rushes) -> wind -> attack ->
+// recover -> gone ('done', 'shaken': interrupted, 'expired', 'dissolved', 'cleared'). keepAt: frames after which a hit on
+// her no longer sends it away (null: never; 0: from the start). ph: 'pale' (strikes where it stands: hits × gap),
+// 'rush' (a run of `travel` m at `speed`, one hit), 'walk' (walks at walkV; at strikeT frames or within strikeAt m,
+// sst frames of start-up then sac active; a body in the way from pushAt frames, farPushAt when called from afar),
+// 'volley' (shots, sub-moves, at its waves' frames). Never hit by strikes (hp 0): the answer to one is the summoner.
+// Boiling Point's phK: { emerge, wait, life } factors. One at a time (the projectile rule); a group (data group: [{ beast,
+// wait, behind, far }]) is one move's volley.
+const dashWin = (F, w) => F.mode === 'dash' && !airborne(F) && F.vx * F.dir > 0 && F.mt >= fr(w[0] - 1) - EPS && F.mt <= fr(w[1]) + EPS;
+const phK = F => (F.form && F.inst > 0 && F.form.phK) || {};
+// struck already (or striking): no longer something to send (6E) or burst (22E)
+const phStruck = e => e.hitN > 0 || e.act || e.st === 'attack' || e.st === 'recover' || (e.fired && e.fired.size > 0);
+const phWaiting = e => e.st === 'emerge' || e.st === 'wait' || (e.def.ph === 'walk' && e.st === 'advance');
+const phantomPick = (D, F) => D.ents.find(e => e.F === F && e.path === 'phantom' && beastLive(e) && e.st !== 'pend' && !phStruck(e)) || null;
+// a move that calls several (Magnum Opus, the EX calls): one after another, each at its own frame
+function groupOut(D, F, O, m) {
+  let first = null;
+  for (const g of m.group) {
+    const e = spawnEnt(D, F, O, { ...m, beast: g.beast, far: g.far ?? m.far, behind: g.behind });
+    if (g.wait > 0) { e.st = 'pend'; e.pend = fr(g.wait); e.vis.obj.visible = false; } else phRise(e);
+    first = first || e;
+  }
+  return first;
+}
+function phantomPlace(D, F, O, m, e) {
+  const d = e.def, k = phK(F);
+  e.far = !!(m.far || m.behind); e.behind = !!m.behind;
+  e.kE = k.emerge ?? 1; e.kW = k.wait ?? 1; e.lifeT = fr(d.life || 100) * (k.life ?? 1);
+  e.fired = new Set(); e.dist = 0; e.step = 0;
+  if (d.keepAt === 0) e.committed = true;                                 // (the EX's and the super's: committed from the start)
+  phantomSpot(D, F, O, e);
+  if (!m.group) phRise(e);
+}
+function phantomSpot(D, F, O, e) {
+  const d = e.def;
+  let x;
+  if (e.behind) { const s = Math.sign(O.x - F.x) || F.dir; x = O.x + s * (d.behindAt ?? 1.2); }
+  else x = F.x + F.dir * (e.far ? d.farPlace ?? 3.2 : d.place ?? 0.8);
+  e.x = clamp(x, -STAGE_X + 0.2, STAGE_X - 0.2); e.y = 0;
+  e.dir = e.mdir = Math.abs(O.x - e.x) > 0.1 ? Math.sign(O.x - e.x) : F.dir;
+}
+// quicksilver threads spread on the floor and the figure stands up out of them
+function phRise(e) {
+  if (fxLevel() === 0) return;
+  const c = e.def.col ?? 0xffffff, at = V3().set(e.x, 0.05, DUEL_Z);
+  fx.ring(at, 0xd8dde6, 1.3, 0.35); fx.ring(at, c, 0.8, 0.3);
+  fx.rise(at, [0xd8dde6, c, 0xffffff], 14, 2.2, 0.45);
+}
+function phantomMove(D, e, dt, O, F) {
+  const d = e.def, T = n => e.t >= n - EPS;
+  if (e.st === 'pend') {
+    e.age = 0; e.pend -= dt;
+    if (e.pend <= EPS) { e.st = 'emerge'; e.t = 0; phantomSpot(D, F, O, e); e.vis.obj.visible = true; phRise(e); }
+    return;
+  }
+  if (!e.committed && d.keepAt != null && e.age >= fr(d.keepAt) * e.kE - EPS) { e.committed = true; if (D.train) D.train.phKeep = { t: D.simT, k: e.k }; }
+  const face = () => { if (Math.abs(O.x - e.x) > 0.2) e.dir = e.mdir = Math.sign(O.x - e.x); };
+  switch (e.st) {
+    case 'emerge':
+      if (T(fr(d.emerge || 8) * e.kE)) { e.t = 0; e.st = d.ph === 'volley' ? 'attack' : 'wait'; }
+      break;
+    case 'wait':
+      face();
+      if (e.go || T(fr(d.wait || 0) * e.kW)) phGo(D, e);
+      break;
+    case 'advance':
+      if (d.ph === 'walk') {
+        face(); e.vx = e.dir * (d.walkV || 1.2);
+        const nx = clamp(e.x + e.vx * dt, -STAGE_X + 0.2, STAGE_X - 0.2); e.step += Math.abs(nx - e.x); e.x = nx;
+        if (e.go || Math.abs(O.x - e.x) <= (d.strikeAt || 1.2) || e.age >= fr(d.strikeT || 60) - EPS) { e.st = 'wind'; e.t = 0; e.vx = 0; e.go = false; }
+      } else {
+        const nx = clamp(e.x + e.vx * dt, -STAGE_X + 0.1, STAGE_X - 0.1); e.dist += Math.abs(nx - e.x); e.x = nx;
+        if (e.dist >= (d.travel || 4) - EPS || Math.abs(nx) >= STAGE_X - 0.1) phEnd(e);
+      }
+      break;
+    case 'wind':
+      face();
+      if (T(fr(d.sst || 8))) { e.st = 'attack'; e.t = 0; e.act = true; e.cd = 0; sfx.whoosh(); }
+      break;
+    case 'attack':
+      if (d.ph === 'volley') {
+        const W = d.waves || [];
+        for (const w of W) if (!e.fired.has(w.at) && e.age >= fr(w.at) - EPS) { e.fired.add(w.at); phShot(D, e, F, w); }
+        if (e.fired.size >= W.length) { e.doneT ??= e.age; if (e.age - e.doneT >= fr(8) - EPS) phEnd(e); }
+      } else if (d.ph === 'pale') { if (T(fr((d.m.hits || 1) * (d.gap || 5) + 3))) phEnd(e); }
+      else if (T(fr(d.sac || 6))) phEnd(e);
+      break;
+  }
+}
+// what it does once its wait is over (or 6E sends it)
+function phGo(D, e) {
+  const d = e.def; e.t = 0; e.go = false;
+  if (d.ph === 'pale') { e.st = 'attack'; e.act = true; e.cd = 0; sfx.whoosh(); }
+  else if (d.ph === 'rush') { e.st = 'advance'; e.act = true; e.cd = 0; e.dist = 0; e.vx = e.dir * (d.speed || 9); e.mdir = e.dir; sfx.whoosh(); }
+  else if (d.ph === 'walk') e.st = 'advance';
+  else e.st = 'attack';
+  if (D.train) D.train.phGo = { t: D.simT, k: e.k, st: e.st };
+}
+function phEnd(e) { e.st = 'recover'; e.t = 0; e.act = false; e.vx *= 0.3; }
+// Pavo's waves: shots of hers (sub-moves), fired from where it stands, one move's volley
+function phShot(D, e, F, w) {
+  const sm = F.C.moves[w.shot]; if (!sm) return;
+  fireOne(D, F, { ...sm, uid: e.uid, ox: e.x, oy: e.y, odir: e.dir, from: F.u });
+  if (fxLevel() > 0) { const at = V3().set(e.x + e.dir * 0.5, e.y + (sm.oyAt ?? 1.1), DUEL_Z); fx.burst(at, [e.def.col ?? 0x2a90d8, 0xd8f0ff, 0xffffff], 10, 2.4, 0.05, 0.25); fx.ring(at, e.def.col ?? 0x2a90d8, 0.7, 0.2); }
+}
+// the figure: one rig per homunculus kind, pooled; see-through, tinted and glowing in its colour
+const phRigPool = {};
+const PH_POSE = {
+  pale: { idle: 'phCrouch', atk: ['phClawA', 'phClawB'] },
+  rush: { idle: 'phCrouch', run: 'phRush', atk: 'phRushHit' },
+  walk: { idle: 'phStand', step: ['phStepA', 'phStepB'], wind: 'phWind', atk: 'phSmash' },
+  volley: { idle: 'phConduct', atk: 'phCast' },
+};
+function phantomVis(d) {
+  const key = d.rig || 'phAlbedo', pool = phRigPool[key] || (phRigPool[key] = []);
+  let R = pool.pop();
+  if (!R) {
+    const rig = buildFighter(key), g = new THREE.Group(); g.add(rig.root);
+    const mats = [rig.mat, rig.gmat].filter(Boolean);
+    for (const mt of mats) { mt.transparent = true; mt.depthWrite = false; }
+    R = { key, rig, g, mats, P: new Poser(rig) };
+  }
+  const tint = new THREE.Color(d.col ?? 0xffffff);
+  for (const mt of R.mats) { mt.color.setRGB(1, 1, 1).lerp(tint, 0.4); if (mt.emissive) mt.emissive.copy(tint).multiplyScalar(0.25); mt.opacity = 0; }
+  R.g.visible = true; R.g.scale.setScalar(1); scene.add(R.g);
+  const P = { ...PH_POSE[d.ph] || PH_POSE.pale, ...(d.poses || {}) };
+  R.P.set(P_(P.idle) || POSE.charge, 0.0001); R.P.update(0.001);
+  return { obj: R.g, yaw: R.g, pitch: null, cs: [], ph: R, unit: { rig: R.rig, g: R.g } };
+}
+function phPoseFor(e) {
+  const d = e.def, P = { ...PH_POSE[d.ph] || PH_POSE.pale, ...(d.poses || {}) };
+  if (e.st === 'advance') return d.ph === 'walk' ? P.step[Math.floor(e.step / 0.36) & 1] : P.run;
+  if (e.st === 'wind') return P.wind;
+  if (e.st === 'attack' || (e.st === 'recover' && (e.hitN || d.ph === 'walk'))) return Array.isArray(P.atk) ? P.atk[Math.floor(e.t / fr(d.gap || 5)) & 1] : P.atk;
+  return P.idle;
+}
+function phantomAnim(e, dt) {
+  const v = e.vis, R = v.ph, d = e.def, L = e.lean;
+  if (L && dt > 0) { L.x *= CONTACT.decay; L.y *= CONTACT.decay; if (Math.abs(L.x) + Math.abs(L.y) < 0.004) e.lean = null; }
+  v.obj.position.set(e.x + (e.lean ? L.x : 0), e.y + (e.lean ? L.y : 0), DUEL_Z - 0.12);
+  const face = e.st === 'advance' || e.st === 'attack' || e.st === 'recover' ? e.mdir : e.dir;
+  v.obj.rotation.y = face > 0 ? Math.PI / 2 - 0.22 : -Math.PI / 2 + 0.22;
+  // it rises out of the quicksilver and fades at the end, flickering a little all the while
+  const em = e.st === 'emerge' ? easeOut(Math.min(1, e.t / Math.max(fr(d.emerge || 8) * (e.kE || 1), 1e-3))) : 1;
+  const fade = e.st === 'recover' ? Math.max(0, 1 - e.t / fr(d.fade || 10)) : 1;
+  v.obj.scale.set(1, 0.12 + 0.88 * em, 1);
+  const op = (d.op ?? 0.72) * em * fade * (0.86 + 0.14 * Math.sin(e.age * 37 + e.id * 1.7));
+  for (const mt of R.mats) mt.opacity = op;
+  const key = phPoseFor(e);
+  if (key !== e.pk) { e.pk = key; R.P.set(P_(key) || POSE.charge, e.st === 'attack' ? 0.04 : 0.1, e.st === 'attack'); }
+  R.P.update(dt);
+  if (fxLevel() > 0 && dt > 0 && rnd() < dt * 12 * fade) fx.spawn(V3().set(e.x + (rnd() - 0.5) * 0.5, 0.2 + rnd() * 1.6 * (d.box ? d.box.y1 / 1.7 : 1), DUEL_Z - 0.12 + (rnd() - 0.5) * 0.3), { col: rnd() < 0.6 ? d.col ?? 0xffffff : 0xd8dde6, size: 0.04, life: 0.4, g: -0.8, drag: 2 });
+}
+// Nigredo's body (spec 43, data push: { w }): from pushAt frames the rival on the ground can't walk through it. It
+// never crushes them (against a wall it gives way), never moves them past the stage's edge, and goes the moment it does;
+// she can't shove them back through it either (she stops at them)
+function phantomPush(D) {
+  for (const e of D.ents) {
+    const d = e.def;
+    if (e.path !== 'phantom' || !d.push || !beastLive(e) || e.st === 'pend' || e.st === 'recover') continue;
+    if (e.age < fr(e.far ? d.farPushAt ?? d.pushAt : d.pushAt) - EPS) continue;
+    const O = D.f[foe(e.side)], F = e.F;
+    if (!O.u.alive || airborne(O) || O.mode === 'down' || O.mode === 'thrown' || ghosting(O)) continue;
+    const gap = (O.hw || HW) + d.push.w, dx = O.x - e.x;
+    if (Math.abs(dx) >= gap) continue;
+    const s = dx === 0 ? -e.dir : Math.sign(dx);
+    let x = e.x + s * gap;
+    if (Math.abs(x) > STAGE_X) { x = clamp(x, -STAGE_X, STAGE_X); e.x = clamp(x - s * gap, -STAGE_X + 0.2, STAGE_X - 0.2); }
+    O.x = x; e.blocked = (e.blocked || 0) + 1;
+    if (D.train) D.train.phPush = { t: D.simT, x: O.x, ex: e.x };
+    const g2 = ((F.hw || HW) + (O.hw || HW)) * 0.92;
+    if (F.u.alive && !airborne(F) && !ghosting(F) && Math.abs(F.x - O.x) < g2 && Math.sign(F.x - O.x) === s) F.x = clamp(O.x + s * g2, -STAGE_X, STAGE_X);
+  }
+}
+// a clash (move data clash: [from, to], start-up frames; Solve 236B): a strike that meets it then is stopped there, her
+// move goes on (spec 21: "designated clash properties during startup")
+function clashes(O, m) {
+  const cm = O.mode === 'atk' && O.mv && O.mv.clash && O.mv.phase === 'st' ? O.mv : null;
+  if (!cm || !frameIn(cm, cm.clash)) return false;
+  return !m.beast && !['shot', 'drop', 'quake', 'impact', 'grab'].includes(m.type) && m.kind !== 'throw' && m.kind !== 'super' && !m.burst && m.kind !== 'cover' && m.kind !== 'assist';
+}
+function clashHit(D, F, O, m) {
+  const at = chest(O.u); at.x += O.dir * 0.45;
+  floater(O.u, 'Clash!', 'state st-launch', 0.35); sfx.clank();
+  if (fxLevel() > 0) { fx.burst(at, [0xffffff, 0xe34234, 0xd8dde6], 18, 3.2, 0.06, 0.3); fx.ring(at, 0xffffff, 1.3, 0.25); }
+  hitstop = Math.max(hitstop, fr(10));
+  O.mv.clashed = (O.mv.clashed || 0) + 1;
+  if (D.train) D.train.sClash = { t: D.simT, by: m.id, frame: frameOf(O.mv) };
+  return 'clashed';
+}
+// an OTG hit with a limit (move data relaunch, otgPop; spec 40): a relaunch once a combo (relaunch 'ex': one more), else
+// a small bounce off the floor that leaves them down again; Roman Cancel doesn't reset it (it's the combo's count)
+function otgCn(D, F, O, m, R, c, away, decay, L) {
+  floater(O.u, 'OTG', 'state st-down', 0.15); fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xc18cff, 1.2, 0.3);
+  const same = c.relU === m.uid, lim = m.relaunch === 'ex' ? 2 : 1;
+  if (m.relaunch && R.launch && (same || (c.rel || 0) < lim)) {
+    if (!same) { c.rel = (c.rel || 0) + 1; c.relU = m.uid; }
+    const ut = R.untech != null ? fr(R.untech) : R.launch[1] >= 9 ? fr(42) : fr(L.ut + 14);
+    tumble(O, R.launch[1] * Math.max(0.6, decay), away * R.launch[0], 'soft', ut * decay); O.st = R.state || 'launch';
+    if (!same) floater(O.u, 'Relaunch', 'state st-launch', 0.3);
+    if (D.train) D.train.relaunch = { t: D.simT, id: m.id, n: c.rel };
+    return;
+  }
+  const P = m.otgPop || [0.4, 3.2];
+  tumble(O, P[1] * Math.max(0.6, decay), away * P[0], 'hard', fr(12)); O.st = 'down';
+  if (D.train) D.train.otgPop = { t: D.simT, id: m.id, rel: c.rel || 0 };
+}
+// her healing (move data heal: a share of her health; character healCap: the most a round): once, on the scene's last
+// blow (never from a missed or blocked grab, a Roman Cancel or a replay of the scene)
+function healCapped(D, F, share, id) {
+  const u = F.u, cap = u.d.healCap;
+  const room = cap != null ? Math.max(0, Math.round(u.max * cap) - (F.healed || 0)) : Infinity;
+  const hp0 = u.hp; heal(u, Math.min(room, u.max * share)); const got = u.hp - hp0;
+  F.healed = (F.healed || 0) + got;
+  if (got <= 0 && room <= 0) floater(u, 'Sated', 'miss', 0.3);
+  if (D.train) D.train.heal = { t: D.simT, id, got, total: F.healed };
+}
+// EX Distillation (move data landSide): held 6 at the end she lands across them, 4 on her own side
+function landSide(D, F, O, m) {
+  const h = Math.sign(F.hold.x || 0) * F.dir;
+  if (D.train) D.train.landSide = { t: D.simT, h };
+  if (!h) return;
+  F.x = clamp(O.x + h * F.dir * 0.95, -STAGE_X + 0.2, STAGE_X - 0.2);
+  if (Math.abs(O.x - F.x) > 0.05) F.dir = Math.sign(O.x - F.x);
+}
+// a super that reaches them wherever they are (move data remote with a scene: Q.E.D.)
+function remoteStrike(D, F, O, m) {
+  if (!O.u.alive || O.inv > 0 || ['getup', 'roll', 'thrown'].includes(O.mode) || invNow(O, 'strike')) { floater(F.u, 'Whiff', 'miss', 0.2); return; }
+  D.quiet = 0; if (D.ents.length) beastsShaken(D, O);
+  O.mv = null; O.fd = false; m.hit = true; m.hitT = m.t;
+  remoteCatch(D, F, O, m);
+}
+// the dive grab's warning: a ring of quicksilver and a sound as it starts (spec 30)
+function cnCue(F) {
+  const c = chest(F.u);
+  if (fxLevel() > 0) { fx.ring(c, 0xd8dde6, 1.7, 0.3); fx.ring(c, 0xe34234, 1.1, 0.25); }
+  sfx.ui(); sfx.magic();
+}
+const CN_SHARD_GEO = new THREE.OctahedronGeometry(0.1, 0);
+Object.assign(PROJ, {
+  // Pavo's crystal shards: a cluster of thin blue crystals, long way along the flight
+  shard: () => {
+    const g = new THREE.Group();
+    const a = new THREE.MeshBasicMaterial({ color: 0x2a90d8, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const b = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, toneMapped: false });
+    for (const [x, y, z, s, mat] of [[0, 0, 0, 1.2, b], [0, 0, 0, 1.7, a], [0.05, 0.13, -0.18, 0.9, a], [-0.05, -0.12, -0.14, 0.8, a], [0, 0.02, -0.34, 0.7, b]]) {
+      const o = new THREE.Mesh(CN_SHARD_GEO, mat); o.position.set(x, y, z); o.scale.set(s * 0.55, s * 0.55, s * 2.2); g.add(o);
+    }
+    return g;
+  },
+});
+
 /* ---------------------------------------------------------------- assists -- */
 // One assist each, with no health bar. Called in, they drop onto the stage from behind you (or behind the
 // rival), do their move and leave. Called mid-combo while the rival is in the state their chase answers,

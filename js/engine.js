@@ -233,6 +233,7 @@ function compileMove(id, s, d) {
     flash: s.flash ?? kind === 'super',
     score: (KIND_ORDER[s.only === 'follow' ? 'follow' : kind] || 100) + Math.max(0, ...cmds.map(c => c.score)) + (c0.prox ? 25 : 0) + (c0.dir && c0.dir !== 5 ? 10 : 0) + (s.stance ? 300 : 0) + (s.ultimate ? 400 : 0) + (s.prio || 0),
   };
+  if (s.group && !s.beast) m.beast = s.group[0].beast;                     // a call of several: the first names it (AI, move list)
   if (typeof s.inv === 'number') m.invW = { strike: [1, s.inv], throw: [1, s.inv] };
   else if (s.inv) m.invW = s.inv;
   delete m.inv;
@@ -314,7 +315,7 @@ export function validate(key, d) {
   for (const m of C.list) {
     for (const c of m.cmds) {
       const btns = c.btns.slice().sort().join('+');
-      if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow' && !(m.altForm && m.kind === 'throw' && RESERVED[btns] === 'Throw')) errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
+      if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow' && !(m.altForm && m.kind === 'throw' && RESERVED[btns] === 'Throw') && !(m.fromDash && RESERVED[btns] === 'Dash')) errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
       // follow-ups only clash with follow-ups of the same move
       const ctx = m.only === 'follow' ? (parents[m.id] || []).sort().join(',') : m.only || '';
       const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : '', m.altForm ? 'alt' : '', m.mode || '', [].concat(m.airAfter || []).join(',')].join('|');
@@ -329,6 +330,7 @@ export function validate(key, d) {
     if (m.karaInto && !m.kara) errors.push(`${m.id}: karaInto without a kara window`);
     if (m.fallback && !C.moves[m.fallback]) errors.push(`${m.id}: fallback ${m.fallback} doesn't exist`);
     if (m.type === 'summon' && !(C.beasts && C.beasts[m.beast])) errors.push(`${m.id}: summons ${m.beast}, which isn't in beasts`);
+    for (const g of m.group || []) if (!(C.beasts && C.beasts[g.beast])) errors.push(`${m.id}: calls ${g.beast}, which isn't in beasts`);
     for (const k of ['sp', 'su']) if (Array.isArray(m.cancel[k])) for (const f of m.cancel[k]) if (!C.moves[f]) errors.push(`${m.id}: cancels into ${f}, which doesn't exist`);
     if (m.charge && !m.cmds.some(c => c.motion && c.motion.type === 'charge')) warnings.push(`${m.id}: charge frames on a move with no charge command`);
     if (m.ultimate && m.cost !== 100) warnings.push(`${m.id}: an ultimate that doesn't cost 100`);
@@ -374,7 +376,7 @@ export function validate(key, d) {
     if (!b.box) errors.push(`beast ${b.key}: no hitbox (box)`);
     if (b.path === 'trap' && !(b.arm > 0 && b.life > 0)) errors.push(`beast ${b.key}: a trap needs arm and life (frames)`);
     if (b.stock && !(d.resource && d.resource.trap)) errors.push(`beast ${b.key}: a stock trap needs a trap resource`);
-    if (!b.m.dmg && b.path !== 'none' && b.path !== 'anchor') warnings.push(`beast ${b.key} does no damage`);
+    if (!b.m.dmg && b.path !== 'none' && b.path !== 'anchor' && !b.waves) warnings.push(`beast ${b.key} does no damage`);
     if (b.path === 'anchor' && !(b.free && b.hp === 0)) errors.push(`beast ${b.key}: an anchor is free (not a projectile) and can't be hit (hp 0)`);
   }
   return { errors, warnings, C };

@@ -1,0 +1,3548 @@
+Important: This should be the next fighter in queue, skipping ahead of the other fighters in queue
+
+Create a fully playable supernatural shapeshifter for our 2D fighting game using the established Guilty Gear Strive × Melty Blood Actress Again Current Code hybrid combat system.
+
+This character is an ancient, liquid-bodied magical entity that has acquired extraordinary intelligence, physical abilities, elemental powers, and supernatural techniques by studying and absorbing the world around them.
+
+They possess two primary playable forms:
+
+1. Humanoid Form.
+2. Primordial Form.
+
+They can transition between these forms during combat.
+
+Their gameplay combines martial arts, shapeshifting, elemental magic, magical absorption, attack replication, spatial manipulation, defensive barriers, regeneration, and autonomous magical familiars.
+
+Their defining feature is an adaptive ability system that allows them to acquire a designated technique from the opposing character.
+
+This character should possess one of the highest skill ceilings in the entire game.
+
+A beginner should immediately understand their basic elemental attacks and transformations.
+
+An advanced player should discover extensive matchup-specific strategies through ability absorption, resource management, transformation cancels, and creative combinations.
+
+==================================================
+1. CHARACTER APPEARANCE
+==================================================
+
+Create an androgynous adult-presenting supernatural entity whose humanoid appearance combines elegance, simplicity, and extraordinary magical authority.
+
+Their humanoid form stands approximately 5 feet 8 inches tall.
+
+Their body is composed of an intelligent magical substance resembling liquid obsidian, luminous ink, and starlight.
+
+HUMANOID PHYSICAL CHARACTERISTICS
+
+- Slender athletic physique.
+- Smooth, symmetrical facial features.
+- Soft but focused expression.
+- Graceful posture.
+- Warm brown skin with subtle iridescent undertones.
+- Long, tapered fingers.
+- Bright violet eyes with concentric geometric pupils.
+- Subtle luminous markings around the collarbone.
+- Thin silver markings across the backs of both hands.
+
+Their expression should normally appear calm, friendly, curious, or slightly amused.
+
+HAIR
+
+Their hair is predominantly midnight purple with subtle gradients of magenta and silver.
+
+It reaches approximately shoulder length.
+
+The lower sections appear to dissolve into small droplets of liquid starlight.
+
+Several strands occasionally float upward independently.
+
+During transformation, their hair partially loses its physical structure and becomes flowing magical liquid.
+
+CLOTHING
+
+Their outfit combines ceremonial royal clothing with an adventurous magical aesthetic.
+
+Primary clothing:
+
+- A long asymmetrical ivory coat.
+- Deep violet interior lining.
+- A fitted charcoal high-collar undersuit.
+- Black tapered trousers.
+- Silver-trimmed boots.
+- A wide decorative waist sash.
+- Floating geometric shoulder ornaments.
+- A translucent mantle resembling liquid glass.
+- A circular magical core positioned near the sternum.
+
+The coat should separate into multiple flowing sections during attacks.
+
+Portions of the outfit can dissolve into their liquid body during movement and reform afterward.
+
+ACCESSORIES
+
+- Floating transparent geometric tiles.
+- Small luminous magical droplets.
+- A rotating crystal containing their accumulated knowledge.
+- A thin ornamental crown that appears during their empowered state.
+
+The character's silhouette should remain readable during transformation-heavy combinations.
+
+==================================================
+2. PRIMORDIAL FORM
+==================================================
+
+This is their natural liquid-bodied form.
+
+Unlike the humanoid form, the Primordial Form resembles a floating, amorphous mass of dark iridescent liquid surrounding a radiant geometric core.
+
+Visual characteristics:
+
+- Deep violet translucent surface.
+- Internal patterns resembling a star-filled sky.
+- Small floating droplets orbiting the main body.
+- A luminous diamond-shaped core.
+- Two expressive crescent-shaped eyes.
+- Elastic and highly deformable body.
+- Multiple temporary tendrils.
+- A constantly shifting asymmetrical silhouette.
+
+The body should change shape naturally according to movement.
+
+During attacks, the character can form:
+
+- Elastic striking appendages.
+- Large temporary fists.
+- Sweeping liquid waves.
+- Expanding defensive shells.
+- Coiling tendrils.
+- Concentrated magical spheres.
+- Temporary wings.
+- Additional eyes and sensory organs.
+
+PRIMORDIAL FORM MOVEMENT
+
+Walking:
+Flows along the ground.
+
+Running:
+Stretches forward into a low liquid wave.
+
+Jumping:
+Compresses before springing upward.
+
+Air dashing:
+Transforms into a fast-moving liquid stream.
+
+Blocking:
+Creates a hardened translucent shell.
+
+Taking damage:
+Deforms dramatically before returning to its normal shape.
+
+The character's hurtbox remains consistent with gameplay requirements.
+
+Do not allow visual deformation to create unintentional invulnerability.
+
+==================================================
+3. MAGICAL VISUAL EFFECTS
+==================================================
+
+Primary colors:
+
+- Deep violet.
+- Iridescent black.
+- Silver.
+- Turquoise.
+- Bright magenta.
+- Pale gold.
+
+Element-specific effects:
+
+Water:
+Turquoise liquid waves and suspended droplets.
+
+Fire:
+Violet flames with white centers.
+
+Lightning:
+Silver electrical arcs.
+
+Wind:
+Transparent circular distortions.
+
+Gravity:
+Dark spatial ripples.
+
+Absorption:
+Inward-moving black and violet particles.
+
+Replication:
+Floating geometric symbols and reconstructed energy patterns.
+
+Spatial movement:
+Fractured glass-like portals.
+
+Regeneration:
+Small droplets returning to the main body.
+
+The character's magic should feel intelligent and precise.
+
+Their spells should usually be accompanied by organized geometric patterns, suggesting that every supernatural technique is being analyzed and reconstructed in real time.
+
+==================================================
+4. PERSONALITY
+==================================================
+
+They are intelligent, relaxed, curious, diplomatic, compassionate, and exceptionally adaptable.
+
+They possess tremendous supernatural power but rarely feel the need to demonstrate it unnecessarily.
+
+They prefer resolving conflicts peacefully.
+
+When forced into combat, they become highly analytical and resourceful.
+
+Personality traits:
+
+- Friendly.
+- Patient.
+- Pragmatic.
+- Curious.
+- Occasionally sarcastic.
+- Surprisingly playful.
+- Protective of their companions.
+- Extremely perceptive.
+- Strategically intelligent.
+- Terrifyingly composed when angered.
+
+They frequently analyze opponents during combat.
+
+They may express excitement after successfully acquiring a new technique.
+
+Their personality should alternate between approachable friendliness and overwhelming supernatural authority.
+
+IDLE ANIMATIONS
+
+- Floats slightly above the ground.
+- Examines a small sphere of magical energy.
+- Creates a miniature liquid familiar.
+- Temporarily dissolves one hand.
+- Reads floating magical symbols.
+- Looks toward an invisible companion.
+- Briefly transforms into Primordial Form.
+- Creates a small magical object before absorbing it.
+
+INTRO ANIMATION
+
+A pool of iridescent liquid appears on the ground.
+
+Several magical particles gather above it.
+
+The liquid rises and gradually reconstructs their humanoid appearance.
+
+They adjust their coat, look toward the opponent, and smile.
+
+A floating geometric interface appears briefly before disappearing.
+
+VICTORY ANIMATIONS
+
+- Returns to Primordial Form and performs several playful bounces.
+- Examines a newly acquired technique.
+- Creates a small floating throne.
+- Offers the opponent assistance.
+- Creates several miniature liquid companions.
+- Opens a spatial portal and casually walks through it.
+
+LOW-HEALTH ANIMATION
+
+Their humanoid body becomes slightly unstable.
+
+Small droplets separate from their shoulders before returning.
+
+Their expression becomes more serious.
+
+Their magical core begins pulsing rapidly.
+
+This visual change does not automatically grant additional statistics.
+
+==================================================
+5. GAMEPLAY STATISTICS
+==================================================
+
+Health: 10,000
+Reference average health: 10,000
+
+HUMANOID FORM
+
+Damage: 8/10
+Defense: 7/10
+Mobility: 9/10
+Attack range: 8/10
+Pressure: 8/10
+Mix-ups: 8/10
+Projectile control: 9/10
+Air combat: 9/10
+
+Walk speed: Medium-fast
+Forward dash: Fast
+Backdash: Fast
+Jump height: Medium-high
+Jump speed: Fast
+Super jump: Available
+Double jump: Available
+Forward air dash: Available
+Backward air dash: Available
+
+Maximum additional aerial movement actions: Two.
+
+Allow one double jump and one air dash per airborne state.
+
+--------------------------------------------------
+
+PRIMORDIAL FORM
+
+Damage: 7/10
+Defense: 8/10
+Mobility: 8/10
+Attack range: 9/10
+Pressure: 9/10
+Mix-ups: 9/10
+Projectile control: 7/10
+Air combat: 7/10
+
+Walk speed: Medium
+Forward dash: Fast liquid movement
+Backdash: Short liquid retreat
+Jump height: Medium
+Jump speed: Medium-fast
+Super jump: Available
+Double jump: Unavailable
+Forward air dash: Available
+Backward air dash: Available
+
+Primordial Form possesses:
+
+- Reduced standing height.
+- Enhanced low-profile movement.
+- Extended liquid attacks.
+- A command grab.
+- Improved absorption opportunities.
+- Unique movement cancels.
+
+Both forms share the same health, universal meter, Burst gauge, and character-specific resources.
+
+==================================================
+6. UNIVERSAL CONTROL SCHEME
+==================================================
+
+Use standard numpad notation while facing right.
+
+7 8 9
+4 5 6
+1 2 3
+
+A = Light Attack
+B = Medium Attack
+C = Heavy Attack
+D = Shield
+E = Dust / Universal Utility Attack
+
+A+B = Dash
+4A+B = Backdash
+B+C = Normal Throw
+4B+C = Back Throw
+j.B+C = Air Throw
+A+B+C = Roman Cancel
+A+D = Burst
+
+66 = Forward Dash
+44 = Backdash
+7/8/9 = Jump
+27/28/29 = Super Jump
+
+236 = Quarter-circle forward
+214 = Quarter-circle backward
+623 = Dragon-punch motion
+41236 = Half-circle forward
+63214 = Half-circle backward
+22 = Down, down
+
+j. = Airborne
+[Button] = Hold button
+]Button[ = Release button
+jc = Jump cancel
+djc = Double-jump cancel
+
+Enhanced specials generally use the corresponding motion + A+C.
+
+Enhanced specials cost 25% universal meter.
+
+Standard supers cost 50%.
+Ultimate attacks cost 100%.
+Roman Cancel costs 50%.
+
+Preserve existing universal mechanics:
+
+- Shield.
+- Shield Counter.
+- Faultless Defense.
+- Burst.
+- Reverse Beat.
+- Roman Cancel.
+- Jump Cancel.
+- Super Jump.
+- Air Dash.
+- Double Jump.
+- Wall Splat.
+- Wall Break.
+- Counter Hit.
+- Guard damage.
+- Damage scaling.
+- Hitstun deterioration.
+- Ground recovery.
+- Air recovery.
+
+All proposed frame values assume 60 FPS.
+
+==================================================
+7. CORE COMBAT IDENTITY
+==================================================
+
+This character revolves around five primary gameplay pillars.
+
+PILLAR ONE — SHAPESHIFTING
+
+The player can transition between Humanoid Form and Primordial Form.
+
+Each form possesses unique normals, movement properties, special moves, and offensive strategies.
+
+PILLAR TWO — ELEMENTAL MAGIC
+
+The character controls multiple supernatural elements.
+
+These include:
+
+- Water.
+- Fire.
+- Lightning.
+- Wind.
+- Gravity.
+- Spatial magic.
+
+Each element serves a separate gameplay purpose.
+
+PILLAR THREE — ABSORPTION
+
+The character can absorb qualifying attacks and convert their energy into a unique magical resource.
+
+Successfully analyzing an eligible opponent technique allows them to acquire a designated copied ability.
+
+PILLAR FOUR — ADAPTATION
+
+The character's available replicated technique changes according to the opponent.
+
+This creates a different strategic experience in every matchup.
+
+PILLAR FIVE — MAGICAL RESOURCE MANAGEMENT
+
+The character possesses a secondary resource called Essence.
+
+Essence powers advanced magic, transformation cancels, copied abilities, regeneration, and enhanced defensive techniques.
+
+==================================================
+8. HUMANOID STANDING NORMALS
+==================================================
+
+5A — Arcane Tap
+
+Startup: 5 frames
+Damage: 280
+
+A quick open-handed magical strike.
+
+Properties:
+
+- Fastest standing normal.
+- Chains into itself.
+- Special cancellable.
+- Excellent pressure starter.
+
+--------------------------------------------------
+
+5A > 5A — Second Formula
+
+Startup: 6 frames
+Damage: 320
+
+A second palm strike accompanied by a small magical burst.
+
+Properties:
+
+- Advances forward slightly.
+- Chains into medium and heavy attacks.
+- Special cancellable.
+
+--------------------------------------------------
+
+5A > 5A > 5A — Ascending Formula
+
+Startup: 10 frames
+Damage: 600
+
+An upward liquid appendage emerges beside the character.
+
+Properties:
+
+- Launches the opponent.
+- Jump cancellable.
+- Allows transformation follow-ups.
+- Beginner-friendly launcher.
+
+--------------------------------------------------
+
+CLOSE 5B — Mystic Palm
+
+Startup: 7 frames
+Damage: 600
+
+A concentrated magical palm strike.
+
+Properties:
+
+- Excellent close-range pressure.
+- High hitstun.
+- Jump cancellable.
+- Special cancellable.
+- Primary grounded combo starter.
+
+--------------------------------------------------
+
+5B — Liquid Crescent
+
+Startup: 9 frames
+Damage: 600
+
+Their forearm transforms into a horizontal crescent of magical liquid.
+
+Properties:
+
+- Excellent horizontal reach.
+- Extended attack range.
+- Special cancellable.
+- Useful for neutral control.
+- Extended hurtbox during part of the attack.
+
+--------------------------------------------------
+
+5C — Abyssal Impact
+
+Startup: 14 frames
+Damage: 950
+
+A massive temporary liquid fist appears and strikes forward.
+
+Properties:
+
+- Long horizontal reach.
+- High knockback.
+- Causes stagger on counter hit.
+- Special cancellable.
+- Can transition into transformation.
+
+--------------------------------------------------
+
+5[C] — Colossal Manifestation
+
+Maximum charge: 40 frames
+Damage: 1,300
+
+The temporary liquid fist expands considerably before striking.
+
+Properties:
+
+- Increased guard damage.
+- Causes wall bounce.
+- Destroys ordinary single-hit projectiles during active frames.
+- Vulnerable during most of its charge.
+
+--------------------------------------------------
+
+5E — Descending Rune
+
+Startup: 22 frames
+Damage: 750
+
+A universal overhead Dust attack.
+
+A luminous geometric symbol appears above the opponent before descending.
+
+Must be blocked standing.
+
+--------------------------------------------------
+
+5[E] — Celestial Formula
+
+Charged Dust launcher.
+
+An expanding magical formation launches the opponent.
+
+Initiates the universal Dust aerial sequence.
+
+==================================================
+9. HUMANOID CROUCHING NORMALS
+==================================================
+
+2A — Crouching Spark
+
+Startup: 5 frames
+Damage: 250
+
+A fast crouching magical strike.
+
+Properties:
+
+- Hits mid.
+- Chains into itself.
+- Special cancellable.
+
+--------------------------------------------------
+
+2B — Tidal Sweep
+
+Startup: 8 frames
+Damage: 500
+
+A low liquid appendage sweeps across the ground.
+
+Properties:
+
+- Hits low.
+- Excellent range.
+- Special cancellable.
+- Primary grounded low starter.
+
+--------------------------------------------------
+
+2C — Rising Current
+
+Startup: 12 frames
+Damage: 850
+
+A vertical liquid eruption.
+
+Properties:
+
+- Dedicated anti-air launcher.
+- Launches grounded opponents.
+- Jump cancellable.
+- Strong vertical coverage.
+- Extended launch on counter hit.
+
+--------------------------------------------------
+
+2E — Undertow
+
+Startup: 14 frames
+Damage: 800
+
+A wide ground-level wave sweeps the opponent's legs.
+
+Properties:
+
+- Hits low.
+- Hard knockdown.
+- Excellent setup for magical familiars.
+- Can transition into Primordial Form on hit.
+
+==================================================
+10. HUMANOID COMMAND NORMALS
+==================================================
+
+6A — Rising Barrier
+
+Startup: 7 frames
+Damage: 500
+
+An upward magical hand appears in front of the character.
+
+Properties:
+
+- Universal anti-air.
+- Upper-body invulnerability.
+- Special cancellable.
+
+--------------------------------------------------
+
+6B — Spatial Step
+
+Startup: 12 frames
+Damage: 650
+
+A short forward distortion followed by an advancing knee.
+
+Properties:
+
+- Closes distance.
+- Avoids certain low attacks after takeoff.
+- Special cancellable.
+- Useful for stagger pressure.
+
+--------------------------------------------------
+
+6C — Falling Star
+
+Startup: 23 frames
+Damage: 950
+
+A massive downward liquid appendage.
+
+Properties:
+
+- Overhead.
+- Causes ground bounce on counter hit.
+- Greater horizontal reach than ordinary overheads.
+- Punishable when blocked at close range.
+
+--------------------------------------------------
+
+4B — Receding Tide
+
+Startup: 10 frames
+Damage: 550
+
+A backward-moving magical strike.
+
+Properties:
+
+- Creates separation.
+- Can cancel into elemental attacks.
+- Excellent against approaching opponents.
+
+--------------------------------------------------
+
+4C — Orbital Sweep
+
+Startup: 16 frames
+Damage: 900
+
+A large liquid ring rotates around the character.
+
+Properties:
+
+- Hits slightly behind their body.
+- Useful against cross-ups.
+- Causes stagger on counter hit.
+- Special cancellable.
+
+--------------------------------------------------
+
+3B — Liquid Slide
+
+Startup: 11 frames
+Damage: 550
+
+The lower half of their body temporarily dissolves into liquid.
+
+Properties:
+
+- Hits low.
+- Advances forward.
+- Passes beneath designated high projectiles.
+- Special cancellable on hit.
+
+--------------------------------------------------
+
+3C — Ascending Pillar
+
+Startup: 14 frames
+Damage: 900
+
+A diagonal crystal-like magical formation emerges from the ground.
+
+Properties:
+
+- Launches grounded opponents.
+- Excellent corner conversion tool.
+- Jump cancellable.
+
+--------------------------------------------------
+
+6E — Arcane Pulse
+
+Startup: 16 frames
+Damage: 700
+
+A short-range magical pressure wave.
+
+Properties:
+
+- Disjointed hitbox.
+- Increased guard damage.
+- Creates substantial pushback.
+- Destroys ordinary projectiles during active frames.
+
+--------------------------------------------------
+
+4E — Partial Dissolution
+
+Startup: 8 frames
+
+The character briefly dissolves a portion of their upper body.
+
+Properties:
+
+- Short upper-body strike evasion.
+- Vulnerable to throws and low attacks.
+- Cannot activate during hitstun or blockstun.
+- Can transition into selected elemental magic.
+
+==================================================
+11. HUMANOID AERIAL NORMALS
+==================================================
+
+j.A — Aerial Spark
+
+Startup: 5 frames
+Damage: 250
+
+Fast air-to-air attack.
+
+--------------------------------------------------
+
+j.B — Floating Crescent
+
+Startup: 7 frames
+Damage: 550
+
+A curved liquid appendage sweeps horizontally.
+
+Properties:
+
+- Cross-up potential.
+- Good aerial reach.
+- Jump cancellable.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.C — Meteoric Descent
+
+Startup: 11 frames
+Damage: 850
+
+A large downward magical fist.
+
+Properties:
+
+- Strong jump-in.
+- Downward knockback.
+- Ground bounce on counter hit.
+- Special cancellable.
+
+--------------------------------------------------
+
+j.E — Aerial Expulsion
+
+Startup: 12 frames
+Damage: 800
+
+A horizontal magical shockwave.
+
+Properties:
+
+- Excellent wall carry.
+- Causes wall splat near the corner.
+
+--------------------------------------------------
+
+j.2A — Descending Spark
+
+A quick downward magical strike.
+
+Damage: 300
+
+--------------------------------------------------
+
+j.2B — Liquid Dive
+
+A diagonal descending attack.
+
+Damage: 600
+
+Properties:
+
+- Changes aerial trajectory.
+- Accelerates descent.
+- Limited to once per jump.
+
+--------------------------------------------------
+
+j.2C — Gravity Drop
+
+Startup: 14 frames
+Damage: 900
+
+The character increases their magical density and descends rapidly.
+
+Properties:
+
+- Steep downward movement.
+- Causes ground bounce on counter hit.
+- Generates a small landing shockwave.
+- Punishable on poorly spaced block.
+
+--------------------------------------------------
+
+j.6C — Astral Rush
+
+An advancing aerial magical strike.
+
+Damage: 800
+
+Consumes remaining air-dash availability.
+
+==================================================
+12. NORMAL THROWS
+==================================================
+
+B+C — Liquid Capture
+
+Damage: 1,300
+
+A liquid appendage captures the opponent before throwing them forward.
+
+4B+C — Spatial Reversal
+
+Damage: 1,350
+
+A temporary portal redirects the opponent behind the character.
+
+j.B+C — Falling Orbit
+
+Damage: 1,300
+
+An aerial liquid capture followed by a spinning descent.
+
+All normal throws follow universal throw-tech rules.
+
+==================================================
+13. PRIMARY TRANSFORMATION SYSTEM
+==================================================
+
+FORM SHIFT
+
+Input: 22+E
+Airborne input: j.22+E
+
+Switch between Humanoid Form and Primordial Form.
+
+Normal transformation:
+
+Startup: 8 frames.
+Recovery: 10 frames.
+Essence cost: None.
+
+Properties:
+
+- Does not deal direct damage.
+- Has no automatic invulnerability.
+- Can be performed from neutral.
+- Preserves current facing direction.
+- Preserves existing eligible horizontal momentum.
+- Does not restore spent aerial movement actions.
+
+TRANSFORMATION CANCEL
+
+Input: 22+E during an eligible attack.
+
+Cost: 15 Essence.
+
+Allows the character to transform during designated attack recovery.
+
+Properties:
+
+- Faster transformation.
+- Allows selected offensive follow-ups.
+- Does not reset combo scaling.
+- Does not reset hitstun deterioration.
+- Does not restore used jump cancels.
+- Limited to two transformation cancels per combo.
+
+The player should be encouraged to combine attacks from both forms.
+
+==================================================
+14. PRIMORDIAL FORM NORMAL ATTACKS
+==================================================
+
+The natural liquid form replaces the character's ordinary normal attacks.
+
+5A — Elastic Tap
+
+Startup: 5 frames
+Damage: 250
+
+A small liquid appendage strikes forward.
+
+Chains into itself.
+
+--------------------------------------------------
+
+5B — Stretching Tendril
+
+Startup: 9 frames
+Damage: 550
+
+A long elastic tendril extends forward.
+
+Excellent horizontal range.
+
+Special cancellable.
+
+--------------------------------------------------
+
+5C — Expanding Mass
+
+Startup: 15 frames
+Damage: 900
+
+The entire body expands into a large forward-moving liquid wave.
+
+Properties:
+
+- Strong knockback.
+- Large horizontal coverage.
+- Causes wall bounce on counter hit.
+
+--------------------------------------------------
+
+5[C] — Colossal Surge
+
+Damage: 1,200
+
+The body expands dramatically before releasing a concentrated physical impact.
+
+Causes wall bounce.
+
+--------------------------------------------------
+
+5E — Elastic Overhead
+
+A liquid appendage rises above the opponent before striking downward.
+
+Universal overhead.
+
+--------------------------------------------------
+
+5[E] — Erupting Core
+
+Charged Dust launcher.
+
+--------------------------------------------------
+
+2A — Ground Ripple
+
+Startup: 5 frames
+Damage: 250
+
+A quick ground-level pressure wave.
+
+Hits mid.
+
+--------------------------------------------------
+
+2B — Crawling Tide
+
+Startup: 8 frames
+Damage: 500
+
+A long-reaching low liquid attack.
+
+Hits low.
+
+--------------------------------------------------
+
+2C — Liquid Geyser
+
+Startup: 12 frames
+Damage: 800
+
+A vertical eruption of magical liquid.
+
+Anti-air launcher.
+
+--------------------------------------------------
+
+2E — Engulfing Sweep
+
+Damage: 750
+
+A circular low wave.
+
+Hard knockdown.
+
+--------------------------------------------------
+
+6A — Rising Tendril
+
+Universal anti-air.
+
+Upper-body invulnerability.
+
+--------------------------------------------------
+
+6B — Elastic Lunge
+
+An advancing liquid-body attack.
+
+Damage: 600
+
+--------------------------------------------------
+
+6C — Crushing Wave
+
+A downward liquid overhead.
+
+Damage: 900
+
+Causes ground bounce on counter hit.
+
+--------------------------------------------------
+
+4B — Recoiling Tendril
+
+An extended attack followed by backward movement.
+
+Damage: 500
+
+--------------------------------------------------
+
+4C — Surrounding Tide
+
+A circular liquid attack that hits on both sides.
+
+Damage: 800
+
+--------------------------------------------------
+
+3B — Skimming Current
+
+A low sliding attack.
+
+Damage: 500
+
+--------------------------------------------------
+
+3C — Abyssal Spring
+
+A rising body launcher.
+
+Damage: 850
+
+--------------------------------------------------
+
+6E — Expanding Bubble
+
+A short-range magical burst.
+
+Damage: 650
+
+--------------------------------------------------
+
+4E — Compression
+
+The character compresses toward the ground.
+
+Briefly avoids designated high attacks.
+
+Remains vulnerable to lows and throws.
+
+==================================================
+15. PRIMORDIAL FORM AERIAL NORMALS
+==================================================
+
+j.A — Liquid Flick
+
+Fast aerial interruption.
+
+Damage: 250
+
+j.B — Elastic Arc
+
+A horizontal tendril attack.
+
+Cross-up capability.
+
+Damage: 500
+
+j.C — Falling Mass
+
+The character expands before descending.
+
+Damage: 800
+
+j.E — Bouncing Impact
+
+A horizontal body strike.
+
+Excellent wall carry.
+
+Damage: 750
+
+j.2A — Droplet Strike
+
+A quick downward liquid attack.
+
+Damage: 250
+
+j.2B — Descending Stream
+
+Accelerates descent diagonally.
+
+Damage: 550
+
+j.2C — Heavy Droplet
+
+A steep vertical attack.
+
+Causes ground bounce on counter hit.
+
+Damage: 850
+
+j.6C — Elastic Cannon
+
+The body stretches forward rapidly.
+
+Consumes remaining air-dash availability.
+
+Damage: 750
+
+Normal throws remain available in Primordial Form using the universal throw inputs.
+
+Use alternate liquid-based animations with identical throw-tech rules.
+
+==================================================
+16. SPECIAL MOVE — TIDAL FORMULA
+==================================================
+
+Input: 236+A
+Airborne input: j.236+A
+
+The character creates a concentrated horizontal stream of magical water.
+
+Startup: 13 frames
+Damage: 750
+
+Properties:
+
+- Fast horizontal projectile.
+- Full-screen reach.
+- Moderate projectile durability.
+- Reliable combo ender.
+- Limited recovery.
+- Generates Essence on successful hit.
+
+CHARGED VERSION
+
+Input: 236+[A]
+
+Maximum charge: 35 frames.
+Damage: 1,100
+
+Creates a larger sustained water stream.
+
+Properties:
+
+- Increased projectile durability.
+- Multiple hits.
+- Increased guard damage.
+- Causes wall bounce on counter hit.
+
+AIR VERSION
+
+Fires diagonally downward.
+
+Hold 6 during startup to fire horizontally.
+
+ENHANCED VERSION
+
+Input: 236+A+C
+
+Cost: 25%
+Damage: 1,400
+
+Creates a large tidal eruption that travels across the ground.
+
+Properties:
+
+- Multiple hits.
+- Improved projectile priority.
+- Launches grounded opponents.
+- Excellent combo extension.
+
+==================================================
+17. SPECIAL MOVE — VIOLET INFERNO
+==================================================
+
+Input: 236+B
+Airborne input: j.236+B
+
+The character creates a sphere of supernatural violet flame.
+
+Startup: 19 frames
+Damage: 950
+
+Properties:
+
+- Slow-moving projectile.
+- Strong approach coverage.
+- Multiple hits.
+- Causes substantial pushback.
+- Can establish pressure after knockdown.
+
+CHARGED VERSION
+
+Input: 236+[B]
+
+Damage: 1,250
+
+Creates a larger flame sphere that briefly remains active after reaching its destination.
+
+AIR VERSION
+
+The sphere travels diagonally downward before erupting on the ground.
+
+ENHANCED VERSION
+
+Input: 236+B+E
+
+Cost: 25%
+Damage: 1,550
+
+Creates two spheres with different travel speeds.
+
+Prevent simultaneous projectile arrangements that create unavoidable guard situations.
+
+==================================================
+18. SPECIAL MOVE — CELESTIAL LIGHTNING
+==================================================
+
+Input: 236+C
+Airborne input: j.236+C
+
+The character creates a geometric targeting symbol before summoning a vertical lightning eruption.
+
+Startup: 25 frames
+Damage: 1,000
+
+Directional options during startup:
+
+Hold 4:
+Target a close position.
+
+Neutral:
+Target medium range.
+
+Hold 6:
+Target a distant position.
+
+Properties:
+
+- Vertical magical attack.
+- Excellent against stationary opponents.
+- Launches on counter hit.
+- Useful for controlling airborne movement.
+- Clearly visible targeting indicator.
+- Blockable standing or crouching.
+
+AIR VERSION
+
+Briefly suspends airborne movement before summoning lightning beneath the selected position.
+
+ENHANCED VERSION
+
+Input: 236+C+E
+
+Cost: 25%
+Damage: 1,500
+
+Creates three sequential lightning eruptions across designated positions.
+
+Properties:
+
+- Strong space control.
+- Extended hitstun.
+- Excellent corner carry.
+- Limited to one enhanced lightning sequence at a time.
+
+==================================================
+19. SPECIAL MOVE — TEMPEST CURRENT
+==================================================
+
+Input: 623+A/B/C
+
+The character releases concentrated wind energy.
+
+A VERSION
+
+Startup: 7 frames
+Damage: 800
+
+A short upward wind eruption.
+
+Upper-body invulnerability.
+
+B VERSION
+
+Startup: 10 frames
+Damage: 1,050
+
+A medium-sized rotating wind column.
+
+Launches airborne targets.
+
+C VERSION
+
+Startup: 14 frames
+Damage: 1,250
+
+A large wind vortex.
+
+Launches grounded opponents.
+
+Can be jump cancelled on successful hit.
+
+ENHANCED VERSION
+
+Input: 623+A+C
+
+Cost: 25%
+Startup: 7 frames
+Damage: 1,400
+
+A full magical wind eruption.
+
+Properties:
+
+- Full strike invulnerability during initial startup.
+- Dedicated reversal.
+- Hits on both sides.
+- Causes hard knockdown.
+- Substantial recovery on block or miss.
+
+==================================================
+20. SIGNATURE SPECIAL — ABYSSAL ASSIMILATION
+==================================================
+
+Input: 214+A/B/C
+Airborne input: j.214+A/B/C
+
+The character opens a dark magical vortex capable of absorbing incoming supernatural energy and analyzing designated techniques.
+
+This is their defining special mechanic.
+
+Each version has a distinct defensive purpose.
+
+--------------------------------------------------
+
+A VERSION — PROJECTILE ASSIMILATION
+
+Input: 214+A
+
+Startup: 5 frames.
+Active window: 24 frames.
+Whiff recovery: 24 frames.
+
+Creates a small magical absorption field.
+
+Can absorb:
+
+- Ordinary energy projectiles.
+- Designated magical attacks.
+- Eligible single-hit ranged attacks.
+
+Successful absorption:
+
+- Negates the eligible projectile.
+- Generates 20 Essence.
+- Generates one Analysis segment if the projectile is eligible.
+- Briefly displays reconstructed magical symbols.
+
+Does not absorb:
+
+- Throws.
+- Physical strikes.
+- Cinematic supers.
+- Ultimate attacks.
+- Explicitly unabsorbable projectiles.
+
+--------------------------------------------------
+
+B VERSION — PHYSICAL ASSIMILATION
+
+Input: 214+B
+
+Startup: 4 frames.
+Counter window: 15 frames.
+Whiff recovery: 32 frames.
+Successful damage: 1,100.
+
+The character partially liquefies their body.
+
+When an eligible physical strike connects, the body absorbs the impact before releasing a concentrated magical counterattack.
+
+Successful interception:
+
+- Negates the eligible physical strike.
+- Generates 15 Essence.
+- Generates one Analysis segment for eligible attacks.
+- Creates a small launcher.
+
+Vulnerable to throws, designated lows, delayed attacks, and uncounterable techniques.
+
+--------------------------------------------------
+
+C VERSION — GREATER ASSIMILATION
+
+Input: 214+C
+
+Startup: 12 frames.
+Active window: 30 frames.
+Whiff recovery: 35 frames.
+
+A large magical vortex appears in front of the character.
+
+Can absorb:
+
+- Multiple ordinary projectiles.
+- Designated sustained magical attacks.
+- Eligible standard beam attacks.
+- Certain persistent supernatural objects.
+
+Generates up to 30 Essence per activation.
+
+Generates a maximum of one Analysis segment per activation.
+
+The character remains stationary and vulnerable to physical approaches.
+
+--------------------------------------------------
+
+ENHANCED VERSION — COMPLETE ASSIMILATION
+
+Input: 214+A+C
+
+Cost: 25%.
+Startup: 2 frames.
+Active window: 20 frames.
+Whiff recovery: 38 frames.
+
+Covers eligible physical strikes and ordinary supernatural projectiles.
+
+On success:
+
+- Generates 30 Essence.
+- Generates two Analysis segments.
+- Releases a magical counterattack.
+- Causes extended hitstun.
+- Allows a limited follow-up combination.
+
+Successful damage: 1,500.
+
+Does not absorb:
+
+- Throws.
+- Command grabs.
+- Cinematic supers.
+- Ultimate attacks.
+- Explicitly unabsorbable attacks.
+
+--------------------------------------------------
+
+AIR VERSIONS
+
+j.214A:
+Absorb eligible airborne projectiles.
+
+j.214B:
+Intercept eligible physical aerial attacks.
+
+j.214C:
+Create a stationary aerial absorption vortex.
+
+Limit ordinary aerial assimilation attempts to once per airborne state.
+
+==================================================
+21. ABILITY ANALYSIS SYSTEM
+==================================================
+
+Create a unique three-segment Analysis gauge beside the character's Essence gauge.
+
+Every successful eligible assimilation generates Analysis progress.
+
+Ordinary assimilation:
+One segment.
+
+Enhanced assimilation:
+Two segments.
+
+Successful designated Primordial command grab:
+One segment.
+
+When three segments are obtained, unlock the opponent's designated replicated technique.
+
+Display an animated notification identifying the acquired ability.
+
+The acquired ability remains available for the remainder of the round.
+
+Analysis progress resets between rounds.
+
+The character starts each round without a replicated technique.
+
+IMPORTANT IMPLEMENTATION RULE
+
+Do not dynamically duplicate the opponent's entire character script.
+
+Each roster character must expose a predefined replication profile containing a balanced, compatible version of one signature technique.
+
+This ensures that acquired abilities work correctly with the shapeshifter's movement, animations, resources, and cancel structure.
+
+The opponent's original ability must remain available to them.
+
+Assimilation does not remove the opponent's move.
+
+==================================================
+22. REPLICATED ABILITY SYSTEM
+==================================================
+
+Input: 236+E
+
+Requirement:
+Complete Analysis.
+
+Cost:
+20 Essence.
+
+The character reconstructs a designated technique belonging to their current opponent.
+
+Visual effects:
+
+- Floating analysis symbols.
+- Brief geometric decomposition.
+- An iridescent magical reconstruction of the acquired effect.
+- The character's liquid body temporarily reshapes to support the technique.
+
+The copied ability should always retain the shapeshifter's visual identity.
+
+REPLICATION RULES
+
+- One designated replicated technique per opposing character.
+- The player cannot copy universal mechanics.
+- The player cannot copy complete transformations.
+- The player cannot copy ultimate attacks.
+- The player cannot permanently steal character resources.
+- The player cannot create recursive replication loops.
+- Replicated attacks use predefined damage and frame data.
+- Replicated attacks use approximately 80–90% of the original technique's intended reward.
+- Replicated techniques consume Essence.
+- Replication cooldown: 2 seconds.
+
+If the opponent has no replication profile, provide a balanced generic magical attack.
+
+--------------------------------------------------
+
+ENHANCED REPLICATION
+
+Input: 236+A+E
+
+Cost: 25% universal meter and 20 Essence.
+
+Performs an enhanced reconstructed version of the acquired technique.
+
+The enhanced version may gain:
+
+- Improved startup.
+- Greater travel distance.
+- Increased projectile durability.
+- Improved hitstun.
+- A limited combo extension.
+
+Do not exceed the original roster character's specialized strengths.
+
+==================================================
+23. EXAMPLE REPLICATION PROFILES
+==================================================
+
+Create compatible replication profiles for the existing roster.
+
+IRON AVALANCHE
+
+Replicated ability:
+Gravitational Rotation.
+
+A short-range magical command grab.
+
+Damage: 1,900.
+
+Reduced range and damage compared to the original heavyweight's signature grab.
+
+--------------------------------------------------
+
+GOLDEN HUNTSMAN
+
+Replicated ability:
+Liquid Orbit.
+
+A rotating side-switching command grab.
+
+Damage: 1,700.
+
+Does not replicate the complete chain-throw system.
+
+--------------------------------------------------
+
+CONCRETE OUTLAW
+
+Replicated ability:
+Accelerated Impact.
+
+An advancing magical elbow.
+
+Damage: 950.
+
+Causes wall bounce on counter hit.
+
+--------------------------------------------------
+
+SOLAR ASCENDANT
+
+Replicated ability:
+Astral Cannon.
+
+A concentrated full-screen magical beam.
+
+Damage: 1,000.
+
+Can be used in the air.
+
+--------------------------------------------------
+
+THE ABSOLUTE
+
+Replicated ability:
+Adaptive Interception.
+
+A mid-strike counter.
+
+Successful damage: 1,300.
+
+Does not include the original character's complete counter coverage.
+
+--------------------------------------------------
+
+CELESTIAL DISCIPLE
+
+Replicated ability:
+Concentrated Ray.
+
+A thin, fast-moving magical beam.
+
+Damage: 700.
+
+Does not replicate companion abilities or health sacrifice.
+
+--------------------------------------------------
+
+HEARTBREAK HEADLINER
+
+Replicated ability:
+Seeking Melody.
+
+A magical projectile capable of redirecting once.
+
+Damage: 650.
+
+Does not replicate the complete Chorus system.
+
+--------------------------------------------------
+
+MIRROR MATCH
+
+Replicated ability:
+Mirror Formula.
+
+A concentrated projectile that briefly produces a secondary magical ripple.
+
+Damage: 850.
+
+Does not copy the opponent's copied ability.
+
+--------------------------------------------------
+
+For every future roster character, create a new replication profile using this system.
+
+==================================================
+24. SPECIAL MOVE — SPATIAL DISTORTION
+==================================================
+
+Input: 22+A/B/C
+Airborne input: j.22+A/B/C
+
+The character dissolves into liquid and passes through a temporary spatial portal.
+
+A VERSION — RETREAT
+
+Input: 22+A
+
+Teleports backward a short distance.
+
+Useful for creating space.
+
+--------------------------------------------------
+
+B VERSION — ADVANCE
+
+Input: 22+B
+
+Teleports forward a moderate distance.
+
+Reappears in front of the opponent when within range.
+
+--------------------------------------------------
+
+C VERSION — SIDE SWITCH
+
+Input: 22+C
+
+Attempts to reappear behind the opponent.
+
+Requires sufficient proximity.
+
+Provides a visible arrival effect and punishable recovery.
+
+Cannot automatically produce an unreactable cross-up.
+
+--------------------------------------------------
+
+AIR VERSIONS
+
+j.22A:
+Retreat backward.
+
+j.22B:
+Advance forward.
+
+j.22C:
+Teleport diagonally downward.
+
+An airborne teleport consumes one remaining aerial movement action.
+
+--------------------------------------------------
+
+ENHANCED VERSION — DIMENSIONAL IMPACT
+
+Input: 22+A+C
+
+Cost: 25%
+Damage: 1,000
+
+The character disappears and reappears with a magical strike.
+
+Properties:
+
+- Can switch sides.
+- Can extend eligible combinations.
+- Causes wall bounce once per combo.
+- Blockable.
+- Provides visible reappearance cues.
+
+==================================================
+25. SPECIAL MOVE — MULTILAYER BARRIER
+==================================================
+
+Input: 214+E
+
+Cost: 20 Essence.
+Duration: 3 seconds.
+
+Creates a transparent geometric magical barrier around the character.
+
+Properties:
+
+- Absorbs one ordinary projectile.
+- Reduces recoverable chip damage while active.
+- Disappears after absorbing an eligible projectile.
+- Does not grant physical strike armor.
+- Does not protect against throws.
+- Does not automatically absorb supers.
+- Does not generate Analysis progress.
+
+Only one barrier may be active at a time.
+
+ENHANCED VERSION
+
+Input: 214+A+E
+
+Cost: 25% universal meter and 15 Essence.
+
+Duration: 4 seconds.
+
+Absorbs up to three ordinary projectile hits.
+
+Does not absorb cinematic supers or ultimate attacks.
+
+The barrier should be clearly visible to both players.
+
+==================================================
+26. SPECIAL MOVE — GRAVITATIONAL DOMAIN
+==================================================
+
+Input: 41236+A/B/C
+
+The character creates a localized magical field.
+
+This field briefly manipulates movement and applies concentrated gravitational force.
+
+A VERSION — SMALL DOMAIN
+
+Startup: 20 frames
+Damage: 600
+
+Creates a small field directly ahead.
+
+Pulls opponents slightly toward its center.
+
+--------------------------------------------------
+
+B VERSION — DISTANT DOMAIN
+
+Startup: 25 frames
+Damage: 750
+
+Creates a field at medium range.
+
+Useful for controlling defensive movement.
+
+--------------------------------------------------
+
+C VERSION — ASCENDING DOMAIN
+
+Startup: 28 frames
+Damage: 850
+
+Creates an upward gravitational eruption.
+
+Launches opponents on successful hit.
+
+--------------------------------------------------
+
+ENHANCED VERSION
+
+Input: 41236+A+C
+
+Cost: 25%
+Damage: 1,300
+
+Creates a larger field with three sequential pressure pulses.
+
+Properties:
+
+- Pulls opponents toward its center.
+- Can extend grounded combinations.
+- Excellent wall positioning.
+- Does not automatically disable blocking, jumping, or defensive resources.
+
+Only one ordinary Gravitational Domain may exist at a time.
+
+==================================================
+27. SPECIAL MOVE — LIQUID FAMILIAR
+==================================================
+
+Input: 41236+E
+
+Cost: 15 Essence.
+
+The character separates a small portion of their magical body into an autonomous familiar.
+
+The familiar appears as a floating dark droplet with luminous eyes.
+
+It remains active for approximately 5 seconds.
+
+While the familiar is active, the following commands become available.
+
+FAMILIAR ATTACK
+
+Input: 41236+E again.
+
+The familiar travels toward the opponent and performs a small magical strike.
+
+Damage: 450.
+
+FAMILIAR ERUPTION
+
+Input: 41236+[E] while active.
+
+The familiar briefly expands before releasing a circular magical attack.
+
+Damage: 750.
+
+Consumes the familiar.
+
+FAMILIAR RULES
+
+- Only one familiar may exist at a time.
+- The familiar cannot attack indefinitely.
+- The opponent can destroy it with eligible attacks.
+- The familiar disappears when its lifetime expires.
+- It cannot create an unavoidable simultaneous high-low mix-up.
+- Its attacks share universal combo scaling.
+- Its active attack commands must use buffered input recognition for tap versus hold.
+
+==================================================
+28. PRIMORDIAL SPECIAL MOVES
+==================================================
+
+Primordial Form retains the following universal character-specific abilities:
+
+- Abyssal Assimilation.
+- Spatial Distortion.
+- Form Shift.
+- Replicated Ability.
+- Multilayer Barrier.
+
+Its ordinary quarter-circle-forward elemental attacks are replaced with liquid-body techniques.
+
+--------------------------------------------------
+
+236+A — ELASTIC PIERCE
+
+Startup: 10 frames
+Damage: 700
+
+A long liquid tendril extends horizontally.
+
+Properties:
+
+- Excellent neutral reach.
+- Fast recovery.
+- Can combo from light attacks.
+- Extended hurtbox during designated frames.
+
+--------------------------------------------------
+
+236+B — TIDAL BODY
+
+Startup: 15 frames
+Damage: 950
+
+The character transforms into a rapidly advancing liquid wave.
+
+Properties:
+
+- Low-profile movement.
+- Excellent gap closer.
+- Carries the opponent horizontally.
+- Punishable when blocked at close range.
+
+--------------------------------------------------
+
+236+C — ABYSSAL ERUPTION
+
+Startup: 21 frames
+Damage: 1,150
+
+Several liquid appendages erupt from the ground around the character.
+
+Properties:
+
+- Hits on both sides.
+- Launches grounded opponents.
+- Strong anti-air coverage.
+- Significant whiff recovery.
+
+--------------------------------------------------
+
+236+A+C — ENHANCED LIQUID SURGE
+
+Cost: 25%
+Damage: 1,450
+
+A large advancing liquid eruption.
+
+Properties:
+
+- Faster startup.
+- Multiple hits.
+- Causes wall bounce.
+- Allows transformation-cancel follow-ups.
+
+--------------------------------------------------
+
+63214+A/B/C — TOTAL ENVELOPMENT
+
+A Primordial Form command grab.
+
+The liquid body expands around the opponent and suspends them within a magical sphere before releasing a concentrated energy pulse.
+
+A VERSION
+
+Startup: 8 frames.
+Damage: 1,500.
+Longest range.
+
+B VERSION
+
+Startup: 10 frames.
+Damage: 1,750.
+Balanced positioning.
+
+C VERSION
+
+Startup: 12 frames.
+Damage: 2,000.
+Shortest range.
+
+All versions:
+
+- Generate 15 Essence on success.
+- Generate one Analysis segment.
+- Cannot grab airborne opponents.
+- Cannot grab opponents during ordinary hitstun.
+- Cannot grab opponents during blockstun.
+- Cannot be throw-teched.
+- Have substantial whiff recovery.
+
+ENHANCED VERSION
+
+Input: 63214+A+C
+
+Cost: 25%
+Damage: 2,250
+
+Improved capture range.
+
+Generates 25 Essence and one Analysis segment.
+
+--------------------------------------------------
+
+623+A/B/C — ELASTIC SPRING
+
+The character compresses before launching upward.
+
+A Version:
+Short anti-air bounce.
+
+B Version:
+Medium diagonal movement.
+
+C Version:
+High vertical launcher.
+
+Enhanced input: 623+A+C
+
+Cost: 25%
+
+Improved initial strike invulnerability and hard knockdown.
+
+--------------------------------------------------
+
+41236+A/B/C — LIQUID DIVISION
+
+The character creates a temporary smaller copy of their liquid body.
+
+A Version:
+The copy travels forward along the ground.
+
+B Version:
+The copy bounces diagonally upward.
+
+C Version:
+The copy performs a delayed vertical eruption.
+
+Each copy disappears after performing its attack.
+
+Limit one division sequence at a time.
+
+The division shares the familiar's temporary-object budget.
+
+==================================================
+29. CHARACTER-SPECIFIC RESOURCE — ESSENCE
+==================================================
+
+Create a unique secondary resource ranging from 0 to 100.
+
+Display Essence beneath the character's health bar.
+
+Starting Essence: 25.
+
+Essence represents accumulated magical energy and absorbed information.
+
+RESOURCE GENERATION
+
+Successful light attack: 1 point.
+Successful medium attack: 2 points.
+Successful heavy attack: 4 points.
+Successful elemental special: 5 points.
+Successful projectile assimilation: 20 points.
+Successful physical assimilation: 15 points.
+Successful greater assimilation: Up to 30 points.
+Successful enhanced assimilation: 30 points.
+Successful Primordial command grab: 15 points.
+Successful Shield Counter: 8 points.
+
+Apply appropriate per-combo resource-generation limits.
+
+Multi-hit attacks cannot generate their full reward on every individual hit.
+
+ESSENCE EXPENDITURE
+
+Transformation cancel: 15 Essence.
+Replicated ability: 20 Essence.
+Multilayer Barrier: 20 Essence.
+Liquid Familiar: 15 Essence.
+Regeneration: 40 Essence.
+Advanced spatial movement cancel: 15 Essence.
+
+At maximum Essence, unlock the character's empowered state.
+
+The character's Essence gauge and Analysis gauge must remain separate.
+
+==================================================
+30. REGENERATION SYSTEM
+==================================================
+
+RECONSTRUCTION
+
+Input: 63214+E
+
+Cost: 40 Essence.
+
+Startup: 30 frames.
+Channel duration: Up to 90 frames.
+
+The character returns damaged portions of their magical body to their original state.
+
+Properties:
+
+- Restores recoverable health only.
+- Maximum restoration: 600 HP per activation.
+- Cannot restore permanent damage.
+- Cannot exceed maximum health.
+- Cannot restore damage that has already expired from the recoverable portion.
+- Cannot activate during hitstun or blockstun.
+- Can be interrupted by ordinary attacks.
+- Stops immediately if the character is hit.
+
+The Essence cost is committed when the regeneration begins.
+
+Limit regeneration to two successful activations per round.
+
+Display all recoverable health and potential restoration clearly.
+
+Do not allow regeneration to create infinite resource loops or indefinite stalling.
+
+==================================================
+31. CHARACTER-SPECIFIC ANALYTICAL SYSTEM
+==================================================
+
+THE ORACLE
+
+Create a magical analytical intelligence associated with the character's core.
+
+The Oracle communicates through a calm synthesized internal voice and floating geometric interface.
+
+Its purpose is to provide clear information about character-specific mechanics.
+
+Example notifications:
+
+- Analysis initiated.
+- Magical energy absorbed.
+- Physical pattern recorded.
+- Replication complete.
+- New formula available.
+- Insufficient Essence.
+- Barrier destroyed.
+- Reconstruction complete.
+- Maximum Essence achieved.
+
+GAMEPLAY RULES
+
+The Oracle does not automatically play the game for the user.
+
+It cannot:
+
+- Automatically block.
+- Predict hidden controller inputs.
+- Automatically select counters.
+- Automatically escape throws.
+- Automatically activate supers.
+- Reveal information unavailable to ordinary players.
+- Remove execution requirements.
+
+TRAINING MODE
+
+The Oracle may provide additional educational information.
+
+Examples:
+
+- Identifying the opponent's designated replicated technique.
+- Explaining remaining Analysis requirements.
+- Displaying transformation-cancel costs.
+- Identifying insufficient resources.
+- Explaining whether an incoming attack is eligible for absorption.
+
+Allow Oracle voice notifications to be disabled through accessibility or audio settings.
+
+==================================================
+32. CHARACTER-SPECIFIC POWER STATE
+==================================================
+
+SOVEREIGN EVOLUTION
+
+Input: 4+A+E
+
+Requirement: 100 Essence.
+
+Duration: 15 seconds.
+
+The character's magical core expands.
+
+Several translucent wings form from liquid starlight.
+
+A floating geometric crown appears above their head.
+
+Their coat dissolves into a luminous mantle.
+
+Multiple magical symbols orbit the character.
+
+The entire battlefield briefly darkens during activation.
+
+ACTIVATION BENEFITS
+
+- 10% increased damage.
+- 10% increased movement speed.
+- Improved projectile velocity.
+- Faster ordinary form transformations.
+- Increased magical attack coverage.
+- Improved liquid-body attack reach.
+- Access to two exclusive special moves.
+- Improved replicated ability availability.
+
+SPECIAL RESOURCE RULES
+
+Activation consumes all 100 Essence.
+
+While Sovereign Evolution is active:
+
+- Ordinary transformation cancels cost no Essence.
+- Maximum three transformation cancels per combo.
+- The first replicated ability use costs no Essence.
+- Further resource-based actions require their ordinary costs.
+- Essence can regenerate at 50% of the ordinary rate.
+- Sovereign Evolution cannot be reactivated while already active.
+
+Do not grant:
+
+- Passive invulnerability.
+- Infinite absorption.
+- Unlimited regeneration.
+- Unlimited repeated transformations.
+- Automatic counterattacks.
+- Unlimited copied techniques.
+- Combo scaling resets.
+
+The character remains vulnerable to throws, pressure, and normal defensive punishment.
+
+==================================================
+33. POWER-STATE-EXCLUSIVE SPECIALS
+==================================================
+
+EXCLUSIVE SPECIAL 1 — EVENT HORIZON
+
+Input: 623+E
+
+Available only during Sovereign Evolution.
+
+The character creates a large gravitational sphere.
+
+Startup: 22 frames
+Damage: 1,600
+
+Properties:
+
+- Pulls opponents slightly toward the center.
+- Destroys ordinary projectiles.
+- Multiple hits.
+- Launches grounded opponents.
+- Can extend a combo once.
+- Consumes three seconds of remaining transformation duration.
+
+The attack remains blockable.
+
+--------------------------------------------------
+
+EXCLUSIVE SPECIAL 2 — REALITY REVISION
+
+Input: 6246+E
+
+Available only during Sovereign Evolution.
+
+The character briefly divides the surrounding space into geometric fragments before reforming it.
+
+Startup: 19 frames
+Damage: 1,450
+
+Properties:
+
+- Midrange magical attack.
+- Can reposition the opponent closer on successful hit.
+- Causes stagger.
+- Allows a follow-up combination.
+- Consumes four seconds of remaining transformation duration.
+
+The attack cannot remove the opponent's meter, disable their controls, or bypass defensive mechanics.
+
+==================================================
+34. SUPER ATTACK 1 — ELEMENTAL CONVERGENCE
+==================================================
+
+Input: 236236+A
+Airborne input: j.236236+A
+
+Cost: 50%
+Damage: 3,000
+
+The character creates four rotating magical formations.
+
+Each formation represents a different element.
+
+The elements combine into a concentrated horizontal eruption.
+
+Sequence:
+
+1. A water stream captures the opponent's movement.
+2. Violet flame expands around the energy.
+3. Lightning strikes the center.
+4. A wind eruption launches the opponent backward.
+
+Properties:
+
+- Full-screen energy attack.
+- Multiple hits.
+- High projectile priority.
+- Excellent combo ender.
+- Blockable.
+- Causes wall break when appropriate.
+
+AIR VERSION
+
+Travels diagonally downward.
+
+Hold 6 during activation to fire horizontally.
+
+==================================================
+35. SUPER ATTACK 2 — INFINITE RECONSTRUCTION
+==================================================
+
+Input: 214214+A
+
+Cost: 50%
+Damage: 2,700
+
+A cinematic defensive counter.
+
+The character's humanoid structure briefly dissolves into hundreds of magical droplets.
+
+If an eligible attack connects during the counter window, the droplets surround the opponent and reconstruct into multiple striking appendages.
+
+Counter startup: 1 frame.
+Counter window: 25 frames.
+Whiff recovery: 40 frames.
+
+Eligible attacks:
+
+- High physical strikes.
+- Mid physical strikes.
+- Low physical strikes.
+- Airborne physical strikes.
+- Ordinary projectiles.
+- Eligible non-cinematic special attacks.
+
+Does not counter:
+
+- Throws.
+- Command grabs.
+- Cinematic supers.
+- Ultimate attacks.
+- Explicitly uncounterable attacks.
+
+On successful counter:
+
+- Deal 2,700 damage.
+- Generate 30 Essence.
+- Generate one Analysis segment.
+- Create hard knockdown.
+
+The meter is consumed regardless of success.
+
+==================================================
+36. SUPER ATTACK 3 — ARCHIVE OF SOULS
+==================================================
+
+Input: 236236+B
+
+Cost: 50%
+Damage: 3,100
+
+The character opens a massive magical archive behind them.
+
+Several luminous geometric panels appear.
+
+Each panel manifests a different supernatural technique.
+
+The character advances with a liquid strike.
+
+If the opening attack connects, the cinematic begins.
+
+Sequence:
+
+1. A liquid appendage launches the opponent.
+2. A spatial portal redirects them.
+3. Multiple magical formations surround them.
+4. A reconstructed elemental attack strikes from above.
+5. The magical archive collapses into a concentrated sphere.
+6. The sphere releases a final eruption.
+
+If a replicated ability is currently available, include a visual representation of that acquired technique during the cinematic.
+
+Do not execute the copied character's entire super script.
+
+The damage and duration remain consistent across matchups.
+
+==================================================
+37. SUPER ATTACK 4 — ABSOLUTE ASSIMILATION
+==================================================
+
+Input: 214214+B
+
+Cost: 50%
+Damage: 2,500
+
+A close-range cinematic command-grab super.
+
+Startup: 7 frames after the cinematic pause.
+
+The character transforms into a vast liquid mass and creates a magical containment sphere around the opponent.
+
+The screen transitions into a dark geometric interior representing their magical core.
+
+The opponent's supernatural energy is analyzed.
+
+A concentrated magical eruption releases the opponent back into the arena.
+
+On success:
+
+- Deal 2,500 damage.
+- Immediately complete the Analysis gauge.
+- Unlock the opponent's replicated ability.
+- Generate 30 Essence.
+- Cause hard knockdown.
+
+Properties:
+
+- Short capture range.
+- Cannot be throw-teched.
+- Cannot capture airborne opponents.
+- Cannot capture opponents during ordinary hitstun.
+- Cannot capture opponents during blockstun.
+- Punishable on whiff.
+
+This super allows the character to exchange universal meter for immediate matchup adaptation.
+
+==================================================
+38. ULTIMATE ATTACK — THE ENDLESS ABYSS
+==================================================
+
+Input: 236236+C
+Airborne input: j.236236+C
+
+Cost: 100%
+Damage: 4,500
+
+The character's strongest cinematic attack.
+
+OPENING
+
+The character raises one hand.
+
+A massive geometric vortex forms in front of them.
+
+A forward magical strike initiates the cinematic if it connects.
+
+CINEMATIC SEQUENCE
+
+1. The battlefield becomes silent.
+
+2. The character's humanoid body dissolves into a vast ocean of magical liquid.
+
+3. The opponent is drawn into an immense abstract dimension.
+
+4. Floating geometric formations surround the opponent.
+
+5. Multiple elemental attacks emerge from different directions.
+
+6. The character reconstructs into an enormous spectral silhouette.
+
+7. A radiant magical core appears at the center of the dimension.
+
+8. The surrounding magical structures collapse inward.
+
+9. The core becomes a sphere of concentrated white light.
+
+10. The sphere releases a massive multidirectional eruption.
+
+11. The camera returns to the battlefield.
+
+12. The character reforms in their ordinary humanoid appearance.
+
+13. The opponent falls back into the arena.
+
+Properties:
+
+- Strike-based opening.
+- Blockable.
+- Can connect against grounded and airborne opponents.
+- Causes hard knockdown.
+- Causes wall break when appropriate.
+- Substantial recovery on miss.
+
+==================================================
+39. EMPOWERED ULTIMATE
+==================================================
+
+GENESIS REWRITTEN
+
+Input: 236236+C during Sovereign Evolution.
+
+Additional requirement:
+Health at or below 25%.
+
+Cost:
+100% universal meter and all remaining transformation duration.
+
+Damage: 5,000
+
+This replaces the ordinary ultimate cinematic.
+
+The character fully transforms into their evolved magical state.
+
+Multiple luminous wings expand outward.
+
+Their analytical interface divides the surrounding environment into countless geometric fragments.
+
+Several different versions of the character appear simultaneously.
+
+Each performs a separate elemental attack.
+
+The fragments collapse into a miniature artificial universe.
+
+The opponent is suspended within the center.
+
+The character closes their hand.
+
+The entire magical universe contracts into a small luminous crystal.
+
+A final explosion restores the original battlefield.
+
+After the attack:
+
+- Sovereign Evolution immediately ends.
+- Essence resets to zero.
+- All temporary magical objects disappear.
+- The character returns to Humanoid Form.
+- Any legitimately acquired replicated ability remains available.
+
+Maintain the standard ultimate's defensive counterplay.
+
+==================================================
+40. TRANSFORMATION AND CANCEL RULES
+==================================================
+
+HUMANOID TO PRIMORDIAL FORM
+
+Eligible attacks:
+
+- Close 5B.
+- 5C.
+- 2C on hit.
+- 2E on hit.
+- 6B.
+- 3C.
+- j.B.
+- j.C.
+- Selected elemental magical attacks.
+
+--------------------------------------------------
+
+PRIMORDIAL TO HUMANOID FORM
+
+Eligible attacks:
+
+- 5B.
+- 5C.
+- 2C.
+- 2E on hit.
+- 6B.
+- 3C.
+- Elastic Pierce.
+- Tidal Body.
+- Enhanced Liquid Surge.
+
+--------------------------------------------------
+
+TRANSFORMATION CANCEL COST
+
+15 Essence per cancel.
+
+Maximum two per ordinary combo.
+
+Maximum three during Sovereign Evolution.
+
+--------------------------------------------------
+
+TRANSFORMATION RULES
+
+- Transformation does not reset combo scaling.
+- Transformation does not reset wall bounce limits.
+- Transformation does not reset ground bounce limits.
+- Transformation does not restore spent aerial movement actions.
+- Transformation does not automatically remove negative frame advantage.
+- Transformation cannot be used during hitstun or blockstun.
+- Transformation does not clear opponent-applied status effects.
+
+--------------------------------------------------
+
+REVERSE BEAT
+
+Allow heavier normals to cancel into weaker unused normals.
+
+Apply established Reverse Beat scaling penalties.
+
+Track equivalent normal usage across transformations when necessary to prevent repeated loops.
+
+Form-specific attacks should retain enough routing freedom to reward deliberate transformation combinations.
+
+==================================================
+41. COMBO ROUTES
+==================================================
+
+Implement and test the following intended routes.
+
+H = Humanoid Form.
+P = Primordial Form.
+Shift = 22E transformation cancel.
+
+BEGINNER HUMANOID COMBO
+
+H.5A > H.5A > H.5A >
+jc > j.A > j.B > j.C
+
+--------------------------------------------------
+
+BEGINNER ELEMENTAL COMBO
+
+H.2A > H.2B > H.5B > 236A
+
+--------------------------------------------------
+
+BEGINNER PRIMORDIAL COMBO
+
+P.5A > P.5B > P.5C > 236B
+
+--------------------------------------------------
+
+STANDARD GROUNDED COMBO
+
+H.2B > H.Close 5B >
+H.5B > H.5C > 236A
+
+--------------------------------------------------
+
+STANDARD AERIAL COMBO
+
+H.Close 5B > H.2C >
+jc > j.A > j.B >
+djc > j.B > j.C > j.236A
+
+--------------------------------------------------
+
+ANTI-AIR COMBO
+
+H.6A > 623B
+
+--------------------------------------------------
+
+ADVANCED ANTI-AIR COMBO
+
+H.2C > jc >
+j.B > j.A >
+djc > j.B > j.C > j.236B
+
+--------------------------------------------------
+
+BASIC TRANSFORMATION COMBO
+
+H.Close 5B > H.5C >
+Shift > P.5B > P.236B
+
+Cost: 15 Essence.
+
+--------------------------------------------------
+
+REVERSE TRANSFORMATION COMBO
+
+P.2B > P.5B >
+Shift > H.Close 5B >
+H.2C > jc > j.B > j.C
+
+Cost: 15 Essence.
+
+--------------------------------------------------
+
+DOUBLE TRANSFORMATION COMBO
+
+H.2B > H.Close 5B >
+H.5C > Shift >
+P.5B > P.236A >
+Shift > H.5B > H.236A
+
+Cost: 30 Essence.
+
+--------------------------------------------------
+
+PHYSICAL ASSIMILATION COMBO
+
+Successful 214B >
+H.Close 5B > H.2C >
+jc > j.B > j.C > j.236A
+
+--------------------------------------------------
+
+ENHANCED WATER COMBO
+
+H.2B > H.5B >
+236A+C > dash >
+H.Close 5B > H.2C >
+jc > j.B > j.C
+
+--------------------------------------------------
+
+GRAVITY COMBO
+
+H.5B > H.5C >
+41236A+C >
+dash > H.Close 5B >
+H.3C > jc > j.B > j.C
+
+--------------------------------------------------
+
+FAMILIAR COMBO
+
+41236E >
+approach > H.2B >
+H.5B > familiar attack >
+H.5C > 236A
+
+--------------------------------------------------
+
+LIGHTNING COMBO
+
+236C counter hit >
+dash > H.Close 5B >
+H.2C > jc >
+j.B > j.C > j.236A
+
+--------------------------------------------------
+
+PRIMORDIAL WALL COMBO
+
+P.5C counter hit >
+wall bounce >
+dash > P.5B >
+P.2C > jc > j.B > j.C
+
+--------------------------------------------------
+
+REPLICATION COMBO
+
+H.Close 5B > H.5C >
+236E
+
+This route depends on the opponent's designated replicated ability.
+
+Only strike-based copied techniques with appropriate startup and hitstun should connect during this route.
+
+Copied command grabs remain pressure resets instead of ordinary combo enders.
+
+--------------------------------------------------
+
+ROMAN CANCEL COMBO
+
+H.2B > H.5B > H.5C >
+236B > Roman Cancel >
+dash > H.Close 5B >
+H.2C > jc > j.B > j.C
+
+--------------------------------------------------
+
+STANDARD SUPER COMBO
+
+H.2B > H.Close 5B >
+H.5C > 236A > 236236A
+
+--------------------------------------------------
+
+ARCHIVE SUPER COMBO
+
+P.5B > P.5C >
+Shift > H.5B > 236236B
+
+--------------------------------------------------
+
+ULTIMATE COMBO
+
+H.Close 5B > H.5C >
+Shift > P.5B > P.2C >
+Shift > H.5B > 236236C
+
+--------------------------------------------------
+
+SOVEREIGN EVOLUTION COMBO
+
+H.Close 5B > H.5C >
+Shift > P.5B > P.236A >
+Shift > H.5B > H.3C >
+jc > j.B > j.C >
+Shift > P.j.C
+
+--------------------------------------------------
+
+ADVANCED POWER-STATE COMBO
+
+H.Close 5B > H.5C >
+623E > dash >
+H.5B > Shift >
+P.5C > Shift >
+H.2C > jc >
+j.B > j.C > j.236236A
+
+Validate all intended combinations against the actual combat engine.
+
+Adjust spacing, launch angles, gravity, hitstun, and cancellation rules where necessary.
+
+Do not implement unrestricted cancel permissions simply to make proposed combinations work.
+
+==================================================
+42. OFFENSIVE PRESSURE AND MIX-UPS
+==================================================
+
+BASIC HUMANOID BLOCKSTRING
+
+H.Close 5B > H.5B > 236A
+
+--------------------------------------------------
+
+LOW PRESSURE
+
+H.5A > H.5B > delayed H.2B
+
+--------------------------------------------------
+
+OVERHEAD PRESSURE
+
+H.Close 5B > delayed H.6C
+
+--------------------------------------------------
+
+NORMAL THROW RESET
+
+H.5A > H.5A >
+short dash > B+C
+
+--------------------------------------------------
+
+TRANSFORMATION PRESSURE
+
+H.Close 5B > H.5C >
+Shift > P.2B
+
+--------------------------------------------------
+
+COMMAND GRAB RESET
+
+H.5B > Shift >
+delayed P.63214A
+
+--------------------------------------------------
+
+PRIMORDIAL LOW-OVERHEAD MIX-UP
+
+P.5B > P.2B
+
+Alternative:
+
+P.5B > P.6C
+
+--------------------------------------------------
+
+TELEPORT CROSS-UP ATTEMPT
+
+236B > 22C >
+H.Close 5B
+
+The opponent must receive an appropriate opportunity to react to the side switch.
+
+--------------------------------------------------
+
+FAMILIAR PRESSURE
+
+41236E >
+approach > familiar attack >
+H.2B
+
+--------------------------------------------------
+
+GRAVITATIONAL PRESSURE
+
+41236A >
+dash > H.Close 5B
+
+--------------------------------------------------
+
+PROJECTILE APPROACH
+
+236B >
+forward dash > H.5B
+
+--------------------------------------------------
+
+AERIAL REPOSITIONING
+
+Forward jump >
+j.22C >
+j.B > landing > H.2B
+
+--------------------------------------------------
+
+EMPTY JUMP TRANSFORMATION
+
+Forward jump >
+j.22E >
+landing > P.63214B
+
+The final command grab remains an interactive pressure attempt.
+
+All listed mix-ups should preserve appropriate defensive counterplay.
+
+==================================================
+43. DEFENSIVE OPTIONS
+==================================================
+
+This character possesses a highly versatile defensive toolkit.
+
+Available defensive options:
+
+- Universal Shield.
+- Universal Shield Counter.
+- Faultless Defense.
+- Burst.
+- Fast standing light.
+- Fast crouching light.
+- Universal 6A anti-air.
+- 2C launcher.
+- Tempest Current.
+- Enhanced Tempest Current.
+- Projectile Assimilation.
+- Physical Assimilation.
+- Greater Assimilation.
+- Complete Assimilation.
+- Multilayer Barrier.
+- Partial Dissolution.
+- Primordial Compression.
+- Spatial retreat.
+- Backdash.
+- Air dash.
+- Double jump.
+- Metered counter super.
+
+Their defensive strength should come from selecting the appropriate response.
+
+Do not allow:
+
+- Permanent invulnerability.
+- Automatic absorption of every attack.
+- Free regeneration during blockstun.
+- Automatic counterattacks.
+- Unrestricted teleportation.
+- Permanent low-profile avoidance of all attacks.
+- Passive immunity to throws.
+
+Wrong defensive choices must create meaningful punishment opportunities.
+
+==================================================
+44. ABILITY REPLICATION IMPLEMENTATION
+==================================================
+
+Create a standardized replication profile for every character in the roster.
+
+Each profile should contain:
+
+- Source character identifier.
+- Replicated ability identifier.
+- Display name.
+- Ability category.
+- Required Essence.
+- Universal meter requirements.
+- Ground availability.
+- Air availability.
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Damage.
+- Guard type.
+- Hitbox data.
+- Hurtbox data.
+- Projectile classification.
+- Counter eligibility.
+- Blockstun.
+- Hitstun.
+- Knockback.
+- Launch properties.
+- Cancel permissions.
+- Cooldown.
+- Visual effect identifier.
+- Sound effect identifier.
+- AI usage conditions.
+- Training-mode description.
+
+Replicated techniques must follow the existing combat architecture.
+
+The replication system should select profiles through stable identifiers.
+
+Do not run arbitrary opponent-specific behavior inside the shapeshifter's character controller.
+
+Prevent recursive replication, duplicated persistent objects, and invalid resource references.
+
+Copied moves must remain deterministic during rollback.
+
+Whenever a new character is added to the roster, require a replication profile or assign the generic fallback technique.
+
+==================================================
+45. VISUAL AND AUDIO DESIGN
+==================================================
+
+LIGHT ATTACKS
+
+- Liquid snapping sounds.
+- Small violet sparks.
+- Minimal hitstop.
+- Short magical trails.
+
+MEDIUM ATTACKS
+
+- Resonant liquid impacts.
+- Geometric energy fragments.
+- Moderate hitstop.
+- Turquoise and violet flashes.
+
+HEAVY ATTACKS
+
+- Deep magical impact sounds.
+- Large liquid deformation.
+- Circular spatial distortions.
+- Brief camera shake.
+- Substantial hitstop.
+
+TRANSFORMATION
+
+- Flowing liquid sounds.
+- Suspended magical droplets.
+- Geometric reconstruction effects.
+- Brief changes in silhouette.
+
+ABSORPTION
+
+- Inward-moving particles.
+- Low-frequency magical distortion.
+- A short analytical notification.
+- Visible reconstruction symbols.
+
+ELEMENTAL ATTACKS
+
+Water:
+Flowing liquid and pressure sounds.
+
+Fire:
+Deep magical combustion effects.
+
+Lightning:
+Sharp electrical crackling.
+
+Wind:
+Air distortion and rising tones.
+
+Gravity:
+Low-frequency spatial resonance.
+
+SOVEREIGN EVOLUTION
+
+- Floating geometric crown.
+- Luminous liquid wings.
+- Pulsating magical core.
+- Background distortion.
+- Increased magical particle density.
+
+SUPER ATTACKS
+
+- Dynamic camera movement.
+- Environmental transformation.
+- Geometric magical dimensions.
+- Cinematic lighting.
+- Original supernatural sound design.
+
+Provide reduced-flash, reduced-distortion, reduced-camera-shake, and optional Oracle notification settings.
+
+==================================================
+46. STRENGTHS AND WEAKNESSES
+==================================================
+
+STRENGTHS
+
+- Extremely adaptable gameplay.
+- Two fully playable forms.
+- Excellent elemental projectile control.
+- Strong absorption mechanics.
+- Ability replication.
+- Command grabs in Primordial Form.
+- Excellent repositioning.
+- Strong defensive versatility.
+- Flexible aerial combinations.
+- Recoverable health restoration.
+- Creative resource management.
+- High matchup-specific optimization potential.
+
+WEAKNESSES
+
+- High execution complexity.
+- Requires extensive matchup knowledge.
+- Multiple resources to manage.
+- Limited starting Essence.
+- Incorrect absorption attempts are punishable.
+- Transformation cancels consume resources.
+- Ordinary transformations have recovery.
+- Regeneration requires vulnerable setup.
+- Copied abilities are less specialized than their originals.
+- Powerful defensive techniques can be baited.
+- Primordial Form has reduced aerial freedom.
+- Average health.
+- Limited access to their strongest options without resource generation.
+
+==================================================
+47. DAMAGE AND BALANCING TARGETS
+==================================================
+
+Assuming a standard opponent with 10,000 health:
+
+Light starter combo:
+1,700–2,200 damage
+
+Medium starter combo:
+2,400–3,000 damage
+
+Heavy starter combo:
+2,800–3,500 damage
+
+Optimized meterless combo:
+3,000–3,600 damage
+
+Transformation combo:
+3,300–3,900 damage
+
+Successful physical assimilation combo:
+2,800–3,500 damage
+
+25% meter combo:
+3,500–4,100 damage
+
+50% meter combo:
+4,000–4,700 damage
+
+100% meter combo:
+4,800–5,800 damage
+
+Optimized Sovereign Evolution combo:
+5,200–6,200 damage
+
+Maximum-resource cinematic combo:
+Approximately 6,800 damage
+
+These values are initial balancing targets.
+
+Apply universal damage scaling, minimum damage, gravity scaling, hitstun deterioration, and combo restrictions.
+
+Prevent infinite loops involving:
+
+- Form Shift.
+- Reverse Beat.
+- Essence generation.
+- Absorption.
+- Replicated attacks.
+- Familiar attacks.
+- Regeneration.
+- Spatial movement.
+- Elemental projectile interactions.
+- Gravitational fields.
+- Repeated aerial launches.
+
+==================================================
+48. AI BEHAVIOR
+==================================================
+
+Create AI behavior reflecting the character's intelligence and adaptability.
+
+BEGINNER AI
+
+- Primarily uses Humanoid Form.
+- Uses basic water and fire attacks.
+- Performs simple grounded combinations.
+- Occasionally transforms.
+- Rarely performs assimilation.
+
+INTERMEDIATE AI
+
+- Uses both forms.
+- Attempts projectile assimilation.
+- Uses elemental attacks according to distance.
+- Performs basic transformation combinations.
+- Uses spatial movement.
+
+ADVANCED AI
+
+- Recognizes repeated defensive and offensive habits.
+- Acquires replicated techniques.
+- Uses Primordial command grabs.
+- Manages Essence.
+- Regenerates recoverable health at safe distances.
+- Uses familiar pressure.
+- Performs advanced transformation combinations.
+
+EXPERT AI
+
+- Selects forms according to positioning.
+- Uses appropriate absorption categories.
+- Employs matchup-specific replicated techniques.
+- Conditions opponents through transformation pressure.
+- Optimizes Essence expenditure.
+- Activates Sovereign Evolution strategically.
+- Preserves resources for defensive situations.
+- Performs optimized wall-break conversions.
+
+AI must use observable combat information and configurable reaction delays.
+
+Do not allow the AI to read future inputs, hidden player commands, or unavailable opponent information.
+
+==================================================
+49. TRAINING MODE REQUIREMENTS
+==================================================
+
+Create character-specific training trials.
+
+BEGINNER TRIALS
+
+1. Humanoid light combination.
+2. Humanoid medium confirmation.
+3. Basic elemental projectile.
+4. Basic anti-air.
+5. Transform into Primordial Form.
+6. Primordial Form combination.
+7. Return to Humanoid Form.
+8. Basic super attack.
+
+INTERMEDIATE TRIALS
+
+1. Perform a transformation cancel.
+2. Perform a double transformation combination.
+3. Absorb an ordinary projectile.
+4. Perform a successful physical assimilation.
+5. Complete the Analysis gauge.
+6. Execute a replicated ability.
+7. Perform a Primordial command grab.
+8. Use a familiar-assisted combination.
+
+ADVANCED TRIALS
+
+1. Convert an absorption into an aerial combination.
+2. Perform a teleport side-switch conversion.
+3. Use an elemental field to extend a combo.
+4. Convert an acquired ability into a grounded combination.
+5. Perform a matchup-specific replicated technique route.
+6. Perform a three-shift empowered combination.
+7. Manage regeneration during a simulated match.
+8. Perform the empowered ultimate.
+
+Include training-mode settings for:
+
+- Infinite Essence.
+- Complete Analysis.
+- Selecting an opponent replication profile.
+- Locking either transformation.
+- Disabling transformation limits for experimentation.
+- Infinite regeneration practice.
+- Displaying absorption eligibility.
+- Showing transformation-cancel windows.
+- Displaying copied ability frame data.
+
+Training-only options must never affect ordinary competitive matches.
+
+==================================================
+50. COMPLETE IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Implement this character within our existing fighting-game architecture.
+
+Include:
+
+- Complete character data.
+- Humanoid Form.
+- Primordial Form.
+- Separate normal attacks for both forms.
+- Separate movement properties.
+- Grounded movement.
+- Aerial movement.
+- Command normals.
+- Target combinations.
+- Normal throws.
+- Primordial command grabs.
+- Elemental magical attacks.
+- Water magic.
+- Fire magic.
+- Lightning magic.
+- Wind magic.
+- Gravity magic.
+- Spatial movement.
+- Attack absorption.
+- Physical assimilation.
+- Projectile assimilation.
+- Ability analysis.
+- Ability replication.
+- Replication profiles for every existing character.
+- Transformation cancels.
+- Liquid familiar.
+- Multilayer Barrier.
+- Recoverable health regeneration.
+- Essence resource.
+- Analysis gauge.
+- Oracle notification system.
+- Sovereign Evolution.
+- Transformation-exclusive attacks.
+- Enhanced specials.
+- Super attacks.
+- Ultimate attacks.
+- Alternate ultimate cinematic.
+- Hitboxes.
+- Hurtboxes.
+- Collision detection.
+- Frame data.
+- Hitstop.
+- Blockstun.
+- Hitstun.
+- Knockdown.
+- Ground bounce.
+- Wall bounce.
+- Wall splat.
+- Wall break.
+- Projectile clashes.
+- Combo scaling.
+- Input buffering.
+- Cancel windows.
+- Controller compatibility.
+- Keyboard compatibility.
+- Training-mode command list.
+- Training-mode combo trials.
+- Matchup-specific tutorials.
+- AI behavior.
+- Magical visual effects.
+- Original audio effects.
+- Animation state transitions.
+- Resource UI.
+- Rollback-compatible gameplay state.
+
+Preserve the existing game's architecture and previously implemented universal systems.
+
+Before completing implementation, verify that:
+
+1. Every special move has a practical and unique input.
+
+2. Character-specific commands do not override universal mechanics.
+
+3. Every grounded and aerial normal functions in both forms.
+
+4. Transformations correctly preserve shared resources.
+
+5. Transformation cancels consume the correct Essence.
+
+6. Transformation does not reset combo scaling.
+
+7. Airborne transformations do not restore spent movement actions.
+
+8. Every existing roster character has a valid replication profile.
+
+9. Replicated abilities function independently of the opponent's character controller.
+
+10. Replication cannot recursively copy another replicated technique.
+
+11. Assimilation correctly distinguishes physical attacks and projectiles.
+
+12. Unabsorbable attacks remain unabsorbable.
+
+13. Throws correctly defeat absorption stances.
+
+14. Analysis progression remains synchronized.
+
+15. Essence correctly accumulates and depletes.
+
+16. Regeneration cannot restore permanent damage.
+
+17. Regeneration cannot create infinite resource loops.
+
+18. Magical familiars correctly disappear when required.
+
+19. Barrier durability is consistent.
+
+20. Spatial movement respects facing direction.
+
+21. Sovereign Evolution activates and expires correctly.
+
+22. Enhanced specials consume the appropriate meter amount.
+
+23. Every listed combo is tested against the actual combat engine.
+
+24. All attacks have appropriate defensive counterplay.
+
+25. The Primordial Form's reduced height does not invalidate ordinary mids.
+
+26. Both forms remain visually readable during combat.
+
+27. All character-specific gameplay states remain synchronized during rollback.
+
+28. The character functions consistently on both sides of the screen.
+
+29. The character can be selected, controlled, trained against, and played through complete matches.
+
+The finished character should feel like an extraordinarily intelligent magical entity capable of adapting to almost any opponent.
+
+Their player should feel rewarded for studying enemy behavior, acquiring techniques, transforming strategically, and managing magical resources.
+
+The character should possess incredible versatility while requiring meaningful decisions about which abilities to use.
+
+A beginner should enjoy experimenting with elemental attacks and transformations.
+
+An experienced player should discover an enormous amount of matchup-specific depth.
+
+Every opponent should provide a slightly different gameplay experience.

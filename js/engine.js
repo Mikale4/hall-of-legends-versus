@@ -234,6 +234,7 @@ function compileMove(id, s, d) {
     score: (KIND_ORDER[s.only === 'follow' ? 'follow' : kind] || 100) + Math.max(0, ...cmds.map(c => c.score)) + (c0.prox ? 25 : 0) + (c0.dir && c0.dir !== 5 ? 10 : 0) + (s.stance ? 300 : 0) + (s.ultimate ? 400 : 0) + (s.prio || 0),
   };
   if (s.group && !s.beast) m.beast = s.group[0].beast;                     // a call of several: the first names it (AI, move list)
+  if (s.tapHold && s.tapHold.set) m.tapHold = { ...s.tapHold, set: subMove(s.tapHold.set, m) };   // (the held version's frames to seconds, like any variant)
   if (typeof s.inv === 'number') m.invW = { strike: [1, s.inv], throw: [1, s.inv] };
   else if (s.inv) m.invW = s.inv;
   delete m.inv;

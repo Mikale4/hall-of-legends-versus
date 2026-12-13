@@ -58,8 +58,8 @@ export const CINNABAR = {
   size: { h: 0.95, w: 0.88 },
   // spec 44: her healing never takes more than 20% of her health back in a round
   healCap: 0.2,
-  hideParts: ['cnClawR', 'cnClawL', 'cnBoil'], claws: { R: 'cnClawR', L: 'cnClawL' },
-  phHud: { form: 'boil', tt: 'tfX', last: 'qed' },   // (game.js HUD, spec 58: the homunculus out and its state; Boiling Point's bar with Total Transfusion's and Q.E.D.'s lamps)   // (her hands become claws on her clawing moves (a move's claw) and in her scenes)
+  hideParts: ['cnClawR', 'cnClawL', 'cnBoil'], claws: { R: 'cnClawR', L: 'cnClawL' },   // (her hands become claws on her clawing moves (a move's claw) and in her scenes)
+  phHud: { form: 'boil', tt: 'tfX', last: 'qed' },   // (game.js HUD, spec 58: the homunculus out and its state; Boiling Point's bar with Total Transfusion's and Q.E.D.'s lamps)
   // spec 10 and 13: walk 110% (3.63), back walk 105% (2.73), dash 130% (run 9.1, step 15.6), backdash 115%, air dash 120%
   // (10.2), a fast jump start-up, gravity a little below average, high air acceleration; double jump, air dash, super jump,
   // a fast fall (j.22, once a jump), no wall jump. A low, predatory prowl of a walk (gait 'stalk')
@@ -273,14 +273,14 @@ export const CINNABAR = {
     coEX: { name: 'Overclock Coagula', claw: 'R', cmd: '623A+C', kind: 'ex', fallback: 'coA', st: 6, ac: 6, rc: 36, dmg: 40, lv: 4, reach: 1.15, yLo: 0.2, yHi: 3.2, inv: 12, area: true, airUnblock: true,
       capture: true, scene: 'cnCoagula', sceneDmg: 130, scaleOnce: true, onHit: { kd: 'hard', state: 'down' }, cancel: { chain: false, sp: false, su: false }, wind: 'crouch', pose: 'cnRise', fx: 'cnClawTower',
       ai: ['reversal', 'antiair'], desc: 'Untouchable from the start: a rising claw that can’t be blocked in the air and closes on them: a hard knockdown (time to call a homunculus). Very punishable if it misses' },
-    hcEX: { name: 'Overclock Call', cmd: '214A+C', kind: 'ex', fallback: 'hcA', ...CALL, group: [{ beast: 'albedoEx', wait: 0 }, { beast: 'rubedoEx', wait: 18 }], st: 13, ac: 2, rc: 20,
+    hcEX: { name: 'Overclock Call', cmd: '214A+C', ...CALL, kind: 'ex', fallback: 'hcA', group: [{ beast: 'albedoEx', wait: 0 }, { beast: 'rubedoEx', wait: 18 }], st: 13, ac: 2, rc: 20,
       desc: 'Albedo and Rubedo together, one after the other: a flurry, then a launch' },
-    hfEX: { name: 'Overclock Cast', cmd: '421A+C', kind: 'ex', fallback: 'hfB', ...CALL, group: [{ beast: 'rubedoEx', behind: true }], st: 14, ac: 2, rc: 20, wind: 'cnCallWind', pose: 'cnCast',
+    hfEX: { name: 'Overclock Cast', cmd: '421A+C', ...CALL, kind: 'ex', fallback: 'hfB', group: [{ beast: 'rubedoEx', behind: true }], st: 14, ac: 2, rc: 20, wind: 'cnCallWind', pose: 'cnCast',
       desc: 'Rubedo stands up behind them and rushes at their back on a set beat (they guard the way it comes from)' },
     caEX: { name: 'Overclock Calcination', claw: 'LR', cmd: '236B+E', kind: 'ex', fallback: 'caE', st: 11, ac: 12, rc: 24, dmg: 26, hits: 4, lv: 4, reach: 1.7, yLo: 0.2, yHi: 3.2, area: true, inv: { strike: [1, 4] },
       scaleOnce: true, noSelf: true, onHit: { launch: [1, 3], state: 'lift' }, lastHit: { launch: [3, 7], state: 'launch' }, cancel: { chain: false, sp: false, su: true }, wind: 'cnClawWind',
       pose: 'cnClawUp', fx: 'cnClawTower', shake: 0.15, ai: ['combo'], desc: 'A bigger claw, four hits: more damage and hitstun, a launch at the end. Not into itself' },
-    sbEX: { name: 'Overclock Sublimation', claw: 'LR', cmd: 'j.236A+C', kind: 'ex', fallback: 'sbA', ...SUB, st: 7, ac: 8, rc: 18, dmg: 30, hits: 3, lv: 4, reach: 1.7, yLo: -1.0, yHi: 2.0, inv: 6, halt: true,
+    sbEX: { name: 'Overclock Sublimation', claw: 'LR', cmd: 'j.236A+C', ...SUB, kind: 'ex', fallback: 'sbA', st: 7, ac: 8, rc: 18, dmg: 30, hits: 3, lv: 4, reach: 1.7, yLo: -1.0, yHi: 2.0, inv: 6, halt: true,
       scaleOnce: true, landRc: 14, onHit: { launch: [1, 2], state: 'reel' }, lastHit: { kd: 'hard', launch: [2, -8], state: 'down' }, ai: ['ender'],
       desc: 'Untouchable for a moment: three claws across the air, and the last drives them into the floor (a hard knockdown)' },
     lnEX: { name: 'Overclock Lance', cmd: '41236A+C', kind: 'ex', fallback: 'lnA', st: 8, ac: 16, rc: 30, dmg: 24, hits: 5, lv: 4, reach: 1.1, yLo: 0.3, yHi: 2.1, inv: { strike: [1, 9] }, scaleOnce: true,
@@ -293,7 +293,7 @@ export const CINNABAR = {
       lastHit: { launch: [0.4, 9.5], state: 'launch' }, cancel: { chain: false, sp: false, su: true, jc: 'hit' }, impFx: 'cnSpikes', impCol: [QS, VER, 0xffffff], ...NOFD, wind: 'cnLowWind',
       pose: 'cnPalmDown', ai: ['combo'], desc: 'Three eruptions one after another across the floor: several hits, launches, relaunches a rival on the floor (one more than a combo’s one)' },
     // (hold 6: she lands across them; 4: back on her side (landSide))
-    dsEX: { name: 'Overclock Distillation', claw: 'LR', cmd: 'j.214A+C', kind: 'ex', fallback: 'dsA', ...DIVE, st: 4, ac: 30, rc: 12, dmg: 40, lv: 4, guard: 'high', reach: 1.0, yLo: -1.0, yHi: 0.9, dive: [7, -13],
+    dsEX: { name: 'Overclock Distillation', claw: 'LR', cmd: 'j.214A+C', ...DIVE, kind: 'ex', fallback: 'dsA', st: 4, ac: 30, rc: 12, dmg: 40, lv: 4, guard: 'high', reach: 1.0, yLo: -1.0, yHi: 0.9, dive: [7, -13],
       minY: 0.4, inv: 6, landRc: 10, capture: true, scene: 'cnDistillEX', sceneDmg: 150, landSide: true, scaleOnce: true, onHit: { kd: 'hard', untech: 90, state: 'down' }, ai: ['ender'],
       desc: 'Quicker, untouchable for a moment: a big combo ender that leaves them down for good. Hold 6 to land across them, 4 to stay on her side' },
 

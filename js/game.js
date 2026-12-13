@@ -3011,7 +3011,7 @@ function sceneAfterDo(D, F, O, m) {
 //   beasts path 'owl' (Silent Wing): at commitment it takes its destination: the newest free moth (reserved, consumed when
 //     its flight is over; a destroyed owl lets it go), or straight ahead (move owlStraight: 214[A], or no moth); its own
 //     hit applies Blight. pair: { gap }: a second owl after the first (the Overdrive: straight, then to the moth)
-//   tapHold: { at, set }: at that start-up frame, the button that started it still held: set is laid over it (lvSet)
+//   tapHold: { at, set }: at that start-up frame, the button that started it still held: set (compiled like any variant, frames to seconds) is laid over it
 //   type 'tele' (Moth Passage): to the newest moth (consumed), or a feint in place (feint: true, held, or no moth). Elegy is
 //     gone (hidden, untouchable) for the active frames and appears at the end of them; a moth higher than airY puts them in
 //     the air (body m under it; from the ground, no jumps or air dashes; one teleport a jump). In an install with two
@@ -3644,7 +3644,7 @@ function moveStep(D, F, O, dts) {
     // a tap or a hold (data tapHold): the button still down at that frame gives the held version (214[A], 214[B])
     if (m.tapHold && !m.tapDone && m.t >= fr(m.tapHold.at) - EPS) {
       m.tapDone = true;
-      if (m.ev && m.ev.b && F.hold.btn[m.ev.b] === m.ev.t) { lvSet(m, m.tapHold.set); m.tapHeld = true; if (m.tapHold.name) floater(u, m.tapHold.name, 'state', 0.15); if (D.train) D.train.tapHold = { t: D.simT, id: m.id }; }
+      if (m.ev && m.ev.b && F.hold.btn[m.ev.b] === m.ev.t) { Object.assign(m, m.tapHold.set); m.tapHeld = true; if (m.tapHold.name) floater(u, m.tapHold.name, 'state', 0.15); if (D.train) D.train.tapHold = { t: D.simT, id: m.id }; }
     }
     if (m.type === 'tele' && twiOn(F)) teleSel(F, m);                         // the install's choice of moth (Elegy)
     if (m.t >= m.st - EPS) activate(D, F, O, m);
@@ -8618,6 +8618,7 @@ function clashHit(D, F, O, m) {
 function otgCn(D, F, O, m, R, c, away, decay, L) {
   floater(O.u, 'OTG', 'state st-down', 0.15); fx.ring(V3().set(O.x, 0.05, DUEL_Z), 0xc18cff, 1.2, 0.3);
   const same = c.relU === m.uid, lim = m.relaunch === 'ex' ? 2 : 1;
+  if (!R.launch && m.relaunch && m.onHit && m.onHit.launch) R = m.onHit;   // (a multi-hit's first hits relaunch with its onHit: EX Precipitate)
   if (m.relaunch && R.launch && (same || (c.rel || 0) < lim)) {
     if (!same) { c.rel = (c.rel || 0) + 1; c.relU = m.uid; }
     const ut = R.untech != null ? fr(R.untech) : R.launch[1] >= 9 ? fr(42) : fr(L.ut + 14);

@@ -38,6 +38,12 @@ export const STANCE = {
   halcyon: P({ drop: 0.09, torso: d(14, -20), head: d(-12, 18), uArmL: d(-46, 0, 6), fArmL: d(-56), handL: d(0, 0, 10), uArmR: d(-6, 0, -16), fArmR: d(-84), thighL: d(-30), shinL: d(30), thighR: d(18), shinR: d(26), hips: d(0, 10) }),
   // Crucible: square and heavy, the gauntlet low and forward, the natural left fist up by the jaw
   crucible: P({ drop: 0.09, torso: d(12, 16), head: d(-10, -14), uArmR: d(-30, 0, -16), fArmR: d(-58), handR: d(10), uArmL: d(-46, 0, 14), fArmL: d(-112), thighL: d(-26, 0, 10), shinL: d(26), thighR: d(14, 0, -10), shinR: d(20), hips: d(0, 8) }),
+  // Exodus (docs/characters/exodus.md): the Cantor upright, the khakkhara held straight up in his right hand (its angle
+  // is uArm + fArm + hand: 0 is upright for a staff built along y), the left hand open before his chest; the Colossus
+  // hunched and wide, both giant fists up (the small arms stay folded in prayer on his chest)
+  cantor: P({ drop: 0.02, torso: d(2, 6), head: d(-4, -6), uArmR: d(-22, 0, -10), fArmR: d(-48), handR: d(70), uArmL: d(-34, 0, 12), fArmL: d(-84, 0), handL: d(0, 0, -10),
+    thighL: d(-10, 0, 4), shinL: d(10), thighR: d(6, 0, -4), shinR: d(6) }),
+  colossus: P({ drop: 0.12, torso: d(22, 10), head: d(-20, -8), uArmR: d(-40, 0, -22), fArmR: d(-86), uArmL: d(-50, 0, 22), fArmL: d(-92), thighL: d(-30, 0, 14), shinL: d(30), thighR: d(18, 0, -14), shinR: d(24), hips: d(0, 8) }),
   titan: P({ drop: 0.07, torso: d(14, -12), head: d(-12, 10), uArmR: d(-26, 0, -18), fArmR: d(-74), uArmL: d(-38, 0, 18), fArmL: d(-70), thighL: d(-20, 0, 10), shinL: d(22), thighR: d(12, 0, -10), shinR: d(18), hips: d(0, 8) }),
 };
 
@@ -256,6 +262,26 @@ export const POSE = {
   overclock: P({ drop: 0.04, torso: d(-6, 10), head: d(-4, 14), uArmR: d(-60, 0, -10), fArmR: d(-112, 30), handR: d(0, 0, -20), uArmL: d(-10, 0, 20), fArmL: d(-20), thighL: d(-14, 0, 8), shinL: d(12), thighR: d(-14, 0, -8), shinR: d(12) }),
   willRaise: P({ drop: 0.0, torso: d(-12), head: d(-22), uArmR: d(-160, 0, -10), fArmR: d(-20), uArmL: d(-10, 0, 30), fArmL: d(-90), thighL: d(-12, 0, 8), shinL: d(8), thighR: d(-12, 0, -8), shinR: d(8) }),
   anvilDrop: P({ torso: d(66), head: d(-50), uArmR: d(-64, 0, -6), fArmR: d(-4), uArmL: d(20, 0, 30), fArmL: d(-40), thighL: d(-30), shinL: d(56), thighR: d(10), shinR: d(44) }),
+  // Exodus: the Cantor's staff and energy work (exArc/exReach/exRise: the energy drawn is the hitbox), the Colossus's smites
+  exGuard: P({ drop: 0.06, torso: d(8, 10), head: d(-6, -8), uArmR: d(-26, 0, -10), fArmR: d(-56), handR: d(80), uArmL: d(-78, 0, 6), fArmL: d(-40), handL: d(-50), thighL: d(-18, 0, 8), shinL: d(18), thighR: d(10, 0, -8), shinR: d(12) }),
+  exVolley: P({ drop: 0.08, torso: d(10, 34), head: d(-8, -30), uArmR: d(-92, 0, 4), fArmR: d(-4), handR: d(70), uArmL: d(-30, 0, 24), fArmL: d(-96), thighL: d(-34), shinL: d(28), thighR: d(22), shinR: d(14) }),
+  exWall: P({ drop: 0.04, torso: d(0, -14), head: d(-6, 10), uArmR: d(-24, 0, -10), fArmR: d(-48), handR: d(70), uArmL: d(-140, 0, 10), fArmL: d(-14), handL: d(-40), thighL: d(-22), shinL: d(16), thighR: d(14), shinR: d(10) }),
+  exLob: P({ drop: 0.06, torso: d(-4, 20), head: d(-10, -16), uArmR: d(-150, 0, -6), fArmR: d(-10), handR: d(150), uArmL: d(-40, 0, 26), fArmL: d(-80), thighL: d(-28), shinL: d(22), thighR: d(16), shinR: d(12) }),
+  exArc: P({ drop: 0.06, torso: d(-8, 30), head: d(-22, -24), uArmR: d(-160, 0, -10), fArmR: d(-6), handR: d(160), uArmL: d(-30, 0, 30), fArmL: d(-80), thighL: d(-36), shinL: d(30), thighR: d(20), shinR: d(14) }),
+  exDraw: P({ drop: 0.08, torso: d(6, -36), head: d(-6, 32), uArmR: d(-40, 0, -24), fArmR: d(-70), handR: d(110), uArmL: d(-60, 0, 10), fArmL: d(-60), thighL: d(-24), shinL: d(20), thighR: d(16), shinR: d(14) }),
+  exReach: P({ drop: 0.14, fwd: 0.12, torso: d(20, 40), head: d(-16, -34), uArmR: d(-92, 0, 0), fArmR: d(-2), handR: d(184), uArmL: d(-20, 0, 34), fArmL: d(-70), thighL: d(-60), shinL: d(50), thighR: d(34), shinR: d(8) }),
+  exRise: P({ drop: 0.12, torso: d(14, 20), head: d(-26, -14), uArmR: d(-60, 0, -14), fArmR: d(-40), handR: d(100), uArmL: d(-150, 0, 16), fArmL: d(-10), handL: d(-60), thighL: d(-40), shinL: d(34), thighR: d(18), shinR: d(20) }),
+  exAirDown: P({ torso: d(30, 20), head: d(-10, -14), uArmR: d(-40, 0, -6), fArmR: d(-10), handR: d(140), uArmL: d(-30, 0, 30), fArmL: d(-80), thighL: d(-60), shinL: d(80), thighR: d(-20), shinR: d(60) }),
+  exDrift: P({ drop: 0.02, torso: d(-10, 10), head: d(-4, -6), uArmR: d(-22, 0, -14), fArmR: d(-48), handR: d(70), uArmL: d(-20, 0, 40), fArmL: d(-30), thighL: d(-8), shinL: d(30), thighR: d(-4), shinR: d(40) }),
+  exHorizon: P({ drop: 0.02, torso: d(-14), head: d(-26), uArmR: d(-170, 0, -6), fArmR: d(-4), handR: d(170), uArmL: d(-40, 0, 40), fArmL: d(-40), handL: d(-40), thighL: d(-8, 0, 8), shinL: d(6), thighR: d(-8, 0, -8), shinR: d(6) }),
+  exChange: P({ drop: 0.16, torso: d(30), head: d(-30), uArmR: d(-30, 0, -40), fArmR: d(-60), uArmL: d(-30, 0, 40), fArmL: d(-60), thighL: d(-30, 0, 14), shinL: d(36), thighR: d(-30, 0, -14), shinR: d(36) }),
+  exGather: P({ drop: 0.1, torso: d(4, -20), head: d(-10, 16), uArmR: d(-50, 0, 10), fArmR: d(-60, -20), uArmL: d(-50, 0, -10), fArmL: d(-60, 20), thighL: d(-30, 0, 10), shinL: d(26), thighR: d(18, 0, -10), shinR: d(18) }),
+  exJab: P({ drop: 0.1, torso: d(16, -30), head: d(-10, 24), uArmL: d(-88, 0, 4), fArmL: d(-6), uArmR: d(-40, 0, -22), fArmR: d(-90), thighL: d(-40), shinL: d(34), thighR: d(24), shinR: d(16) }),
+  exSmiteR: P({ drop: 0.16, fwd: 0.14, torso: d(26, 48), head: d(-16, -40), uArmR: d(-90, 0, 0), fArmR: d(0), uArmL: d(-40, 0, 26), fArmL: d(-96), thighL: d(-60), shinL: d(48), thighR: d(36), shinR: d(8) }),
+  exSmiteL: P({ drop: 0.16, fwd: 0.14, torso: d(26, -48), head: d(-16, 40), uArmL: d(-90, 0, 0), fArmL: d(0), uArmR: d(-40, 0, -26), fArmR: d(-96), thighL: d(-60), shinL: d(48), thighR: d(36), shinR: d(8) }),
+  exSmiteBig: P({ drop: 0.2, fwd: 0.2, torso: d(30, 30), head: d(-20, -24), uArmR: d(-92, 0, 4), fArmR: d(0), uArmL: d(-84, 0, -10), fArmL: d(-6), thighL: d(-70), shinL: d(56), thighR: d(40), shinR: d(6) }),
+  exLowFist: P({ drop: 0.4, fwd: 0.1, torso: d(44, 30), head: d(-30, -24), uArmR: d(-50, 0, -4), fArmR: d(-4), uArmL: d(-20, 0, 30), fArmL: d(-80), thighL: d(-80, 0, 8), shinL: d(84), thighR: d(26), shinR: d(100) }),
+  exLowSweep: P({ drop: 0.44, fwd: 0.1, torso: d(46, 50), head: d(-30, -40), uArmR: d(-48, 0, -30), fArmR: d(-2), uArmL: d(-20, 0, 30), fArmL: d(-80), thighL: d(-84, 0, 8), shinL: d(88), thighR: d(28), shinR: d(104) }),
   stroll: P({ drop: 0.02, torso: d(-6, -6), head: d(-4, 10), uArmR: d(-20, 0, -8), fArmR: d(-30), handR: d(80), uArmL: d(16, 0, 30), fArmL: d(-82, -24), thighL: d(-26), shinL: d(14), thighR: d(18), shinR: d(10) }),
 };
 

@@ -244,7 +244,7 @@ export function compileChar(key, d) {
   }
   if (d.noUniversal) for (const u of d.noUniversal) delete src[u];
   const moves = {};
-  for (const [id, s] of Object.entries(src)) moves[id] = compileMove(id, s, d);
+  for (const [id, s] of Object.entries(src)) { moves[id] = compileMove(id, s, d); if (U[id] && !(d.moves && d.moves[id])) moves[id].uni = true; }   // (uni: a universal move, both forms' for the dual-form fighter)
   const list = Object.values(moves).sort((a, b) => b.score - a.score);
   // the creatures: each one's hit is a move like any other (levels, stun, scaling), never pressed
   const beasts = {};
@@ -279,10 +279,10 @@ export function validate(key, d) {
   for (const m of C.list) {
     for (const c of m.cmds) {
       const btns = c.btns.slice().sort().join('+');
-      if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow') errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
+      if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow' && !(m.altForm && m.kind === 'throw' && RESERVED[btns] === 'Throw')) errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
       // follow-ups only clash with follow-ups of the same move
       const ctx = m.only === 'follow' ? (parents[m.id] || []).sort().join(',') : m.only || '';
-      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : ''].join('|');
+      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : '', m.altForm ? 'alt' : ''].join('|');
       if (seen.has(sig) && seen.get(sig) !== m.id) errors.push(`${m.id} and ${seen.get(sig)} share the command ${c.raw}`);
       seen.set(sig, m.id);
       if (c.btns.some(b => !'ABCDE'.includes(b))) errors.push(`${m.id}: ${c.raw} uses a button that doesn't exist`);

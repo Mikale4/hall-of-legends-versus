@@ -98,6 +98,32 @@ body.duel #top { display: grid; }
 .sp .rs.dia u { display: none; position: relative; width: 60px; height: 4px; border-radius: 2px; background: rgba(0,0,0,.55); overflow: hidden; }
 .sp .rs.dia u.on { display: block; }
 .sp .rs.dia u i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: #3cffa0; }
+/* Exodus: twelve violet beads (smaller; dimmed in the Colossus, which can't spend them), the Colossus gauge (segmented, a
+   gold mark where 22E opens, lit once it's open, a flash as it gets there, pale and draining in the Colossus, red under a
+   fifth), violet lamps, and his armour violet on the health bar */
+.sp .rs.pips.violet b { gap: 2px; }
+.sp .rs.pips.violet b i { width: 7px; height: 7px; }
+.sp .rs.pips.violet b i.on { background: #9a5ae8; border-color: #e8d4ff; box-shadow: 0 0 5px rgba(178,122,255,.6); }
+.sp .rs.pips.violet b i.next { background: linear-gradient(to top, rgba(154,90,232,.6) var(--k, 0%), rgba(0,0,0,.6) var(--k, 0%)); }
+.sp .rs.pips.violet.off b i.on { background: #6e5a8a; border-color: #b8a8cc; box-shadow: none; opacity: .75; }
+.sp .rs.cgs b { width: 120px; height: 8px; }
+.sp .rs.cgs i { background: linear-gradient(90deg, #5a2a9a, #b27aff); transition: width .1s linear; }
+.sp.foe .rs.cgs i { background: linear-gradient(270deg, #5a2a9a, #b27aff); }
+.sp .rs.cgs b::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.5) calc(10% - 1px) 10%); pointer-events: none; }
+.sp .rs.cgs s { position: absolute; top: 0; bottom: 0; left: var(--m, 40%); width: 2px; background: #ffd870; z-index: 1; }
+.sp.foe .rs.cgs s { left: auto; right: var(--m, 40%); }
+.sp .rs.cgs.ok span { color: #e8d4ff; text-shadow: 0 0 6px rgba(178,122,255,.85); }
+.sp .rs.cgs.ok i { box-shadow: 0 0 8px rgba(178,122,255,.8); }
+.sp .rs.cgs.flash b { box-shadow: 0 0 12px 3px rgba(232,212,255,.9); }
+.sp .rs.cgs.on i { background: repeating-linear-gradient(90deg, #d8b8ff 0 5px, #b27aff 5px 8px); }
+.sp .rs.cgs.on span { color: #d8b8ff; }
+.sp .rs.cgs.low b { animation: cgwarn .4s ease-in-out infinite alternate; }
+@keyframes cgwarn { from { border-color: var(--line2); } to { border-color: #ff6070; box-shadow: 0 0 6px rgba(255,96,112,.8); } }
+@media (prefers-reduced-motion: reduce) { .sp .rs.cgs.low b { animation: none; border-color: #ff6070; } .sp .rs.cgs.flash b { box-shadow: 0 0 6px rgba(232,212,255,.8); } }
+.sp .rs.cdl.exo em { color: #2a1446; background: radial-gradient(#e8d4ff 55%, #b27aff 56%); border-color: #f0e4ff; box-shadow: 0 0 5px rgba(178,122,255,.6); }
+.sp .rs.cdl.exo em.cd { color: #c8b8d8; background: radial-gradient(#221830 55%, transparent 56%), conic-gradient(#b27aff var(--k, 0%), rgba(0,0,0,.6) var(--k, 0%)); border-color: #4a3a5e; box-shadow: none; }
+.sp .rs.cdl.exo em.act { color: #2a1446; background: radial-gradient(#ffffff 55%, #e8d4ff 56%); border-color: #fff; box-shadow: 0 0 9px #fff; }
+.sp .rs.cdl.exo em.done { box-shadow: 0 0 14px 3px #e8d4ff; }
 .sp.foe .rs.dia u i { left: auto; right: 0; }
 @media (prefers-reduced-motion: reduce) { .sp .rs.dia em.flash { box-shadow: 0 0 8px rgba(60,255,160,.8); } }
 .sp .rs.cmp i { background: #c8b8a0; transition: width .08s linear; }
@@ -153,6 +179,7 @@ body.duel #duel { display: grid; }
 .dp.low .dh .fill { animation: lowhp .5s ease-in-out infinite alternate; }
 @keyframes lowhp { to { filter: brightness(1.5) saturate(1.3); } }
 .dp .dh .sh { top: auto; height: 5px; background: #e8f4ff; }
+.dp.exo .dh .sh { height: 6px; background: repeating-linear-gradient(115deg, #b27aff 0 6px, #e8d4ff 6px 9px); box-shadow: 0 0 6px rgba(178,122,255,.7); }
 .dp .dh .oh { left: var(--o, 0); background: repeating-linear-gradient(115deg, #3ff0ff 0 6px, #8af8ff 6px 9px); box-shadow: inset 0 0 0 1px #d8ffff, 0 0 8px rgba(63,240,255,.7); transition: width .12s linear; }
 .dp.foe .dh .oh { left: auto; right: var(--o, 0); }
 .dp .dh .oh.gain { animation: ohgain .35s ease-out; }

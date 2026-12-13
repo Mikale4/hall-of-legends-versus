@@ -79,6 +79,10 @@ Artifact "Hall of Legends: Versus": slug `5380f43a-499c-4a50-b9e0-0c77f1cc2b93`,
 Republish with `publish_files` from this folder (get the live version first). Do not publish
 `testbed.js` into the roster.
 
+GitHub: the repository is public (the owner's friends play it), and GitHub Pages serves `main` from the root at
+https://mikale4.github.io/hall-of-legends-versus/ (`.nojekyll`: the files as they are). Every push to `main` redeploys the
+public game: push only tested work there; keep work in progress on a branch.
+
 ## Testing
 
 See `docs/engine-plan.md` section 7 and `tests/README.md`. In short: Node unit tests in `tests/unit/`, and

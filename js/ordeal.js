@@ -86,6 +86,11 @@ export const ORDEAL = {
     { name: 'Last Ordeal', cmd: 'A › 4A › 6 › B › C', desc: 'At a quarter health or less, with full Tension: typed through the normals as they come out (also A › 4A › 6B › C, or 6321463214E)' },
     { name: 'Vigil of Seven Stones', cmd: 'Hold 2+D+E', desc: 'Hidden. Hold for a second; he sits for 25 seconds, open to anything. If no one stops him he is awakened for the round. D stands back up' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): his Cinder Orb (B) in violet ink (85%)
+  replica: { name: 'Borrowed Cinder', src: 'orbB', cat: 'projectile',
+    move: { type: 'shot', proj: 'psRep', size: 1.0, speed: 8.5, life: 1.8, st: 13, ac: 2, rc: 26, dmg: 47, lv: 2, oyAt: 1.2, ai: ['zoning', 'ender'] },
+    ex: { st: 11, speed: 11, dmg: 49, hitstun: 24 },
+    desc: 'His Cinder Orb, rewritten: a steady shot across the stage (47). EX: quicker and faster (49)' },
   moves: {
     /* ---------------------------------------------------------- standing -- */
     '5A': { name: 'Swift Fist', cmd: '5A', st: 4, ac: 2, rc: 8, dmg: 24, reach: 1.05, yLo: 0.9, yHi: 1.9, rapid: 2, pro: 0.85, hipsIn: 0.38, pose: 'swiftFist', by: 'armL', ai: ['poke'] },

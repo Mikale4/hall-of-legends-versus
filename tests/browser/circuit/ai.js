@@ -19,14 +19,25 @@
     };
   });
   add('CPU Halcyon: Streaks and his specials, no errors', () => {
-    const { errs, seen } = cpuRun(60 * 40, -2, 2);
-    const st = [...seen].filter(x => /^(j?[Ss]treak[ABC]|j?[Pp]hantom)$/.test(x)), sp = [...seen].filter(x => /^(darts|fan|lance|jDarts|jFan|jLance|crescent|updraft|storm|wheel|execution|stars)/.test(x));
+    // (the CPU's choices are random: a 40 s run that spends itself in Jade Wings can show one Streak; a second run then
+    // counts too, on main as well)
+    let errs = 0, seen = new Set(), st, sp;
+    for (let k = 0; k < 2; k++) {
+      const r = cpuRun(60 * 40, -2, 2); errs += r.errs; for (const x of r.seen) seen.add(x);
+      st = [...seen].filter(x => /^(j?[Ss]treak[ABC]|j?[Pp]hantom)$/.test(x)); sp = [...seen].filter(x => /^(darts|fan|lance|jDarts|jFan|jLance|crescent|updraft|storm|wheel|execution|stars)/.test(x));
+      if (errs || (st.length >= 2 && sp.length >= 2)) break;
+    }
     return { ok: !errs && st.length >= 2 && sp.length >= 2, info: [...seen].join(',') };
   });
   add('CPU Halcyon: opens Jade Wings with full Tension and fights with its moves', () => {
     // (it may spend the Wings at once on The Last Plunge as a combo's ender: that counts as using them)
-    const { errs, seen } = cpuRun(60 * 40, -2.5, 2.5, A => { if (!A.form) T.g.battle.tension.A = 100; });
-    const w = [...seen].filter(x => /^w/.test(x) && x !== 'wings' && x !== 'wallRebound');
+    // (a second 40 s run if the first never opened them: the choice is random)
+    let errs = 0, seen = new Set(), w;
+    for (let k = 0; k < 2; k++) {
+      const r = cpuRun(60 * 40, -2.5, 2.5, A => { if (!A.form) T.g.battle.tension.A = 100; }); errs += r.errs; for (const x of r.seen) seen.add(x);
+      w = [...seen].filter(x => /^w/.test(x) && x !== 'wings' && x !== 'wallRebound');
+      if (errs || (seen.has('wings') && (w.length >= 2 || seen.has('lastPlunge')))) break;
+    }
     return { ok: !errs && seen.has('wings') && (w.length >= 2 || seen.has('lastPlunge')), info: [...seen].join(',') };
   });
   add('CPU Halcyon: with the Dash Charge spent, it sits or Overclocks', () => {

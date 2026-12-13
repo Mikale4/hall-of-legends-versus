@@ -33,7 +33,11 @@ const matches = +(process.argv[3] || 1);
             const src = new Set();
             for (const q of D.projs) if (q.F === F && !q.m.asst) src.add('p' + q.m.uid);
             for (const q of D.drops) if (q.F === F && !q.m.asst) src.add('d' + q.m.uid);
-            for (const e of D.ents) if (e.F === F && e.st !== 'gone' && !e.def.free && e.st !== 'recover' && e.hitN < ((e.def.m && e.def.m.hits) || 1)) src.add('e' + e.uid);
+            // a creature as the engine counts it (beastPending: a trap till it waits, a garden while it grows, a familiar
+            // while it attacks); a gravity field or an impact while it lasts (projsOut)
+            for (const e of D.ents) if (e.F === F && (g.beastPending ? g.beastPending(e) : e.st !== 'gone' && !e.def.free && e.st !== 'recover' && e.hitN < ((e.def.m && e.def.m.hits) || 1))) src.add('e' + e.uid);
+            for (const f of D.fields || []) if (f.F === F && !f.m.asst) src.add('f' + (f.m.uid ?? f.uid));
+            for (const ip of D.imps || []) if (ip.F === F && !ip.m.asst) src.add('i' + (ip.m.uid ?? ip.uid));
             const n = src.size;
             S.max[s] = Math.max(S.max[s], n); if (n > 1) S.over[s]++;
             const m = F.mv; if (m && m.uid && !S.seen.has(m.uid)) { S.seen.add(m.uid); if (m.type === 'shot' || m.type === 'summon' || m.type === 'drop' || m.quake) S.used[s]++; }

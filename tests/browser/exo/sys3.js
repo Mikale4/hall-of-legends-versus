@@ -189,7 +189,10 @@
   });
   add('Event Horizon catches a rival in the air', () => {
     T.reset(-1.6, 1.6); bJump(7); T.step(6); press('236236A'); T.step(150);
-    return { ok: __hl.filter(h => h.startsWith('horizon')).length >= 3, info: `[${__hl.join('>')}]` };
+    const n = __hl.filter(h => h.startsWith('horizon')).length, info = `[${__hl.join('>')}]`;
+    // (the field still erupts a little after: let it finish, so its last hits don't land in the next check's opening frames)
+    until(() => !T.g.exo.fields().some(f => f.F === T.A()), 120); T.step(30);
+    return { ok: n >= 3, info };
   });
   add('The Infinite Void: 8 s, beads twice as fast; it ends when he becomes the Colossus', () => {
     T.reset(-3.4, 3.4, { res: 0, cg: 60 }); press('214214A'); free(40); const on = T.A().form && T.A().form.kind; T.A().resP = 0; T.A().resT = 0; const r0 = T.A().res; T.step(20); const r1 = T.A().res;

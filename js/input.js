@@ -51,6 +51,8 @@ export const MOTIONS = {
   632146: { seq: ['63', '2', '41', '69'], win: 30, score: 75 },
   412364: { seq: ['41', '2', '63', '47'], win: 30, score: 75 },
   6321463214: { seq: ['63', '2', '41', '69', '32', '21', '47'], win: 48, score: 95 },   // a full circle and a half-circle back
+  // forward, down, back, forward (Reality Revision): outranks 41236 and 623, whose steps it passes through
+  6246: { seq: ['69', '123', '47', '69'], win: 24, score: 62 },
   236236: { seq: ['21', '3', '69', '21', '3', '69'], win: 32, score: 70 },
   214214: { seq: ['23', '1', '47', '23', '1', '47'], win: 32, score: 70 },
   // fresh: the first tap must be its own; a down held for a normal (2A, release, 2B) is not the start of a 22

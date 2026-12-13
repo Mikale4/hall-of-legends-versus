@@ -76,6 +76,11 @@ export const CINNABAR = {
     { name: 'Healing', cmd: '632146C', desc: 'Transfusion heals 5% of her health, Total Transfusion 11%: never more than 20% in a round' },
     { name: 'Fast fall', cmd: 'j.22', desc: 'Straight down, once a jump; no hitbox' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): her Quicksilver Bind as threads of liquid (85%; no scene)
+  replica: { name: 'Liquid Bind', src: 'bind', cat: 'command grab',
+    move: { type: 'grab', st: 7, ac: 3, rc: 30, dmg: 119, lv: 3, reach: 1.0, grabPose: 'reachOut', onHit: { kd: 'hard', launch: [3, 4], state: 'down' }, wind: 'reachOut', pose: 'reachOut', ai: ['mixup'] },
+    ex: { st: 6, dmg: 126, reach: 1.1 },
+    desc: 'Her Quicksilver Bind as threads of liquid: a command grab (119). EX: quicker, a little more reach (126)' },
   moves: {
     /* ---------------------------------------------------------- standing (16) -- */
     // (5A 4 frames, 5B 6, 5C 9: the spec's)

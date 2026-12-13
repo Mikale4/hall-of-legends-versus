@@ -36,6 +36,12 @@ export const BULWARK = {
     { name: 'Ram Brake', cmd: '[←]→C, A', desc: 'Stops the Steam Ram dead: walk-free approach, then grab, block or strike' },
     { name: 'Charge on the move', cmd: 'hold ← ↙ ↖', desc: 'Charge keeps building through blocks, normals, crouching and knockdowns; a buffered [←]→C comes out the moment he is free' },
   ],
+  // what Palimpsest copies when its Analysis of him is complete (js/palimpsest.js addReplicas: 236E, EX 236A+E): his Titan Buster,
+  // rewritten in liquid at 85% of its reward (no scene: a plain command grab)
+  replica: { name: 'Tidal Buster', src: 'buster', cat: 'command grab',
+    move: { type: 'grab', st: 5, ac: 2, rc: 45, dmg: 280, lv: 4, reach: 1.45, noRC: 'capture', grabPose: 'hug', onHit: { kd: 'hard', state: 'down' }, wind: 'hug', pose: 'hug', ai: ['mixup'] },
+    ex: { st: 4, dmg: 295, reach: 1.5 },
+    desc: 'His Titan Buster in liquid: a command grab that drives them into the floor (280). EX: quicker, a little more reach (295)' },
   moves: {
     /* ---------------------------------------------------------- standing -- */
     '5A': { name: 'Steel Jab', cmd: '5A', st: 6, ac: 3, rc: 10, dmg: 28, reach: 1.4, yLo: 0.95, yHi: 2.6, rapid: 2, stretch: { len: 0, max: 0.7, limb: 'R' }, pose: 'punchR', ai: ['poke'] },

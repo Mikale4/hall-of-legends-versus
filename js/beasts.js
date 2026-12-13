@@ -268,12 +268,63 @@ function briar(M, k = 1) {
   }
   return 4 * k * S;
 }
+// Palimpsest's liquid (docs/characters/palimpsest.md): a starry violet mass round a small diamond core. The Liquid
+// Familiar is a floating drop with crescent eyes and a tail it trails; a Liquid Copy is a small figure of the same
+// water, hunched forward, arms reaching, its base a puddle; the eruption copy is a column with the figure rising in it
+const PV = 0x6a2ad0, PV2 = 0x4a1a9a, PV3 = 0x2a0e5a, PVL = 0xb48aff, PTQ = 0x3ad0c8, PSV = 0xd8dce8;
+const starry = (x, y, z) => { const h = H(x, y, z); return h > 0.985 ? glow(PSV) : h > 0.965 ? glow(PTQ) : h > 0.94 ? glow(PVL) : h < 0.25 ? PV2 : h < 0.32 ? PV3 : PV; };
+function psDiamond(P, x0, y0, z0, r) {
+  for (let y = -r; y <= r; y++) { const w = r - Math.abs(y); for (let x = -w; x <= w; x++) for (let z = -1; z <= 1; z++) if (Math.abs(x) + Math.abs(z) <= w) P.set(x0 + x, y0 + y, z0 + z, glow(Math.abs(y) === r || Math.abs(x) === w ? PSV : PVL)); }
+}
+function psCrescents(P, x0, y0, z0, w) {
+  for (const s of [1, -1]) for (let i = -w; i <= w; i++) { const y = y0 + Math.round(Math.abs(i) * 0.45); P.set(x0 + s * (w + 2) + i, y, z0, glow(PSV)); }
+}
+function psDroplet(M, k = 1) {
+  const r = v => Math.round(v * k), body = M.part('body', null, [0, 0, 0]);
+  // a drop: round below, drawn to a point that leans back above (+z ahead)
+  for (let y = -r(8); y <= r(13); y++) {
+    const t = y < 0 ? Math.sqrt(1 - (y / r(8.5)) ** 2) : Math.max(0, 1 - y / r(13.5)) ** 1.25, R = r(9) * t, zc = -Math.max(0, y) * 0.28;
+    for (let x = -Math.ceil(R); x <= R; x++) for (let z = -Math.ceil(R); z <= R; z++) if (x * x + z * z <= R * R) body.set(x, y, Math.round(z + zc), starry(x, y, z));
+  }
+  psDiamond(body, 0, 0, r(6), r(3));
+  psCrescents(body, 0, r(4), r(9), r(1.6));
+  const tail = M.part('tail', 'body', [0, r(-7), r(-3)]);
+  for (let i = 0; i < r(9); i++) { const rr = Math.max(0, r(2.4) - i * 0.3); tail.ell(0, r(-8) - (i >> 1), r(-4) - i, rr, rr, 1, starry); }
+  for (const [x, y, z] of [[r(11), r(2), 0], [-r(10), r(5), r(-2)], [r(4), r(-11), r(3)]]) body.set(x, y, z, glow(PVL));   // drops it sheds
+  return 0;
+}
+function psCopy(M, k = 1, tall = false) {
+  const r = v => Math.round(v * k);
+  const body = M.part('body', null, [0, 0, 0]);
+  // the puddle it stands in, the body rising out of it, hunched toward +z
+  body.ell(0, 1, r(2), r(15), 1.5, r(13), starry);
+  const top = tall ? r(70) : r(30);
+  for (let y = 1; y <= top; y++) {
+    const t = y / top, R = tall ? r(8) * (1 - t * 0.35) + (t > 0.82 ? r(2) : 0) : r(10) * (1 - t * 0.55), zc = tall ? Math.sin(t * Math.PI) * r(2) : t * r(8);
+    for (let x = -Math.ceil(R); x <= R; x++) for (let z = -Math.ceil(R); z <= R; z++) if (x * x + z * z <= R * R) body.set(x, y, Math.round(z + zc), starry(x, y, z));
+  }
+  const hy = top + r(5), hz = tall ? r(3) : r(11);
+  const head = M.part('head', 'body', [0, top, hz - r(2)]);
+  head.ell(0, hy, hz, r(6), r(6), r(6), starry);
+  psCrescents(head, 0, hy + r(1), hz + r(6), r(1.2));
+  psDiamond(body, 0, Math.round(top * 0.62), (tall ? r(2) : r(6)) + r(6), r(2.5));
+  for (const s of [1, -1]) {
+    // arms reaching forward: tendrils that thin to a point (they carry the strike: the box ends at their tips)
+    const n = s > 0 ? 'L' : 'R', sy = Math.round(top * 0.78), sz = tall ? r(3) : r(7);
+    const a = M.part('arm' + n, 'body', [s * r(6), sy, sz]);
+    const L = tall ? r(14) : r(16);
+    for (let i = 0; i < L; i++) { const rr = Math.max(0.6, r(3) - i * 0.16); a.ell(s * (r(6) + Math.round(i * 0.25)), sy - Math.round(i * 0.35), sz + i, rr, rr, 1, starry); }
+    a.set(s * (r(6) + Math.round(L * 0.25)), sy - Math.round(L * 0.35), sz + L, glow(PVL));
+  }
+  return 0;
+}
 const lerpN = (a, b, t) => a + (b - a) * t;
 
 const BUILD = {
   crow: M => bird(M, 1), raven: M => bird(M, 1.45), serpent: M => serpent(M, 1.1),
   stag: M => quadruped(M, 'stag', 1.05), hound: M => quadruped(M, 'hound', 1.15), viper: M => riser(M, 1), maw: M => riser(M, 1.35), toad: M => toad(M, 1),
   moth: M => moth(M, CR, CR2), mothV: M => moth(M, 0x8a3ad0, 0x5a1a90), owl: M => owl(M, 1.15), briar: M => briar(M, 1),
+  psDroplet: M => psDroplet(M, 1), psCopy: M => psCopy(M, 1), psCopyL: M => psCopy(M, 1.3), psPillar: M => psCopy(M, 1, true),
 };
 export const CREATURES = Object.keys(BUILD);
 
@@ -398,6 +449,18 @@ export function animCreature(c, s) {
     if (P.thorns) { P.thorns.scale.set(1, Math.max(0.02, s.rise ?? 1), 1); P.thorns.rotation.set(Math.sin(t * 2.4) * 0.05, 0, Math.sin(t * 1.9) * 0.05); }
     if (P.flower) P.flower.rotation.set(0, t * 0.4, 0);
     c.root.scale.set(1, 1, 1); return;
+  } else if (c.kind === 'psDroplet') {
+    // it breathes (a slow squash), wags its tail; it stretches toward what it strikes
+    const q = Math.sin(t * 4) * 0.06, st = (s.open || 0) > 0.5 ? 0.25 : 0;
+    if (P.body) { P.body.scale.set(1 + q - st * 0.4, 1 - q - st * 0.3, 1 + st); P.body.rotation.set(Math.sin(t * 2.2) * 0.1, 0, 0); }
+    set('tail', Math.sin(t * 7) * 0.35, Math.sin(t * 5) * 0.3, 0);
+    c.root.scale.set(1, 1, 1); return;
+  } else if (c.kind === 'psCopy' || c.kind === 'psCopyL' || c.kind === 'psPillar') {
+    // a liquid wobble; the arms sway and lunge; crawling, the whole body ripples along the floor
+    const q = Math.sin(t * 6) * 0.05, ph = t * TAU * (s.run || 0), lunge = Math.max(s.lunge || 0, (s.open || 0) > 0.5 ? 1 : 0);
+    if (P.body) { P.body.scale.set(1 + q, 1 - q + (s.run ? Math.sin(ph) * 0.06 : 0), 1); P.body.rotation.set(lunge * 0.15, 0, Math.sin(t * 3) * 0.04); }
+    set('armL', -lunge * 0.5 + Math.sin(t * 4) * 0.12, 0, 0); set('armR', -lunge * 0.5 + Math.sin(t * 4 + 1.3) * 0.12, 0, 0);
+    set('head', Math.sin(t * 3.4) * 0.08, 0, 0);
   } else if (c.kind === 'viper' || c.kind === 'maw') {
     set('neck', 0.1 + Math.sin(t * 5) * 0.06, Math.sin(t * 3) * 0.2, 0);
     set('head', 0.35 - open * 0.55, 0, 0); set('jaw', open * 1.0);

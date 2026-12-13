@@ -96,6 +96,12 @@ export const HALCYON = {
     { name: 'Still Water', cmd: '214A / 214D (hold)', desc: 'Sends shots back; highs and mids from the front are turned aside. Hold to keep it up (up to a second, more recovery). The first 4 frames are perfect: a faster, harder shot back and less recovery. 2.5 s cooldown (the circle)' },
     { name: 'After Still Water', cmd: 'B / 4B', desc: 'Once it has sent something back or turned a strike aside: B Ripple Palm, 4B Phantom Exit' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): his Long Streak as a current of liquid (85%)
+  replica: { name: 'Current Streak', src: 'streakC', cat: 'movement strike',
+    move: { st: 8, ac: 16, rc: 22, dmg: 47, lv: 3, reach: 1.0, yLo: 0.5, yHi: 1.8, glide: { dx: 5.4, from: 9, to: 24 }, wallDmg: 15, onHit: { launch: [5, 4], state: 'reel' },
+      pose: 'psFist', by: 'armR', ai: ['approach', 'punish'] },
+    ex: { st: 7, dmg: 50, hitstun: 24 },
+    desc: 'His Long Streak as a current: most of the stage in one line (47). EX: quicker (50)' },
   moves: {
     /* ---------------------------------------------------------- standing -- */
     '5A': { name: 'Cybernetic Jab', cmd: '5A', st: 4, ac: 2, rc: 8, dmg: 20, reach: 1.0, yLo: 0.9, yHi: 1.9, rapid: 2, pro: 0.85, cancel: { spHit: STREAKS }, hipsIn: 0.38, pose: 'swiftFist', by: 'armL', ai: ['poke'] },

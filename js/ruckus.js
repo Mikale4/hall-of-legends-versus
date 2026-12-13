@@ -99,6 +99,11 @@ export const RUCKUS = {
     { name: 'Leaps', cmd: '421A/B/C', desc: 'Back and up, over them, straight up. One follow-up in the air: A, B (a dive), C (down), E (a shot), or land empty' },
     { name: 'Wall jump, fast fall', cmd: 'away + up, j.22', desc: 'Off the wall once a jump; a fast fall once a jump (no hitbox). j.22 with a button is an air trap, not a fast fall' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): her Live Wire as a line of silver static (85%)
+  replica: { name: 'Static Snare', src: 'wireA', cat: 'beam',
+    move: { type: 'shot', st: 14, ac: 6, rc: 28, dmg: 44, lv: 2, hitstun: 20, beam: { ang: 0, len: 14, w: 0.26, t: 6, tele: 6, col: 0xd8dce8 }, ai: ['zoning', 'punish'] },
+    ex: { st: 12, dmg: 47, hitstun: 22 },
+    desc: 'Her Live Wire in silver: a line of static straight across the stage, after a thin line shows where (44). EX: quicker (47)' },
   moves: {
     /* ---------------------------------------------------------- standing (12) -- */
     // (5A 4 frames, 5B 6: the spec's. 5B's hitstun 17 [P]: the B button's own 14 ran out a frame or two before the

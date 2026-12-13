@@ -100,6 +100,12 @@ export const EXODUS = {
     { name: 'Rosary beads', cmd: '', desc: 'The twelve violet pips: Void Pulse one, Rosary Volley 3/5/7, held more, Void Compression six. One back every 20 frames; half as fast in the Colossus, where they can’t be used' },
     { name: 'Smite chain', cmd: 'E, E, E, E', desc: 'Colossus: right, left, advancing, heavy. Goes through a Sanctum Wall or a decoy. The first two cancel into specials' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): his Void Compression as a sphere of ink (85%)
+  replica: { name: 'Compressed Tide', src: 'comp', cat: 'projectile',
+    move: { type: 'shot', proj: 'psRep', size: 2.0, speed: 7.5, life: 1.6, st: 22, ac: 2, rc: 30, dmg: 80, lv: 4, oyAt: 1.3, dur: 3, wallDmg: 20,
+      onHit: { launch: [6, 4.5], wb: true, state: 'reel' }, ai: ['zoning', 'ender'] },
+    ex: { st: 18, dmg: 84, speed: 8.5 },
+    desc: 'His Void Compression rewritten: a big slow sphere that bounces them off a wall (80). EX: quicker, faster (84)' },
   moves: {
     /* ================================================== CANTOR (spec 14-20) == */
     /* ---------------------------------------------------------- standing -- */

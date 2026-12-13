@@ -20,7 +20,7 @@ const who = process.argv[2] || 'myriad', dummy = process.argv[3] || 'testbed2', 
       g.clearBeasts && g.clearBeasts();
       step(30);
       for (const [F, x, d] of [[A(), xa, 1], [B(), xb, -1]]) { F.x = x; F.y = 0; F.vx = F.vy = 0; F.mv = null; F.mode = 'idle'; F.dir = d; F.pend = []; F.u.vis = null; F.inv = 0; F.tprot = 0; }
-      D().combo.A = D().combo.B = null; g.battle.tension.A = 100; A().res = 6; A().resT = 0; A().resP = 99; A().inst = 0;
+      D().combo.A = D().combo.B = null; g.battle.tension.A = 100; A().res = A().u.d.analysis ? 100 : 6; A().resT = 0; A().resP = 99; A().inst = 0;   // (Palimpsest: Essence for the familiar and the copies)
       B().u.hp = B().u.max;
       step(2);
       if (air) { const F = A(); F.mode = 'air'; F.y = air; F.vy = 0; F.jumps = 0; }
@@ -34,10 +34,15 @@ const who = process.argv[2] || 'myriad', dummy = process.argv[3] || 'testbed2', 
       const air = /^j|^fangs/.test(m.id) ? 1.6 : 0;
       for (const d of [dist[m.id] || 3.0, (dist[m.id] || 3.0) - 0.8]) {
         reset(-d / 2, d / 2, air);
+        // (a dual-form fighter's summon from its own body: Palimpsest's copies come from the Primordial Form)
+        if (A().u.d.altForm && !m.anyForm && !!A().alt !== !!m.altForm) { g.exo.altSet(A(), !!m.altForm, 'round'); step(2); }
         g.aiDo(A(), m.id, 'neutral');
+        // (a familiar that waits for its command: Palimpsest's attacks when told to, once it is ready)
+        const cmd = A().u.C.list.find(x => x.needFam); let told = false;
         let k = 0; const rows = [], seen = new Map(); let raw = null; window.__onContact = ev => { if (ev.who === 'beast') raw = ev; };
         while (k < 360 && rows.length < 12) {
           step(1); k++;
+          if (cmd && !told && !A().mv && (D().ents || []).some(e => e.F === A() && e.path === 'familiar' && e.st === 'wait')) { told = true; g.aiDo(A(), cmd.id, 'neutral'); }
           for (const e of D().ents || []) {
             const n0 = seen.get(e) || 0, n = e.hitN || 0;
             if (n > n0) {

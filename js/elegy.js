@@ -91,6 +91,12 @@ export const ELEGY = {
     { name: 'Charge', cmd: '236[A/B/C]', desc: 'Hold to grow a lantern: level 2 at 20 frames, 3 at 40 (it goes then). Bigger, sturdier, stronger, more hitstun, further' },
     { name: 'Fast fall', cmd: 'j.22', desc: 'Straight down, once a jump; no hitbox' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): their Root Sigil as roots of ink (85%)
+  replica: { name: 'Rewritten Root', src: 'sigC', cat: 'position attack',
+    move: { type: 'impact', at: 'sigil', st: 14, ac: 2, rc: 24, dmg: 44, lv: 3, guard: 'low', sigil: { min: 1.2, max: 6.5, y: 0.45 }, r: 0.62, impSt: 16, impAc: 6,
+      onHit: { kd: 'soft', launch: [0.5, 6], state: 'lift' }, impCol: [0x6a2ad0, 0xd8dce8, 0x2ad8c8], ai: ['mixup'] },
+    ex: { st: 12, impSt: 13, dmg: 47 },
+    desc: 'Their Root Sigil in ink: roots burst up where they stand, a low (44). EX: sooner (47)' },
   moves: {
     /* ---------------------------------------------------------- standing (15) -- */
     // (5A 5 frames, 5B 7, c.C 8, f.C 12: the spec's)

@@ -446,7 +446,7 @@ a string, the rush air dash, `lastHit` on every multi-hit, compiled bounce and p
 
 ## Validation (combat-spec section 12 and specification section 47)
 
-All automated, in the repository's `tests/`: `tests/browser/ruck/`, 151 scenarios, and `tests/browser/mech.js`, 55
+All automated, in the repository's `tests/`: `tests/browser/ruck/`, 152 scenarios, and `tests/browser/mech.js`, 55
 universal ones. Bulwark's 137, Myriad's 137, Ordeal's 132, Caprice's 161, Halcyon's 184, Crucible's 184 and Exodus's 254
 are rerun after every engine change.
 
@@ -522,3 +522,8 @@ the supers (28-35 %, 25-31 %) and the ultimate (43-50 %), 25 / 50 / 100 Tension.
   freed it, so it stayed on the stage for the rest of the session, through every later match. A new round now clears
   whatever the last round still has on the stage (props, creatures, shots and traps), for every fighter (game.js
   `newRound`). Checked by `ruck/rounds.js` (it fails without the fix).
+- **Everybody Get Down! could start with her shots still out** (found by `projsim.js`, Ruckus against Palimpsest: the CPU
+  cancelled Popcorn into it). Its rain counted once it fell, but the move itself (`type: 'party'`) wasn't one the
+  projectile rule knew, so it was never refused. It is now (game.js `projMove`): with a shot, a toad or anything else of
+  hers out, 214214A gives "Still out" and the press is used up, as this doc's projectile rule already said. Checked by
+  `ruck/sys3.js` (it fails without the fix).

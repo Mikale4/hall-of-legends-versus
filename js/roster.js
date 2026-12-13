@@ -46,6 +46,7 @@ import { EXODUS } from './exodus.js';
 import { RUCKUS } from './ruckus.js';
 import { ELEGY } from './elegy.js';
 import { CINNABAR } from './cinnabar.js';
+import { PALIMPSEST, addReplicas } from './palimpsest.js';
 
 export const STATES = {
   launch: { name: 'Launch', short: 'Launch', col: '#ffcf4a', icon: '⇈' },
@@ -65,6 +66,9 @@ export const ROSTER = {
   ruckus: RUCKUS,
   elegy: ELEGY,
   cinnabar: CINNABAR,
+  palimpsest: PALIMPSEST,
 };
+// Palimpsest's copies of each fighter's technique (their `replica` profiles)
+addReplicas(PALIMPSEST, ROSTER);
 
 export const KEYS = Object.keys(ROSTER);

@@ -285,7 +285,11 @@ export function compileChar(key, d) {
   const list = Object.values(moves).sort((a, b) => b.score - a.score);
   // the creatures: each one's hit is a move like any other (levels, stun, scaling), never pressed
   const beasts = {};
-  for (const [k, b] of Object.entries(d.beasts || {})) beasts[k] = { ...b, key: k, m: compileMove(k + '~hit', { kind: 'special', name: b.name, ...(b.hit || {}), cmd: null }, d) };
+  for (const [k, b] of Object.entries(d.beasts || {})) {
+    beasts[k] = { ...b, key: k, m: compileMove(k + '~hit', { kind: 'special', name: b.name, ...(b.hit || {}), cmd: null }, d) };
+    // (a familiar's eruption: its own hit, from def.erupt)
+    if (b.erupt) beasts[k].em = compileMove(k + '~erupt', { kind: 'special', name: (b.name || k) + ' (eruption)', ...b.erupt, at: undefined, r: undefined, cmd: null }, d);
+  }
   // the move whose start-up can be kara cancelled into specials (a character has at most one)
   const kara = list.find(m => m.kara && m.karaInto) || null;
   return { key, moves, list, kara, beasts };
@@ -319,7 +323,7 @@ export function validate(key, d) {
       if (RESERVED[btns] && !IS_UNI.has(m.id) && !c.motion && m.only !== 'follow' && !(m.altForm && m.kind === 'throw' && RESERVED[btns] === 'Throw') && !(m.fromDash && RESERVED[btns] === 'Dash')) errors.push(`${m.id}: ${c.raw} is the ${RESERVED[btns]} command`);
       // follow-ups only clash with follow-ups of the same move
       const ctx = m.only === 'follow' ? (parents[m.id] || []).sort().join(',') : m.only || '';
-      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : '', m.altForm ? 'alt' : '', m.mode || '', [].concat(m.airAfter || []).join(',')].join('|');
+      const sig = [c.air, c.prox, c.dir, c.motion && c.motion.name, btns, c.hold, c.rel, ctx, m.stance || '', m.awake ? 'awake' : '', m.lowHp || '', m.form || '', m.wallOnly ? 'wall' : '', m.altForm ? 'alt' : '', m.mode || '', [].concat(m.airAfter || []).join(','), m.repOf || '', m.needFam ? 'fam' : ''].join('|');   // (repOf: one rival's copy; needFam: with the familiar out)
       if (seen.has(sig) && seen.get(sig) !== m.id) errors.push(`${m.id} and ${seen.get(sig)} share the command ${c.raw}`);
       seen.set(sig, m.id);
       if (c.btns.some(b => !'ABCDE'.includes(b))) errors.push(`${m.id}: ${c.raw} uses a button that doesn't exist`);

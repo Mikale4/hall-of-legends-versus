@@ -457,7 +457,8 @@ import { VX } from './vox.js';
         g.ell(sd * (W + 4), B + HR - 5, -2.5, 2.3, 3.4, 2.2, hairCol); g.ell(sd * (W + 4.5), B + HR - 8.5, -2.5, 1.5, 2.2, 1.4, hairCol);
         g.box(sd * (W + 2), B + HR - 4, -3, sd * (W + 2), B + HR - 2, -1, rb); g.set(sd * (W + 2), B + HR - 1, -3, rb); g.set(sd * (W + 2), B + HR - 1, -1, shade(rb, 0.8));
       }
-    } else if (style === 'bob') {                                        // cut straight at the jaw
+    } else if (style === 'bob' || style === 'shoulder') {                // cut straight at the jaw (or to the shoulders: the rest falls
+                                                                         // down the back, below)
       shell(0.2, HR - 3, 2, 1);
       bangs(x => [3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3][x + 6] || 0);
       locks(2, HR - 2);
@@ -552,12 +553,13 @@ import { VX } from './vox.js';
     };
     const fallG = y => (loose || y >= B ? hd : tor);
     const fallBot = n => (loose ? Math.max(Math.round(Sh - n), B - 9) : Math.round(Sh - n));
-    if (style === 'long' || style === 'elfbraids' || style === 'mane' || style === 'ringlets') {
-      const mane = style === 'mane', bot = fallBot(kind === 'kid' ? 8 : mane ? 4 : style === 'ringlets' ? 10 : 12);
+    // (L.tips: [the very ends, the rows above them]: ends of another colour, as dyed or fading hair)
+    if (style === 'long' || style === 'elfbraids' || style === 'mane' || style === 'ringlets' || style === 'shoulder') {
+      const mane = style === 'mane', sh = style === 'shoulder', bot = fallBot(sh ? (kind === 'kid' ? 0 : 1) : kind === 'kid' ? 8 : mane ? 4 : style === 'ringlets' ? 10 : 12);
       for (let y = B + 1; y >= bot; y--) {
         const hw = Math.round((mane ? W + 1 : W - 0.5) - (B - y) * 0.05), z0 = fallZ(y), g = fallG(y);
         for (let x = -hw; x <= hw; x++) {
-          const tipLen = Math.floor(H(x, 7, 3) * (mane ? 5 : 4));
+          const tipLen = Math.floor(H(x, 7, 3) * (mane ? 5 : sh ? 2 : 4));
           if (y < bot + tipLen) continue;
           if (style === 'ringlets' && y < B - 3) {                       // the ends twist into ringlets
             if ((x + 40) % 3 !== 1) continue;
@@ -565,8 +567,9 @@ import { VX } from './vox.js';
             g.set(x + ox, y, z0 - 1 + oz, (y & 1) ? hairD : hairCol(x, y, z0)); g.set(x, y, z0 - 1, hairC);
             continue;
           }
-          const c = y <= bot + tipLen ? hairD : hairCol(x, y, z0);
-          g.set(x, y, z0, c); g.set(x, y, z0 - 1, hairCol(x, y, z0 - 1));
+          const tip = L.tips && (y <= bot + tipLen ? L.tips[0] : y <= bot + tipLen + 2 ? L.tips[1] : 0);
+          const c = tip || (y <= bot + tipLen ? hairD : hairCol(x, y, z0));
+          g.set(x, y, z0, c); g.set(x, y, z0 - 1, tip || hairCol(x, y, z0 - 1));
         }
       }
     }

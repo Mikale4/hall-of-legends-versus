@@ -1368,6 +1368,184 @@ function phPavoGear(M, r) {
     }
   }
 }
+// Palimpsest (the SHAPESHIFTER; docs/characters/palimpsest.md), they/them. Humanoid Form: slender and androgynous, warm
+// brown skin with an iridescent sheen, violet eyes; midnight-purple hair framing the face to the jaw and falling to the
+// shoulders behind, magenta then silver at the ends, which come apart into floating droplets (psDrops). A charcoal high-collared undersuit, its throat open on luminous collarbone
+// marks; a circle of violet light at the sternum. A long asymmetrical ivory coat (to mid-calf on the left, the knee on the
+// right) worn open, lined deep violet, silver at the cuffs; a wide violet sash with a tail. Black tapered trousers;
+// charcoal boots trimmed silver; a silver mark of light on the back of each hand. Two little geometric tiles float over
+// the shoulders (psOrnL, psOrnR). Spring Tide's parts, hidden until it starts: wings of liquid starlight (psWings), a thin
+// crown of geometry over the head (psCrown), a mantle of light over the shoulders (psMantle)
+const PS_SKIN = 0x8a5a44, PS_HAIR = 0x2a1848, PS_HAIR_L = 0x4a2a78, PS_MAG = 0xc83a9a, PS_SIL = 0xd8dce8, PS_IV = 0xeee8dc, PS_IV_D = 0xc8c0b0,
+  PS_LIN = 0x3a1a6a, PS_VIO = 0x6a2ad0, PS_VIO_L = 0xb48aff, PS_VIO_D = 0x2a0e52, PS_CHAR = 0x2a2a30, PS_CHAR_L = 0x3a3a44, PS_BLK = 0x141218,
+  PS_GOLD = 0xe8c878, PS_TURQ = 0x2ad8c8;
+// a small floating tile: a flat diamond of light (k its size)
+function psTile(g, cx, cy, cz, k, col, edge) {
+  for (let dy = -k; dy <= k; dy++) { const w = k - Math.abs(dy); for (let dx = -w; dx <= w; dx++) g.set(cx + dx, cy + dy, cz, glow(Math.abs(dx) === w || Math.abs(dy) === k ? edge : col)); }
+}
+function palimpsestGear(M, r) {
+  const P = M.parts, b = r.b, tor = P.torso.grid, hips = P.hips.grid, top = r.topRow, Wt = r.Wt, { B, W, HR, FZ } = r, hd = P.head.grid, cx = r.chestX;
+  // the hair: midnight purple, magenta toward the ends, silver at the very ends (the face-framing locks end at the jaw; behind,
+  // it falls to the shoulders (style 'shoulder'), its ends coloured there (L.tips))
+  hd.paint((x, y, z) => !r.inSkull(x, y, z) && hd.get(x, y, z) !== r.skin, (x, y, z) => {
+    if (z < r.hcz && y <= B + 3) return H(x, y, z) < 0.12 ? PS_HAIR_L : PS_HAIR;
+    if (y <= B + 1) return y <= B ? PS_SIL : PS_MAG;
+    if (y <= B + 3) return H(x, y, z) < 0.5 ? PS_MAG : PS_HAIR_L;
+    return H(x, y, z) < 0.12 ? PS_HAIR_L : PS_HAIR;
+  });
+  // (the face-framing locks end in a few droplets beside the jaw)
+  { const g = M.part('psDropsF', 'head', [0, B, 0]);
+    for (const s2 of [1, -1]) for (let i = 0; i < 3; i++) g.set(s2 * (W + 1), B + 1 - i * 2, FZ - 1 - i, glow(i === 1 ? PS_MAG : PS_SIL));
+  }
+  // the undersuit (charcoal, a high collar open at the throat on the luminous collarbone marks) and the coat over it (ivory,
+  // open in front: the violet lining shows at its edges), the core of light at the sternum
+  const chestY = Math.round(Wt + (top - Wt) * 0.62);
+  // (the hair that falls down the back is on the torso: kept aside from the coat and the collar, put back over them after)
+  const hairCols = new Set([PS_HAIR, r.hairD, tint(PS_HAIR, 0.22), PS_SIL, PS_MAG]), backHair = [];
+  tor.paint((x, y, z) => { const c = tor.get(x, y, z); if (z < 0 && hairCols.has(c)) backHair.push([x, y, z, c]); return false; }, () => 0);
+  tor.paint((x, y, z) => outer(tor, x, y, z) && y >= Wt, (x, y, z) => {
+    const front = z >= 1, ax = Math.abs(x), lap = 2 + (x > 0 ? 1 : 0);                       // (asymmetrical: wider on the left)
+    if (front && ax <= lap - 1) return y >= top - 2 && ax <= 1 ? r.skin : (H(x, y, z) < 0.1 ? PS_CHAR_L : PS_CHAR);
+    if (front && ax === lap) return PS_LIN;
+    return H(x, y, z) < 0.08 ? PS_IV_D : PS_IV;
+  });
+  for (const s2 of [1, -1]) for (let i = 0; i < 3; i++) { const z = r.frontOf(tor, s2 * (1 + i), top - 2 - Math.round(i * 0.4)); if (z != null) tor.set(s2 * (1 + i), top - 2 - Math.round(i * 0.4), z, glow(PS_VIO_L)); }
+  // the high collar: charcoal, a silver rim, open at the throat
+  for (let y = top; y <= top + 2; y++) {
+    const rx = cx * 0.55 + 0.6, rz = b.dC * 0.85;
+    for (let a = 0; a < 48; a++) { const t = a / 48 * TAU, x = Math.round(Math.sin(t) * rx), z = Math.round(Math.cos(t) * rz - 0.3); if (z > 0 && Math.abs(x) <= 1) continue; tor.set(x, y, z, y === top + 2 ? PS_SIL : PS_CHAR); }
+  }
+  for (const [x, y, z, c] of backHair) tor.set(x, y, z, c);
+  // the ends come apart: droplets under the hair behind, floating (glowing silver and magenta)
+  if (backHair.length) {
+    const bot = Math.min(...backHair.map(h => h[1])), g = M.part('psDrops', 'torso', [0, bot, 0]);
+    for (let i = 0; i < 12; i++) {
+      const x = Math.round((i / 11 - 0.5) * 2 * (W - 1)), col = backHair.filter(h => h[0] === x), z = (col.length ? Math.min(...col.map(h => h[2])) : -4) - (i % 2);
+      const y = (col.length ? Math.min(...col.map(h => h[1])) : bot) - 2 - (i % 3) - (i % 5 === 0 ? 2 : 0);
+      g.set(x, y, z, glow(i % 3 === 0 ? PS_SIL : PS_MAG));
+      if (i % 4 === 1) g.set(x, y - 2, z, glow(PS_VIO_L));
+    }
+  }
+  { const z = (r.frontOf(tor, 0, chestY) ?? b.dC) + 1;
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) { const d = Math.hypot(dx, dy); if (d <= 2.3) tor.set(dx, chestY + dy, z, glow(d < 0.9 ? 0xffffff : d < 1.6 ? PS_VIO_L : PS_VIO)); } }
+  // the arms: ivory sleeves, the cuffs turned back (violet, a silver rim); the hands bare, a silver mark on the back of each
+  for (const n of ['L', 'R']) {
+    const s2 = n === 'L' ? 1 : -1, ax = s2 * r.armX;
+    P['uArm' + n].grid.paint(() => true, (x, y, z) => (H(x, y, z) < 0.08 ? PS_IV_D : PS_IV));
+    P['fArm' + n].grid.paint(() => true, (x, y, z) => (y <= r.Wr + 2.5 ? (y >= r.Wr + 2 ? PS_SIL : PS_LIN) : H(x, y, z) < 0.08 ? PS_IV_D : PS_IV));
+    P['fArm' + n].grid.disc(ax, 0, b.foR + 0.6, Math.round(r.Wr + 1), Math.round(r.Wr + 2), (x, y, z) => (y >= r.Wr + 2 ? PS_SIL : PS_LIN));
+    if (P['hand' + n]) { const hg = P['hand' + n].grid, w = Math.round(r.Wr - 2); const zb = r.backOf(hg, ax, w); if (zb != null) hg.set(ax, w, zb, glow(PS_SIL)); }
+  }
+  // the sash: wide and violet, a silver line; its tail hangs at the left hip
+  for (let y = Wt - 3; y <= Wt; y++) hips.paint((x, yy, z) => yy === y && outer(hips, x, yy, z), (x, yy, z) => (yy === Wt - 1 ? PS_SIL : PS_VIO));
+  hips.paint((x, y, z) => outer(hips, x, y, z) && y < Wt - 3, (x, y, z) => noise(PS_BLK, x, y, z, 0.12));
+  { const zf = r.frontOf(hips, b.hipW - 1, Wt - 2) ?? b.dW, g = M.part('sash', 'hips', [b.hipW - 1, Wt - 3, zf]);
+    for (let i = 0; i < 12; i++) for (const dx of [0, 1]) g.set(b.hipW - 1 + dx + Math.round(i * 0.15), Wt - 3 - i, zf + 1, i === 11 ? PS_SIL : (i % 4 === 3 ? PS_VIO_D : PS_VIO)); }
+  // the coat's skirts: open in front, lined violet; to mid-calf on the left (+x), to the knee on the right
+  { const sk = M.part('cape', 'hips', [0, Wt, 0]), botL = Math.round(r.K - 6), botR = Math.round(r.K + 1);
+    for (let y = botL; y <= Wt - 1; y++) {
+      const t = (Wt - y) / Math.max(1, Wt - botL), rx = b.hipW + 1.2 + t * 2.0, rz = b.dW + 1.3 + t * 1.6;
+      for (let a = 0; a < 80; a++) {
+        const th = a / 80 * TAU, x = Math.round(Math.sin(th) * rx), z = Math.round(Math.cos(th) * rz);
+        if (y < (x > 0 ? botL : botR)) continue;
+        const open = 2.0 + t * 2.4;
+        if (z > 0 && Math.abs(x) < open) continue;
+        const hem = y <= (x > 0 ? botL : botR) + 1, edge = z > 0 && Math.abs(x) < open + 1.2;
+        sk.set(x, y, z, edge ? PS_LIN : hem ? PS_SIL : H(x, y, z) < 0.07 ? PS_IV_D : PS_IV);
+      }
+    } }
+  // the legs: black tapered trousers; charcoal boots, a silver trim at the top
+  for (const n of ['L', 'R']) {
+    const th = P['thigh' + n].grid, sh = P['shin' + n].grid, bt = Math.round(3 + (r.K - 3) * 0.5);
+    th.paint(() => true, (x, y, z) => noise(PS_BLK, x, y, z, 0.1));
+    sh.paint(() => true, (x, y, z) => (y === bt ? PS_SIL : y < bt ? (H(x, y, z) < 0.15 ? PS_CHAR_L : PS_CHAR) : noise(PS_BLK, x, y, z, 0.1)));
+    const ft = P['foot' + n]; if (ft) ft.grid.paint(() => true, (x, y, z) => (y === 0 ? 0x0a090c : PS_CHAR));
+  }
+  // the tiles over the shoulders (on the torso: they float, the arms swing under them)
+  for (const n of ['L', 'R']) {
+    const s2 = n === 'L' ? 1 : -1, g = M.part('psOrn' + n, 'torso', [s2 * (r.armX + 1), r.Sh + 4, 0]);
+    psTile(g, s2 * (r.armX + 1), r.Sh + 4, 0, 2, PS_VIO, PS_SIL);
+  }
+  // Spring Tide: wings of liquid starlight from the shoulder blades, the crown, the mantle
+  { const zb = (r.backOf(tor, 0, chestY) ?? -4) - 1, g = M.part('psWings', 'torso', [0, chestY, zb]);
+    for (const s2 of [1, -1]) for (let f = 0; f < 6; f++) {
+      const a = 0.25 + f * 0.24, len = 30 - f * 3;
+      for (let i = 2; i < len; i++) {
+        const x = s2 * Math.round(Math.cos(a) * i * 0.95 + 1), y = chestY + 2 + Math.round(Math.sin(a) * i * 0.9) - (f > 3 ? Math.round(i * 0.25) : 0), z = zb - 1 - Math.round(i * 0.12);
+        g.set(x, y, z, glow(i > len - 3 ? PS_SIL : f % 2 ? PS_VIO_L : (i % 7 === 3 ? 0xffffff : PS_TURQ)));
+      }
+    } }
+  { const g = M.part('psCrown', 'head', [0, B + HR + 3, 0]), cy = B + HR + 3;
+    for (let a = 0; a < 40; a++) { const t = a / 40 * TAU, x = Math.round(Math.cos(t) * (W + 1)), z = Math.round(Math.sin(t) * (W + 1) - 0.5); g.set(x, cy, z, glow(PS_GOLD)); if (a % 5 === 0) { g.set(x, cy + 1, z, glow(PS_SIL)); g.set(x, cy + 2, z, glow(PS_VIO_L)); } } }
+  { const g = M.part('psMantle', 'torso', [0, top, 0]);
+    for (let y = top - 3; y <= top + 1; y++) {
+      const rx = cx + 2.6 - (y - top) * 0.6, rz = b.dC + 1.6;
+      for (let a = 0; a < 64; a++) { const t = a / 64 * TAU, x = Math.round(Math.sin(t) * rx), z = Math.round(Math.cos(t) * rz); if (z > 1 && Math.abs(x) < 3) continue; if ((a + y) % 3 === 0) g.set(x, y, z, glow(y === top - 3 ? PS_SIL : PS_VIO_L)); }
+    } }
+}
+// Palimpsest's Primordial Form: a tall teardrop of dark iridescent liquid, its point up, spreading into a pool where it meets
+// the floor: violet, darker toward the pool, lighter on the upper front, stars inside it (points of white and pale gold,
+// flecks of turquoise and magenta). A diamond core of gold and white light in its chest. Two crescent eyes, curved like
+// closed smiling eyes, high on the point. Its arms are tendrils that taper to a point; there are no legs (the pool hides
+// them). Never round, never blue, no dot eyes. (Built on the small frame: about three-quarters of the Humanoid's height.)
+// Spring Tide: a crown of geometry over the point, wings of starlight (psCrown, psWings)
+function palimpsestPGear(M, r) {
+  const P = M.parts, b = r.b, Wt = r.Wt, Sh = r.Sh;
+  for (const n of Object.keys(P)) { carve(P[n].grid, () => true); for (const v in P[n].variants || {}) carve(P[n].variants[v], () => true); }   // (the face's eyes and mouth too)
+  const star = (x, y, z) => { const h = H(x * 3 + 7, y * 5 + 1, z * 7 + 3); return h < 0.03 ? glow(h < 0.012 ? PS_GOLD : 0xffffff) : h < 0.045 ? glow(h < 0.04 ? PS_TURQ : PS_MAG) : null; };
+  const body = (y, z, hi) => star(0, y, z) ?? 0;
+  const col = (x, y, z, top) => {
+    const s0 = star(x, y, z); if (s0 != null) return s0;
+    const t = Math.min(1, y / top), up = z > 0 && y > top * 0.45 ? 0.35 : 0;
+    const h = H(x, y, z);
+    return h < 0.1 ? PS_VIO_D : mix(PS_VIO_D, PS_VIO, Math.min(1, t * 1.2 + up * (h < 0.5 ? 1 : 0.4)));
+  };
+  // the radius at height y (rows): the pool, the swell, the taper to the point
+  // (a teardrop, its point up: a pool, the swell low down, narrowing to the shoulders, a dome drawn up into the point)
+  const T = Sh + 13, R = y => (y <= 1 ? 11.5 : y <= 2 ? 10.2 : y <= 12 ? 8.2 + (y - 3) * 0.2 : y <= Sh ? 10.0 - (y - 12) * (4.0 / (Sh - 12))
+    : Math.max(0.5, 6.0 * Math.sqrt(Math.max(0, 1 - ((y - Sh) / (T - Sh)) ** 1.6))));
+  const lean = y => (y > Sh + 4 ? -Math.round((y - (Sh + 4)) ** 1.6 * 0.1) : 0);      // (the point curls back a little)
+  const fill = (g, y0, y1) => {
+    for (let y = y0; y <= y1; y++) {
+      const rr = R(y), rz = rr * (y <= 2 ? 0.9 : 0.82), zc = lean(y);
+      for (let x = -Math.ceil(rr); x <= Math.ceil(rr); x++) for (let z = -Math.ceil(rz); z <= Math.ceil(rz); z++) {
+        if ((x / (rr + 0.4)) ** 2 + (z / (rz + 0.4)) ** 2 > 1) continue;
+        g.set(x, y, z + zc, col(x, y, z, T));
+      }
+    }
+  };
+  fill(P.hips.grid, 0, Wt - 1); fill(P.torso.grid, Wt, Sh - 1); fill(P.head.grid, Sh, T);
+  // the pool's rim: lighter, a few droplets standing off it
+  P.hips.grid.paint((x, y, z) => y === 1 && Math.hypot(x, z / 0.9) > 10.5, () => PS_VIO);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3; P.hips.grid.set(Math.round(Math.cos(a) * 13.5), 0, Math.round(Math.sin(a) * 11.5), glow(i % 3 ? PS_VIO_L : PS_TURQ)); }
+  // the diamond core in the chest
+  { const tor = P.torso.grid, cy = Math.round(Wt + (Sh - Wt) * 0.42), z = (r.frontOf(tor, 0, cy) ?? 5) + 1;
+    for (let dy = -4; dy <= 4; dy++) { const w = Math.round((4 - Math.abs(dy)) * 0.75); for (let dx = -w; dx <= w; dx++) tor.set(dx, cy + dy, z, glow(Math.abs(dx) === w || Math.abs(dy) === 4 ? PS_GOLD : dx === 0 || dy === 0 ? 0xffffff : 0xfff2c8)); }
+    for (let a = 0; a < 28; a++) { const t = a / 28 * TAU, x = Math.round(Math.cos(t) * 4.6), y = cy + Math.round(Math.sin(t) * 5.6); const zz = r.frontOf(tor, x, y); if (zz != null && a % 2 === 0) tor.set(x, y, zz, glow(PS_VIO_L)); } }
+  // the crescent eyes, high on the point: two arcs bowed upward
+  { const hd = P.head.grid, ey = Sh + 4;
+    for (const s2 of [1, -1]) for (let dx = -3; dx <= 3; dx++) {
+      const ax = Math.abs(dx), x = s2 * 3 + dx, y = ey + (ax <= 1 ? 2 : ax === 2 ? 1 : 0);
+      for (const yy of ax <= 2 ? [y, y - 1] : [y]) { const z = r.frontOf(hd, x, yy); if (z != null) hd.set(x, yy, z + 1, glow(ax === 3 || yy < y ? PS_VIO_L : 0xfff6dc)); }
+    } }
+  // the tendrils: from the sides of the mass, tapering to a point past where a hand would be
+  for (const n of ['L', 'R']) {
+    const s2 = n === 'L' ? 1 : -1, ax = s2 * r.armX, ua = P['uArm' + n].grid, fa = P['fArm' + n].grid, hg = P['hand' + n].grid;
+    for (let y = Math.round(r.E); y <= Sh; y++) { const t = (Sh - y) / Math.max(1, Sh - r.E), rr = 2.6 - t * 0.5; ua.disc(ax - s2 * 1.2 * (1 - t), 0, rr, y, y, (x, yy, z) => col(x, yy + 10, z, T)); }
+    for (let y = Math.round(r.Wr); y < r.E; y++) { const t = (r.E - y) / Math.max(1, r.E - r.Wr), rr = 2.0 - t * 0.6; fa.disc(ax, 0, rr, y, y, (x, yy, z) => col(x, yy + 10, z, T)); }
+    for (let i = 0; i <= 7; i++) { const y = Math.round(r.Wr) - 1 - i, rr = 1.4 - i * 0.18; if (rr < 0.45) hg.set(ax, y, 0, glow(PS_VIO_L)); else hg.disc(ax, 0, rr, y, y, (x, yy, z) => col(x, yy + 10, z, T)); }
+    // a couple of droplets turning round the tendril's root
+    ua.set(ax + s2 * 3, Sh - 1, 2, glow(PS_VIO_L));
+  }
+  // Spring Tide: the crown over the point, wings of starlight from its back
+  { const g = M.part('psCrown', 'head', [0, T + 2, lean(T)]), cy = T + 2, z0 = lean(T);
+    for (let a = 0; a < 32; a++) { const t = a / 32 * TAU, x = Math.round(Math.cos(t) * 4), z = z0 + Math.round(Math.sin(t) * 3.4); g.set(x, cy, z, glow(PS_GOLD)); if (a % 4 === 0) g.set(x, cy + 1, z, glow(PS_SIL)); } }
+  { const tor = P.torso.grid, cy = Math.round(Wt + (Sh - Wt) * 0.5), zb = (r.backOf(tor, 0, cy) ?? -5) - 1, g = M.part('psWings', 'torso', [0, cy, zb]);
+    for (const s2 of [1, -1]) for (let f = 0; f < 5; f++) {
+      const a = 0.3 + f * 0.26, len = 24 - f * 3;
+      for (let i = 2; i < len; i++) g.set(s2 * Math.round(Math.cos(a) * i + 2), cy + Math.round(Math.sin(a) * i * 0.85), zb - 1 - Math.round(i * 0.1), glow(i > len - 3 ? PS_SIL : f % 2 ? PS_VIO_L : PS_TURQ));
+    } }
+}
 const lerpG = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 
 export const LOOKS = {
@@ -1429,6 +1607,13 @@ export const LOOKS = {
     gear: (M, r) => phPavoGear(M, r) },
   musketeer: { L: { fem: true, skin: 3, hair: 'black', style: 'ringlets', eye: 0x6e4628, shirt: 0xf2ece0, legs: 0x2a2a3a, boots: 0x3a2618, sleeve: 0x2a4a8a, hat: 'feather', hatColor: 0x1e1e2a, feather: 0xf4f0e8, band: 0x2a4a8a, gloves: 0xe8dcc0, lips: true },
     gear: (M, r) => { surcoat(M, r, 0x2a4a8a, 0xf4f0e6, 'cross', 0xf4f0e6); belt(M, r, LEATHER_D, GOLD); weapon(M, r, 'R', 'rapier'); weapon(M, r, 'L', 'pistol'); } },
+  // (slender and androgynous: the man's frame, slight)
+  palimpsest: { L: { fem: false, girth: 0.84, skin: PS_SKIN, hair: PS_HAIR, style: 'shoulder', tips: [PS_SIL, PS_MAG], eye: PS_VIO_L, shirt: PS_CHAR, sleeve: PS_IV, legs: PS_BLK, boots: PS_CHAR, tunic: false },
+    gear: (M, r) => palimpsestGear(M, r) },
+  // (the Primordial Form: the small frame, every part redrawn as the mass, its point and its tendrils; armOut: the tendrils
+  // come from its sides)
+  palimpsestP: { L: { kid: true, armOut: 2, skin: PS_VIO, hair: PS_VIO_D, style: 'shaved', eye: PS_VIO_L, shirt: PS_VIO, sleeve: PS_VIO, legs: PS_VIO, boots: PS_VIO, tunic: false },
+    gear: (M, r) => palimpsestPGear(M, r) },
 };
 
 export function buildFighter(key) {

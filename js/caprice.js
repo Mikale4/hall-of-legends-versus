@@ -63,6 +63,13 @@ export const CAPRICE = {
     { name: 'Composure', cmd: '', desc: 'The bar under his health: targeting drains it, cues cost it, it comes back while he is not targeting. Empty: targeting ends and it waits before coming back' },
     { name: 'Cues', cmd: '', desc: 'Six. Every cue and showstopper costs one, Falling Star one, Perfect Timing two. They do not come back by themselves: Wind the Watch, Thunderous Applause and the ultimate bring them back' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): his Perfect Timing, without the reticle: three impacts where the
+  // rival stands (85%)
+  replica: { name: 'Borrowed Spotlight', src: 'perfectTiming', cat: 'position attack',
+    move: { type: 'impact', at: 'sigil', sigil: { min: 1.0, max: 5.5, y: 1.0 }, st: 12, ac: 2, rc: 26, hits: 3, gap: 5, dmg: 25, lv: 3, impSt: 10, impAc: 14, r: 0.55,
+      onHit: { launch: [1.5, 7], state: 'launch' }, impCol: [0xd8dce8, 0xb48aff, 0xe8c878], ai: ['zoning', 'ender'] },
+    ex: { st: 10, impSt: 7, dmg: 27 },
+    desc: 'His Perfect Timing without the Spotlight: three impacts burst where they stand (3 × 25). EX: sooner (3 × 27)' },
   moves: {
     /* ------------------------------------------------- targeting (game.js) -- */
     cue: { name: 'Cue', cmd: ['E', 'j.E'], only: 'aim', kind: 'special', type: 'impact', st: 6, ac: 3, rc: 16, dmg: 30, lv: 2, r: 0.38, cues: 1, comp: 6,

@@ -45,6 +45,11 @@ export const MYRIAD = {
     { name: 'Predatory Command', cmd: '6E', desc: 'Sends every waiting creature now (ravens, stag, vipers); straight out of a summon’s recovery' },
     { name: 'Return to Darkness', cmd: '4E', desc: 'Takes back the creatures that haven’t struck: one Specimen back for each' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): his Black Crow as a bird of ink, a shot at chest height (85%)
+  replica: { name: 'Ink Raven', src: 'crow', cat: 'projectile',
+    move: { type: 'shot', proj: 'psRep', size: 0.9, speed: 7.5, life: 2.4, st: 13, ac: 2, rc: 18, dmg: 38, lv: 2, oyAt: 1.35, ai: ['zoning'] },
+    ex: { st: 11, speed: 9.5, dmg: 41, hitstun: 22 },
+    desc: 'His Black Crow as a bird of ink: a slow shot at chest height (38). EX: faster, quicker, more hitstun (41)' },
   moves: {
     /* ---------------------------------------------------------- standing -- */
     '5A': { name: 'Predator’s Touch', cmd: '5A', st: 5, ac: 3, rc: 9, dmg: 23, reach: 1.25, yLo: 0.9, yHi: 1.95, rapid: 2, stretch: { len: 0.15, max: 0.6, limb: 'R', head: 'claw', aim: 25 }, pose: 'claw', ai: ['poke'] },

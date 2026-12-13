@@ -144,6 +144,12 @@ export const CRUCIBLE = {
     { name: 'Cooldowns', cmd: '', desc: 'Forge Drive 2 s, Anvil Fall 3 s, Quench Guard 3 s, Bellows Rise 2.5 s, from when each commits. The EX versions work through them (and start them again)' },
     { name: 'Kinetic stocks', cmd: '', desc: 'The four gold pips: 5E and j.E spend one, Kinetic Volley two. One back every 0.75 s' },
   ],
+  // what Palimpsest copies (js/palimpsest.js addReplicas): his Forge Drive (B), uncharged, a fist of liquid (85%)
+  replica: { name: 'Liquid Drive', src: 'rpB', cat: 'movement strike',
+    move: { st: 14, ac: 13, rc: 22, dmg: 60, lv: 3, reach: 1.2, yLo: 0.6, yHi: 1.9, glide: { dx: 3.0, from: 14, to: 26, stop: true, drag: true }, wallDmg: 12,
+      onHit: { launch: [6, 3], wb: true, state: 'reel' }, pose: 'psFist', by: 'armR', hipsIn: 0.9, ai: ['approach', 'punish'] },
+    ex: { st: 12, dmg: 63, glide: { dx: 3.4, from: 12, to: 24, stop: true, drag: true } },
+    desc: 'His Forge Drive without the charge: a rushing fist of liquid that bounces them off a wall (60). EX: quicker, further (63)' },
   moves: {
     /* ---------------------------------------------------------- standing -- */
     // (the jab and kicks are his natural left arm and his legs; C is the gauntlet)

@@ -170,6 +170,10 @@
     T.reset(-3, 5); press('214214A'); T.step(110); press('236A'); T.step(3);
     return { ok: fl('Still out') && !T.log.includes('A:popA'), info: T.log.join() + ' ' + __fl.join('/') };
   });
+  add('Everybody Get Down! waits for her shots (236A, then 214214A out of it: "Still out", the press used up)', () => {
+    T.reset(-5, 5); press('236A'); T.step(12); const out = T.D().projs.filter(p => p.F === T.A() && !p.done).length; press('214214A'); T.step(3);
+    return { ok: out > 0 && fl('Still out') && !T.log.includes('A:party'), info: 'shots out ' + out + ' ' + T.log.join() + ' ' + __fl.join('/') };
+  });
   add('Piñata Supreme (236236C): the scene on a hit (28-35%), Excitement after', () => {
     T.reset(-1.2, 1.2); press('236236C'); const r = sceneRun(); const d = hpLost(), M = T.B().u.max;
     return { ok: r.sc && r.sc.id === 'pinSuper' && d >= 0.28 * M && d <= 0.35 * M && xc() >= 10, info: JSON.stringify(r) + ' dmg ' + d + ' xc ' + xc() };

@@ -2646,6 +2646,7 @@ function rushMvOk(D, F, O, cur) {
 }
 function rushMvUse(D, F, O, what) {
   F.rushMvKey = liveCombo(D, F, O) || 'blk';
+  if (airborne(F)) resetAir(F);                       // (an air dash out of an air normal: they are fresh again, spec 34's j.C > air dash > j.A > j.B)
   floater(F.u, what + ' cancel', 'state st-launch', 0.1);
   if (fxLevel() > 0) fx.ring(chest(F.u), 0xff4ad8, 0.8, 0.2);
   if (D.train) D.train.rushMv = { t: D.simT, what };
@@ -3170,6 +3171,9 @@ function begin(F, m) {
 function moveStep(D, F, O, dts) {
   const m = F.mv, u = F.u; m.t += dts;
   const lunge = m.lunge && !m.diving && !(m.stopOnHit && (m.hit || m.blk));
+  // what a run or a dash left in her carries into a ground move and fades as on the floor (rather than sliding on through a
+  // whole string: a move's own movement, a lunge, a glide, a leap or a kara cancel's, is its own)
+  if (F.vx && !airborne(F) && m.phase !== 'rc' && !lunge && !m.karaV && !m.glide && !m.leap && !m.grabbed && !m.sc) { F.vx *= Math.exp(-10 * dts); if (Math.abs(F.vx) < 0.05) F.vx = 0; }
   if (m.burst && m.phase !== 'rc') { F.vy = Math.max(0, F.vy); if (airborne(F)) F.vy = 0.2; F.vx *= 0.8; }
   if (m.type === 'brake') F.vx *= Math.exp(-(m.brake || 11) * dts);
   if (m.stopOnHit && (m.hit || m.blk) && m.lunge && !airborne(F)) F.vx *= Math.exp(-18 * dts);
@@ -4972,6 +4976,7 @@ function physics(D, F, O, dts) {
     if ((F.reel && Math.abs(F.vx) > 3) || (F.wsp && Math.abs(F.vx) > 2)) wallHit(D, F, O); else F.vx = 0;
   }
   if (['stun', 'guard', 'crush', 'down', 'crumple', 'roll'].includes(F.mode)) F.vx *= Math.exp(-(F.reel ? 2.5 : F.mode === 'down' ? 3 : 9) * dts);
+  else if ((F.mode === 'idle' || F.mode === 'crouch') && !airborne(F) && F.vx) { F.vx *= Math.exp(-14 * dts); if (Math.abs(F.vx) < 0.05) F.vx = 0; }   // (what's left of a run when it ends slides to a stop)
   // face the opponent whenever free to turn
   if (!airborne(F) && ['idle', 'walk', 'crouch', 'guard', 'stun', 'getup'].includes(F.mode) && Math.abs(O.x - F.x) > 0.08) F.dir = Math.sign(O.x - F.x);
 }

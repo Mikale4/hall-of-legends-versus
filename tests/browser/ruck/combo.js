@@ -21,15 +21,15 @@
   // section 33: projectiles and toads
   CR('toad 01: bite > dash > 5B > c.C > 2C > jc > j.A > j.B > j.C', ['252A!', 'w46', 'run4', 'B', 'C', '2C', 'j9', 'A', 'B', 'C'], 6, [-2.2, -0.95], null, hit('toad~hit', 'cC', '2C'));
   CR('toad 02: bite > 623C > dash > 5B > 214B', ['252A!', 'w46', '623C', 'wl', 'run6', 'B', 'P:214B'], 4, [-2.2, -0.95], null, hit('toad~hit', 'wireC', 'pinB'));
-  CR('projectile conversion: Heavy Piñata > RRC > dash > c.C > 2C > air', ['214A', 'L', 'RC', 'w12', 'run5', 'C', '2C', 'j9', 'B', 'C'], 4, [-1.6, 0.9], HEAVY, hit('pinA', '2C') + " && __fl.includes('Red Roman Cancel')");
+  CR('projectile conversion: Heavy Piñata > RRC > dash > c.C > 2C > air', ['214A', 'L', 'RC', 'w12', 'run12', 'C', '2C', 'j9', 'B', 'C'], 4, [-1.6, 0.9], HEAVY, hit('pinA', 'cC', '2C') + " && __fl.includes('Red Roman Cancel')");
   CR('bouncing: Bouncing Mayhem > 5B > c.C > burst > 3C > air', ['41236A!', 'L', 'wl', 'B', 'C', 'bf1.6', '3C', 'j9', 'B', 'C'], 6, [-0.35, 0.6], null, hit('bncA', '5B', 'cC', '3C', 'jC') + ' && __hl.filter(h => h.startsWith(\'bncA\')).length === 2');
   CR('Overdrive toads: 5B > c.C > 22A+C > 2C > jc > j.C > land, the bite > 214C', ['B', 'C', 'P:252A+C', 'rb', '2C', 'j9', 'C', 'tb', 'wl', '214C'], 6, [-0.55, 0.55], null, hit('cC', '2C', 'jC', 'toadEx~hit', 'pinC') + has('toadEX'));
   CR('corner: j.C > 5B > c.C > 214A > wall bounce > 5A > 236B > 214C', ['j9', 'f1.5', 'C', 'wl', 'B', 'C', 'P:214A', 'wl', 'w10', 'A', 'P:236B'], 5, [2.6, 5.6], HEAVY, hit('jC', 'pinA'));
   CR('metered: 5A > 5B > c.C > 236A > 236236C', ['A', 'B', 'C', 'P:236A', '236236C'], 5, [-0.45, 0.45], null, hit('cC', 'popA', 'pinSuper'));
   CR('ultimate: CH 4C > ground bounce > 623C > 214214C', ['4C!', 'w12', 'B:f5C', 'L', '623C', '214214C'], 3, [-0.7, 0.6], null, hit('4C', 'wireC', 'ult') + " && __fl.includes('Ground bounce!')");
   // section 34: Sugar Rush
-  CR('rush ground: 5A > 5B > c.C > dash > 5B > 2C > jc > j.A > j.B > j.C', ['A', 'B', 'C', 'run3', 'bf1.2', 'B', '2C', 'j9', 'A', 'B', 'C'], 7, [-0.45, 0.45], RUSH, hit('cC', '2C', 'jC') + " && __fl.includes('Dash cancel')");
+  CR('rush ground: 5A > 5B > c.C > dash > 5B > 2C > jc > j.A > j.B > j.C', ['A', 'B', 'C', 'run1', 'bf1.3', 'B', '2C', 'j9', 'A', 'B', 'C'], 7, [-0.45, 0.45], RUSH, hit('cC', '2C', 'jC') + " && __fl.includes('Dash cancel')");
   CR('rush projectile: 236A > Remix > dash > 5B > c.C > 214B', ['P:236A', 'L', '4E!', 'run4', 'B', 'C', 'P:214B'], 4, [-1.2, 0.6], RUSH, hit('popA', 'cC', 'pinB') + has('remix'));
-  CR('rush aerial: 2C > jc > j.A > j.B > j.C > air dash > j.A > j.B > j.214A', ['2C', 'j9', 'A', 'B', 'C', 'ad', 'w9', 'A', 'B', '214A'], 6, [-0.5, 0.5], RUSH, hit('2C', 'jC'));
-  CR('rush toad: bite > dash > 5B > c.C > 236A > Remix > Heavy Cast > 236236C', ['252A!', 'w30', 'run3', 'B', 'C', 'P:236A', 'L', 'w6', '4E!', 'E', '236236C'], 5, [-2.2, -0.95], RUSH, hit('toad~hit', 'cC', 'popA') + has('remix', 'castH'));
+  CR('rush aerial: 2C > jc > j.A > j.B > j.C > air dash > j.A > j.B > j.214A', ['2C', 'j9', 'A', 'B', 'C', 'ad', 'w9', 'A', 'B', '214A'], 7, [-0.5, 0.5], RUSH, hit('2C', 'jC', 'jPinA') + " && __hl.filter(h => h.startsWith('jB')).length === 2");
+  CR('rush toad: bite > dash > 5B > c.C > 236A > Remix > Heavy Cast > 236236C', ['252A!', 'w30', 'run3', 'B', 'C', 'bf1.7', '236A', 'L', '4E!', 'E', '236236C'], 8, [-2.2, -0.95], RUSH, hit('toad~hit', 'cC', 'popA', 'castH', 'pinSuper') + has('remix'));
   CR('rush corner: j.C > 5B > c.C > 214A+C > ground bounce > dash > 3C > jc > j.B > j.C', ['j9', 'f1.5', 'C', 'wl', 'B', 'C', '214A+C', 'w30', 'run3', '3C', 'j9', 'B', 'C'], 6, [3.4, 5.6], RUSH, hit('jC', 'pinEX', '3C'));

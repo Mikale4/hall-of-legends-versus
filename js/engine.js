@@ -130,7 +130,8 @@
        glide.stop (the glide stops on contact), type 'absorb' (absorb: { cut, perfect, perfK, gain, more, rcOk,
        rcPerfect }; held with holdAc, holdAc.btn the held button), fneed 'absorb' (a follow-up after an absorb), onAir (what a hit does
        to a rival in the air, over onHit), onWall (what a combo hit, not the first, does when it sends them toward a wall
-       within onWall.within m, default 2; over onHit and onAir, under onCH), perfSt
+       within onWall.within m, default 2; over onHit and onAir, under onCH; onHit/onWall wbV: [back, up], its own wall
+       bounce, default [3.4, 6.8]), perfSt
        (its start-up out of a Perfect absorb), type 'meteor' (meteor: { up, aim, speed, lock, fall, h, yMax, zones, restore,
        rc }), falloff: [from, to, share] (a shot weaker with distance), onHit.wst (frames of wall stagger, once a combo), flash (superflash; on for supers),
        cine (a cinematic scene), wind, pose, alt (animation), fx, arc (slash

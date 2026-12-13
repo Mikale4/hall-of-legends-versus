@@ -16,6 +16,8 @@
     // a move of hers that landed (by id), and how many times
     window.hitBy = id => __hl.some(s => s.split(/[#:]/)[0] === id);
     window.hitsBy = id => __hl.filter(s => s.split(/[#:]/)[0] === id).length;
+    // every hit of the route in one combo: the counts never start again
+    window.oneCombo = () => { const ns = __hl.filter(s => !/:/.test(s)).map(s => +(s.split('#')[1] || 0)); return ns.every((n, i) => i === 0 || n > ns[i - 1]); };
     window.fl = s => __fl.some(t => t.includes(s));
     window.combo = () => T.D().combo.A;
     window.through = (n = 20) => { const d = T.A().dir; return until(() => T.A().dir !== d, n); };

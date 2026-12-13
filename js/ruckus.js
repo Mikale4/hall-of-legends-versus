@@ -37,12 +37,18 @@ const NOFD = { fd: { onBlock: null, onHit: null } };
 const PROJ_C = { chain: false, sp: ['remix'], su: true, free: ['remix'] };
 // Popcorn (spec S01, Pow-Pow; renamed): bright pellets off the Mitt, cyan, pink and white. Held, it keeps firing (a
 // pellet every 5 frames, up to 8 more) until it's let go: one volley is one projectile move (the projectile rule). Rapid
-// mode: less recovery and a little more Excitement the first time it lands; Heavy: slower to start, a shorter hold
-const POP = { type: 'shot', proj: 'pop', size: 0.85, speed: 17, life: 0.95, lv: 1, oyAt: 1.15, push: 0.1, hitstop: 3, hitstun: 16, cancel: PROJ_C,
+// mode: less recovery and a little more Excitement the first time it lands; Heavy: slower to start, a shorter hold.
+// Once its volley has resolved (the projectile rule), a Popcorn that hit cancels into a Piñata (the spec's corner route
+// "5A > 236B > 214C"; the spec lets her attacks cancel into Fishbones). A pellet holds a juggled rival up at about the
+// height it flies (onAir float 1.6 [P]: the ordinary 3.75 lifted them out over the rest of the volley)
+const POP = { type: 'shot', proj: 'pop', size: 0.85, speed: 17, life: 0.95, lv: 1, oyAt: 1.15, push: 0.1, hitstop: 3, hitstun: 16,
+  cancel: { ...PROJ_C, sp: ['remix', 'pinA', 'pinB', 'pinC', 'pinEX'] }, onAir: { float: 1.6 },
   stream: { gap: 5, max: 8, free: true }, wind: 'rkAimWind', pose: 'rkAim', ai: ['zoning', 'poke', 'combo'] };
 // Piñata (spec S02, Fishbones; renamed): a cartoon piñata construct that flies forward and bursts at its range (or on
 // them, a creature, a wall). The burst is its hit. Heavy mode: a bigger, stronger, sturdier burst; Rapid: smaller, more
-// recovery. (214A 10 and 214B 11 frames to start [P]: quick enough for the spec's 5B > 214A and 5B > 214B routes)
+// recovery. (214A 10 and 214B 11 frames to start [P]: quick enough for the spec's 5B > 214A and 5B > 214B routes.)
+// A combo burst that sends them into a wall within 2 m bounces them off it (the spec's "wall bounce on qualifying hit",
+// its corner route's 214A > Wall Bounce; 214A's sends them in low and fast and bounces them low [P], for its 5A)
 const PIN = { type: 'shot', proj: 'pinata', size: 2, speed: 9.5, life: 2.4, oyAt: 1.1, lv: 3, cancel: PROJ_C, wind: 'rkAimWind', pose: 'rkAim', ai: ['zoning', 'ender'] };
 // Live Wire (spec S03, Zap!; renamed): a line of electricity from the Mitt, there at once for a few frames after a thin
 // line shows where it will go
@@ -95,10 +101,11 @@ export const RUCKUS = {
   ],
   moves: {
     /* ---------------------------------------------------------- standing (12) -- */
-    // (5A 4 frames, 5B 6: the spec's)
+    // (5A 4 frames, 5B 6: the spec's. 5B's hitstun 17 [P]: the B button's own 14 ran out a frame or two before the
+    // spec's "5A > 5B > 236B" reached them)
     '5A': { name: 'Little Trouble', cmd: '5A', st: 4, ac: 2, rc: 8, dmg: 21, reach: 0.9, yLo: 0.85, yHi: 1.7, rapid: 2, hipsIn: 0.4, pose: 'swiftFist', by: 'armL',
       rush: { lunge: 0.35 }, ai: ['poke'] },
-    '5B': { name: 'Street Smarts', cmd: '5B', st: 6, ac: 3, rc: 12, dmg: 34, reach: 1.2, yLo: 0.45, yHi: 1.3, hipsIn: 0.5, wind: 'kickWind', pose: 'checkKick', by: 'legL',
+    '5B': { name: 'Street Smarts', cmd: '5B', st: 6, ac: 3, rc: 12, dmg: 34, hitstun: 17, reach: 1.2, yLo: 0.45, yHi: 1.3, hipsIn: 0.5, wind: 'kickWind', pose: 'checkKick', by: 'legL',
       rush: { cancel: { jc: 'contact', dc: true } }, ai: ['poke', 'combo'], desc: 'A quick kick. In Sugar Rush it jump- and dash-cancels on contact' },
     cC: { name: 'Big Problem', cmd: 'c.5C', st: 8, ac: 4, rc: 16, dmg: 53, lv: 3, reach: 1.0, yLo: 0.3, yHi: 2.4, blockstun: 22, bigCH: true, onHit: { launch: [0.3, 7], state: 'lift' },
       cancel: { jc: 'hit' }, area: true, wind: 'crouch', pose: 'rkUpSwing', fx: 'rkArc', rush: { onHit: { launch: [0.6, 8.5], state: 'launch' } }, ai: ['combo', 'antiair'],
@@ -185,15 +192,15 @@ export const RUCKUS = {
 
     /* --------------------------------------------- Piñata (18, Fishbones) -- */
     pinA: { name: 'Piñata (short)', cmd: '214A', ...PIN, st: 10, ac: 2, rc: 20, range: 2.0, dmg: 0,
-      blast: { r: 0.75, dmg: 58, lv: 3, hold: 8, onHit: { kd: 'soft', launch: [2, 5], state: 'lift' } },
+      blast: { r: 0.75, dmg: 58, lv: 3, hold: 8, onHit: { kd: 'soft', launch: [2, 5], state: 'lift' }, onWall: { wb: true, launch: [5, 2], wbV: [3.4, 4] } },
       modeSet: { rapid: { rc: 24, blast: { r: 0.6 } }, heavy: { blast: { r: 0.95, dmg: 66 }, dur: 2 } }, rush: { st: 8, blast: { r: 0.95 } },
       desc: 'A grinning piñata construct that bursts close: quick, a knockdown, good in combos. Heavy: a bigger, harder burst; Rapid: smaller, more recovery' },
     pinB: { name: 'Piñata', cmd: '214B', ...PIN, st: 11, ac: 2, rc: 22, range: 4.0, dmg: 0, wallDmg: 10,
-      blast: { r: 0.9, dmg: 64, lv: 3, hold: 8, onHit: { launch: [5, 4], state: 'reel' } },
+      blast: { r: 0.9, dmg: 64, lv: 3, hold: 8, onHit: { launch: [5, 4], state: 'reel' }, onWall: { wb: true } },
       modeSet: { rapid: { rc: 26, blast: { r: 0.72 } }, heavy: { blast: { r: 1.15, dmg: 72, onHit: { launch: [6, 4], wb: true, state: 'reel' } }, dur: 2 } }, rush: { st: 9, blast: { r: 1.1 } },
       desc: 'Bursts at mid-screen: carries them toward the corner' },
     pinC: { name: 'Piñata (far)', cmd: '214C', ...PIN, st: 20, ac: 2, rc: 28, dmg: 0, wallDmg: 20, speed: 10.5, life: 2.4,
-      blast: { r: 1.05, dmg: 76, lv: 4, hold: 10, onHit: { launch: [6, 4], state: 'reel' } },
+      blast: { r: 1.05, dmg: 76, lv: 4, hold: 10, onHit: { launch: [6, 4], state: 'reel' }, onWall: { wb: true } },
       modeSet: { rapid: { rc: 32, blast: { r: 0.85 } }, heavy: { blast: { r: 1.3, dmg: 86, onHit: { launch: [7, 4], wb: true, state: 'reel' } }, dur: 2 } }, rush: { st: 16, blast: { r: 1.25 } },
       desc: 'All the way across, the biggest burst: the most damage, wall damage. Slow, a long recovery' },
 

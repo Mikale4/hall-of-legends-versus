@@ -3105,6 +3105,7 @@ function doMove(D, F, O, m, p, ctx) {
   if (ctx === 'guard' && m.kind === 'shield') battle.tension[F.side] -= TENSION.shieldBs;
   if (m.only === 'shield') F.shOk = 0;
   if (F.mode === 'walk' && !airborne(F)) F.vx = 0;                      // a walk stops dead; a dash's momentum carries
+  x.fromRun = !airborne(F) && (F.mode === 'dash' || (F.mode === 'idle' && Math.abs(F.vx) > 0.5));   // (all of it, into a move started from the run or its skid)
   if (F.aim) aimMoveStart(D, F, O, x);                                   // a move that ends targeting, or a Shield out of it
   begin(F, x);
   if (x.fall && airborne(F)) fallStart(F, O, x);
@@ -3171,9 +3172,10 @@ function begin(F, m) {
 function moveStep(D, F, O, dts) {
   const m = F.mv, u = F.u; m.t += dts;
   const lunge = m.lunge && !m.diving && !(m.stopOnHit && (m.hit || m.blk));
-  // what a run or a dash left in her carries into a ground move and fades as on the floor (rather than sliding on through a
-  // whole string: a move's own movement, a lunge, a glide, a leap or a kara cancel's, is its own)
-  if (F.vx && !airborne(F) && m.phase !== 'rc' && !lunge && !m.karaV && !m.glide && !m.leap && !m.grabbed && !m.sc) { F.vx *= Math.exp(-10 * dts); if (Math.abs(F.vx) < 0.05) F.vx = 0; }
+  // a run's momentum carries into the move started from it; a move cancelled out of that one lets what's left fade as on
+  // the floor (rather than sliding on through a whole string). A move's own movement (a lunge, a glide, a leap, a kara
+  // cancel's) is its own
+  if (F.vx && !m.fromRun && !airborne(F) && m.phase !== 'rc' && !lunge && !m.karaV && !m.glide && !m.leap && !m.grabbed && !m.sc) { F.vx *= Math.exp(-10 * dts); if (Math.abs(F.vx) < 0.05) F.vx = 0; }
   if (m.burst && m.phase !== 'rc') { F.vy = Math.max(0, F.vy); if (airborne(F)) F.vy = 0.2; F.vx *= 0.8; }
   if (m.type === 'brake') F.vx *= Math.exp(-(m.brake || 11) * dts);
   if (m.stopOnHit && (m.hit || m.blk) && m.lunge && !airborne(F)) F.vx *= Math.exp(-18 * dts);
@@ -4829,10 +4831,11 @@ function landHitV2(D, F, O, m, from, ch) {
     const ut = R.untech != null ? fr(R.untech) : R.launch[1] >= 9 ? fr(42) : fr(L.ut + 14);
     tumble(O, vy, away * R.launch[0], R.kd || 'soft', ut * decay);
     if (R.wb) O.reel = true; if (R.ws) O.wsp = true;
+    O.wbV = R.wb && R.wbV || null;                                           // (wbV [back, up]: this hit's own wall bounce)
   } else if (R.kd && !airborne(O)) {
     knockdown(D, O, R.kd, away * (R.kd === 'hard' ? 1.5 : 3));
   } else if (R.wb || R.ws) {
-    tumble(O, 3.2, away * 9, 'hard', 0.6); O.reel = !!R.wb; O.wsp = !!R.ws;
+    tumble(O, 3.2, away * 9, 'hard', 0.6); O.reel = !!R.wb; O.wsp = !!R.ws; O.wbV = R.wb && R.wbV || null;
   } else if (!last && m.carry && F.mv && F.mv.id === m.id && airborne(F)) {
     // a rising multi-hit (data carry) takes them up with it: each hit before the last lifts them at his speed
     tumble(O, Math.max(F.vy, O.vy, 4), away * 0.6, 'soft', fr(L.ut + 10)); O.y = Math.max(O.y, 0.05);
@@ -4929,10 +4932,11 @@ function wallHit(D, F, O) {
   if (c && c.wstNext && !c.wst) return wallStagger(D, F, O, c);
   const splat = F.wsp;
   F.reel = false; F.wsp = false;
+  const wv = F.wbV || [3.4, 6.8]; F.wbV = null;                            // (a hit's own bounce, data wbV: [back, up])
   if (!splat && (!c || (!c.wb && !c.wall))) {
     if (c) c.wb = true;
     if (O.xcC) xcAdd(D, O, O.xcC.gain.wb, 'wb', c);
-    tumble(F, 6.8, -Math.sign(F.x) * 3.4, 'soft', 0.55); F.st = 'lift';
+    tumble(F, wv[1], -Math.sign(F.x) * wv[0], 'soft', 0.55); F.st = 'lift';
     floater(F.u, 'Wall bounce!', 'state st-reel', 0.5); sfx.wall(); shake(0.25); hitstop = Math.max(hitstop, 0.1);
   } else if (!c || !c.ws) {
     if (c) c.ws = true;
@@ -5067,7 +5071,7 @@ function settleScene(D) {
     else if (st === 'reel') {
       F.y = y; const away = Math.sign(F.x - O.x) || -O.dir;
       if (y > 0.05) tumble(F, 2, away * 6, 'hard', 0.4); else { setMode(F, 'stun', 0.5); F.vx = away * 6; }
-      F.reel = true; F.st = 'reel';
+      F.reel = true; F.st = 'reel'; F.wbV = null;
     } else { F.y = y; setMode(F, y > 0.05 ? 'air' : 'idle'); }
     if (u.daze) {                                                // Dazed: a longer stagger, or a landing they can't tech
       if (F.mode === 'stun') F.dur += 0.7; else if (F.mode === 'tumble') { F.kd = 'hard'; F.untech = 99; } else if (F.mode === 'idle') setMode(F, 'stun', 0.7);

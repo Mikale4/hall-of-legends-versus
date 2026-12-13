@@ -97,8 +97,11 @@ const only = process.argv[3];
         if (/^bf[\d.]+$/.test(k)) { const y = +k.slice(2); until(() => T.B().vy < 0 && T.B().y < y, 60); continue; }
         if (/^h\d$/.test(k)) { hold = +k[1]; T.dir(hold); continue; }
         if (k === 'r') { ready(); continue; }
-        // 'tb': wait until one of her toads has bitten (at most 150 frames)
-        if (k === 'tb') { let n = 0; while (!T.D().ents.some(e => e.F === T.A() && e.hitN > 0) && n < 150) { T.step(1); n++; } continue; }
+        // 'tb': wait until one of her toads has bitten (at most 150 frames) and the bite's hitstop is over (a player
+        // reacts to the bite they see)
+        if (k === 'tb') { let n = 0; while (!T.D().ents.some(e => e.F === T.A() && e.hitN > 0) && n < 150) { T.step(1); n++; } while (T.g.hitstop > 0 && n < 180) { T.step(1); n++; } continue; }
+        // 'po': wait until her projectiles have resolved (at most 90 frames)
+        if (k === 'po') { let n = 0; while (T.D().projs.some(p => p.F === T.A() && !p.done && p.life > 0) && n < 90) { T.step(1); n++; } continue; }
         // 'ad': a forward air dash (66 in the air)
         if (k === 'ad') { T.dir(5); T.step(1); T.dir(6); T.step(1); T.dir(5); T.step(1); T.dir(6); T.step(2); T.dir(hold); continue; }
         // 'rb': late in his recovery, so the next part is typed as a player buffers it (into the first free frame)
@@ -112,7 +115,7 @@ const only = process.argv[3];
         if (k === 'wl') { let n = 0; while ((T.A().mv || T.A().y > 0.01) && n < 240) { T.step(1); n++; } continue; }
         // 'fa': wait until he is free again in the air; 'P:SEQ': a command typed during the hitstop of the part before
         if (k === 'fa') { let n = 0; while (T.A().mv && n < 40) { T.step(1); n++; } continue; }
-        if (k.startsWith('P:')) { const prev = T.A().mv; press(k.slice(2)); let n = 0; while (T.A().mv === prev && n < 30) { T.step(1); n++; } if (T.A().mv && T.A().mv.dmg && parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|bf[\d.]+|B:.*|L)$/.test(q))) landed(); continue; }
+        if (k.startsWith('P:')) { const prev = T.A().mv; press(k.slice(2)); let n = 0; while (T.A().mv === prev && n < 30) { T.step(1); n++; } if (T.A().mv && T.A().mv.dmg && parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|po|bf[\d.]+|B:.*|L)$/.test(q))) landed(); continue; }
         const nw = k.endsWith('!'), kk = nw ? k.slice(0, -1) : k;
         const prev = T.A().mv; part(kk, hold);
         if (k === 'j9' || k === 'dj') continue;
@@ -120,7 +123,7 @@ const only = process.argv[3];
         let n = 0; while (T.A().mv === prev && n < 30) { T.step(1); n++; }
         if (nw) continue;
         if (parts[i + 1] && parts[i + 1].startsWith('P:')) { let n = 0; while (!(T.A().mv && (T.A().mv.hit || T.A().mv.blk)) && n < 60) { T.step(1); n++; } continue; }
-        if (parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|bf[\d.]+|B:.*|L)$/.test(q))) landed();
+        if (parts.slice(i + 1).some(q => !/^(w\d+|h\d|r|wl|fa|thr|ge|tb|po|bf[\d.]+|B:.*|L)$/.test(q))) landed();
       }
       T.dir(5); T.step(150);
       return T.log.join() + ' n=' + T.maxN + ' dmg ' + hpLost() + ' [' + __hl.join('>') + '] ' + __fl.join('|');
